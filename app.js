@@ -175,8 +175,9 @@
       return;
     }
     if (!/^\s*(titolo:|===)/m.test(text)) {
+      // Testo semplice: ogni riga "----" apre un nuovo capitolo.
       // File di soli dialoghi: lo trasforma in una storia lineare modificabile.
-      text = `titolo: ${file.name.replace(/\.[^.]+$/, '')}\n\n` + E.linearImport(text, 'inizio');
+      text = `titolo: ${file.name.replace(/\.[^.]+$/, '')}\n\n` + E.linearImport(text, 'capitolo');
     }
     const id = newId();
     store.put({ id, source: text });

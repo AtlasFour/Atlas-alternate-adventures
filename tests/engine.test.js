@@ -54,4 +54,11 @@ assert.strictEqual(E.portraitFor(l1, avail), 'http://x/f.png');
 assert.strictEqual(E.portraitFor(l2, avail), 'blob:lia');
 assert.strictEqual(E.portraitFor(o, avail), null);
 assert.strictEqual(E.imageName('Lia Felice.PNG'), 'lia_felice');
+// Capitoli separati da "----".
+const cap = E.parse('titolo: X\n' + E.linearImport('Uno.\n----\nDue.\n------ Il viaggio ------\nAnna: Tre.\n---', 'capitolo')).story;
+assert.deepStrictEqual(cap.order, ['capitolo_1', 'capitolo_2', 'capitolo_3']);
+assert.strictEqual(cap.scenes.capitolo_3.items[0].text, 'Il viaggio');
+assert.strictEqual(cap.scenes.capitolo_3.items[1].speaker, 'Anna');
+assert.strictEqual(cap.scenes.capitolo_3.items[2].text, '---');
+assert.deepStrictEqual(E.parse(E.linearImport('Solo.', 'x')).story.order, ['x']);
 console.log('Tutti i test superati');

@@ -257,17 +257,32 @@
     state.index = 0;
   }
 
-  // Converte dialoghi incollati in una scena lineare nel formato della storia.
+  // Converte un testo incollato (dialoghi e narrazione) in scene del formato della storia.
+  // Una riga che inizia con almeno quattro trattini ("----") apre un nuovo capitolo;
+  // l'eventuale testo sulla riga ("---- Il viaggio ----") diventa il titolo del capitolo.
+  // I capitoli si susseguono da soli, nell'ordine del testo.
   function linearImport(text, sceneName) {
-    const out = [`=== ${sceneId(sceneName || 'scena_importata')}`];
+    const base = sceneId(sceneName || 'scena_importata');
+    const chapters = [{ title: '', lines: [] }];
     String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(l => {
       const t = l.trim();
       if (!t) return;
+      const sep = t.match(/^-{4,}\s*(.*?)\s*-*$/);
+      if (sep) {
+        if (chapters[chapters.length - 1].lines.length || chapters[chapters.length - 1].title) chapters.push({ title: '', lines: [] });
+        chapters[chapters.length - 1].title = sep[1];
+        return;
+      }
       // Evita che righe speciali vengano interpretate come comandi.
-      if (/^(\*|~|->|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) out.push('> ' + t);
-      else out.push(t);
+      if (/^(\*|~|->|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) chapters[chapters.length - 1].lines.push('> ' + t);
+      else chapters[chapters.length - 1].lines.push(t);
     });
-    return out.join('\n');
+    const many = chapters.length > 1;
+    return chapters.map((c, i) => {
+      const out = [`=== ${many ? `${base}_${i + 1}` : base}`];
+      if (c.title) out.push('> ' + c.title);
+      return out.concat(c.lines).join('\n');
+    }).join('\n\n');
   }
 
   const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId };
