@@ -68,6 +68,15 @@ button.danger { color: var(--danger); }
 .pl-stage { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
   padding: 16px 12px calc(env(safe-area-inset-bottom) + 16px); gap: 12px; }
 
+.portrait {
+  position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 120px); z-index: 0;
+  max-height: 58dvh; max-width: 92%; object-fit: contain; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 12px); transition: opacity .25s ease, transform .25s ease;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.45));
+}
+.portrait.show { opacity: 1; transform: translate(-50%, 0); }
+.textbox, .choices { position: relative; z-index: 1; }
+
 .textbox {
   position: relative; min-height: 150px; padding: 22px 18px 28px;
   background: rgba(10, 14, 22, .88); border: 2px solid #46546e; border-radius: 14px;
@@ -113,6 +122,13 @@ dialog label { display: block; font-size: 14px; margin-bottom: 8px; }
 dialog input, dialog textarea { width: 100%; background: #0c0f14; border: 1px solid #344055; border-radius: 8px; padding: 8px; margin-top: 4px; }
 dialog textarea { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.img-grid { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.img-grid li { position: relative; background: #0c0f14; border-radius: 10px; padding: 6px; display: grid; gap: 4px; }
+.img-grid img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.img-grid .img-name { padding: 4px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.img-grid .img-del { position: absolute; top: 2px; right: 2px; padding: 2px 7px; font-size: 12px; }
+#img-empty[hidden] { display: none; }
+
 pre.help { background: #0c0f14; padding: 12px; border-radius: 8px; font-size: 12.5px; overflow-x: auto; }
 .help-list { font-size: 14px; padding-left: 18px; }
 code { background: #0c0f14; padding: 1px 4px; border-radius: 4px; }

@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const HEADER_KEYS = ['titolo', 'autore', 'variabili', 'personaggi', 'descrizione'];
+  const HEADER_KEYS = ['titolo', 'autore', 'variabili', 'personaggi', 'descrizione', 'immagini'];
 
   function parseValue(raw) {
     const v = String(raw).trim();
@@ -55,6 +55,20 @@
     return out;
   }
 
+  // Nome di un'immagine: minuscole, spazi -> "_", senza estensione.
+  function imageName(s) {
+    return String(s).trim().toLowerCase().replace(/\.(png|jpe?g|gif|webp|avif|svg)$/i, '').replace(/[\s-]+/g, '_');
+  }
+
+  // Trova l'immagine per un personaggio: prima "nome_espressione", poi "nome".
+  // `available` è un oggetto nome -> URL (immagini caricate + intestazione "immagini:").
+  function portraitFor(item, available) {
+    if (!item || !item.speaker) return null;
+    const base = imageName(item.speaker);
+    if (item.expr && available[base + '_' + imageName(item.expr)]) return available[base + '_' + imageName(item.expr)];
+    return available[base] || null;
+  }
+
   function sceneId(s) {
     return s.trim().toLowerCase().replace(/\s+/g, '_');
   }
@@ -62,7 +76,7 @@
   function parse(source) {
     const story = {
       meta: { titolo: 'Senza titolo', autore: '', descrizione: '' },
-      vars: {}, characters: {}, scenes: {}, order: [], endings: [],
+      vars: {}, characters: {}, images: {}, scenes: {}, order: [], endings: [],
     };
     const errors = [];
     const lines = String(source || '').replace(/\r\n?/g, '\n').split('\n');
@@ -105,6 +119,9 @@
             for (const k in list) story.vars[k.toLowerCase()] = list[k] === '' ? 0 : parseValue(list[k]);
           } else if (key === 'personaggi') {
             Object.assign(story.characters, parseList(m[2]));
+          } else if (key === 'immagini') {
+            const list = parseList(m[2]);
+            for (const k in list) story.images[imageName(k)] = list[k];
           } else {
             story.meta[key] = m[2];
           }
@@ -166,7 +183,11 @@
       // Dialogo: "Nome: battuta" (nome breve, senza punteggiatura finale)
       m = line.match(/^([^:]{1,32}?)\s*:\s*(.+)$/);
       if (m && !/[.!?]$/.test(m[1]) && m[1].split(/\s+/).length <= 4) {
-        sc.items.push({ type: 'text', speaker: m[1].trim(), text: m[2].trim(), line: lineNo });
+        const item = { type: 'text', speaker: m[1].trim(), text: m[2].trim(), line: lineNo };
+        // Espressione: "Lia (felice): battuta"
+        const ex = item.speaker.match(/^(.+?)\s*\((.+)\)$/);
+        if (ex) { item.speaker = ex[1].trim(); item.expr = ex[2].trim(); }
+        sc.items.push(item);
         return;
       }
 
@@ -249,7 +270,7 @@
     return out.join('\n');
   }
 
-  const api = { parse, newState, step, choose, checkCondition, linearImport, sceneId };
+  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StoryEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

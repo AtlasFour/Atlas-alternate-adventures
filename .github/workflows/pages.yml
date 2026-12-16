@@ -28,7 +28,7 @@ jobs:
           mkdir _site
           cp index.html style.css engine.js esempio.js app.js sw.js manifest.webmanifest icon.svg _site/
           # Nuova versione della cache a ogni pubblicazione, così il telefono si aggiorna.
-          sed -i "s/const CACHE = 'aaa-v1'/const CACHE = 'aaa-${GITHUB_SHA::7}'/" _site/sw.js
+          sed -i "s/const CACHE = 'aaa-v[0-9]*'/const CACHE = 'aaa-${GITHUB_SHA::7}'/" _site/sw.js
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

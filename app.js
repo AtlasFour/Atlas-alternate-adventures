@@ -36,6 +36,51 @@
     },
   };
 
+  // ---------- Immagini (IndexedDB, solo su questo dispositivo) ----------
+  const images = (() => {
+    let dbp;
+    const db = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('aaa', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('images');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }));
+    const range = (story) => IDBKeyRange.bound(story + '/', story + '/\uffff');
+    async function run(mode, fn) {
+      const d = await db();
+      return new Promise((res, rej) => {
+        const t = d.transaction('images', mode);
+        const req = fn(t.objectStore('images'));
+        t.oncomplete = () => res(req && req.result);
+        t.onerror = () => rej(t.error);
+      });
+    }
+    return {
+      list: (story) => run('readonly', st => st.getAll(range(story))).then(r => (r || []).sort((a, b) => a.name.localeCompare(b.name))),
+      put: (story, name, blob) => run('readwrite', st => st.put({ name, blob }, story + '/' + name)),
+      del: (story, name) => run('readwrite', st => st.delete(story + '/' + name)),
+      delAll: (story) => run('readwrite', st => st.delete(range(story))),
+    };
+  })();
+
+  // Ridimensiona le immagini grandi per risparmiare spazio (mantiene la trasparenza).
+  async function shrink(file, max = 1000) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      if (k === 1 && file.size < 400000) return file;
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const webp = await new Promise(r => c.toBlob(r, 'image/webp', 0.88));
+      if (webp && webp.type === 'image/webp') return webp;
+      return await new Promise(r => c.toBlob(r, 'image/png'));
+    } catch (e) { return file; }
+  }
+
+  const blobToDataUrl = (b) => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+  const dataUrlToBlob = (u) => fetch(u).then(r => r.blob());
+
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   function show(screen) {
@@ -78,7 +123,7 @@
           el('button', { onclick: () => exportStory(entry) }, 'Esporta'),
           entry.builtin ? '' : el('button', { class: 'danger', onclick: () => {
             if (confirm(`Eliminare "${story.meta.titolo}"? Verranno cancellati anche salvataggi e finali sbloccati.`)) {
-              store.remove(entry.id); renderLibrary();
+              store.remove(entry.id); images.delAll(entry.id).catch(() => {}); renderLibrary();
             }
           } }, 'Elimina')),
       );
@@ -86,10 +131,22 @@
     }
   }
 
-  function exportStory(entry) {
+  async function exportStory(entry) {
     const { story } = E.parse(entry.source);
-    const name = (story.meta.titolo || 'storia').replace(/[^\p{L}\p{N}]+/gu, '_') + '.txt';
-    const url = URL.createObjectURL(new Blob([entry.source], { type: 'text/plain;charset=utf-8' }));
+    const base = (story.meta.titolo || 'storia').replace(/[^\p{L}\p{N}]+/gu, '_');
+    const imgs = entry.builtin ? [] : await images.list(entry.id).catch(() => []);
+    let blob, name;
+    if (imgs.length) {
+      // Con immagini: un unico file .json che contiene testo e immagini.
+      const immagini = {};
+      for (const i of imgs) immagini[i.name] = await blobToDataUrl(i.blob);
+      blob = new Blob([JSON.stringify({ formato: 'atlas-storia', versione: 1, source: entry.source, immagini })], { type: 'application/json' });
+      name = base + '.json';
+    } else {
+      blob = new Blob([entry.source], { type: 'text/plain;charset=utf-8' });
+      name = base + '.txt';
+    }
+    const url = URL.createObjectURL(blob);
     const a = el('a', { href: url, download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -105,6 +162,18 @@
     const file = ev.target.files[0];
     if (!file) return;
     let text = await file.text();
+    let bundle = null;
+    try { bundle = JSON.parse(text); } catch (e) { bundle = null; }
+    if (bundle && bundle.formato === 'atlas-storia') {
+      const id = newId();
+      store.put({ id, source: bundle.source || '' });
+      for (const [n, u] of Object.entries(bundle.immagini || {})) {
+        try { await images.put(id, n, await dataUrlToBlob(u)); } catch (e) { /* immagine non valida */ }
+      }
+      ev.target.value = '';
+      openEditor(id);
+      return;
+    }
     if (!/^\s*(titolo:|===)/m.test(text)) {
       // File di soli dialoghi: lo trasforma in una storia lineare modificabile.
       text = `titolo: ${file.name.replace(/\.[^.]+$/, '')}\n\n` + E.linearImport(text, 'inizio');
@@ -181,6 +250,46 @@
     startGame(ed.id, true, true);
   };
   $('ed-help-btn').onclick = () => $('help-dialog').showModal();
+
+  const thumbUrls = [];
+  async function renderImages() {
+    thumbUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const grid = $('img-grid');
+    grid.innerHTML = '';
+    const list = await images.list(ed.id).catch(() => []);
+    $('img-empty').hidden = list.length > 0;
+    for (const it of list) {
+      const url = URL.createObjectURL(it.blob);
+      thumbUrls.push(url);
+      grid.append(el('li', {},
+        el('img', { src: url, alt: it.name }),
+        el('button', { class: 'img-name', title: 'Rinomina', onclick: async () => {
+          const n = prompt('Nuovo nome (es. lia, lia_felice, foresta):', it.name);
+          const name = n && E.imageName(n);
+          if (!name || name === it.name) return;
+          await images.put(ed.id, name, it.blob);
+          await images.del(ed.id, it.name);
+          renderImages();
+        } }, it.name),
+        el('button', { class: 'img-del danger', 'aria-label': 'Elimina', onclick: async () => {
+          if (!confirm(`Eliminare l'immagine "${it.name}"?`)) return;
+          await images.del(ed.id, it.name); renderImages();
+        } }, '✕')));
+    }
+  }
+  $('ed-images').onclick = () => {
+    if (store.get(ed.id).builtin) { alert('La storia di esempio non è modificabile: premi "Crea una copia".'); return; }
+    renderImages();
+    $('img-dialog').showModal();
+  };
+  $('img-add').onclick = () => $('img-input').click();
+  $('img-input').onchange = async (ev) => {
+    for (const f of ev.target.files) {
+      await images.put(ed.id, E.imageName(f.name), await shrink(f));
+    }
+    ev.target.value = '';
+    renderImages();
+  };
   $('ed-paste').onclick = () => {
     if ($('ed-text').readOnly) { alert('La storia di esempio non è modificabile: premi "Crea una copia".'); return; }
     $('paste-text').value = '';
@@ -198,9 +307,17 @@
   });
 
   // ---------- Gioco ----------
-  const game = { id: null, story: null, state: null, history: [], step: null, typing: null, fromEditor: false };
+  const game = { id: null, story: null, state: null, history: [], step: null, typing: null, fromEditor: false, urls: {}, blobUrls: [] };
 
-  function startGame(id, fresh, fromEditor) {
+  async function loadGameImages(id) {
+    game.blobUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const urls = { ...game.story.images };
+    const list = store.get(id).builtin ? [] : await images.list(id).catch(() => []);
+    for (const it of list) { const u = URL.createObjectURL(it.blob); game.blobUrls.push(u); urls[it.name] = u; }
+    game.urls = urls;
+  }
+
+  async function startGame(id, fresh, fromEditor) {
     const entry = store.get(id);
     game.id = id;
     game.fromEditor = !!fromEditor;
@@ -213,6 +330,8 @@
     }
     $('pl-title').textContent = game.story.meta.titolo;
     $('pl-ending').classList.add('hidden');
+    setPortrait(null);
+    await loadGameImages(id);
     show('player');
     render();
   }
@@ -229,7 +348,9 @@
   function setBackground() {
     const sc = game.story.scenes[game.state.scene];
     let bg = (sc && sc.background) || '#1d2b3a';
-    if (/^(https?:|data:)/.test(bg)) bg = `center / cover no-repeat url("${bg.replace(/"/g, '%22')}")`;
+    const named = game.urls[E.imageName(bg)];
+    if (named) bg = named;
+    if (/^(https?:|data:|blob:)/.test(bg)) bg = `center / cover no-repeat url("${bg.replace(/"/g, '%22')}")`;
     $('pl-bg').style.background = bg;
   }
 
@@ -255,6 +376,16 @@
     if (game.step && game.step.kind === 'text') $('pl-next').classList.remove('hidden');
   }
 
+  function setPortrait(url) {
+    const img = $('pl-portrait');
+    if (!url) { img.classList.remove('show'); img.dataset.src = ''; return; }
+    if (img.dataset.src === url) { img.classList.add('show'); return; }
+    img.classList.remove('show');
+    img.dataset.src = url;
+    img.onload = () => { if (img.dataset.src === url) img.classList.add('show'); };
+    img.src = url;
+  }
+
   function render() {
     const step = E.step(game.story, game.state);
     game.step = step;
@@ -268,6 +399,7 @@
       speaker.textContent = sp;
       speaker.style.color = game.story.characters[sp] || 'var(--accent)';
       $('pl-text').classList.toggle('narration', !sp);
+      setPortrait(E.portraitFor(step.item, game.urls));
       typeText(step.item.text);
       persist();
       return;

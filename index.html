@@ -20,7 +20,7 @@
     <div class="actions">
       <button id="btn-new" class="primary">+ Nuova storia</button>
       <button id="btn-import-file">Importa file</button>
-      <input id="file-input" type="file" accept=".txt,.story,text/plain" hidden>
+      <input id="file-input" type="file" accept=".txt,.json,text/plain,application/json" hidden>
     </div>
     <ul id="story-list" class="story-list"></ul>
     <p class="hint">Le storie restano solo su questo dispositivo: nulla viene caricato online.</p>
@@ -37,6 +37,7 @@
       <button id="ed-save">Salva</button>
       <button id="ed-check">Controlla</button>
       <button id="ed-paste">Incolla dialoghi</button>
+      <button id="ed-images">Immagini</button>
       <button id="ed-help-btn">Guida</button>
     </div>
     <div id="ed-status" class="status"></div>
@@ -52,6 +53,7 @@
       <button id="pl-undo" class="icon" aria-label="Annulla ultimo passo">↶</button>
     </header>
     <div id="pl-stage" class="pl-stage">
+      <img id="pl-portrait" class="portrait" alt="">
       <div id="pl-choices" class="choices"></div>
       <div id="pl-box" class="textbox">
         <div id="pl-speaker" class="speaker"></div>
@@ -85,6 +87,21 @@
     </form>
   </dialog>
 
+  <!-- Finestra: immagini -->
+  <dialog id="img-dialog">
+    <form method="dialog">
+      <h2>Immagini della storia</h2>
+      <p>Il nome dell'immagine collega il ritratto al personaggio: <code>lia</code> per <code>Lia: ...</code>, <code>lia_felice</code> per <code>Lia (felice): ...</code>. Puoi usarle anche come sfondo: <code>sfondo: foresta</code>. Tocca un nome per rinominarlo.</p>
+      <p id="img-empty">Nessuna immagine. Per i ritratti vanno bene i PNG con sfondo trasparente.</p>
+      <ul id="img-grid" class="img-grid"></ul>
+      <input id="img-input" type="file" accept="image/*" multiple hidden>
+      <div class="dialog-actions">
+        <button type="button" id="img-add">+ Aggiungi immagini</button>
+        <button class="primary">Chiudi</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Finestra: guida -->
   <dialog id="help-dialog">
     <form method="dialog">
@@ -93,11 +110,13 @@
 autore: Il tuo nome
 variabili: fiducia=0, chiave=no
 personaggi: Lia=#f0b25a, Oren=#6fb3ff
+immagini: oren=https://.../oren.png
 
 === nome_scena
-sfondo: #1d2b3a
+sfondo: #1d2b3a   (o il nome di un'immagine)
 Testo di narrazione.
 Lia: Una battuta di dialogo.
+Lia (felice): Battuta con espressione.
 &gt; Narrazione: anche con i due punti
 ~ fiducia + 1
 ~ chiave = si
@@ -112,6 +131,7 @@ FINE: Titolo del finale
         <li><b>*</b> sono scelte: quelle consecutive vengono mostrate insieme.</li>
         <li><b>~</b> modifica una variabile (<code>+</code>, <code>-</code>, <code>=</code>).</li>
         <li>Condizioni: <code>&gt; &lt; &gt;= &lt;= == !=</code>, <code>chiave</code>, <code>!chiave</code>, unite con <code>e</code>.</li>
+        <li><b>Ritratti</b>: carica le immagini dal pulsante "Immagini". <code>Lia (felice):</code> usa <code>lia_felice</code>, altrimenti <code>lia</code>.</li>
         <li><b>FINE:</b> chiude la partita e sblocca il finale nella galleria.</li>
       </ul>
       <div class="dialog-actions"><button class="primary">Chiudi</button></div>

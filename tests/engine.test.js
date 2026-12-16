@@ -45,4 +45,13 @@ assert.strictEqual(items[2].text, '* non è una scelta');
 assert.strictEqual(s.item.title, 'Ok');
 // Condizioni composte.
 assert.ok(E.checkCondition(E.parse('=== a\n-> (x >= 2 e !y) a').story.scenes.a.items[0].cond, { x: 2, y: 0 }));
+// Ritratti ed espressioni.
+const img = E.parse('immagini: Lia Felice=http://x/f.png\n=== a\nLia (felice): Evviva!\nLia (triste): Uff.\nOren: Ciao.').story;
+const [l1, l2, o] = img.scenes.a.items;
+assert.strictEqual(l1.speaker, 'Lia'); assert.strictEqual(l1.expr, 'felice');
+const avail = { ...img.images, lia: 'blob:lia' };
+assert.strictEqual(E.portraitFor(l1, avail), 'http://x/f.png');
+assert.strictEqual(E.portraitFor(l2, avail), 'blob:lia');
+assert.strictEqual(E.portraitFor(o, avail), null);
+assert.strictEqual(E.imageName('Lia Felice.PNG'), 'lia_felice');
 console.log('Tutti i test superati');

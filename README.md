@@ -18,6 +18,7 @@ Sul telefono: apri l'indirizzo nel browser e usa "Aggiungi a schermata Home" per
 - **Editor**: scrivi o incolla la storia, "Controlla" segnala gli errori con il numero di riga (toccalo per andarci), "Prova" la avvia.
 - **Incolla dialoghi**: incolli un testo con righe `Nome: battuta` e diventa una scena pronta; poi aggiungi tu scelte e finali.
 - **Importa file**: carica un `.txt`; se contiene solo dialoghi viene trasformato in una storia lineare modificabile.
+- **Immagini**: dal pulsante "Immagini" dell'editor carichi ritratti e sfondi dal telefono (ridimensionati e salvati sul dispositivo).
 - **Gioco**: tocca per avanzare, ↶ per annullare l'ultimo passo, salvataggio automatico, galleria dei finali.
 
 ## Formato delle storie
@@ -28,11 +29,13 @@ autore: Il tuo nome
 descrizione: Una riga di presentazione
 variabili: fiducia=0, chiave=no
 personaggi: Lia=#f0b25a, Oren=#6fb3ff
+immagini: oren=https://esempio.it/oren.png   (facoltativo: immagini da URL)
 
 === nome_scena
-sfondo: #1d2b3a                 (colore, gradiente CSS o URL di un'immagine)
+sfondo: #1d2b3a                 (colore, gradiente CSS, URL o nome di un'immagine caricata)
 Testo di narrazione.
 Lia: Una battuta di dialogo.
+Lia (felice): Battuta con espressione.
 > Narrazione che contiene: due punti
 ~ fiducia + 1                   (anche - e =)
 ~ chiave = si
@@ -48,6 +51,8 @@ Regole:
 - `=== nome` apre una scena; la prima scena del file è l'inizio. Se una scena finisce senza salto né scelte, si passa alla successiva nel file.
 - Le righe `*` consecutive vengono mostrate insieme come scelte.
 - Condizioni: `> < >= <= == !=`, `chiave` (vera), `!chiave` (falsa), unite con `e`.
+- **Ritratti**: il nome dell'immagine collega il ritratto al personaggio. `Lia:` usa `lia`; `Lia (felice):` usa `lia_felice` e, se manca, `lia`. La narrazione non mostra ritratti. I PNG con sfondo trasparente rendono meglio.
+- **Esporta**: se la storia ha immagini, esce un unico file `.json` con testo e immagini, reimportabile con "Importa file".
 - `FINE:` chiude la partita e sblocca il finale nella galleria.
 
 Esempio completo: `esempio.js` (La Torre dei Quattro Venti).
