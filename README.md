@@ -57,3 +57,13 @@ Esempio completo: `esempio.js` (La Torre dei Quattro Venti).
 ```bash
 node tests/engine.test.js
 ```
+
+## Pubblicazione su GitHub Pages
+
+Il workflow `.github/workflows/pages.yml` pubblica l'app a ogni push (o a mano da *Actions → Pubblica su GitHub Pages → Run workflow*).
+Pubblica solo i file dell'app: le storie restano sul dispositivo di chi la usa.
+
+Da fare una volta sola, nelle impostazioni del repo:
+1. **Visibilità**: GitHub Pages su repo privati richiede un piano a pagamento (Pro/Team). Con il piano gratuito serve renderlo pubblico (*Settings → General → Danger Zone → Change visibility*).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Rilancia il workflow. L'indirizzo sarà `https://<utente>.github.io/Atlas-alternate-adventures/`.
