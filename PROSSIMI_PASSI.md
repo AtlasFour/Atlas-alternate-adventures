@@ -1,0 +1,14 @@
+# Prossimi passi
+
+Punto della situazione per riprendere il lavoro da un'altra sessione (es. Claude Code sul PC).
+
+- App pubblicata: https://atlasfour.github.io/Atlas-alternate-adventures/ (si aggiorna da sola a ogni push su questo branch).
+- Branch di lavoro: `claude/youthful-hawking-0nbeb3`.
+- Fatto: lettore di avventure a scelte, editor, importazione con capitoli (`----`), ritratti ed espressioni, sfondi, finali, esportazione con immagini.
+
+## Da fare
+
+1. Leggere il file **Storia Nick** nella cartella **AAA** del PC e trasformarlo in una storia dell'app:
+   - ogni riga che inizia con `----` è un nuovo capitolo;
+   - il testo deve **restare in locale**: niente commit e niente pubblicazione della storia. Si importa nell'app con "Importa file" (il file `.txt` o `.json` generato resta sul PC).
+2. Aggiungere bivi (`* testo -> capitolo_N`) e finali (`FINE: titolo`) dove indicato dall'utente.
