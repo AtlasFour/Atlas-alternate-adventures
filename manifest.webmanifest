@@ -1,0 +1,12 @@
+{
+  "name": "Atlas Alternate Adventures",
+  "short_name": "Atlas AA",
+  "description": "Lettore di avventure a scelte con più finali.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11151c",
+  "theme_color": "#11151c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

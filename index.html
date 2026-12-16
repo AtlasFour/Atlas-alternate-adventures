@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11151c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Atlas Alternate Adventures</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Libreria -->
+  <section id="library" class="screen active">
+    <header class="topbar">
+      <h1>Atlas Alternate Adventures</h1>
+    </header>
+    <div class="actions">
+      <button id="btn-new" class="primary">+ Nuova storia</button>
+      <button id="btn-import-file">Importa file</button>
+      <input id="file-input" type="file" accept=".txt,.story,text/plain" hidden>
+    </div>
+    <ul id="story-list" class="story-list"></ul>
+    <p class="hint">Le storie restano solo su questo dispositivo: nulla viene caricato online.</p>
+  </section>
+
+  <!-- Editor -->
+  <section id="editor" class="screen">
+    <header class="topbar">
+      <button id="ed-back" class="icon" aria-label="Indietro">←</button>
+      <h1 id="ed-title">Editor</h1>
+      <button id="ed-play" class="primary small">▶ Prova</button>
+    </header>
+    <div class="editor-tools">
+      <button id="ed-save">Salva</button>
+      <button id="ed-check">Controlla</button>
+      <button id="ed-paste">Incolla dialoghi</button>
+      <button id="ed-help-btn">Guida</button>
+    </div>
+    <div id="ed-status" class="status"></div>
+    <textarea id="ed-text" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  </section>
+
+  <!-- Gioco -->
+  <section id="player" class="screen">
+    <div id="pl-bg" class="pl-bg"></div>
+    <header class="pl-top">
+      <button id="pl-menu" class="icon" aria-label="Libreria">☰</button>
+      <span id="pl-title"></span>
+      <button id="pl-undo" class="icon" aria-label="Annulla ultimo passo">↶</button>
+    </header>
+    <div id="pl-stage" class="pl-stage">
+      <div id="pl-choices" class="choices"></div>
+      <div id="pl-box" class="textbox">
+        <div id="pl-speaker" class="speaker"></div>
+        <div id="pl-text" class="text"></div>
+        <div id="pl-next" class="next">▼</div>
+      </div>
+    </div>
+    <div id="pl-ending" class="ending hidden">
+      <div class="ending-card">
+        <div class="ending-label">Finale raggiunto</div>
+        <h2 id="end-title"></h2>
+        <div id="end-count" class="end-count"></div>
+        <ul id="end-list" class="end-list"></ul>
+        <button id="end-restart" class="primary">Ricomincia</button>
+        <button id="end-library">Torna alla libreria</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finestra: incolla dialoghi -->
+  <dialog id="paste-dialog">
+    <form method="dialog">
+      <h2>Incolla dialoghi</h2>
+      <p>Incolla un testo con righe nel formato <code>Nome: battuta</code> o di narrazione. Diventerà una nuova scena alla fine della storia; poi potrai aggiungere scelte e finali.</p>
+      <label>Nome della scena <input id="paste-name" value="scena_importata"></label>
+      <textarea id="paste-text" rows="10"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel">Annulla</button>
+        <button id="paste-ok" value="ok" class="primary">Aggiungi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Finestra: guida -->
+  <dialog id="help-dialog">
+    <form method="dialog">
+      <h2>Guida al formato</h2>
+      <pre class="help">titolo: Nome della storia
+autore: Il tuo nome
+variabili: fiducia=0, chiave=no
+personaggi: Lia=#f0b25a, Oren=#6fb3ff
+
+=== nome_scena
+sfondo: #1d2b3a
+Testo di narrazione.
+Lia: Una battuta di dialogo.
+&gt; Narrazione: anche con i due punti
+~ fiducia + 1
+~ chiave = si
+* Testo della scelta -&gt; altra_scena
+* (fiducia &gt;= 2) Scelta condizionata -&gt; scena
+-&gt; (chiave) salto_se_vero
+-&gt; salto_sempre
+FINE: Titolo del finale
+// commento, non mostrato</pre>
+      <ul class="help-list">
+        <li><b>=== nome</b> apre una scena. Se una scena finisce senza salto, si passa alla successiva nel file.</li>
+        <li><b>*</b> sono scelte: quelle consecutive vengono mostrate insieme.</li>
+        <li><b>~</b> modifica una variabile (<code>+</code>, <code>-</code>, <code>=</code>).</li>
+        <li>Condizioni: <code>&gt; &lt; &gt;= &lt;= == !=</code>, <code>chiave</code>, <code>!chiave</code>, unite con <code>e</code>.</li>
+        <li><b>FINE:</b> chiude la partita e sblocca il finale nella galleria.</li>
+      </ul>
+      <div class="dialog-actions"><button class="primary">Chiudi</button></div>
+    </form>
+  </dialog>
+
+  <script src="engine.js"></script>
+  <script src="esempio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
