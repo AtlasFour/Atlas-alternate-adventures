@@ -97,4 +97,31 @@ const an = E.parse([
 assert.deepStrictEqual(E.analyze(an), { unreachable: ['b', 'e'], unreachableEndings: ['Mai', 'Nemmeno'] });
 // Solo scelte condizionate: se nessuna vale si prosegue nella scena dopo.
 assert.deepStrictEqual(E.analyze(E.parse('=== a\n* (k) X -> c\n=== b\nFINE: B\n=== c\nFINE: C').story).unreachable, []);
+// Effetti "@": vengono consegnati insieme al passo successivo da mostrare.
+const fxs = E.parse('=== a\n@ lampo\n@ trema Garet\nGaret: Ahi!\n@ dissolvenza\nFINE: x').story;
+const fst = E.newState(fxs);
+const s1 = E.step(fxs, fst);
+assert.deepStrictEqual(s1.fx.map(f => [f.fx, f.target]), [['lampo', ''], ['trema', 'Garet']]);
+assert.strictEqual(s1.item.speaker, 'Garet');
+assert.strictEqual(E.step(fxs, fst).fx, undefined); // ridisegnare la stessa riga non ripete gli effetti
+fst.index++;
+const s2 = E.step(fxs, fst);
+assert.deepStrictEqual([s2.kind, s2.fx.length], ['end', 1]);
+assert.strictEqual(E.parse('=== a\n@ balla').errors.length, 1);
+assert.strictEqual(E.parse('=== a\n@ salta').errors.length, 1);
+assert.strictEqual(E.parse('=== a\n@ lampo Garet').errors.length, 1);
+assert.strictEqual(E.parse(E.linearImport('@ non è un effetto', 'x')).story.scenes.x.items[0].type, 'text');
+
+// Mappa dei bivi: livelli, collegamenti e cicli.
+const gr = E.graph(E.parse([
+  '=== a', '# Capitolo 1: Inizio', '* Sinistra -> b', '* Destra -> c',
+  '=== b', '-> d', '=== c', 'Testo.', '-> d', '=== d', '* Ancora -> a', '* Basta -> e', '=== e', 'FINE: Fine buona',
+].join('\n')).story);
+const lay = Object.fromEntries(gr.nodes.map(n => [n.id, n.layer]));
+assert.deepStrictEqual(lay, { a: 0, b: 1, c: 1, d: 2, e: 3 });
+assert.deepStrictEqual(gr.edges.filter(e => e.back).map(e => e.from + '>' + e.to), ['d>a']);
+assert.deepStrictEqual(gr.edges.filter(e => e.from === 'a').map(e => e.label), ['Sinistra', 'Destra']);
+assert.strictEqual(gr.nodes.find(n => n.id === 'a').heading, 'Capitolo 1: Inizio');
+assert.deepStrictEqual(gr.nodes.find(n => n.id === 'e').endings.map(x => x.title), ['Fine buona']);
+assert.strictEqual(gr.nodes.find(n => n.id === 'b').transit, true);
 console.log('Tutti i test superati');

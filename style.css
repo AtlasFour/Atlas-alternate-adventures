@@ -61,7 +61,9 @@ button.danger { color: var(--danger); }
 
 /* Gioco */
 #player.active { height: 100dvh; position: relative; overflow: hidden; padding: 0; }
-.pl-bg { position: absolute; inset: 0; background: #1d2b3a; transition: background .8s ease; }
+.pl-bg { position: absolute; inset: 0; background: #1d2b3a; }
+/* Sfondo precedente che sfuma via quando la scena cambia */
+.pl-bg-old { opacity: 0; transition: opacity .9s ease; pointer-events: none; }
 .pl-bg::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(0,0,0,.55)); }
 .pl-top { position: relative; z-index: 2; display: flex; align-items: center; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; }
@@ -75,8 +77,8 @@ button.danger { color: var(--danger); }
   opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .3s ease, filter .3s ease;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.45));
 }
-.portrait.left { left: 0; }
-.portrait.right { right: 0; }
+.portrait.left { left: 0; transform: translateX(-40px); }
+.portrait.right { right: 0; transform: translateX(40px); }
 .portrait.show { opacity: 1; transform: translateY(0) scale(1.03); z-index: 0; }
 /* Chi non sta parlando resta in trasparenza */
 .portrait.show.dim { opacity: .38; transform: translateY(6px) scale(.97); filter: grayscale(.35) drop-shadow(0 8px 18px rgba(0,0,0,.45)); }
@@ -199,6 +201,60 @@ dialog textarea { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
 pre.help { background: #0c0f14; padding: 12px; border-radius: 8px; font-size: 12.5px; overflow-x: auto; }
 .help-list { font-size: 14px; padding-left: 18px; }
 code { background: #0c0f14; padding: 1px 4px; border-radius: 4px; }
+
+/* ---- Animazioni ---- */
+/* Usano la proprietà "translate", che si somma al "transform" dei ritratti. */
+@keyframes shake { 15% { translate: -9px 2px; } 30% { translate: 8px -2px; } 45% { translate: -6px 1px; } 60% { translate: 5px 0; } 75% { translate: -3px 0; } }
+@keyframes hop { 30% { translate: 0 -30px; } 55% { translate: 0 0; } 75% { translate: 0 -9px; } }
+@keyframes talk { 40% { translate: 0 -7px; } }
+#player.fx-shake .pl-bg, #player.fx-shake .pl-stage { animation: shake .5s ease; }
+.portrait.fx-shake { animation: shake .5s ease; }
+.portrait.fx-hop { animation: hop .6s ease; }
+.portrait.fx-talk { animation: talk .28s ease; }
+.fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; }
+.flash-layer { background: #fff; }
+.flash-layer.on { animation: flash .55s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 12% { opacity: .92; } 100% { opacity: 0; } }
+.fade-layer { background: #000; }
+.fade-layer.on { animation: fade-black 1.3s ease; }
+@keyframes fade-black { 0% { opacity: 1; } 35% { opacity: 1; } 100% { opacity: 0; } }
+#player.no-motion .portrait { transition: opacity .2s ease; }
+#player.no-motion .portrait.left, #player.no-motion .portrait.right { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .portrait, .pl-bg-old { transition: opacity .2s ease !important; }
+  .portrait.left, .portrait.right { transform: none !important; }
+  .fx-shake, .fx-hop, .fx-talk, #player.fx-shake .pl-bg, #player.fx-shake .pl-stage { animation: none !important; }
+}
+
+/* ---- Mappa dei bivi ---- */
+dialog.map-dialog { width: min(920px, 96vw); height: 92dvh; max-height: 92dvh; }
+dialog.map-dialog form { display: flex; flex-direction: column; height: 100%; }
+.map-head { display: flex; align-items: center; gap: 12px; }
+.map-head h2 { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-count { margin: 6px 0 8px; }
+.map-wrap { flex: 1; overflow: auto; background: #0c0f14; border-radius: 12px; }
+.map-svg { display: block; margin: 0 auto; }
+.map-edge { fill: none; stroke: #2b3445; stroke-width: 2; stroke-dasharray: 5 5; }
+.map-edge.lit { stroke: #7d8aa0; stroke-dasharray: none; }
+.map-edge.choice.lit { stroke: var(--accent); }
+.map-edge.back { stroke-dasharray: 3 6; }
+.map-label { font: 11px system-ui, sans-serif; fill: #e8c99a; paint-order: stroke; stroke: #0c0f14; stroke-width: 4px; stroke-linejoin: round; }
+.map-node rect { fill: #151a22; stroke: #344055; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.map-node.known rect { fill: #252d3b; stroke: #5a6882; stroke-dasharray: none; }
+.map-node.end rect { stroke: #8a6a35; }
+.map-node.found rect { fill: #3b2f18; stroke: var(--accent); stroke-width: 2; }
+.map-node.current rect { stroke: #7fd1ff; stroke-width: 3; stroke-dasharray: none; filter: drop-shadow(0 0 6px rgba(127,209,255,.6)); }
+.map-main { font: 600 12.5px system-ui, sans-serif; fill: var(--text); }
+.map-node.locked .map-main { fill: #5d6778; }
+.map-sub { font: 11px system-ui, sans-serif; fill: var(--accent); }
+.map-node.locked .map-sub { fill: #8a6a35; }
+.map-node.pick { cursor: pointer; }
+.map-node.pick:hover rect { stroke: var(--accent); }
+.map-legend { margin: 8px 0 0; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lg { display: inline-block; width: 18px; height: 12px; border-radius: 4px; margin-left: 8px; }
+.lg-cur { border: 2px solid #7fd1ff; }
+.lg-end { background: #3b2f18; border: 2px solid var(--accent); }
+.lg-lock { border: 1.5px dashed #344055; }
 
 @media (min-width: 700px) {
   .story-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }

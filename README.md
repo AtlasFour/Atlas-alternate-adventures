@@ -22,12 +22,13 @@ Sul telefono: apri l'indirizzo nel browser e usa "Aggiungi a schermata Home" per
 - **Gioco**: tocca per avanzare, ↶ per annullare l'ultimo passo, salvataggio automatico, galleria dei finali.
 - **Menu rapido** sotto il testo:
   - *Cronologia*: rilegge le battute passate, con scelte fatte e titoli dei capitoli.
+  - *Mappa*: i bivi della storia come un percorso dall'alto in basso. Mostra le scene visitate, le scelte già viste, i finali trovati e dove sei; il resto è "???". Si apre anche dalla libreria e dalla schermata del finale. Dall'editor mostra tutto e un tocco su una scena porta alla sua riga.
   - *Salta*: scorre le righe già lette e si ferma alla prima nuova o a una scelta. Nelle Opzioni può passare anche le righe non lette.
   - *Auto*: avanza da sola, con un'attesa che dipende dalla lunghezza della battuta.
   - *Salva*: tre posti di salvataggio per storia, utili per provare i bivi. Si caricano anche dalla schermata del finale.
-  - *Opzioni*: velocità del testo, attesa di Auto, dimensione del testo.
+  - *Opzioni*: velocità del testo, attesa di Auto, dimensione del testo, animazioni sì/no.
   - *Nascondi*: toglie il testo per guardare la scena; tocca per tornare.
-- **Tastiera**: `Spazio`/`Invio` avanti, `1`–`9` scelte, `⌫` annulla, `L` cronologia (anche rotella in su), `S` salta, `A` auto, `H` nascondi.
+- **Tastiera**: `Spazio`/`Invio` avanti, `1`–`9` scelte, `⌫` annulla, `L` cronologia (anche rotella in su), `M` mappa, `S` salta, `A` auto, `H` nascondi.
 - **Controlla** nell'editor avvisa anche delle scene e dei finali che nessun percorso può raggiungere.
 
 ## Formato delle storie
@@ -50,6 +51,7 @@ Lia (felice): Battuta con espressione.
 > Narrazione che contiene: due punti
 ~ fiducia + 1                   (anche - e =)
 ~ chiave = si
+@ trema Oren                    (effetto: vedi sotto)
 * Testo della scelta -> altra_scena
 * (fiducia >= 2) Scelta visibile solo se vera -> scena
 -> (chiave) salta_qui_se_vero
@@ -64,6 +66,12 @@ Regole:
 - Condizioni: `> < >= <= == !=`, `chiave` (vera), `!chiave` (falsa), unite con `e`.
 - **Ritratti**: il nome dell'immagine collega il ritratto al personaggio. `Lia:` usa `lia`; `Lia (felice):` usa `lia_felice` e, se manca, `lia`. La narrazione non mostra ritratti. I PNG con sfondo trasparente rendono meglio.
 - **Esporta**: se la storia ha immagini, esce un unico file `.json` con testo e immagini, reimportabile con "Importa file".
+- **Effetti** `@`: valgono per la riga che viene dopo.
+  - `@ lampo`: lampo bianco su tutto lo schermo.
+  - `@ trema`: trema tutta la scena. `@ trema Garet` fa tremare solo il suo ritratto, se è in scena.
+  - `@ salta Garet`: il ritratto fa un salto (sorpresa, gioia).
+  - `@ dissolvenza`: lo schermo parte dal nero e torna visibile (passare del tempo, risveglio).
+- **Animazioni**: i ritratti entrano dal loro lato e fanno un piccolo sobbalzo quando prendono la parola; quando la scena cambia, lo sfondo sfuma nel nuovo. Si possono spegnere nelle Opzioni e si riducono da sole se il sistema chiede meno movimento.
 - `FINE:` chiude la partita e sblocca il finale nella galleria.
 - **Posizioni in scena**: il `protagonista` sta sempre a sinistra, chi parla con lui a destra; chi non sta parlando resta in trasparenza. Se due altri personaggi parlano tra loro, occupano entrambi i posti; quando il protagonista torna a parlare riprende la sinistra. Senza `protagonista`, il primo che parla va a destra e il secondo a sinistra.
 - `# titolo` mostra un titolo di capitolo al centro dello schermo (svuota la scena). Con "Capitolo 1: Titolo" la parte prima dei due punti diventa la riga piccola sopra. Le righe `----` dell'importazione diventano titoli così.

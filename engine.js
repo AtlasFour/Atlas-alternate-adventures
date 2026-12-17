@@ -3,6 +3,9 @@
 (function (root) {
   'use strict';
 
+  // Effetti che si possono scrivere con "@": vedi README.
+  const EFFECTS = ['trema', 'lampo', 'salta', 'dissolvenza'];
+
   const HEADER_KEYS = ['titolo', 'autore', 'variabili', 'personaggi', 'descrizione', 'immagini', 'protagonista'];
 
   function parseValue(raw) {
@@ -181,6 +184,20 @@
         return;
       }
 
+      // Effetto: "@ trema", "@ lampo", "@ dissolvenza", "@ trema Garet", "@ salta Garet"
+      if (line.startsWith('@')) {
+        m = line.slice(1).trim().match(/^([\p{L}]+)(?:\s+(.+))?$/u);
+        const fx = m && m[1].toLowerCase();
+        if (!m || !EFFECTS.includes(fx)) {
+          errors.push({ line: lineNo, msg: `Effetto sconosciuto: "${line}" (disponibili: ${EFFECTS.join(', ')})` });
+          return;
+        }
+        if (fx === 'salta' && !m[2]) { errors.push({ line: lineNo, msg: `"@ salta" vuole il nome di un personaggio` }); return; }
+        if ((fx === 'lampo' || fx === 'dissolvenza') && m[2]) { errors.push({ line: lineNo, msg: `"@ ${fx}" vale per tutto lo schermo: togli "${m[2]}"` }); return; }
+        sc.items.push({ type: 'fx', fx, target: m[2] ? m[2].trim() : '', line: lineNo });
+        return;
+      }
+
       // Narrazione forzata: "> testo"
       if (line.startsWith('>')) {
         sc.items.push({ type: 'text', text: line.slice(1).trim(), line: lineNo });
@@ -225,6 +242,8 @@
   // {kind:'text', item} | {kind:'choices', choices:[...]} | {kind:'end', item}
   // Lo stato viene modificato sul posto; index punta all'elemento mostrato.
   function step(story, state) {
+    const fx = [];
+    const out = (s) => { if (fx.length) s.fx = fx; return s; };
     let guard = 0;
     while (guard++ < 10000) {
       const sc = story.scenes[state.scene];
@@ -237,6 +256,7 @@
         state.scene = next; state.index = 0; continue;
       }
       if (item.type === 'set') { applySet(item, state.vars); state.index++; continue; }
+      if (item.type === 'fx') { fx.push(item); state.index++; continue; }
       if (item.type === 'goto') {
         if (!item.cond || checkCondition(item.cond, state.vars)) { state.scene = item.target; state.index = 0; }
         else state.index++;
@@ -251,10 +271,10 @@
           i++;
         }
         if (!choices.length) { state.index = i; continue; } // nessuna scelta disponibile: prosegui
-        return { kind: 'choices', choices };
+        return out({ kind: 'choices', choices });
       }
-      if (item.type === 'end') return { kind: 'end', item };
-      return { kind: 'text', item };
+      if (item.type === 'end') return out({ kind: 'end', item });
+      return out({ kind: 'text', item });
     }
     return { kind: 'end', item: { title: 'Ciclo infinito nella storia', id: null } };
   }
@@ -297,46 +317,114 @@
     return st;
   }
 
-  // Analisi della struttura: quali scene (e quindi quali finali) non si possono mai raggiungere
-  // partendo dall'inizio. Le condizioni non vengono valutate: un salto condizionato conta come
-  // possibile. Ritorna { unreachable: [id scena], unreachableEndings: [titolo] }.
-  function analyze(story) {
-    const next = {};
+  // Collegamenti tra le scene: per ogni scena, dove può portare.
+  // { scena: [{ to, kind: 'choice'|'goto'|'next', label, cond }] }
+  // Le condizioni non vengono valutate: un salto condizionato conta come possibile.
+  function links(story) {
+    const res = {};
     story.order.forEach((id, i) => {
-      const sc = story.scenes[id];
-      const out = new Set();
+      const out = [];
       let fallsThrough = true;
       let choiceBlock = false, blockHasFree = false;
       const closeBlock = () => { if (choiceBlock && blockHasFree) fallsThrough = false; choiceBlock = false; blockHasFree = false; };
-      for (const it of sc.items) {
+      for (const it of story.scenes[id].items) {
         if (!fallsThrough) break;
         if (it.type === 'choice') {
-          out.add(it.target);
+          out.push({ to: it.target, kind: 'choice', label: it.text, cond: !!it.cond });
           choiceBlock = true;
           if (!it.cond) blockHasFree = true;
           continue;
         }
         closeBlock();
         if (!fallsThrough) break;
-        if (it.type === 'goto') { out.add(it.target); if (!it.cond) fallsThrough = false; }
+        if (it.type === 'goto') { out.push({ to: it.target, kind: 'goto', label: '', cond: !!it.cond }); if (!it.cond) fallsThrough = false; }
         if (it.type === 'end') fallsThrough = false;
       }
       closeBlock();
-      if (fallsThrough && story.order[i + 1]) out.add(story.order[i + 1]);
-      next[id] = out;
+      if (fallsThrough && story.order[i + 1]) out.push({ to: story.order[i + 1], kind: 'next', label: '', cond: false });
+      res[id] = out.filter(l => story.scenes[l.to]);
     });
+    return res;
+  }
+
+  // Analisi della struttura: quali scene (e quindi quali finali) non si possono mai raggiungere
+  // partendo dall'inizio. Ritorna { unreachable: [id scena], unreachableEndings: [titolo] }.
+  function analyze(story) {
+    const next = links(story);
     const seen = new Set();
     const queue = story.order.length ? [story.order[0]] : [];
     while (queue.length) {
       const id = queue.shift();
       if (seen.has(id) || !story.scenes[id]) continue;
       seen.add(id);
-      next[id].forEach(t => queue.push(t));
+      next[id].forEach(l => queue.push(l.to));
     }
     const unreachable = story.order.filter(id => !seen.has(id));
     const unreachableEndings = [];
     unreachable.forEach(id => story.scenes[id].items.forEach(it => { if (it.type === 'end') unreachableEndings.push(it.title); }));
     return { unreachable, unreachableEndings };
+  }
+
+  // Mappa dei bivi: scene disposte a livelli (dall'alto in basso) con i loro collegamenti.
+  // Ritorna { nodes: [{ id, layer, pos, heading, first, endings, transit, line }], edges: [{ from, to, kind, label, back }], layers }.
+  // "back" segna i collegamenti che tornano indietro (cicli). pos è l'ordine nel livello.
+  function graph(story) {
+    const L = links(story);
+    const ids = story.order;
+    // Visita in profondità per trovare i collegamenti all'indietro e un ordine topologico.
+    const state = {}, post = [], back = new Set();
+    const visit = (root) => {
+      const stack = [[root, 0]];
+      state[root] = 1;
+      while (stack.length) {
+        const top = stack[stack.length - 1];
+        const out = L[top[0]];
+        if (top[1] < out.length) {
+          const to = out[top[1]++].to;
+          if (state[to] === 1) back.add(top[0] + '>' + to);
+          else if (!state[to]) { state[to] = 1; stack.push([to, 0]); }
+        } else { state[top[0]] = 2; post.push(top[0]); stack.pop(); }
+      }
+    };
+    ids.forEach(id => { if (!state[id]) visit(id); });
+    // Livello = cammino più lungo dall'inizio (senza i collegamenti all'indietro).
+    const layer = {};
+    ids.forEach(id => { layer[id] = 0; });
+    post.slice().reverse().forEach(id => L[id].forEach(l => {
+      if (!back.has(id + '>' + l.to)) layer[l.to] = Math.max(layer[l.to], layer[id] + 1);
+    }));
+    const layers = [];
+    ids.forEach(id => { (layers[layer[id]] = layers[layer[id]] || []).push(id); });
+    for (let i = 0; i < layers.length; i++) layers[i] = layers[i] || [];
+    // Ordine nel livello: media delle posizioni dei genitori (meno incroci).
+    const pos = {};
+    layers.forEach(ly => ly.forEach((id, i) => { pos[id] = i; }));
+    const parents = {};
+    ids.forEach(id => L[id].forEach(l => { if (!back.has(id + '>' + l.to)) (parents[l.to] = parents[l.to] || []).push(id); }));
+    for (let sweep = 0; sweep < 4; sweep++) {
+      for (let i = 1; i < layers.length; i++) {
+        const bary = id => { const p = parents[id] || []; return p.length ? p.reduce((a, q) => a + pos[q] - (layers[layer[q]].length - 1) / 2, 0) / p.length : pos[id] - (layers[i].length - 1) / 2; };
+        const b = {};
+        layers[i].forEach(id => { b[id] = bary(id); });
+        layers[i].sort((x, y) => b[x] - b[y] || ids.indexOf(x) - ids.indexOf(y));
+        layers[i].forEach((id, k) => { pos[id] = k; });
+      }
+    }
+    const nodes = ids.map(id => {
+      const sc = story.scenes[id];
+      const h = sc.items.find(it => it.heading);
+      const first = sc.items.find(it => it.type === 'text' && !it.heading);
+      return {
+        id, layer: layer[id], pos: pos[id], line: sc.line,
+        heading: h ? h.text : '',
+        first: first ? (first.speaker ? first.speaker + ': ' : '') + first.text : '',
+        endings: sc.items.filter(it => it.type === 'end').map(it => ({ id: it.id, title: it.title })),
+        transit: !sc.items.some(it => it.type === 'text' || it.type === 'choice' || it.type === 'end'),
+      };
+    });
+    const edges = [];
+    ids.forEach(id => L[id].forEach(l => edges.push({ from: id, to: l.to, kind: l.kind, label: l.label, back: back.has(id + '>' + l.to) })));
+    return { nodes, edges, layers };
   }
 
   // Converte un testo incollato (dialoghi e narrazione) in scene del formato della storia.
@@ -356,7 +444,7 @@
         return;
       }
       // Evita che righe speciali vengano interpretate come comandi.
-      if (/^(\*|~|->|#|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) chapters[chapters.length - 1].lines.push('> ' + t);
+      if (/^(\*|~|->|#|@|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) chapters[chapters.length - 1].lines.push('> ' + t);
       else chapters[chapters.length - 1].lines.push(t);
     });
     const many = chapters.length > 1;
@@ -367,7 +455,7 @@
     }).join('\n\n');
   }
 
-  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId, nextStage, analyze };
+  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId, nextStage, analyze, links, graph, EFFECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StoryEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -54,13 +54,16 @@
 
   // ---------- Opzioni ----------
   const settings = (() => {
-    const def = { speed: 2, auto: 2, size: 17, skipAll: false };
+    const def = { speed: 2, auto: 2, size: 17, skipAll: false, motion: true };
     let s = def;
     try { s = { ...def, ...JSON.parse(LS.getItem('aaa.settings') || '{}') }; } catch (e) { s = def; }
     return s;
   })();
   function saveSettings() { LS.setItem('aaa.settings', JSON.stringify(settings)); applySettings(); }
-  function applySettings() { $('player').style.setProperty('--text-size', settings.size + 'px'); }
+  function applySettings() {
+    $('player').style.setProperty('--text-size', settings.size + 'px');
+    $('player').classList.toggle('no-motion', !settings.motion);
+  }
 
   // ---------- Immagini (IndexedDB, solo su questo dispositivo) ----------
   const images = (() => {
@@ -145,6 +148,7 @@
         el('div', { class: 'row' },
           save ? el('button', { class: 'primary', onclick: () => startGame(entry.id, false) }, 'Continua') : '',
           el('button', { class: save ? '' : 'primary', onclick: () => startGame(entry.id, true) }, save ? 'Ricomincia' : 'Gioca'),
+          el('button', { onclick: () => openMap(story, { seen: store.seen(entry.id), endings: got }) }, 'Mappa'),
           el('button', { onclick: () => openEditor(entry.id) }, entry.builtin ? 'Vedi testo' : 'Modifica'),
           el('button', { onclick: () => exportStory(entry) }, 'Esporta'),
           entry.builtin ? '' : el('button', { class: 'danger', onclick: () => {
@@ -284,6 +288,12 @@
     startGame(ed.id, true, true);
   };
   $('ed-help-btn').onclick = () => $('help-dialog').showModal();
+  $('ed-map').onclick = () => {
+    const { story, errors } = E.parse($('ed-text').value);
+    if (!story.order.length) { checkEditor(true); return; }
+    if (errors.length) checkEditor(true);
+    openMap(story, { reveal: true, onPick: (n) => { $('map-dialog').close(); goToLine(n.line); } });
+  };
 
   const thumbUrls = [];
   async function renderImages() {
@@ -344,6 +354,7 @@
   const game = {
     id: null, story: null, state: null, history: [], log: [], step: null, typing: null,
     fromEditor: false, urls: {}, blobUrls: [], mode: null, timer: null, seen: new Set(), seenTimer: null,
+    bg: null, stage: {}, lastSpeaker: null,
   };
 
   async function loadGameImages(id) {
@@ -371,6 +382,7 @@
     $('pl-ending').classList.add('hidden');
     $('player').classList.remove('ui-hidden');
     setPortrait('pl-left', null); setPortrait('pl-right', null);
+    game.bg = null; game.stage = {}; game.lastSpeaker = null;
     await loadGameImages(id);
     show('player');
     render();
@@ -416,7 +428,44 @@
     const named = game.urls[E.imageName(bg)];
     if (named) bg = named;
     if (/^(https?:|data:|blob:)/.test(bg)) bg = `center / cover no-repeat url("${bg.replace(/"/g, '%22')}")`;
+    if (bg === game.bg) return;
+    // Dissolvenza incrociata: il vecchio sfondo resta sopra e sfuma via.
+    const old = $('pl-bg2');
+    if (game.bg && settings.motion && game.mode !== 'skip') {
+      old.style.transition = 'none';
+      old.style.background = game.bg;
+      old.style.opacity = '1';
+      void old.offsetWidth;
+      old.style.transition = '';
+      old.style.opacity = '0';
+    } else old.style.opacity = '0';
     $('pl-bg').style.background = bg;
+    game.bg = bg;
+  }
+
+  // Riavvia un'animazione CSS su un elemento (anche se era già in corso).
+  function animate(node, cls) {
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+    clearTimeout(node._fxTimer);
+    node._fxTimer = setTimeout(() => node.classList.remove(cls), 1400);
+  }
+
+  // Effetti "@" della storia.
+  function playFx(list) {
+    if (!list || game.mode === 'skip') return;
+    for (const f of list) {
+      if (f.fx === 'lampo') animate($('pl-flash'), 'on');
+      else if (f.fx === 'dissolvenza') animate($('pl-fade'), 'on');
+      else if (!settings.motion) continue;
+      else if (!f.target && f.fx === 'trema') animate($('player'), 'fx-shake');
+      else {
+        const t = f.target.toLowerCase();
+        const slot = ['pl-left', 'pl-right'].find(s => (game.stage[s] || '').toLowerCase() === t);
+        if (slot) animate($(slot), f.fx === 'salta' ? 'fx-hop' : 'fx-shake');
+      }
+    }
   }
 
   function typeText(text, instant) {
@@ -461,11 +510,15 @@
   // Ritratti a sinistra (protagonista) e a destra (interlocutore); chi non parla è in trasparenza.
   function showStage(item) {
     const stage = E.nextStage(game.state.stage, item, game.story.meta.protagonista);
+    game.stage = { 'pl-left': stage.left, 'pl-right': stage.right };
     for (const [slot, name] of [['pl-left', stage.left], ['pl-right', stage.right]]) {
       const speaking = !!name && name === item.speaker;
       const url = name ? E.portraitFor(speaking ? item : { speaker: name }, game.urls) : null;
       setPortrait(slot, url, speaking);
+      // Piccolo sobbalzo quando un personaggio prende la parola.
+      if (speaking && item.speaker !== game.lastSpeaker && settings.motion && game.mode !== 'skip' && $(slot).classList.contains('show')) animate($(slot), 'fx-talk');
     }
+    if (item.speaker || item.heading) game.lastSpeaker = item.speaker || null;
   }
 
   function showHeading(text) {
@@ -480,7 +533,7 @@
   function render() {
     const step = E.step(game.story, game.state);
     game.step = step;
-    setBackground();
+    markSeen(game.state.scene); // scena visitata, per la mappa
     const choicesBox = $('pl-choices');
     choicesBox.innerHTML = '';
 
@@ -488,6 +541,7 @@
       const seen = markSeen(game.state.scene + ':' + game.state.index);
       const skipping = game.mode === 'skip' && (seen || settings.skipAll);
       if (game.mode === 'skip' && !skipping) setMode(null); // riga nuova: "Salta" si ferma qui
+      setBackground();
       const heading = !!step.item.heading;
       $('pl-heading').classList.toggle('hidden', !heading);
       $('pl-box').classList.toggle('hidden', heading);
@@ -507,10 +561,14 @@
         typeText(step.item.text, skipping);
         if (skipping) schedule(45);
       }
+      playFx(step.fx);
       persist();
       return;
     }
 
+    if (game.mode === 'skip' && step.kind !== 'text') setMode(null);
+    setBackground();
+    playFx(step.fx);
     $('pl-heading').classList.add('hidden');
     $('pl-box').classList.remove('hidden');
 
@@ -581,6 +639,102 @@
     else { renderLibrary(); show('library'); }
   }
 
+  // ---------- Mappa dei bivi ----------
+  // opts: { seen: Set di "scena" e "scena:indice", endings: [id finali trovati], current: scena attuale,
+  //         reveal: mostra tutto (editor), onPick: tocco su una scena }
+  function openMap(story, opts) {
+    const { nodes, edges, layers } = E.graph(story);
+    const reveal = !!opts.reveal;
+    const got = new Set(opts.endings || []);
+    const visited = new Set();
+    for (const k of opts.seen || []) { const i = k.lastIndexOf(':'); visited.add(i === -1 ? k : k.slice(0, i)); }
+    const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+    // Scene di solo passaggio (senza testo): visitate se lo sono una scena prima e una dopo.
+    nodes.filter(n => n.transit && !visited.has(n.id)).forEach(n => {
+      if (edges.some(e => e.to === n.id && visited.has(e.from)) && edges.some(e => e.from === n.id && visited.has(e.to))) visited.add(n.id);
+    });
+    const known = n => reveal || visited.has(n.id);
+
+    const NW = 190, NH = 46, GX = 36, GY = 64, PAD = 24;
+    const cols = Math.max(1, ...layers.map(l => l.length));
+    const W = cols * NW + (cols - 1) * GX + PAD * 2 + 60;
+    const H = layers.length * (NH + GY) - GY + PAD * 2;
+    const xy = {};
+    nodes.forEach(n => {
+      const count = layers[n.layer].length;
+      xy[n.id] = { x: (W - 60) / 2 + (n.pos - (count - 1) / 2) * (NW + GX), y: PAD + n.layer * (NH + GY) };
+    });
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = (tag, attrs, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+    const root = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'map-svg' });
+    const gEdges = svg('g', {}), gLabels = svg('g', {}), gNodes = svg('g', {});
+    root.append(gEdges, gLabels, gNodes);
+
+    for (const e of edges) {
+      const a = xy[e.from], b = xy[e.to];
+      const lit = (visited.has(e.from) && visited.has(e.to)) || reveal;
+      let d;
+      if (e.back) {
+        const x = W - PAD - 10;
+        d = `M ${a.x + NW / 2} ${a.y + NH / 2} C ${x} ${a.y + NH / 2}, ${x} ${b.y + NH / 2}, ${b.x + NW / 2} ${b.y + NH / 2}`;
+      } else {
+        const y1 = a.y + NH, y2 = b.y, my = (y1 + y2) / 2;
+        d = `M ${a.x} ${y1} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${y2}`;
+      }
+      gEdges.append(svg('path', { d, class: 'map-edge' + (lit ? ' lit' : '') + (e.kind === 'choice' ? ' choice' : '') + (e.back ? ' back' : '') }));
+      // Testo della scelta, solo se chi gioca l'ha già vista.
+      if (e.kind === 'choice' && e.label && (reveal || visited.has(e.from)) && !e.back) {
+        const lx = a.x + (b.x - a.x) * 0.5, ly = (a.y + NH + b.y) / 2 + 4;
+        const t = svg('text', { x: lx, y: ly, class: 'map-label', 'text-anchor': 'middle' }, cut(e.label.replace(/"/g, ''), 24));
+        t.append(svg('title', {}, e.label));
+        gLabels.append(t);
+      }
+    }
+
+    for (const n of nodes) {
+      const { x, y } = xy[n.id];
+      const isEnd = n.endings.length > 0;
+      const found = n.endings.some(en => got.has(en.id));
+      const k = known(n);
+      const cls = ['map-node', k ? 'known' : 'locked', isEnd ? 'end' : '', found ? 'found' : '', n.id === opts.current ? 'current' : '', opts.onPick ? 'pick' : ''].filter(Boolean).join(' ');
+      const g = svg('g', { class: cls, transform: `translate(${x - NW / 2} ${y})` });
+      g.append(svg('rect', { width: NW, height: NH, rx: 10 }));
+      let main, sub = '';
+      if (!k) { main = '???'; sub = isEnd ? 'finale' : ''; }
+      else {
+        main = n.heading ? n.heading.replace(/^Capitolo\s+/i, 'Cap. ') : (n.first || n.id);
+        if (isEnd) sub = (found || reveal) ? '★ ' + n.endings.map(en => en.title).join(' / ') : 'finale ???';
+      }
+      g.append(svg('text', { x: NW / 2, y: sub ? 19 : 28, 'text-anchor': 'middle', class: 'map-main' }, cut(main, 27)));
+      if (sub) g.append(svg('text', { x: NW / 2, y: 36, 'text-anchor': 'middle', class: 'map-sub' }, cut(sub, 30)));
+      g.append(svg('title', {}, k ? [n.heading, n.first, ...n.endings.map(en => 'FINE: ' + en.title)].filter(Boolean).join('\n') + (reveal ? `\n(${n.id}, riga ${n.line})` : '') : 'Non ancora visitata'));
+      if (opts.onPick) g.addEventListener('click', () => opts.onPick(n));
+      gNodes.append(g);
+    }
+
+    const endTotal = story.endings.length;
+    const endGot = story.endings.filter(en => got.has(en.id)).length;
+    $('map-title').textContent = 'Mappa · ' + story.meta.titolo;
+    $('map-count').textContent = reveal
+      ? `${nodes.length} scene · ${edges.filter(e => e.kind === 'choice').length} scelte · ${endTotal} finali · tocca una scena per andare alla sua riga`
+      : `Scene visitate: ${nodes.filter(n => visited.has(n.id)).length} / ${nodes.length} · Finali trovati: ${endGot} / ${endTotal}`;
+    const wrap = $('map-wrap');
+    wrap.innerHTML = '';
+    wrap.append(root);
+    $('map-dialog').showModal();
+    // Porta in vista la scena attuale (o l'ultima visitata).
+    const focus = opts.current || [...nodes].reverse().find(n => visited.has(n.id))?.id;
+    if (focus && xy[focus]) wrap.scrollTop = Math.max(0, xy[focus].y - wrap.clientHeight / 2);
+    wrap.scrollLeft = Math.max(0, (W - wrap.clientWidth) / 2);
+  }
+
   // ---------- Cronologia ----------
   function openHistory() {
     setMode(null);
@@ -649,11 +803,13 @@
     $('set-auto-val').textContent = settings.auto + ' s';
     $('set-size').value = String(settings.size);
     $('set-skipall').checked = !!settings.skipAll;
+    $('set-motion').checked = !!settings.motion;
     $('settings-dialog').showModal();
   }
   $('set-speed').onchange = (e) => { settings.speed = Number(e.target.value); saveSettings(); };
   $('set-auto').oninput = (e) => { settings.auto = Number(e.target.value); $('set-auto-val').textContent = settings.auto + ' s'; saveSettings(); };
   $('set-size').onchange = (e) => { settings.size = Number(e.target.value); saveSettings(); };
+  $('set-motion').onchange = (e) => { settings.motion = e.target.checked; saveSettings(); };
   $('set-skipall').onchange = (e) => { settings.skipAll = e.target.checked; saveSettings(); };
 
   // ---------- Comandi ----------
@@ -665,6 +821,7 @@
 
   function quick(q) {
     if (q === 'history') openHistory();
+    else if (q === 'map') { setMode(null); openMap(game.story, { seen: game.seen, endings: store.endings(game.id), current: game.state.scene }); }
     else if (q === 'skip') { setMode(game.mode === 'skip' ? null : 'skip'); if (game.mode) advance(true); }
     else if (q === 'auto') { setMode(game.mode === 'auto' ? null : 'auto'); if (game.mode && !game.typing) schedule(700); }
     else if (q === 'saves') openSaves();
@@ -691,6 +848,7 @@
     else if (ev.key === 'Backspace') { ev.preventDefault(); undo(); }
     else if (/^[1-9]$/.test(ev.key)) pick(Number(ev.key) - 1);
     else if (k === 'l') openHistory();
+    else if (k === 'm') quick('map');
     else if (k === 's') quick('skip');
     else if (k === 'a') quick('auto');
     else if (k === 'h') toggleHide(true);
@@ -700,6 +858,7 @@
   $('pl-menu').onclick = (ev) => { ev.stopPropagation(); leavePlayer(); };
   $('end-restart').onclick = () => startGame(game.id, true, game.fromEditor);
   $('end-load').onclick = openSaves;
+  $('end-map').onclick = () => quick('map');
   $('end-library').onclick = leavePlayer;
   window.addEventListener('pagehide', () => { if (game.id) store.setSeen(game.id, game.seen); });
 

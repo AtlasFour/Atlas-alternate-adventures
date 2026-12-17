@@ -1,5 +1,5 @@
 // Cache per giocare anche offline.
-const CACHE = 'aaa-v4';
+const CACHE = 'aaa-v5';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'esempio.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

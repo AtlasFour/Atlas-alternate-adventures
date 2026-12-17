@@ -8,6 +8,7 @@ Punto della situazione per riprendere il lavoro da un'altra sessione (es. Claude
 
 - Fatto: posizioni in scena (protagonista a sinistra, interlocutore a destra, chi tace in trasparenza) e titoli di capitolo al centro (`# titolo`).
 - Fatto: cronologia, salta righe lette, auto, 3 salvataggi per storia, opzioni (velocità, attesa, dimensione testo), nascondi testo, scorciatoie da tastiera, avvisi per scene/finali irraggiungibili.
+- Fatto: mappa dei bivi (E.graph) ed effetti `@` (lampo, trema, salta, dissolvenza), ritratti che entrano dai lati, sfondi in dissolvenza.
 - La storia "Storia Nick" è stata convertita sul PC (cartella `AAA\Storia 1`), con scelte, finali e immagini: resta solo in locale.
 
 ## Da fare
