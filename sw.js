@@ -1,5 +1,5 @@
 // Cache per giocare anche offline.
-const CACHE = 'aaa-v6';
+const CACHE = 'aaa-v7';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'esempio.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 // "reload" e "no-cache": scavalcano la cache HTTP del browser (GitHub Pages la tiene 10 minuti),
 // così dopo un aggiornamento non si mescolano file vecchi e nuovi.

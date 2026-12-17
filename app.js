@@ -54,7 +54,7 @@
 
   // ---------- Opzioni ----------
   const settings = (() => {
-    const def = { speed: 2, auto: 2, size: 17, skipAll: false, motion: true };
+    const def = { speed: 2, autoWait: 0.6, size: 17, skipAll: false, motion: true };
     let s = def;
     try { s = { ...def, ...JSON.parse(LS.getItem('aaa.settings') || '{}') }; } catch (e) { s = def; }
     return s;
@@ -492,7 +492,7 @@
     if (game.step && game.step.kind === 'text') {
       $('pl-next').classList.remove('hidden');
       // Auto: aspetta in proporzione alla lunghezza della battuta.
-      if (game.mode === 'auto' && !game.step.item.heading) schedule(settings.auto * 1000 + (game.fullText || '').length * 30);
+      if (game.mode === 'auto' && !game.step.item.heading) schedule(settings.autoWait * 1000 + (game.fullText || '').length * 12);
     }
   }
 
@@ -551,7 +551,7 @@
         game.state.chapter = step.item.text;
         showHeading(step.item.text);
         if (skipping) schedule(250);
-        else if (game.mode === 'auto') schedule(2500);
+        else if (game.mode === 'auto') schedule(1600);
       } else {
         const sp = step.item.speaker || '';
         const speaker = $('pl-speaker');
@@ -799,15 +799,15 @@
   function openSettings() {
     setMode(null);
     $('set-speed').value = String(settings.speed);
-    $('set-auto').value = String(settings.auto);
-    $('set-auto-val').textContent = settings.auto + ' s';
+    $('set-auto').value = String(settings.autoWait);
+    $('set-auto-val').textContent = settings.autoWait + ' s';
     $('set-size').value = String(settings.size);
     $('set-skipall').checked = !!settings.skipAll;
     $('set-motion').checked = !!settings.motion;
     $('settings-dialog').showModal();
   }
   $('set-speed').onchange = (e) => { settings.speed = Number(e.target.value); saveSettings(); };
-  $('set-auto').oninput = (e) => { settings.auto = Number(e.target.value); $('set-auto-val').textContent = settings.auto + ' s'; saveSettings(); };
+  $('set-auto').oninput = (e) => { settings.autoWait = Number(e.target.value); $('set-auto-val').textContent = settings.autoWait + ' s'; saveSettings(); };
   $('set-size').onchange = (e) => { settings.size = Number(e.target.value); saveSettings(); };
   $('set-motion').onchange = (e) => { settings.motion = e.target.checked; saveSettings(); };
   $('set-skipall').onchange = (e) => { settings.skipAll = e.target.checked; saveSettings(); };
