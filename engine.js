@@ -297,6 +297,48 @@
     return st;
   }
 
+  // Analisi della struttura: quali scene (e quindi quali finali) non si possono mai raggiungere
+  // partendo dall'inizio. Le condizioni non vengono valutate: un salto condizionato conta come
+  // possibile. Ritorna { unreachable: [id scena], unreachableEndings: [titolo] }.
+  function analyze(story) {
+    const next = {};
+    story.order.forEach((id, i) => {
+      const sc = story.scenes[id];
+      const out = new Set();
+      let fallsThrough = true;
+      let choiceBlock = false, blockHasFree = false;
+      const closeBlock = () => { if (choiceBlock && blockHasFree) fallsThrough = false; choiceBlock = false; blockHasFree = false; };
+      for (const it of sc.items) {
+        if (!fallsThrough) break;
+        if (it.type === 'choice') {
+          out.add(it.target);
+          choiceBlock = true;
+          if (!it.cond) blockHasFree = true;
+          continue;
+        }
+        closeBlock();
+        if (!fallsThrough) break;
+        if (it.type === 'goto') { out.add(it.target); if (!it.cond) fallsThrough = false; }
+        if (it.type === 'end') fallsThrough = false;
+      }
+      closeBlock();
+      if (fallsThrough && story.order[i + 1]) out.add(story.order[i + 1]);
+      next[id] = out;
+    });
+    const seen = new Set();
+    const queue = story.order.length ? [story.order[0]] : [];
+    while (queue.length) {
+      const id = queue.shift();
+      if (seen.has(id) || !story.scenes[id]) continue;
+      seen.add(id);
+      next[id].forEach(t => queue.push(t));
+    }
+    const unreachable = story.order.filter(id => !seen.has(id));
+    const unreachableEndings = [];
+    unreachable.forEach(id => story.scenes[id].items.forEach(it => { if (it.type === 'end') unreachableEndings.push(it.title); }));
+    return { unreachable, unreachableEndings };
+  }
+
   // Converte un testo incollato (dialoghi e narrazione) in scene del formato della storia.
   // Una riga che inizia con almeno quattro trattini ("----") apre un nuovo capitolo;
   // l'eventuale testo sulla riga ("---- Il viaggio ----") diventa il titolo del capitolo.
@@ -325,7 +367,7 @@
     }).join('\n\n');
   }
 
-  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId, nextStage };
+  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId, nextStage, analyze };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StoryEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

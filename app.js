@@ -23,6 +23,22 @@
       LS.setItem('aaa.stories', JSON.stringify(user));
       LS.removeItem('aaa.save.' + id);
       LS.removeItem('aaa.endings.' + id);
+      LS.removeItem('aaa.seen.' + id);
+      LS.removeItem('aaa.slots.' + id);
+    },
+    // Righe già lette ("scena:indice"), per "Salta".
+    seen(id) { try { return new Set(JSON.parse(LS.getItem('aaa.seen.' + id) || '[]')); } catch (e) { return new Set(); } },
+    setSeen(id, set) { try { LS.setItem('aaa.seen.' + id, JSON.stringify([...set])); } catch (e) { /* spazio esaurito */ } },
+    // Tre posti di salvataggio manuale per storia.
+    slots(id) {
+      let s = [];
+      try { s = JSON.parse(LS.getItem('aaa.slots.' + id) || '[]'); } catch (e) { s = []; }
+      return [0, 1, 2].map(i => s[i] || null);
+    },
+    setSlot(id, i, data) {
+      const s = this.slots(id);
+      s[i] = data;
+      LS.setItem('aaa.slots.' + id, JSON.stringify(s));
     },
     save(id) { try { return JSON.parse(LS.getItem('aaa.save.' + id)); } catch (e) { return null; } },
     setSave(id, data) {
@@ -35,6 +51,16 @@
       if (endingId && !got.includes(endingId)) { got.push(endingId); LS.setItem('aaa.endings.' + id, JSON.stringify(got)); }
     },
   };
+
+  // ---------- Opzioni ----------
+  const settings = (() => {
+    const def = { speed: 2, auto: 2, size: 17, skipAll: false };
+    let s = def;
+    try { s = { ...def, ...JSON.parse(LS.getItem('aaa.settings') || '{}') }; } catch (e) { s = def; }
+    return s;
+  })();
+  function saveSettings() { LS.setItem('aaa.settings', JSON.stringify(settings)); applySettings(); }
+  function applySettings() { $('player').style.setProperty('--text-size', settings.size + 'px'); }
 
   // ---------- Immagini (IndexedDB, solo su questo dispositivo) ----------
   const images = (() => {
@@ -218,8 +244,15 @@
     const box = $('ed-status');
     box.innerHTML = '';
     if (!errors.length) {
-      if (showOk) box.append(el('div', { class: 'ok' },
+      if (!showOk) return true;
+      box.append(el('div', { class: 'ok' },
         `✓ Nessun errore · ${story.order.length} scene · ${story.endings.length} finali`));
+      // Avvisi: scene e finali che nessun percorso raggiunge (non bloccano la prova).
+      const { unreachable, unreachableEndings } = E.analyze(story);
+      unreachable.forEach(id => box.append(el('div', { class: 'warn', onclick: () => goToLine(story.scenes[id].line) },
+        `Riga ${story.scenes[id].line}: ⚠ la scena "${id}" non si raggiunge da nessun percorso`)));
+      if (unreachableEndings.length) box.append(el('div', { class: 'warn' },
+        `⚠ Finali impossibili da sbloccare: ${unreachableEndings.join(', ')}`));
       return true;
     }
     errors.forEach(e => box.append(el('div', { class: 'err', onclick: () => goToLine(e.line) },
@@ -308,7 +341,10 @@
   });
 
   // ---------- Gioco ----------
-  const game = { id: null, story: null, state: null, history: [], step: null, typing: null, fromEditor: false, urls: {}, blobUrls: [] };
+  const game = {
+    id: null, story: null, state: null, history: [], log: [], step: null, typing: null,
+    fromEditor: false, urls: {}, blobUrls: [], mode: null, timer: null, seen: new Set(), seenTimer: null,
+  };
 
   async function loadGameImages(id) {
     game.blobUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
@@ -320,17 +356,20 @@
 
   async function startGame(id, fresh, fromEditor) {
     const entry = store.get(id);
+    setMode(null);
     game.id = id;
     game.fromEditor = !!fromEditor;
     game.story = E.parse(entry.source).story;
+    game.seen = store.seen(id);
     const saved = fresh ? null : store.save(id);
     if (saved && game.story.scenes[saved.state.scene]) {
-      game.state = saved.state; game.history = saved.history || [];
+      game.state = saved.state; game.history = saved.history || []; game.log = saved.log || [];
     } else {
-      game.state = E.newState(game.story); game.history = [];
+      game.state = E.newState(game.story); game.history = []; game.log = [];
     }
     $('pl-title').textContent = game.story.meta.titolo;
     $('pl-ending').classList.add('hidden');
+    $('player').classList.remove('ui-hidden');
     setPortrait('pl-left', null); setPortrait('pl-right', null);
     await loadGameImages(id);
     show('player');
@@ -338,12 +377,37 @@
   }
 
   function persist() {
-    store.setSave(game.id, { state: game.state, history: game.history.slice(-100) });
+    store.setSave(game.id, { state: game.state, history: game.history.slice(-100), log: game.log.slice(-150) });
   }
 
-  function snapshot() {
+  // Ogni passo in avanti salva lo stato precedente (per ↶) e una riga di cronologia.
+  function record(entry) {
     game.history.push(JSON.parse(JSON.stringify(game.state)));
     if (game.history.length > 200) game.history.shift();
+    game.log.push(entry);
+    if (game.log.length > 300) game.log.shift();
+  }
+
+  function markSeen(key) {
+    if (game.seen.has(key)) return true;
+    game.seen.add(key);
+    clearTimeout(game.seenTimer);
+    const id = game.id, set = game.seen;
+    game.seenTimer = setTimeout(() => store.setSeen(id, set), 800);
+    return false;
+  }
+
+  // Modalità: null, 'skip' (salta le righe lette) o 'auto' (avanza da sola).
+  function setMode(mode) {
+    clearTimeout(game.timer); game.timer = null;
+    game.mode = mode;
+    document.querySelectorAll('#pl-quick [data-q]').forEach(b =>
+      b.classList.toggle('on', (b.dataset.q === 'skip' && mode === 'skip') || (b.dataset.q === 'auto' && mode === 'auto')));
+  }
+
+  function schedule(ms) {
+    clearTimeout(game.timer);
+    game.timer = setTimeout(() => { game.timer = null; advance(true); }, ms);
   }
 
   function setBackground() {
@@ -355,26 +419,32 @@
     $('pl-bg').style.background = bg;
   }
 
-  function typeText(text) {
+  function typeText(text, instant) {
     clearInterval(game.typing);
     const node = $('pl-text');
     const chars = Array.from(text);
+    game.fullText = text;
+    const per = Number(settings.speed);
+    if (instant || !per) { game.typing = null; finishTyping(); return; }
     let i = 0;
     node.textContent = '';
     $('pl-next').classList.add('hidden');
     game.typing = setInterval(() => {
-      i += 2;
+      i += per;
       node.textContent = chars.slice(0, i).join('');
       if (i >= chars.length) finishTyping();
     }, 22);
-    game.fullText = text;
   }
 
   function finishTyping() {
     clearInterval(game.typing);
     game.typing = null;
     $('pl-text').textContent = game.fullText || '';
-    if (game.step && game.step.kind === 'text') $('pl-next').classList.remove('hidden');
+    if (game.step && game.step.kind === 'text') {
+      $('pl-next').classList.remove('hidden');
+      // Auto: aspetta in proporzione alla lunghezza della battuta.
+      if (game.mode === 'auto' && !game.step.item.heading) schedule(settings.auto * 1000 + (game.fullText || '').length * 30);
+    }
   }
 
   function setPortrait(slot, url, active) {
@@ -414,40 +484,49 @@
     const choicesBox = $('pl-choices');
     choicesBox.innerHTML = '';
 
-    const heading = step.kind === 'text' && step.item.heading;
-    $('pl-heading').classList.toggle('hidden', !heading);
-    $('pl-box').classList.toggle('hidden', !!heading);
-    if (heading) {
-      clearInterval(game.typing); game.typing = null; game.fullText = '';
+    if (step.kind === 'text') {
+      const seen = markSeen(game.state.scene + ':' + game.state.index);
+      const skipping = game.mode === 'skip' && (seen || settings.skipAll);
+      if (game.mode === 'skip' && !skipping) setMode(null); // riga nuova: "Salta" si ferma qui
+      const heading = !!step.item.heading;
+      $('pl-heading').classList.toggle('hidden', !heading);
+      $('pl-box').classList.toggle('hidden', heading);
       showStage(step.item);
-      showHeading(step.item.text);
+      if (heading) {
+        clearInterval(game.typing); game.typing = null; game.fullText = '';
+        game.state.chapter = step.item.text;
+        showHeading(step.item.text);
+        if (skipping) schedule(250);
+        else if (game.mode === 'auto') schedule(2500);
+      } else {
+        const sp = step.item.speaker || '';
+        const speaker = $('pl-speaker');
+        speaker.textContent = sp;
+        speaker.style.color = game.story.characters[sp] || 'var(--accent)';
+        $('pl-text').classList.toggle('narration', !sp);
+        typeText(step.item.text, skipping);
+        if (skipping) schedule(45);
+      }
       persist();
       return;
     }
 
-    if (step.kind === 'text') {
-      const sp = step.item.speaker || '';
-      const speaker = $('pl-speaker');
-      speaker.textContent = sp;
-      speaker.style.color = game.story.characters[sp] || 'var(--accent)';
-      $('pl-text').classList.toggle('narration', !sp);
-      showStage(step.item);
-      typeText(step.item.text);
-      persist();
-      return;
-    }
+    $('pl-heading').classList.add('hidden');
+    $('pl-box').classList.remove('hidden');
 
     if (step.kind === 'choices') {
+      if (game.mode === 'skip') setMode(null);
       finishTyping();
       $('pl-next').classList.add('hidden');
-      step.choices.forEach(c => choicesBox.append(el('button', {
-        onclick: (ev) => { ev.stopPropagation(); snapshot(); E.choose(game.state, c); render(); },
-      }, c.text)));
+      step.choices.forEach((c, i) => choicesBox.append(el('button', {
+        onclick: (ev) => { ev.stopPropagation(); pick(i); },
+      }, el('span', { class: 'num' }, String(i + 1)), c.text)));
       persist();
       return;
     }
 
     // Finale
+    setMode(null);
     finishTyping();
     store.addEnding(game.id, step.item.id);
     store.setSave(game.id, null);
@@ -459,45 +538,173 @@
     list.innerHTML = '';
     all.forEach(e => list.append(el('li', { class: got.includes(e.id) ? '' : 'locked' },
       got.includes(e.id) ? '★ ' + e.title : '??? ')));
+    $('end-load').hidden = !store.slots(game.id).some(Boolean);
     $('pl-ending').classList.remove('hidden');
   }
 
-  function advance() {
+  function pick(i) {
+    const step = game.step;
+    if (!step || step.kind !== 'choices' || !step.choices[i]) return;
+    record({ choice: step.choices[i].text });
+    E.choose(game.state, step.choices[i]);
+    render();
+  }
+
+  // fromTimer: chiamata da Salta/Auto. Un tocco a mano durante "Salta" la ferma.
+  function advance(fromTimer) {
     if (!game.step) return;
+    if (!fromTimer && game.mode === 'skip') setMode(null);
+    if (!fromTimer) { clearTimeout(game.timer); game.timer = null; }
     if (game.typing) { finishTyping(); return; }
     if (game.step.kind !== 'text') return;
-    snapshot();
-    game.state.stage = E.nextStage(game.state.stage, game.step.item, game.story.meta.protagonista);
+    const it = game.step.item;
+    record(it.heading ? { heading: it.text } : { speaker: it.speaker || '', text: it.text });
+    game.state.stage = E.nextStage(game.state.stage, it, game.story.meta.protagonista);
     game.state.index++;
     render();
   }
 
-  $('pl-stage').addEventListener('click', advance);
-  document.addEventListener('keydown', (ev) => {
-    if (!$('player').classList.contains('active')) return;
-    if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); advance(); }
-    if (ev.key === 'Backspace') undo();
-  });
-
   function undo() {
     if (!game.history.length) return;
+    setMode(null);
     game.state = game.history.pop();
+    game.log.pop();
     $('pl-ending').classList.add('hidden');
     render();
   }
 
   function leavePlayer() {
+    setMode(null);
     clearInterval(game.typing);
+    store.setSeen(game.id, game.seen);
     if (game.fromEditor) show('editor');
     else { renderLibrary(); show('library'); }
   }
 
+  // ---------- Cronologia ----------
+  function openHistory() {
+    setMode(null);
+    const list = $('history-list');
+    list.innerHTML = '';
+    if (!game.log.length) list.append(el('li', { class: 'muted' }, 'Ancora niente da rileggere.'));
+    for (const e of game.log) {
+      if (e.heading) { list.append(el('li', { class: 'h-heading' }, e.heading)); continue; }
+      if (e.choice) { list.append(el('li', { class: 'h-choice' }, '▸ ' + e.choice)); continue; }
+      const who = el('b', {}, e.speaker);
+      who.style.color = game.story.characters[e.speaker] || 'var(--accent)';
+      list.append(el('li', { class: e.speaker ? '' : 'h-narr' }, e.speaker ? [who, ' ', e.text] : e.text));
+    }
+    $('history-dialog').showModal();
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // ---------- Salvataggi ----------
+  function describe(state) {
+    const sc = game.story.scenes[state.scene];
+    const it = sc && sc.items[state.index];
+    const line = it && it.text ? (it.speaker ? it.speaker + ': ' : '') + it.text : '';
+    return { chapter: state.chapter || '', line: line.length > 90 ? line.slice(0, 88) + '…' : line };
+  }
+
+  function renderSaves() {
+    const list = $('saves-list');
+    list.innerHTML = '';
+    const inGame = !$('pl-ending').classList.contains('hidden') ? false : !!game.step;
+    store.slots(game.id).forEach((s, i) => {
+      const info = s ? [el('div', { class: 'slot-chapter' }, s.chapter || 'Senza capitolo'),
+        el('div', { class: 'slot-line' }, s.line || ''),
+        el('div', { class: 'slot-when' }, new Date(s.when).toLocaleString())] : [el('div', { class: 'slot-empty' }, 'Vuoto')];
+      list.append(el('li', {},
+        el('div', { class: 'slot-n' }, String(i + 1)),
+        el('div', { class: 'slot-info' }, info),
+        el('div', { class: 'slot-btns' },
+          inGame ? el('button', { type: 'button', onclick: () => {
+            if (s && !confirm(`Sovrascrivere il salvataggio ${i + 1}?`)) return;
+            store.setSlot(game.id, i, { state: JSON.parse(JSON.stringify(game.state)), log: game.log.slice(-150), when: Date.now(), ...describe(game.state) });
+            renderSaves();
+          } }, 'Salva qui') : '',
+          s ? el('button', { type: 'button', class: 'primary', onclick: () => loadSlot(i) }, 'Carica') : '')));
+    });
+  }
+
+  function loadSlot(i) {
+    const s = store.slots(game.id)[i];
+    if (!s || !game.story.scenes[s.state.scene]) { alert('Questo salvataggio non corrisponde più alla storia.'); return; }
+    setMode(null);
+    game.state = JSON.parse(JSON.stringify(s.state));
+    game.history = [];
+    game.log = (s.log || []).slice();
+    $('pl-ending').classList.add('hidden');
+    $('saves-dialog').close();
+    render();
+  }
+
+  function openSaves() { setMode(null); renderSaves(); $('saves-dialog').showModal(); }
+
+  // ---------- Opzioni ----------
+  function openSettings() {
+    setMode(null);
+    $('set-speed').value = String(settings.speed);
+    $('set-auto').value = String(settings.auto);
+    $('set-auto-val').textContent = settings.auto + ' s';
+    $('set-size').value = String(settings.size);
+    $('set-skipall').checked = !!settings.skipAll;
+    $('settings-dialog').showModal();
+  }
+  $('set-speed').onchange = (e) => { settings.speed = Number(e.target.value); saveSettings(); };
+  $('set-auto').oninput = (e) => { settings.auto = Number(e.target.value); $('set-auto-val').textContent = settings.auto + ' s'; saveSettings(); };
+  $('set-size').onchange = (e) => { settings.size = Number(e.target.value); saveSettings(); };
+  $('set-skipall').onchange = (e) => { settings.skipAll = e.target.checked; saveSettings(); };
+
+  // ---------- Comandi ----------
+  function toggleHide(force) {
+    const p = $('player');
+    p.classList.toggle('ui-hidden', force);
+    if (p.classList.contains('ui-hidden')) setMode(null);
+  }
+
+  function quick(q) {
+    if (q === 'history') openHistory();
+    else if (q === 'skip') { setMode(game.mode === 'skip' ? null : 'skip'); if (game.mode) advance(true); }
+    else if (q === 'auto') { setMode(game.mode === 'auto' ? null : 'auto'); if (game.mode && !game.typing) schedule(700); }
+    else if (q === 'saves') openSaves();
+    else if (q === 'settings') openSettings();
+    else if (q === 'hide') toggleHide(true);
+  }
+
+  $('pl-quick').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const b = ev.target.closest('[data-q]');
+    if (b) quick(b.dataset.q);
+  });
+  $('pl-stage').addEventListener('click', () => {
+    if ($('player').classList.contains('ui-hidden')) { toggleHide(false); return; }
+    advance();
+  });
+  $('pl-stage').addEventListener('wheel', (ev) => { if (ev.deltaY < 0 && game.log.length) openHistory(); }, { passive: true });
+  document.addEventListener('keydown', (ev) => {
+    if (!$('player').classList.contains('active') || document.querySelector('dialog[open]')) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if ($('player').classList.contains('ui-hidden')) { ev.preventDefault(); toggleHide(false); return; }
+    const k = ev.key.toLowerCase();
+    if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); advance(); }
+    else if (ev.key === 'Backspace') { ev.preventDefault(); undo(); }
+    else if (/^[1-9]$/.test(ev.key)) pick(Number(ev.key) - 1);
+    else if (k === 'l') openHistory();
+    else if (k === 's') quick('skip');
+    else if (k === 'a') quick('auto');
+    else if (k === 'h') toggleHide(true);
+  });
+
   $('pl-undo').onclick = (ev) => { ev.stopPropagation(); undo(); };
   $('pl-menu').onclick = (ev) => { ev.stopPropagation(); leavePlayer(); };
   $('end-restart').onclick = () => startGame(game.id, true, game.fromEditor);
+  $('end-load').onclick = openSaves;
   $('end-library').onclick = leavePlayer;
+  window.addEventListener('pagehide', () => { if (game.id) store.setSeen(game.id, game.seen); });
 
   // ---------- Avvio ----------
+  applySettings();
   renderLibrary();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

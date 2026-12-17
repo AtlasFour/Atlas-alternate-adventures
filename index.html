@@ -62,6 +62,14 @@
         <div id="pl-text" class="text"></div>
         <div id="pl-next" class="next">▼</div>
       </div>
+      <nav id="pl-quick" class="quick" aria-label="Menu rapido">
+        <button type="button" data-q="history" title="Cronologia (L)">Cronologia</button>
+        <button type="button" data-q="skip" title="Salta le righe già lette (S)">Salta</button>
+        <button type="button" data-q="auto" title="Avanza da solo (A)">Auto</button>
+        <button type="button" data-q="saves" title="Salvataggi">Salva</button>
+        <button type="button" data-q="settings" title="Opzioni">Opzioni</button>
+        <button type="button" data-q="hide" title="Nascondi il testo (H)">Nascondi</button>
+      </nav>
     </div>
     <div id="pl-ending" class="ending hidden">
       <div class="ending-card">
@@ -70,10 +78,59 @@
         <div id="end-count" class="end-count"></div>
         <ul id="end-list" class="end-list"></ul>
         <button id="end-restart" class="primary">Ricomincia</button>
+        <button id="end-load">Carica un salvataggio</button>
         <button id="end-library">Torna alla libreria</button>
       </div>
     </div>
   </section>
+
+  <!-- Finestra: cronologia -->
+  <dialog id="history-dialog">
+    <form method="dialog">
+      <h2>Cronologia</h2>
+      <ol id="history-list" class="history-list"></ol>
+      <div class="dialog-actions"><button class="primary">Chiudi</button></div>
+    </form>
+  </dialog>
+
+  <!-- Finestra: salvataggi -->
+  <dialog id="saves-dialog">
+    <form method="dialog">
+      <h2>Salvataggi</h2>
+      <p>Tre posti per questa storia, oltre al salvataggio automatico. Utili per provare un bivio e tornare indietro.</p>
+      <ul id="saves-list" class="saves-list"></ul>
+      <div class="dialog-actions"><button class="primary">Chiudi</button></div>
+    </form>
+  </dialog>
+
+  <!-- Finestra: opzioni -->
+  <dialog id="settings-dialog">
+    <form method="dialog">
+      <h2>Opzioni</h2>
+      <label>Velocità del testo
+        <select id="set-speed">
+          <option value="1">Lenta</option>
+          <option value="2">Normale</option>
+          <option value="4">Veloce</option>
+          <option value="0">Istantanea</option>
+        </select>
+      </label>
+      <label>Attesa in modalità Auto: <span id="set-auto-val"></span>
+        <input id="set-auto" type="range" min="0.5" max="5" step="0.5">
+      </label>
+      <label>Dimensione del testo
+        <select id="set-size">
+          <option value="15">Piccola</option>
+          <option value="17">Normale</option>
+          <option value="20">Grande</option>
+          <option value="23">Molto grande</option>
+        </select>
+      </label>
+      <label class="check"><input id="set-skipall" type="checkbox"> "Salta" passa anche le righe non ancora lette</label>
+      <p>Tasti: <code>Spazio</code>/<code>Invio</code> avanti, <code>1</code>–<code>9</code> scelte, <code>⌫</code> annulla, <code>L</code> cronologia (anche rotella in su), <code>S</code> salta, <code>A</code> auto, <code>H</code> nascondi.</p>
+      <div class="dialog-actions"><button class="primary">Chiudi</button></div>
+    </form>
+  </dialog>
 
   <!-- Finestra: incolla dialoghi -->
   <dialog id="paste-dialog">
@@ -139,6 +196,7 @@ FINE: Titolo del finale
         <li><b>protagonista:</b> il personaggio che sta sempre a sinistra; chi parla con lui sta a destra. Chi non parla resta in trasparenza.</li>
         <li><b>#</b> è un titolo di capitolo, mostrato grande al centro dello schermo.</li>
         <li><b>FINE:</b> chiude la partita e sblocca il finale nella galleria.</li>
+        <li><b>Controlla</b> segnala in giallo le scene e i finali che nessun percorso può raggiungere.</li>
       </ul>
       <div class="dialog-actions"><button class="primary">Chiudi</button></div>
     </form>

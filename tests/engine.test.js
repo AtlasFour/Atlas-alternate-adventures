@@ -84,4 +84,17 @@ assert.deepStrictEqual(stages(['Isaac', 'Dora', 'Kyle', 'Dora', 'Kyle', 'Isaac']
 assert.deepStrictEqual(stages(['Isaac', 'Dora', '', '#']).slice(2), ['Isaac|Dora', '-|-']);
 // Senza protagonista: il primo a destra, il secondo a sinistra.
 assert.deepStrictEqual(E.nextStage(E.nextStage(null, { speaker: 'A' }), { speaker: 'B' }), { left: 'B', right: 'A', last: 'B' });
+// Analisi: scene e finali che non si possono raggiungere.
+assert.deepStrictEqual(E.analyze(story), { unreachable: [], unreachableEndings: [] });
+const an = E.parse([
+  '=== a', '* Vai -> c', '* (k) Forse -> d',          // blocco con scelta libera: non prosegue in b
+  '=== b', 'FINE: Mai',                                 // irraggiungibile
+  '=== c', '-> (k) d', 'Testo.',                        // salto condizionato: prosegue anche in d
+  '=== d', '-> f',
+  '=== e', 'FINE: Nemmeno',                             // dopo un salto sempre valido: irraggiungibile
+  '=== f', 'FINE: Sì',
+].join('\n')).story;
+assert.deepStrictEqual(E.analyze(an), { unreachable: ['b', 'e'], unreachableEndings: ['Mai', 'Nemmeno'] });
+// Solo scelte condizionate: se nessuna vale si prosegue nella scena dopo.
+assert.deepStrictEqual(E.analyze(E.parse('=== a\n* (k) X -> c\n=== b\nFINE: B\n=== c\nFINE: C').story).unreachable, []);
 console.log('Tutti i test superati');

@@ -20,6 +20,15 @@ Sul telefono: apri l'indirizzo nel browser e usa "Aggiungi a schermata Home" per
 - **Importa file**: carica un `.txt`; se contiene solo dialoghi viene trasformato in una storia lineare modificabile.
 - **Immagini**: dal pulsante "Immagini" dell'editor carichi ritratti e sfondi dal telefono (ridimensionati e salvati sul dispositivo).
 - **Gioco**: tocca per avanzare, ↶ per annullare l'ultimo passo, salvataggio automatico, galleria dei finali.
+- **Menu rapido** sotto il testo:
+  - *Cronologia*: rilegge le battute passate, con scelte fatte e titoli dei capitoli.
+  - *Salta*: scorre le righe già lette e si ferma alla prima nuova o a una scelta. Nelle Opzioni può passare anche le righe non lette.
+  - *Auto*: avanza da sola, con un'attesa che dipende dalla lunghezza della battuta.
+  - *Salva*: tre posti di salvataggio per storia, utili per provare i bivi. Si caricano anche dalla schermata del finale.
+  - *Opzioni*: velocità del testo, attesa di Auto, dimensione del testo.
+  - *Nascondi*: toglie il testo per guardare la scena; tocca per tornare.
+- **Tastiera**: `Spazio`/`Invio` avanti, `1`–`9` scelte, `⌫` annulla, `L` cronologia (anche rotella in su), `S` salta, `A` auto, `H` nascondi.
+- **Controlla** nell'editor avvisa anche delle scene e dei finali che nessun percorso può raggiungere.
 
 ## Formato delle storie
 

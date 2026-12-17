@@ -57,6 +57,7 @@ button.danger { color: var(--danger); }
 .status:empty { display: none; }
 .status .ok { color: var(--ok); padding-bottom: 8px; }
 .status .err { color: var(--danger); padding-bottom: 4px; cursor: pointer; }
+.status .warn { color: #e8c15a; padding-bottom: 4px; cursor: pointer; }
 
 /* Gioco */
 #player.active { height: 100dvh; position: relative; overflow: hidden; padding: 0; }
@@ -117,7 +118,7 @@ button.danger { color: var(--danger); }
   background: var(--panel-2); border: 2px solid currentColor; font-weight: 700; font-size: 15px;
 }
 .speaker:empty { display: none; }
-.text { font-size: 17px; white-space: pre-wrap; }
+.text { font-size: var(--text-size, 17px); white-space: pre-wrap; }
 .text.narration { font-style: italic; color: #cfd6e2; }
 .next { position: absolute; right: 14px; bottom: 6px; font-size: 12px; color: var(--accent); animation: bob 1s infinite; }
 .next.hidden { visibility: hidden; }
@@ -129,7 +130,43 @@ button.danger { color: var(--danger); }
   border: 2px solid #46546e; border-radius: 12px; font-size: 16px;
   animation: pop .25s ease both;
 }
-.choices button::before { content: "▸ "; color: var(--accent); }
+.choices button { font-size: var(--text-size, 16px); }
+.choices .num { display: inline-block; min-width: 1.6em; margin-right: 8px; padding: 0 6px; border-radius: 6px;
+  background: #3b2f18; color: var(--accent); font-size: .8em; text-align: center; }
+
+/* Menu rapido sotto il testo */
+.quick { position: relative; z-index: 1; display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 4px; margin-top: -6px; }
+.quick button { background: transparent; border: none; padding: 4px 8px; font-size: 13px; color: var(--muted); border-radius: 8px; }
+.quick button:hover { color: var(--text); }
+.quick button.on { color: #1a1205; background: var(--accent); }
+/* "Nascondi": resta solo la scena (tocca per tornare) */
+#player.ui-hidden .textbox, #player.ui-hidden .choices, #player.ui-hidden .quick, #player.ui-hidden .pl-top { visibility: hidden; }
+
+/* Cronologia */
+.history-list { list-style: none; margin: 0; padding: 0; max-height: 60dvh; overflow-y: auto; display: grid; gap: 8px; font-size: 15px; }
+.history-list .h-narr { font-style: italic; color: #cfd6e2; }
+.history-list .h-choice { color: var(--accent); }
+.history-list .h-heading { text-align: center; font: 700 17px/1.3 "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  color: #ffe3a3; padding: 8px 0; border-top: 1px solid #344055; border-bottom: 1px solid #344055; }
+.history-list .muted { color: var(--muted); }
+
+/* Salvataggi */
+.saves-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saves-list li { display: flex; align-items: center; gap: 12px; background: #0c0f14; border-radius: 10px; padding: 10px 12px; }
+.slot-n { font-size: 22px; font-weight: 700; color: var(--accent); width: 1.2em; text-align: center; }
+.slot-info { flex: 1; min-width: 0; font-size: 13px; }
+.slot-chapter { font-weight: 600; font-size: 14px; }
+.slot-line { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-when, .slot-empty { color: #5d6778; font-size: 12px; }
+.slot-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.slot-btns button { padding: 6px 10px; font-size: 14px; }
+#end-load[hidden] { display: none; }
+
+/* Opzioni */
+dialog select { width: 100%; background: #0c0f14; border: 1px solid #344055; border-radius: 8px; padding: 8px; margin-top: 4px; color: inherit; font: inherit; }
+dialog input[type=range] { padding: 0; }
+dialog label.check { display: flex; gap: 8px; align-items: center; }
+dialog label.check input { width: auto; margin: 0; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
 
 .ending { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
