@@ -53,7 +53,9 @@
       <button id="pl-undo" class="icon" aria-label="Annulla ultimo passo">↶</button>
     </header>
     <div id="pl-stage" class="pl-stage">
-      <img id="pl-portrait" class="portrait" alt="">
+      <img id="pl-left" class="portrait left" alt="">
+      <img id="pl-right" class="portrait right" alt="">
+      <div id="pl-heading" class="heading hidden"><div id="pl-heading-kicker" class="heading-kicker"></div><div id="pl-heading-title" class="heading-title"></div></div>
       <div id="pl-choices" class="choices"></div>
       <div id="pl-box" class="textbox">
         <div id="pl-speaker" class="speaker"></div>
@@ -110,10 +112,12 @@
 autore: Il tuo nome
 variabili: fiducia=0, chiave=no
 personaggi: Lia=#f0b25a, Oren=#6fb3ff
+protagonista: Lia
 immagini: oren=https://.../oren.png
 
 === nome_scena
 sfondo: #1d2b3a   (o il nome di un'immagine)
+# Capitolo 1: Il titolo del capitolo
 Testo di narrazione.
 Lia: Una battuta di dialogo.
 Lia (felice): Battuta con espressione.
@@ -132,6 +136,8 @@ FINE: Titolo del finale
         <li><b>~</b> modifica una variabile (<code>+</code>, <code>-</code>, <code>=</code>).</li>
         <li>Condizioni: <code>&gt; &lt; &gt;= &lt;= == !=</code>, <code>chiave</code>, <code>!chiave</code>, unite con <code>e</code>.</li>
         <li><b>Ritratti</b>: carica le immagini dal pulsante "Immagini". <code>Lia (felice):</code> usa <code>lia_felice</code>, altrimenti <code>lia</code>.</li>
+        <li><b>protagonista:</b> il personaggio che sta sempre a sinistra; chi parla con lui sta a destra. Chi non parla resta in trasparenza.</li>
+        <li><b>#</b> è un titolo di capitolo, mostrato grande al centro dello schermo.</li>
         <li><b>FINE:</b> chiude la partita e sblocca il finale nella galleria.</li>
       </ul>
       <div class="dialog-actions"><button class="primary">Chiudi</button></div>

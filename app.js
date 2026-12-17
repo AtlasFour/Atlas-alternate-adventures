@@ -331,7 +331,7 @@
     }
     $('pl-title').textContent = game.story.meta.titolo;
     $('pl-ending').classList.add('hidden');
-    setPortrait(null);
+    setPortrait('pl-left', null); setPortrait('pl-right', null);
     await loadGameImages(id);
     show('player');
     render();
@@ -377,14 +377,34 @@
     if (game.step && game.step.kind === 'text') $('pl-next').classList.remove('hidden');
   }
 
-  function setPortrait(url) {
-    const img = $('pl-portrait');
+  function setPortrait(slot, url, active) {
+    const img = $(slot);
+    img.classList.toggle('dim', !active);
     if (!url) { img.classList.remove('show'); img.dataset.src = ''; return; }
     if (img.dataset.src === url) { img.classList.add('show'); return; }
     img.classList.remove('show');
     img.dataset.src = url;
     img.onload = () => { if (img.dataset.src === url) img.classList.add('show'); };
     img.src = url;
+  }
+
+  // Ritratti a sinistra (protagonista) e a destra (interlocutore); chi non parla è in trasparenza.
+  function showStage(item) {
+    const stage = E.nextStage(game.state.stage, item, game.story.meta.protagonista);
+    for (const [slot, name] of [['pl-left', stage.left], ['pl-right', stage.right]]) {
+      const speaking = !!name && name === item.speaker;
+      const url = name ? E.portraitFor(speaking ? item : { speaker: name }, game.urls) : null;
+      setPortrait(slot, url, speaking);
+    }
+  }
+
+  function showHeading(text) {
+    const m = String(text).match(/^(.+?)\s*:\s*(.+)$/);
+    $('pl-heading-kicker').textContent = m ? m[1] : '';
+    $('pl-heading-title').textContent = m ? m[2] : text;
+    const h = $('pl-heading');
+    h.classList.add('hidden'); void h.offsetWidth; // riavvia l'animazione
+    h.classList.remove('hidden');
   }
 
   function render() {
@@ -394,13 +414,24 @@
     const choicesBox = $('pl-choices');
     choicesBox.innerHTML = '';
 
+    const heading = step.kind === 'text' && step.item.heading;
+    $('pl-heading').classList.toggle('hidden', !heading);
+    $('pl-box').classList.toggle('hidden', !!heading);
+    if (heading) {
+      clearInterval(game.typing); game.typing = null; game.fullText = '';
+      showStage(step.item);
+      showHeading(step.item.text);
+      persist();
+      return;
+    }
+
     if (step.kind === 'text') {
       const sp = step.item.speaker || '';
       const speaker = $('pl-speaker');
       speaker.textContent = sp;
       speaker.style.color = game.story.characters[sp] || 'var(--accent)';
       $('pl-text').classList.toggle('narration', !sp);
-      setPortrait(E.portraitFor(step.item, game.urls));
+      showStage(step.item);
       typeText(step.item.text);
       persist();
       return;
@@ -436,6 +467,7 @@
     if (game.typing) { finishTyping(); return; }
     if (game.step.kind !== 'text') return;
     snapshot();
+    game.state.stage = E.nextStage(game.state.stage, game.step.item, game.story.meta.protagonista);
     game.state.index++;
     render();
   }

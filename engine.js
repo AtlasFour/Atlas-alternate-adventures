@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const HEADER_KEYS = ['titolo', 'autore', 'variabili', 'personaggi', 'descrizione', 'immagini'];
+  const HEADER_KEYS = ['titolo', 'autore', 'variabili', 'personaggi', 'descrizione', 'immagini', 'protagonista'];
 
   function parseValue(raw) {
     const v = String(raw).trim();
@@ -174,6 +174,13 @@
         return;
       }
 
+      // Titolo di capitolo: "# Capitolo 1: L'inizio" (mostrato al centro dello schermo)
+      if (line.startsWith('#')) {
+        const text = line.replace(/^#+\s*/, '');
+        if (text) sc.items.push({ type: 'text', heading: true, text, line: lineNo });
+        return;
+      }
+
       // Narrazione forzata: "> testo"
       if (line.startsWith('>')) {
         sc.items.push({ type: 'text', text: line.slice(1).trim(), line: lineNo });
@@ -257,6 +264,39 @@
     state.index = 0;
   }
 
+  // Posizione dei personaggi sulla scena: {left, right, last}.
+  // Il protagonista sta sempre a sinistra quando parla; chi parla con lui sta a destra.
+  // Se due altri personaggi parlano tra loro, occupano entrambi i posti; quando il
+  // protagonista torna a parlare riprende la sinistra e a destra resta l'ultimo che ha parlato.
+  // Un titolo di capitolo svuota la scena. Ritorna un nuovo oggetto, non modifica `prev`.
+  function nextStage(prev, item, hero) {
+    const st = { left: null, right: null, last: null, ...(prev || {}) };
+    if (!item) return st;
+    if (item.heading) return { left: null, right: null, last: null };
+    const s = item.speaker;
+    if (!s) return st;
+    const isHero = n => !!hero && !!n && n.toLowerCase() === String(hero).toLowerCase();
+    if (isHero(s)) {
+      if (st.left !== s) {
+        const partner = st.last && !isHero(st.last) ? st.last : (st.left && !isHero(st.left) ? st.left : st.right);
+        st.left = s;
+        if (partner && partner !== s) st.right = partner;
+      }
+    } else if (st.left === s || st.right === s) {
+      // già in scena: resta dov'è
+    } else if (!st.right && (!st.left || isHero(st.left))) {
+      st.right = s;
+    } else if (!st.left) {
+      st.left = s;
+    } else if (st.last === st.left) {
+      st.right = s; // ha appena parlato chi sta a sinistra: il nuovo arrivato gli risponde da destra
+    } else {
+      st.left = s;  // a destra c'è chi parlava: il nuovo arrivato prende il posto di sinistra
+    }
+    st.last = s;
+    return st;
+  }
+
   // Converte un testo incollato (dialoghi e narrazione) in scene del formato della storia.
   // Una riga che inizia con almeno quattro trattini ("----") apre un nuovo capitolo;
   // l'eventuale testo sulla riga ("---- Il viaggio ----") diventa il titolo del capitolo.
@@ -274,18 +314,18 @@
         return;
       }
       // Evita che righe speciali vengano interpretate come comandi.
-      if (/^(\*|~|->|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) chapters[chapters.length - 1].lines.push('> ' + t);
+      if (/^(\*|~|->|#|={2,}|FINE\b|\/\/|sfondo\s*:)/i.test(t)) chapters[chapters.length - 1].lines.push('> ' + t);
       else chapters[chapters.length - 1].lines.push(t);
     });
     const many = chapters.length > 1;
     return chapters.map((c, i) => {
       const out = [`=== ${many ? `${base}_${i + 1}` : base}`];
-      if (c.title) out.push('> ' + c.title);
+      if (c.title) out.push('# ' + c.title);
       return out.concat(c.lines).join('\n');
     }).join('\n\n');
   }
 
-  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId };
+  const api = { imageName, portraitFor, parse, newState, step, choose, checkCondition, linearImport, sceneId, nextStage };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StoryEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

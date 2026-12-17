@@ -6,6 +6,9 @@ Punto della situazione per riprendere il lavoro da un'altra sessione (es. Claude
 - Branch di lavoro: `claude/youthful-hawking-0nbeb3`.
 - Fatto: lettore di avventure a scelte, editor, importazione con capitoli (`----`), ritratti ed espressioni, sfondi, finali, esportazione con immagini.
 
+- Fatto: posizioni in scena (protagonista a sinistra, interlocutore a destra, chi tace in trasparenza) e titoli di capitolo al centro (`# titolo`).
+- La storia "Storia Nick" è stata convertita sul PC (cartella `AAA\Storia 1`), con scelte, finali e immagini: resta solo in locale.
+
 ## Da fare
 
 1. Leggere il file **Storia Nick** nella cartella **AAA** del PC e trasformarlo in una storia dell'app:

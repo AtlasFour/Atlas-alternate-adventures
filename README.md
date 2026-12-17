@@ -29,10 +29,12 @@ autore: Il tuo nome
 descrizione: Una riga di presentazione
 variabili: fiducia=0, chiave=no
 personaggi: Lia=#f0b25a, Oren=#6fb3ff
+protagonista: Lia               (facoltativo: sta sempre a sinistra)
 immagini: oren=https://esempio.it/oren.png   (facoltativo: immagini da URL)
 
 === nome_scena
 sfondo: #1d2b3a                 (colore, gradiente CSS, URL o nome di un'immagine caricata)
+# Capitolo 1: Il titolo         (titolo grande al centro dello schermo)
 Testo di narrazione.
 Lia: Una battuta di dialogo.
 Lia (felice): Battuta con espressione.
@@ -54,6 +56,8 @@ Regole:
 - **Ritratti**: il nome dell'immagine collega il ritratto al personaggio. `Lia:` usa `lia`; `Lia (felice):` usa `lia_felice` e, se manca, `lia`. La narrazione non mostra ritratti. I PNG con sfondo trasparente rendono meglio.
 - **Esporta**: se la storia ha immagini, esce un unico file `.json` con testo e immagini, reimportabile con "Importa file".
 - `FINE:` chiude la partita e sblocca il finale nella galleria.
+- **Posizioni in scena**: il `protagonista` sta sempre a sinistra, chi parla con lui a destra; chi non sta parlando resta in trasparenza. Se due altri personaggi parlano tra loro, occupano entrambi i posti; quando il protagonista torna a parlare riprende la sinistra. Senza `protagonista`, il primo che parla va a destra e il secondo a sinistra.
+- `# titolo` mostra un titolo di capitolo al centro dello schermo (svuota la scena). Con "Capitolo 1: Titolo" la parte prima dei due punti diventa la riga piccola sopra. Le righe `----` dell'importazione diventano titoli così.
 
 Esempio completo: `esempio.js` (La Torre dei Quattro Venti).
 

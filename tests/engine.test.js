@@ -61,4 +61,27 @@ assert.strictEqual(cap.scenes.capitolo_3.items[0].text, 'Il viaggio');
 assert.strictEqual(cap.scenes.capitolo_3.items[1].speaker, 'Anna');
 assert.strictEqual(cap.scenes.capitolo_3.items[2].text, '---');
 assert.deepStrictEqual(E.parse(E.linearImport('Solo.', 'x')).story.order, ['x']);
+assert.strictEqual(cap.scenes.capitolo_3.items[0].heading, true);
+assert.strictEqual(E.parse(E.linearImport('# non è un titolo', 'x')).story.scenes.x.items[0].heading, undefined);
+
+// Titoli di capitolo e protagonista.
+const hd = E.parse('protagonista: Isaac\n=== a\n# Capitolo 1: L\'inizio\nIsaac: Ciao.').story;
+assert.strictEqual(hd.meta.protagonista, 'Isaac');
+assert.deepStrictEqual([hd.scenes.a.items[0].heading, hd.scenes.a.items[0].text], [true, 'Capitolo 1: L\'inizio']);
+
+// Posizioni in scena: protagonista a sinistra, interlocutori a destra.
+function stages(names) {
+  let st = null; const out = [];
+  for (const n of names) { st = E.nextStage(st, n === '#' ? { heading: true } : { speaker: n || undefined }, 'Isaac'); out.push(`${st.left || '-'}|${st.right || '-'}`); }
+  return out;
+}
+assert.deepStrictEqual(stages(['Dora', 'Isaac', 'Dora', 'Isaac']), ['-|Dora', 'Isaac|Dora', 'Isaac|Dora', 'Isaac|Dora']);
+// Isaac parla con Dora, poi arriva Garet a parlare con Isaac: Garet prende la destra.
+assert.deepStrictEqual(stages(['Isaac', 'Dora', 'Isaac', 'Garet']).slice(-1), ['Isaac|Garet']);
+// Dora e Kyle parlano tra loro: Kyle prende il posto di Isaac; Isaac torna a sinistra, Kyle (ultimo) resta a destra.
+assert.deepStrictEqual(stages(['Isaac', 'Dora', 'Kyle', 'Dora', 'Kyle', 'Isaac']).slice(2), ['Kyle|Dora', 'Kyle|Dora', 'Kyle|Dora', 'Isaac|Kyle']);
+// La narrazione non cambia nulla, un titolo di capitolo svuota la scena.
+assert.deepStrictEqual(stages(['Isaac', 'Dora', '', '#']).slice(2), ['Isaac|Dora', '-|-']);
+// Senza protagonista: il primo a destra, il secondo a sinistra.
+assert.deepStrictEqual(E.nextStage(E.nextStage(null, { speaker: 'A' }), { speaker: 'B' }), { left: 'B', right: 'A', last: 'B' });
 console.log('Tutti i test superati');
