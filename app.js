@@ -866,6 +866,11 @@
   applySettings();
   renderLibrary();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Quando arriva una versione nuova dell'app, ricarica la pagina (solo se non si sta giocando o scrivendo).
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && $('library').classList.contains('active') && !document.querySelector('dialog[open]')) location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
   }
 })();
