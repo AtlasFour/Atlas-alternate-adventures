@@ -101,7 +101,7 @@ const viste = {
     ${gruppi.map(g => `<h2>${h({ 'Big Box': 'Dentro la Big Box 2017' }[g] || g)}</h2><div class="tess">${L.catalogo(S).filter(e => e.gruppo === g).map(e => {
       const p = c.poss[e.id], manca = p ? e.moduli.filter(m => p.via.includes(m.id)).length : 0;
       return `<div class="t ${p ? manca ? 'meta' : 'on' : ''}"><button data-a="ho" data-id="${h(e.id)}" aria-pressed="${!!p}"><span class="dis">${simb(e)}${p ? '<i>✓</i>' : ''}</span><span class="nm">${h(e.nome)}</span><small>${p ? (p.ed === 'c2' ? 'Ce l\'abbiamo' : h(C.EDIZIONI[p.ed])) + (manca ? ', in parte' : '') : 'Non c\'è'}</small></button>
-      ${p ? `<details data-k="h-${h(e.id)}"><summary>Edizione e parti</summary><select data-c="ed" data-id="${h(e.id)}" id="ed-${h(e.id)}" aria-label="Edizione di ${h(e.nome)}">${Object.entries(C.EDIZIONI).map(([k, t]) => `<option value="${k}" ${p.ed === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      ${p ? `<details data-k="h-${h(e.id)}"><summary>Edizione e parti</summary><select data-c="ed" data-id="${h(e.id)}" id="ed-${h(e.id)}" aria-label="Edizione di ${h(e.nome)}">${Object.entries(C.EDIZIONI).filter(([k]) => e.gruppo !== 'Edizione 2025' || k === 'c3').map(([k, t]) => `<option value="${k}" ${p.ed === k ? 'selected' : ''}>${t}</option>`).join('')}</select>${p.ed === 'c3' && C.NOVITA25[e.id] ? `<p class="dub">${h(C.NOVITA25[e.id])}</p>` : ''}
         ${e.moduli.length > 1 ? e.moduli.map(m => ck('parte', m.id, !p.via.includes(m.id), h(m.nome), '', `data-e="${h(e.id)}"`)).join('') : ''}</details>` : ''}
       ${S.extra.includes(e) ? `<div class="riga" style="padding:0 10px">${btn('modextra', e.id, 'Modifica')}${btn('viaextra', e.id, 'Elimina', 'no')}</div>` : ''}</div>`;
     }).join('')}</div>`).join('')}
@@ -224,7 +224,7 @@ function elenco() {
     const nota = S.note[esp.id] || '';
     if (!righe && !(q && L.trova(nota, q))) return '';
     return `<details class="box reg" data-k="r-${h(esp.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${simb(esp)}${h(esp.nome)}</summary>${righe}
-      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${C.MANUALI[esp.id] ? `<p><a href="${C.MANUALI[esp.id]}" target="_blank" rel="noopener">Manuale ufficiale (PDF in inglese)</a></p>` : ''}${eds.filter(e => C.NOTE_ED[e]).map(e => `<p class="dub">${h(C.NOTE_ED[e])}</p>`).join('')}
+      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${C.MANUALI[esp.id] ? `<p><a href="${C.MANUALI[esp.id]}" target="_blank" rel="noopener">Manuale ufficiale (PDF in inglese)</a></p>` : ''}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
       <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(esp.id)}" id="nota-${h(esp.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
   }).join('');
   const inc = U.tutte ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));

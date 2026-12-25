@@ -27,6 +27,10 @@
     pecore: o(18, 22, 8, C) + o(27, 20, 8, C) + o(31, 27, 7, C) + o(20, 29, 7, C) + p('M8 19q7-4 8 3 0 8-5 8-5-2-3-11z', N) + l('M20 35v6M30 34v7', N, 3) + o(11.500, 23, 1.200, '#fff'),
     circo: p('M24 9L5 24h38z', R) + p('M24 9l-6 15h12z', C) + p('M8 24h32v17H8z', C) + p('M8 24h7v17H8zM33 24h7v17h-7z', R) + p('M20 41l4-14 4 14z', B) + p('M24 3l8 3-8 3z', O),
     nebbie: p('M13 40V20a11 11 0 0 1 22 0v20l-4-4-3.500 4-3.500-4-3.500 4-3.500-4z', '#fff') + o(20, 20, 2.200, N) + o(28, 20, 2.200, N) + l('M4 34h12M32 38h12', '#c4d2e6', 3),
+    torri25: p('M9 16h15v26H9z', M) + p('M6 10h5v4h3v-4h5v4h3v-4h5v9H6z', '#dba062') + p('M14 42v-8a3 3 0 0 1 6 0v8z', B) + om(24, 20, 0.950, N) + p('M29 27h13v3H29z', R),
+    messaggeri25: l('M24 16v27M9 24h30', '#8a5628', 4) + p('M16 22h16l3 14H13z', R) + o(24, 14, 7, C) + p('M13 11h22l-6-2-2-6h-6l-2 6z', O) + o(21.500, 14, 1.200, B) + o(26.500, 14, 1.200, B),
+    tornei25: p('M9 7h30v16q0 13-15 20Q9 36 9 23z', W) + p('M24 7h15v16q0 13-15 20z', R) + p('M14 26l-2-12 6 5 6-8 6 8 6-5-2 12z', O),
+    circo25: p('M24 9L5 24h38z', W) + p('M24 9l-6 15h12z', C) + p('M8 24h32v17H8z', C) + p('M8 24h7v17H8zM33 24h7v17h-7z', W) + om(16, 25, 0.660, R) + p('M24 3l8 3-8 3z', O),
     extra: l('M24 12v24M12 24h24', C, 6)
   };
   const linea = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

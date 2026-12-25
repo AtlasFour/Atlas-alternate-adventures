@@ -9,7 +9,7 @@ eq(new Set(ids).size, ids.length);
 for (const e of C.CATALOGO) for (const m of e.moduli) for (const [f, t] of m.regole) assert(C.FASI[f] && t, m.id);
 for (const [i] of C.INCROCI) for (const x of i) assert(ids.includes(x), x);
 const tess = id => C.CATALOGO.find(e => e.id === id).moduli.reduce((t, m) => t + m.tess, 0);
-for (const [id, n] of Object.entries({ base: 72, locande: 18, mercanti: 24, drago: 30, torre: 18, abbazia: 12, conte: 22, ponti: 12, pecore: 18, circo: 20 })) eq(tess(id), n, id);
+for (const [id, n] of Object.entries({ base: 72, locande: 18, mercanti: 24, drago: 30, torre: 18, abbazia: 12, conte: 22, ponti: 12, pecore: 18, circo: 20, torri25: 13, messaggeri25: 12, tornei25: 9, circo25: 20 })) eq(tess(id), n, id);
 
 // Punti
 eq(L.punti('strada', { n: 4, completa: true }), 4);
@@ -30,6 +30,15 @@ eq(L.punti('oro', { n: 5 }), 10);
 
 // Partita e collezioni
 const s = L.statoIniziale();
+{ // Vecchia e nuova edizione restano separate
+  const v = L.statoIniziale();
+  eq(Object.keys(v.collezioni[0].poss).length, C.CATALOGO.filter(e => !e.ed).length);
+  assert.deepStrictEqual(Object.keys(v.collezioni[1].poss), ['torri25', 'messaggeri25', 'tornei25', 'circo25']);
+  v.partita.col = ['casa', 'amici']; v.partita.moduli = ['base', 'torre', 'tl-torri'];
+  assert(L.avvisi(v).some(a => a.includes('giocatene una sola')));
+  v.partita.moduli = ['base', 'te-tornei']; eq(L.riepilogo(v).tess, 71 + 9);
+  assert(!L.avvisi(v).some(a => a.includes('giocatene una sola')));
+}
 eq(L.riepilogo(s).tess, 71 + 12 + 18);
 s.collezioni[0].poss.locande.via.push('loc-grande');
 assert(!L.attivi(s).some(d => d.moduli.some(m => m.id === 'loc-grande')), 'una parte tolta sparisce dalla partita');

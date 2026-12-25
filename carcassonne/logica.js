@@ -7,10 +7,11 @@
 
   function statoIniziale() {
     const mie = {};
-    for (const e of CATALOGO) if (e.gruppo !== 'Altre edizioni') mie[e.id] = { ed: 'c2', via: [] };
+    const loro = {}; // la nuova edizione regalata agli amici
+    for (const e of CATALOGO) if (!e.ed) mie[e.id] = { ed: 'c2', via: [] }; else if (e.gruppo === 'Edizione 2025') loro[e.id] = { ed: e.ed, via: [] };
     return {
       v: 1,
-      collezioni: [{ id: 'casa', nome: 'Casa nostra', poss: mie }, { id: 'amici', nome: 'Amici', poss: {} }],
+      collezioni: [{ id: 'casa', nome: 'Casa nostra', poss: mie }, { id: 'amici', nome: 'Amici', poss: loro }],
       extra: [], note: {}, amici: [], storico: [],
       partita: {
         col: ['casa'], moduli: ['base', 'fiume', 'abate', 'loc-tess', 'loc-grande'],
@@ -39,7 +40,7 @@
   function riepilogo(s) {
     const mod = attivi(s).flatMap(d => d.moduli);
     const n = s.partita.gioc.length;
-    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie'].some(i => mod.some(m => m.id === i)) && mod.some(m => m.id === 'base');
+    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei'].some(i => mod.some(m => m.id === i)) && mod.some(m => m.id === 'base');
     const tess = mod.reduce((t, m) => t + (m.tess || 0), 0) - (senza ? 1 : 0); // la tessera iniziale torna nella scatola
     return {
       tess, aTesta: n ? Math.floor(tess / n) : 0,
@@ -57,6 +58,8 @@
     if (!on.has('base')) a.push('Manca il gioco base.');
     if (s.partita.gioc.length > 5 && !disponibili(s).some(d => d.moduli.some(m => m.id === 'loc-sesto'))) a.push('In 6 serve il sesto colore, che sta in Locande e Cattedrali.');
     const eds = new Set(att.flatMap(d => d.eds));
+    const nomi = id => (att.find(d => d.esp.id === id && d.moduli.length) || { esp: {} }).esp.nome;
+    for (const [v, n] of root.CARCA.COPPIE) if (nomi(v) && nomi(n)) a.push(`«${nomi(v)}» e «${nomi(n)}» sono la vecchia e la nuova versione dello stesso numero: giocatene una sola.`);
     if (eds.size > 1) a.push('Edizioni miste: confronta i dorsi delle tessere prima di mescolarle.');
     return a;
   }

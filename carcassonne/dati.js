@@ -9,14 +9,14 @@
     meeple: '2. Piazza un meeple', punti: '3. Calcola i punti', fine: 'Fine partita'
   };
   const EDIZIONI = {
-    c2: 'Nuova edizione (2014–2020)', c1: 'Prima edizione (fino al 2014)', c3: 'Terza edizione (dal 2021)'
+    c2: 'Nuova edizione (2014–2020)', c1: 'Prima edizione (fino al 2014)', c3: 'Edizione attuale (base 2021, espansioni 2025)'
   };
   const COLORI = [['rosso', '#c8321f'], ['blu', '#1f63c0'], ['verde', '#2f8a3a'], ['giallo', '#e8b90c'], ['nero', '#26262b'], ['rosa', '#e0709c']];
 
   const CATALOGO = [
     { id: 'base', nome: 'Gioco base', gruppo: 'Base', moduli: [
       { id: 'base', nome: 'Tessere e meeple', tess: 72, g: [[7, 'meeple da giocare'], [1, 'meeple sul segnapunti']], regole: [
-        ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie']],
+        ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei']],
         ['prep', 'Mescola le tessere coperte. Ognuno tiene 7 meeple e ne mette 1 sullo zero del segnapunti.'],
         ['tessera', 'Pesca una tessera e affiancala ad almeno un\'altra: strade, città e campi devono combaciare. Se non entra da nessuna parte, scartala e pescane un\'altra.'],
         ['meeple', 'Puoi mettere 1 meeple sulla tessera appena piazzata: strada, città, monastero o campo. La zona non deve avere già meeple, nemmeno tuoi.'],
@@ -169,7 +169,7 @@
         ['punti', 'Quando allunghi il campo del tuo pastore scegli: pescare un altro segnalino, oppure portare il gregge alla stalla. Se il campo si chiude, il gregge va alla stalla da solo.'],
         ['punti', 'Alla stalla: 1 punto per pecora, contando tutte quelle del campo. I punti vanno a ogni pastore presente e i pastori tornano a casa. Se peschi il lupo, il gregge e i pastori di quel campo se ne vanno senza punti.'],
         ['fine', 'I greggi ancora nei campi non danno punti.'] ] } ] },
-    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', dubbi: 'Confrontata con il manuale del 2025: per il valore degli animali guarda i segnalini.', moduli: [
+    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', dubbi: 'Non ho trovato il manuale di quell\'edizione: le regole vengono da quello del 2025, quasi uguale. Per il valore degli animali guarda i segnalini.', moduli: [
       { id: 'cir-circo', nome: 'Tendone e animali', tess: 12, c: [[1, 'tendone'], [16, 'segnalini animale']], regole: [
         ['punti', 'Hai piazzato una tessera circo? Prima i punti normali. Poi mettici sopra un animale coperto, sposta lì il tendone e scopri l\'animale che c\'era sotto.'],
         ['punti', 'Ognuno prende il suo valore (da 1 a 7) per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono.'],
@@ -181,6 +181,62 @@
       { id: 'cir-dir', nome: 'Direttore del circo', tess: 0, g: [[1, 'direttore del circo']], regole: [
         ['meeple', 'Il direttore si piazza come un meeple normale, ma non può fare l\'acrobata.'],
         ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lui e nelle 8 intorno.'] ] } ] },
+    { id: 'torri25', nome: '4. Torri e Ladri', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'tl-torri', nome: 'Torri e ladri', tess: 13, c: [[20, 'piani di torre'], [5, 'tessere torre'], [1, 'torre portatessere (facoltativa)']], regole: [
+        ['prep', 'Tieni a parte le 5 tessere torre, coperte. Con Il Fiume, la tessera fiume con la torre va insieme alle altre del fiume; senza, rimettila nella scatola. Mescola il resto nel mazzo.'],
+        ['tessera', 'Se piazzi una tessera con le fondamenta, mettici subito 1 piano.'],
+        ['tessera', 'Hai pescato un ladro? Prima di piazzare la tessera, aggiungi 1 piano a ogni torre senza guardia, fino a 5 piani. Poi ogni guardia prende i punti scritti sul ladro e torna a casa.'],
+        ['tessera', 'Se non c\'è nessuna guardia, i ladri rubano la tessera: mettila scoperta accanto al segnapunti, al posto di quella che c\'era, e piazza una tessera torre. Finite quelle, pesca dal mazzo.'],
+        ['tessera', 'Se accanto al segnapunti c\'è una tessera rubata, ogni guardia prende anche i suoi punti. Poi la tessera rubata esce dal gioco.'],
+        ['meeple', 'Puoi mettere un meeple normale di guardia su una torre, se la tessera appena piazzata è nel suo raggio: tante tessere in ogni direzione quanti sono i piani. I buchi contano come tessere.'],
+        ['meeple', 'Se sulla torre c\'è già una guardia, torna al proprietario. Se è di un altro, lui prende 2 punti.'],
+        ['fine', 'Ogni tua guardia su una torre vale 5 punti, più quelli della tessera rubata accanto al segnapunti, se c\'è.'] ] } ] },
+    { id: 'messaggeri25', nome: '5. Messaggeri e Sindaci', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'ms-tess', nome: 'Tessere', tess: 12, regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'] ] },
+      { id: 'ms-sind', nome: 'Sindaco', tess: 0, g: [[1, 'sindaco']], regole: [
+        ['meeple', 'Il sindaco va in una città, anche se è già occupata. Per la maggioranza vale 0.'],
+        ['tessera', 'Quando la sua tessera ha tessere su tutti e 4 i lati, puoi sostituire un meeple normale di un avversario in quella città con uno dalla tua riserva. In ogni caso il sindaco torna a te.'],
+        ['punti', 'Se la città si completa prima, il sindaco torna a te.'] ] },
+      { id: 'ms-muni', nome: 'Municipi', tess: 0, g: [[1, 'tessera municipio']], regole: [
+        ['tessera', 'Invece di pescare puoi piazzare il tuo municipio accanto a una tessera qualsiasi: va sempre bene e chiude strade e città su quel lato. Non ci si mettono meeple.'],
+        ['tessera', 'I sindaci sulle 4 tessere ai lati del municipio tornano a casa senza usare la loro abilità.'],
+        ['punti', 'Il municipio non conta come tessera di strade e città, e non dà punti a monasteri e giardini.'],
+        ['fine', 'Finito il mazzo, chi ha ancora il municipio deve piazzarlo. Si chiude quando sono tutti sul tavolo.'] ] },
+      { id: 'ms-spav', nome: 'Spaventapasseri', tess: 0, g: [[1, 'spaventapasseri']], regole: [
+        ['meeple', 'Lo spaventapasseri va in un campo, anche se è già occupato. In piedi vale 0.'],
+        ['tessera', 'Quando la sua tessera ha tessere su tutti e 4 i lati, scegli: sostituirlo con un tuo meeple come contadino, oppure sdraiarlo e lasciarlo lì come contadino. Se no, torna a te.'],
+        ['fine', 'Sdraiato vale 1 come un contadino, in piedi vale 0.'] ] },
+      { id: 'ms-mess', nome: 'Messaggero', tess: 0, g: [[1, 'messaggero']], regole: [
+        ['meeple', 'Il messaggero va su una strada libera e vale 1.'],
+        ['punti', 'Dopo i punti della strada completa puoi riprenderlo, oppure spostarlo su una strada o una città incompleta in cui quella strada finisce, anche se è occupata.'] ] } ] },
+    { id: 'tornei25', nome: '6. Tornei ed Emblemi', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'te-tornei', nome: 'Tornei ed emblemi', tess: 9, g: [[5, 'emblemi (0, 1, 2, 3, 5)']], c: [[1, 'tessera torneo'], [12, 'tessere premio'], [1, 'corona']], regole: [
+        ['prep', 'La tessera torneo sostituisce quella iniziale. Con Il Fiume, invece, si piazza quando esce la prima curva, e la tessera fiume nuova va con le altre del fiume. Senza, rimettila nella scatola.'],
+        ['prep', 'Dividi il mazzo in pile e metti le tessere premio coperte in cima a tutte tranne la prima. I premi che avanzano formano l\'ultima pila. La casella di partenza della corona è nella tabella del manuale.'],
+        ['prep', 'Pile di tessere: 6 in due o tre giocatori, 5 in quattro, 4 in cinque, 3 in sei. Premi su ogni pila: 2, oppure 3 se siete in cinque o sei.'],
+        ['tessera', 'Se allunghi una zona con un tuo brigante, cavaliere o contadino, puoi mettergli sotto un emblema coperto: è candidato al torneo. Uno per turno. Non vale per un contadino già circondato da 8 tessere.'],
+        ['tessera', 'Se devi pescare e la pila è finita, prima si fa il torneo indicato dalla corona: strade, città o campi. Chi ha un candidato adatto scopre 1 emblema.'],
+        ['tessera', 'Valore: emblema più 1 per ogni tessera della strada o della città. Nei campi, più 1 per ogni tessera intorno al contadino; se sono tutte e 8, conta anche quelle del giro più esterno.'],
+        ['tessera', 'I primi due (tre in 5 o 6 giocatori) pescano una tessera premio. Chi vince da solo tiene anche l\'emblema; gli altri emblemi scoperti escono dal gioco. Poi la corona avanza.'],
+        ['tessera', 'In parità si pesca in senso orario da chi è di turno. Se i premi non bastano per tutti quelli in parità, nessuno di loro pesca.'],
+        ['tessera', 'Nel tuo turno pesca la tessera normale, ma piazza prima il premio. Se hai tenuto l\'emblema, mettilo sulla statua. Sui premi e sulla tessera torneo non si mettono meeple.'],
+        ['punti', 'Quando un meeple candidato torna a casa, riprendi il suo emblema.'],
+        ['fine', 'Dopo l\'ultimo torneo si piazzano i premi vinti e si finisce. Ogni tuo emblema su una statua vale 3 punti per ogni stemma di quella città, anche se è incompleta.'] ] } ] },
+    { id: 'circo25', nome: '10. Circo e Artisti', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'ca-circo', nome: 'Tendone e spettacoli', tess: 12, c: [[1, 'tendone'], [16, 'segnalini spettacolo']], regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
+        ['punti', 'Hai piazzato una tessera circo? Prima i punti normali. Poi mettici sopra uno spettacolo coperto, sposta lì il tendone e scopri lo spettacolo che c\'era sotto.'],
+        ['punti', 'Ognuno prende il valore dello spettacolo per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono.'],
+        ['punti', 'Valori: pulce 1, giocoliere 3, lanciatore di coltelli 4, trapezista 5, sputafuoco 6, danzatore del drago 7.'],
+        ['fine', 'Prima di tutto il resto, scopri e conta lo spettacolo sotto il tendone.'] ] },
+      { id: 'ca-acro', nome: 'Acrobati', tess: 8, g: [[2, 'meeple normali in più']], regole: [
+        ['meeple', 'Sulla tessera acrobati, o se la tua tessera le sta vicino anche in diagonale, puoi mettere un meeple normale nella piramide: due alla base e uno in cima.'],
+        ['punti', 'Dal turno dopo, se non piazzi meeple e non riprendi l\'abate, puoi far segnare una piramide completa in cui hai un meeple: 5 punti per ogni meeple, a ciascun proprietario. Poi tornano a casa.'],
+        ['fine', 'Ogni acrobata vale 5 punti, anche se la piramide è incompleta.'] ] },
+      { id: 'ca-dir', nome: 'Direttrice del circo', tess: 0, g: [[1, 'direttrice del circo']], regole: [
+        ['meeple', 'La direttrice si piazza come un meeple normale e vale 1, ma non può fare l\'acrobata.'],
+        ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lei e nelle 8 intorno. Vale anche a fine partita.'] ] } ] },
     { id: 'nebbie', nome: 'Nebbie su Carcassonne', gruppo: 'Altre edizioni', ed: 'c3', moduli: [
       { id: 'nebbie', nome: 'Fantasmi, castelli e cimiteri', tess: 60, g: [[2, 'meeple guardiani (tieni 5 meeple normali)']], c: [[15, 'fantasmi']], regole: [
         ['prep', 'Usa la tessera iniziale grande di Nebbie. Ognuno tiene 5 meeple normali e 2 guardiani. Questa è la versione competitiva: la campagna cooperativa si gioca con il suo manuale.'],
@@ -223,13 +279,29 @@
     [['mer-costruttore', 'pon-bazar'], 'Se la tessera bazar allunga la zona del tuo costruttore, prima si fa l\'asta e poi il doppio turno.']
   ];
 
+  // Coppie con lo stesso numero ma regole diverse: [vecchia, nuova].
+  const COPPIE = [['torre', 'torri25'], ['abbazia', 'messaggeri25'], ['conte', 'tornei25'], ['circo', 'circo25']];
+  // Cosa cambia nella scatola del 2025, per chi segna l'edizione c3 su una voce della vecchia.
+  const NOVITA25 = {
+    locande: 'Nella scatola del 2025 le tessere sono 24 invece di 18.',
+    mercanti: 'Nel 2025 il vino è diventato pollo, il costruttore si piazza insieme a un meeple e il maiale fa punti durante la partita. Usa il manuale del 2025.',
+    drago: 'Nel 2025 è diventata «La Fata e il Drago»: niente principessa, e drago e fata si muovono in modo diverso. Usa il manuale del 2025.',
+    torre: 'Nel 2025 il numero 4 è «Torri e Ladri», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
+    abbazia: 'Nel 2025 il numero 5 è «Messaggeri e Sindaci», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
+    conte: 'Nel 2025 il numero 6 è «Tornei ed Emblemi», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
+    ponti: 'Nel 2025 è diventata «Castelli e Ponti»: niente bazar, ci sono i granai e i castelli fanno punti in modo diverso. Usa il manuale del 2025.',
+    pecore: 'Nel 2025 è diventata «Pecore e Pastori»: niente colline, ci sono le oche. Usa il manuale del 2025.',
+    circo: 'Per la scatola del 2025 usa «Circo e Artisti» nel gruppo «Edizione 2025».'
+  };
+
   const HG = 'https://www.hans-im-glueck.de/wp-content/uploads/', AS = 'https://cdn.svc.asmodee.net/production-zman/uploads/2024/';
   const BB = HG + '2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf';
   const MANUALI = {
     base: BB, fiume: BB, abate: BB, locande: BB, mercanti: BB, macchine: BB, messaggi: BB, traghetti: BB, oro: BB, mago: BB, predoni: BB, cerchi: BB,
     drago: AS + '09/zm7813_carcassonne_exp3_rules.pdf', torre: HG + '2023/07/carcassonne-ii-ext4-rules.pdf', abbazia: AS + '09/zm7815_carcassonne_exp5_rules.pdf',
     conte: AS + '10/Count-King-Robber-Rulebook.pdf', ponti: HG + '2023/07/carcassonne_exp8_rules.pdf', pecore: 'https://cundco.de/media/98/e3/12/1715104334/cc-2-1-9-exp-en.pdf',
-    circo: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', nebbie: AS + '10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf'
+    circo: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', torri25: HG + '2025/11/CC_ERW_4_2025_rules_EN.pdf', messaggeri25: HG + '2025/11/CC_ERW_5_2025_rules_EN.pdf',
+    tornei25: HG + '2025/11/CC_ERW_6_2025_rules_EN.pdf', circo25: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', nebbie: AS + '10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf'
   };
 
   const NOTE_ED = {
@@ -237,5 +309,5 @@
     c3: 'Terza edizione: disegni diversi e qualche regola rivista. Prima di mescolarla, confronta i dorsi delle tessere e il manuale.'
   };
 
-  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, MANUALI, NOTE_ED };
+  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, COPPIE, NOVITA25, MANUALI, NOTE_ED };
 })(typeof window !== 'undefined' ? window : globalThis);
