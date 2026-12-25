@@ -1,6 +1,6 @@
 // Funzioni senza interfaccia: si provano con node tests/logica.test.js
 (function (root) {
-  const { CATALOGO, INCROCI, VARIANTI, EDR } = root.CARCA;
+  const { CATALOGO, INCROCI, CONTRO, VARIANTI, EDIZIONI: EDR } = root.CARCA;
   const MAX = 999;
   const lim = (x, a = 0, b = MAX) => Math.max(a, Math.min(b, Math.trunc(+x) || 0));
   const nuovoId = () => Math.random().toString(36).slice(2, 9);
@@ -53,7 +53,7 @@
     const { esp, m } = PARTI.get(id), v = (VARIANTI[id] || {})[ed];
     if (ed === natia(esp) || v === '=') return { id, regole: m.regole };
     if (!v) return null;
-    if (Array.isArray(v)) return { id, regole: v, cambiate: true };
+    if (typeof v === 'object') return { id: v.id || id, regole: v.regole || v, cambiate: true };
     const g = inEdizione(v, ed); // della gemella non serve la preparazione: le tessere sono quelle della nostra scatola
     return { id: g.id, regole: m.regole.filter(r => r[0] === 'prep').concat(g.regole.filter(r => r[0] !== 'prep')), gemella: true };
   }
@@ -76,13 +76,15 @@
     const tess = mod.reduce((t, m) => t + (m.tess || 0), 0) - (senza ? 1 : 0); // la tessera iniziale torna nella scatola
     return {
       tess, aTesta: n ? Math.floor(tess / n) : 0,
+      fiume: mod.reduce((t, m) => t + (['fiume', 'con-fiume'].includes(m.id) ? m.tess : 0), 0), iniziale: !senza && mod.some(m => m.id === 'base') ? 1 : 0, // non si mescolano
       giocatore: mod.flatMap(m => m.g || []), comuni: mod.flatMap(m => m.c || [])
     };
   }
 
   function incroci(s) {
     const on = accesi(s);
-    return INCROCI.filter(([ids]) => ids.every(i => on.has(i))).map(x => x[1]);
+    const c = i => i.split('|').some(x => on.has(x));
+    return INCROCI.filter(([ids, , no]) => ids.every(c) && !(no && edDi(s, ids[0]) === no)).map(x => x[1]);
   }
 
   function avvisi(s) {
@@ -93,6 +95,7 @@
       const x = root.CARCA.SERVE[m.id];
       if (x && !on.has(x)) a.push(`«${m.nome}» usa le tessere di «${d.esp.moduli.find(y => y.id === x).nome}»: mettile in gioco.`);
     }
+    for (const [ids, t] of CONTRO) if (ids.every(i => att.some(d => d.moduli.some(m => m.id === i && !m.solo)))) a.push(t);
     const eds = new Set(att.flatMap(d => d.eds));
     const nomi = id => (att.find(d => d.esp.id === id && d.moduli.length) || { esp: {} }).esp.nome;
     for (const [v, n] of root.CARCA.COPPIE) if (nomi(v) && nomi(n)) a.push(`«${nomi(v)}» e «${nomi(n)}» sono la vecchia e la nuova versione dello stesso numero: giocatene una sola.`);
@@ -109,7 +112,7 @@
     const resto = tutte.filter(x => x.e !== 'base').map(x => [caso(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     for (const { m, e } of resto) {
       const serve = tutte.find(x => x.m.id === root.CARCA.SERVE[m.id] && !ids.has(x.m.id)), nuovi = serve ? [serve.m, m] : [m];
-      if (ids.has(m.id) || doppio(e) || (root.CARCA.SERVE[m.id] && !serve && !ids.has(root.CARCA.SERVE[m.id]))) continue; // mai vecchia e nuova versione insieme
+      if (ids.has(m.id) || doppio(e) || CONTRO.some(([x]) => x.includes(m.id) && x.some(y => ids.has(y))) || (root.CARCA.SERVE[m.id] && !serve && !ids.has(root.CARCA.SERVE[m.id]))) continue; // mai vecchia e nuova versione insieme
       if (/-sesto$/.test(m.id) ? s.partita.gioc.length < 6 : !t(m) && caso() > .35) continue; // i pezzi senza tessere non riempiono il mazzo: ne esce circa uno su tre
       const n = nuovi.reduce((k, x) => k + t(x), 0);
       if (tot + n > limite) continue;
@@ -160,9 +163,10 @@
   // fig: undefined = totale, false = segnapunti, true = messaggera
   const totale = (s, id, fig) => s.partita.log.reduce((t, r) => t + (r.g.includes(id) && (fig === undefined || !!r.m === fig) ? r.p : 0), 0);
 
-  // Posizioni in classifica con pari merito: [{ g, p, pos }]
-  function ordine(s) {
-    const v = s.partita.gioc.map(g => ({ g, p: totale(s, g.id) })).sort((a, b) => b.p - a.p);
+  // Posizioni in classifica con pari merito: [{ g, p, pos }]. conBonus = totale finale.
+  function ordine(s, conBonus) {
+    const b = conBonus ? bonus(s) : [];
+    const v = s.partita.gioc.map(g => ({ g, p: totale(s, g.id) + b.reduce((t, r) => t + (r.g.includes(g.id) ? r.p : 0), 0) })).sort((a, b) => b.p - a.p);
     return v.map(x => ({ ...x, pos: v.findIndex(y => y.p === x.p) + 1 }));
   }
 
@@ -176,11 +180,11 @@
     }
     if (on.has('oro')) for (const g of P.gioc) if (b(g, 'oro')) out.push({ g: [g.id], p: punti('oro', { n: b(g, 'oro') }), che: 'Lingotti' });
     if (on.has('predoni') && edDi(s, 'predoni') !== 'c1') for (const g of P.gioc) if (b(g, 'pred')) out.push({ g: [g.id], p: 3, che: 'Predone rimasto' });
-    if (on.has('con-re')) for (const [k, t] of [['re', 'Re'], ['ladro', 'Predone']]) {
+    if (on.has('con-re')) for (const [k, t] of [['re', 'Re'], ['ladro', 'Tessera predone']]) {
       const x = P.segni[k];
       if (x && P.gioc.some(g => g.id === x.g) && lim(x.n)) out.push({ g: [x.g], p: lim(x.n), che: t });
     }
-    return out.map(r => ({ ...r, fin: true }));
+    return out;
   }
 
   // Classifica di sempre, per nome.
@@ -197,9 +201,12 @@
     return [...m.values()].map(r => ({ ...r, media: Math.round(r.tot / r.partite) })).sort((a, b) => b.vinte - a.vinte || b.media - a.media);
   }
 
-  // Ricerca senza accenti: devono comparire tutte le parole.
+  // Ricerca senza accenti: devono comparire tutte le parole, al singolare o al plurale.
+  const SINONIMI = { pareggio: 'parita', pareggi: 'parita', pari: 'parita', prato: 'campo', prati: 'campo', pedina: 'meeple', pedine: 'meeple', omino: 'meeple', omini: 'meeple', chiesa: 'monastero', castello: 'castell', bandiera: 'stemma', scudo: 'stemma', ladro: 'predon', fattore: 'contadin' };
+  const VUOTE = new Set('il lo la i gli le un uno una di a da in con su per e o che chi come cosa quando quanto quanti quale vale valgono si puo posso del della dei delle al alla nel nella sul sulla'.split(' '));
+  const radice = w => { w = SINONIMI[w] || w; return w.length > 4 ? w.replace(/[aeio]+$/, '') : w; };
   const norma = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const trova = (testo, q) => { const t = norma(testo); return norma(q).split(/\s+/).every(w => t.includes(w)); };
+  const trova = (testo, q) => { const t = norma(testo); const p = norma(q).split(/[^a-z0-9]+/).filter(Boolean), u = p.filter(w => !VUOTE.has(w)); return (u.length ? u : p).every(w => t.includes(w) || t.includes(radice(w))); };
 
   // Accetta solo un backup con la forma attesa; altrimenti lancia un errore.
   function leggiBackup(testo) {
@@ -225,6 +232,7 @@
       arr(s.amici) && s.amici.every(a => obj(a) && str(a.nome) && colore(a.col)) &&
       arr(s.storico) && s.storico.every(p => obj(p) && str(p.id) && num(p.t) && num(p.tess) && strs(p.esp) && arr(p.gioc) && p.gioc.length && p.gioc.every(g => obj(g) && str(g.nome) && colore(g.col) && num(g.p)));
     if (!ok) throw new Error('formato');
+    P.log = P.log.filter(r => !r.fin); // prima i bonus finali si aggiungevano alle mosse; ora si calcolano sempre
     for (const r of P.log) r.i ??= nuovoId();
     // Gli appunti erano per espansione, ora sono per parte.
     for (const e of CATALOGO) if (s.note[e.id] !== undefined && !e.moduli.some(m => m.id === e.id)) {
@@ -257,5 +265,5 @@
     return false;
   }
 
-  root.LOGICA = { versione, edVoluta, edDi, scelteEd, puoSolo, accesi, applica, lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, inGioco, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
+  root.LOGICA = { natia, versione, edVoluta, edDi, scelteEd, puoSolo, accesi, applica, lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, inGioco, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
 })(typeof window !== 'undefined' ? window : globalThis);

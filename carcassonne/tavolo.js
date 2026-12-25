@@ -37,7 +37,7 @@
       });
     }
     const stato = () => ({ t: 'stato', s: f.stato() });
-    function aggiorna() { invio ??= setTimeout(() => { invio = null; const m = stato(); for (const c of chi.keys()) manda(c, m); }, 80); }
+    function aggiorna() { invio ??= setTimeout(() => { invio = null; if (!vivo) return; const m = stato(); for (const c of chi.keys()) manda(c, m); }, 80); }
     const giro = setInterval(() => { let via = false; for (const [c, x] of chi) if (Date.now() - x.t > MUTO) { c.close(); chi.delete(c); via = true; } if (via) f.cambia(); }, OGNI);
     apri();
     return Object.assign(t, {

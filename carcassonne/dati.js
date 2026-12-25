@@ -9,7 +9,7 @@
     meeple: '2. Piazza un meeple', punti: '3. Calcola i punti', fine: 'Fine partita'
   };
   const EDIZIONI = {
-    c2: 'Nuova edizione (2014–2020)', c1: 'Prima edizione (fino al 2014)', c3: 'Edizione attuale (base 2021, espansioni 2025)'
+    c1: 'Prima edizione', c2: 'Edizione 2017', c3: 'Edizione 2025'
   };
   const COLORI = [['rosso', '#c8321f'], ['blu', '#1f63c0'], ['verde', '#2f8a3a'], ['giallo', '#e8b90c'], ['nero', '#26262b'], ['rosa', '#e0709c']];
 
@@ -17,7 +17,7 @@
     { id: 'base', nome: 'Gioco base', gruppo: 'Base', moduli: [
       { id: 'base', nome: 'Gioco base', tess: 72, g: [[7, 'meeple da giocare'], [1, 'meeple sul segnapunti']], regole: [
         ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei', 'as-assedio']],
-        ['prep', 'Mescola le tessere coperte. Ognuno tiene 7 meeple e ne mette 1 sullo zero del segnapunti.'],
+        ['prep', 'Mescola le tessere coperte. Ognuno prende 8 meeple: 7 da giocare e 1 sullo zero del segnapunti.'],
         ['tessera', 'Pesca una tessera e affiancala ad almeno un\'altra: strade, città e campi devono combaciare. Se non entra da nessuna parte, scartala e pescane un\'altra.'],
         ['meeple', 'Puoi mettere 1 meeple sulla tessera appena piazzata: strada, città, monastero o campo. La zona non deve avere già meeple, nemmeno tuoi.'],
         ['punti', 'Strada completa: 1 punto per tessera.'],
@@ -333,57 +333,62 @@
   ];
 
   // Casi che nascono solo quando i moduli elencati sono tutti in gioco.
+  // Coppie che non vanno giocate insieme: avviso in «Partita», e il sorteggio le evita.
+  const CONTRO = [
+    [['con-fiume', 'con-conte'], 'Fiume II e città di Carcassonne non vanno usati insieme: il fiume può restare bloccato. Scegline uno.'],
+    [['fiume', 'con-conte'], 'Fiume e città di Carcassonne sono due partenze alternative: scegline una.']
+  ];
+
+  // Un id con la barra vale per l'una o l'altra versione. Terzo valore: edizione in cui l'incrocio non vale.
   const INCROCI = [
     [['loc-tess', 'mago'], 'Strada con locanda o città con cattedrale rimasta incompleta: vale 0, ma il mago dà comunque 1 punto per tessera. Con la strega, prima somma tutto e poi dimezza.'],
     [['mer-maiale', 'abb-fien'], 'Con il tuo maiale nel campo, il fienile fa prendere ai contadini 1 punto in più per città: 4 invece di 3, o 2 invece di 1.'],
     [['mer-maiale', 'pon-cast'], 'Nel campo con il tuo maiale, un castello vale 5 punti.'],
     [['pon-cast', 'abb-fien'], 'A fine partita il fienile prende 5 punti per ogni castello che tocca il campo.'],
     [['dra-drago', 'dra-fata'], 'Il drago non può entrare nella tessera della fata: le figure lì sono al sicuro.'],
-    [['dra-drago', 'mer-costruttore'], 'Se il drago mangia il tuo ultimo meeple di una zona, torna a casa anche il costruttore o il maiale che era con lui.'],
-    [['dra-drago', 'pec-past'], 'Il drago mangia il pastore e il suo gregge, ma solo quelli sulla tessera dove passa.'],
-    [['dra-drago', 'torre'], 'Il drago può mangiare anche il meeple in cima a una torre.'],
-    [['dra-drago', 'pon-cast'], 'Il drago non mangia i meeple nei castelli.'],
-    [['dra-fata', 'torre'], 'La fata non protegge dalla cattura con la torre.'],
-    [['dra-fata', 'mer-costruttore'], 'Il punto di inizio turno della fata si prende una volta sola, anche con il doppio turno del costruttore.'],
+    [['dra-drago|fa5-drago', 'mer-costruttore|co5-costr'], 'Se il drago mangia il tuo ultimo meeple di una zona, torna a casa anche il costruttore o il maiale che era con lui.'],
+    [['dra-drago|fa5-drago', 'pec-past'], 'Il drago mangia il pastore e il suo gregge, ma solo quelli sulla tessera dove passa.'],
+    [['dra-drago|fa5-drago', 'torre'], 'Il drago può mangiare anche il meeple in cima a una torre.'],
+    [['dra-drago|fa5-drago', 'pon-cast'], 'Il drago non mangia i meeple nei castelli.'],
+    [['dra-fata|fa5-fata', 'torre'], 'La fata non protegge dalla cattura con la torre.'],
+    [['dra-fata', 'mer-costruttore|co5-costr'], 'Il punto di inizio turno della fata si prende una volta sola, anche con il doppio turno del costruttore.'],
     [['dra-port', 'mer-costruttore'], 'Dal portale non si piazzano costruttore e maiale.'],
     [['torre', 'pon-cast'], 'La torre non cattura i meeple nei castelli.'],
     [['torre', 'abb-fien'], 'La torre non cattura i fienili. Carri e borgomastri sì.'],
     [['predoni', 'messaggi'], 'Se arrivi su un multiplo di 5 grazie a un furto, peschi comunque il messaggio.'],
-    [['messaggi', 'loc-grande'], 'Nei messaggi che contano cavalieri o contadini, il meeple grande vale 1.'],
-    [['messaggi', 'mer-costruttore'], 'Nel doppio turno puoi pescare un messaggio per ogni tessera.'],
-    [['traghetti', 'mer-costruttore'], 'Girare un traghetto non fa scattare il doppio turno: serve una tessera sulla strada del costruttore.'],
-    [['macchine', 'pon-cast'], 'Con la macchina volante non si atterra su un castello.'],
+    [['messaggi', 'loc-grande|lo5-grande'], 'Nei messaggi che contano cavalieri o contadini, il meeple grande vale 1.'],
+    [['messaggi', 'mer-costruttore|co5-costr'], 'Nel doppio turno puoi pescare un messaggio per ogni tessera.'],
+    [['traghetti', 'mer-costruttore|co5-costr'], 'Girare un traghetto non fa scattare il doppio turno: serve una tessera sulla strada del costruttore.'],
+    [['macchine', 'pon-cast|cp5-cast'], 'Con la macchina volante non si atterra su un castello.'],
     [['fiume', 'con-fiume'], 'I due fiumi si possono unire: tieni una sola sorgente e un solo lago.'],
-    [['con-fiume', 'con-conte'], 'Fiume II e città di Carcassonne non vanno usati insieme: il fiume può restare bloccato. Scegline uno.'],
-    [['fiume', 'con-conte'], 'Fiume e città di Carcassonne sono due partenze alternative: scegline una.'],
     [['con-conte', 'abb-fien'], 'Con un fienile appena piazzato puoi spostare in quel campo i meeple dal mercato, prima dei punti.'],
     [['con-re', 'pon-cast'], 'I castelli non contano come città complete per il re.'],
-    [['pec-tess', 'abate'], 'Le vigne danno punti all\'abate solo su un monastero completo, mai su un giardino.'],
+    [['pec-tess', 'abate'], 'Le vigne danno punti all\'abate solo su un monastero completo, mai su un giardino.', 'c3'],
     [['pec-tess', 'pon-bazar'], 'Se vinci all\'asta una collina, la tessera da metterci sotto si pesca solo quando la piazzi.'],
-    [['lo5-grande', 'tl-torri'], 'Il meeple grande non può fare la guardia sulla torre.'],
-    [['lo5-grande', 'ca-acro'], 'Il meeple grande non può fare l\'acrobata.'],
-    [['lo5-grande', 'as-assedio'], 'Il meeple grande non va nelle postazioni della fortezza, ma un attacco può farti riprendere quello sul tavolo.'],
-    [['co5-costr', 'ms-muni'], 'Il municipio non fa scattare il doppio turno della costruttrice.'],
-    [['co5-maiale', 'as-assedio'], 'Per il maiale la fortezza conta come una città completa.'],
-    [['fa5-drago', 'tl-torri'], 'Il drago manda a casa le guardie sulle torri, ma lascia le torri.'],
+    [['loc-grande|lo5-grande', 'tl-torri'], 'Il meeple grande non può fare la guardia sulla torre.'],
+    [['loc-grande|lo5-grande', 'ca-acro'], 'Il meeple grande non può fare l\'acrobata.'],
+    [['loc-grande|lo5-grande', 'as-assedio'], 'Il meeple grande non va nelle postazioni della fortezza, ma un attacco può farti riprendere quello sul tavolo.'],
+    [['mer-costruttore|co5-costr', 'ms-muni'], 'Il municipio non fa scattare il doppio turno della costruttrice.'],
+    [['mer-maiale|co5-maiale', 'as-assedio'], 'Per il maiale la fortezza conta come una città completa.'],
+    [['dra-drago|fa5-drago', 'tl-torri'], 'Il drago manda a casa le guardie sulle torri, ma lascia le torri.'],
     [['fa5-port', 'tl-torri'], 'Dal portale non si mettono guardie sulle torri.'],
-    [['fa5-drago', 'ms-sind'], 'Il drago manda a casa anche sindaci, messaggeri e spaventapasseri.'],
-    [['fa5-drago', 'cp5-cast'], 'Il drago non tocca le dame nei castelli.'],
+    [['dra-drago|fa5-drago', 'ms-sind'], 'Il drago manda a casa anche sindaci, messaggeri e spaventapasseri.'],
+    [['dra-drago|fa5-drago', 'cp5-cast'], 'Il drago non tocca le dame nei castelli.'],
     [['fa5-drago', 'cp5-gran'], 'Il drago non tocca i contadini sui granai.'],
-    [['fa5-drago', 'pa5-past'], 'Se il drago manda a casa un pastore, tornano nel sacchetto anche i suoi segnalini.'],
+    [['dra-drago|fa5-drago', 'pa5-past'], 'Se il drago manda a casa un pastore, tornano nel sacchetto anche i suoi segnalini.'],
     [['tl-torri', 'ms-muni'], 'Puoi mettere una guardia anche se la tessera che hai piazzato nel raggio della torre è il municipio.'],
     [['tl-torri', 'te-tornei'], 'Con una tessera premio non si mettono guardie. La tessera torneo conta come 6 tessere per il raggio. Un ladro pescato si risolve prima di piazzare il premio.'],
-    [['tl-torri', 'ca-circo'], 'Le guardie sulle torri contano per lo spettacolo del circo.'],
+    [['tl-torri', 'ca-circo|cir-circo'], 'Le guardie sulle torri contano per lo spettacolo del circo.'],
     [['te-tornei', 'ms-sind'], 'Sindaco, messaggero e spaventapasseri in piedi non possono essere candidati al torneo.'],
     [['te-tornei', 'ms-muni'], 'Il municipio non conta per il valore del torneo e non fa candidare meeple. A pila finita puoi piazzarlo invece di fare subito il torneo.'],
     [['te-tornei', 'ca-dir'], 'La direttrice del circo non può essere candidata al torneo.'],
-    [['te-tornei', 'ca-circo'], 'Se peschi una tessera circo e hai un premio da piazzare, prima piazza il premio. Il circo si conta dopo, come sempre.'],
-    [['ms-sind', 'ca-circo'], 'Sindaci, messaggeri e spaventapasseri contano per lo spettacolo, ma non fanno gli acrobati.'],
-    [['ms-mess', 'ca-circo'], 'Tessere circo e acrobati contano come incroci per il viaggio del messaggero.'],
+    [['te-tornei', 'ca-circo|cir-circo'], 'Se peschi una tessera circo e hai un premio da piazzare, prima piazza il premio. Il circo si conta dopo, come sempre.'],
+    [['ms-sind', 'ca-circo|cir-circo'], 'Sindaci, messaggeri e spaventapasseri contano per lo spettacolo, ma non fanno gli acrobati.'],
+    [['ms-mess', 'ca-circo|cir-circo'], 'Tessere circo e acrobati contano come incroci per il viaggio del messaggero.'],
     [['ms-muni', 'cp5-cast'], 'Non si costruisce un castello su una città che tocca un municipio.'],
     [['ca-circo', 'cp5-cast'], 'Dame nei castelli e contadini sui granai non contano per lo spettacolo.'],
     [['ca-circo', 'as-assedio'], 'I meeple nelle postazioni della fortezza non contano per lo spettacolo.'],
-    [['mer-costruttore', 'pon-bazar'], 'Se la tessera bazar allunga la zona del tuo costruttore, prima si fa l\'asta e poi il doppio turno.']
+    [['mer-costruttore|co5-costr', 'pon-bazar'], 'Se la tessera bazar allunga la zona del tuo costruttore, prima si fa l\'asta e poi il doppio turno.']
   ];
 
   // Coppie con lo stesso numero ma regole diverse: [vecchia, nuova].
@@ -424,7 +429,6 @@
 
   // Regole nelle altre edizioni, dai manuali originali. '=' = uguali; un id = quelle della parte gemella; una lista = riscritte.
   // Se manca, quella parte non esiste in quell'edizione e restano le regole della scatola.
-  const EDR = { c1: 'Prima edizione', c2: 'Edizione 2017', c3: 'Edizione attuale' };
   const VARIANTI = {};
   const parte = id => CATALOGO.flatMap(e => e.moduli).find(m => m.id === id);
   // Copia delle regole con alcune righe cambiate; null toglie la riga.
@@ -481,11 +485,11 @@
       0: 'Hai pescato una tessera predone? Prima di piazzarla, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, lo mette chi non ce l\'ha ancora sul segnapunti. In alcune ristampe dal 2021 lo mette solo il primo di loro.',
       1: 'Quando quel giocatore fa punti, tu prendi la metà di tutti i punti che ha fatto in quel turno, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te.'
     }),
-    'dra-drago': [
+    'dra-drago': { id: 'fa5-drago', regole: [
       ['tessera', 'Vulcano (oggi «tana del drago»): porta lì il drago e giralo. Su questa tessera non si mettono meeple.'],
       ...parte('fa5-drago').regole.slice(3)
-    ],
-    'pec-tess': cambia('pec-tess', { 2: 'Monastero o giardino completo, con un monaco o un abate: 3 punti in più per ogni vigna nelle 8 tessere intorno. Nel conteggio finale le vigne non valgono. Le colline nell\'edizione attuale non ci sono: per loro restano le regole del 2017.' })
+    ] },
+    'pec-tess': cambia('pec-tess', { 2: 'Monastero o giardino completo, con un monaco o un abate: 3 punti in più per ogni vigna nelle 8 tessere intorno. Nel conteggio finale le vigne non valgono. Le colline nell\'edizione 2025 non ci sono: per loro restano le regole del 2017.' })
   });
 
   // Manuali della prima edizione, dal sito dell'editore.
@@ -502,8 +506,8 @@
 
   const NOTE_ED = {
     c1: 'Prima edizione: disegni diversi e, in alcune scatole, contenuto e punteggi diversi. Prima di mescolarla, confronta i dorsi delle tessere.',
-    c3: 'Terza edizione: disegni diversi e qualche regola rivista. Prima di mescolarla, confronta i dorsi delle tessere e il manuale.'
+    c3: 'Edizione 2025: disegni diversi e qualche regola rivista. Prima di mescolarla, confronta i dorsi delle tessere e il manuale.'
   };
 
-  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, COPPIE, SERVE, NOVITA25, MANUALI, NOTE_ED, EDR, VARIANTI, MANUALI1 };
+  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, COPPIE, SERVE, NOVITA25, MANUALI, NOTE_ED, CONTRO, VARIANTI, MANUALI1 };
 })(typeof window !== 'undefined' ? window : globalThis);

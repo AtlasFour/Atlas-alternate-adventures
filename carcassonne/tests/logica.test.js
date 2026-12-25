@@ -7,7 +7,7 @@ const eq = assert.strictEqual;
 const ids = C.CATALOGO.flatMap(e => e.moduli.map(m => m.id));
 eq(new Set(ids).size, ids.length);
 for (const e of C.CATALOGO) for (const m of e.moduli) for (const [f, t] of m.regole) assert(C.FASI[f] && t, m.id);
-for (const [i] of C.INCROCI) for (const x of i) assert(ids.includes(x), x);
+for (const [i] of C.INCROCI) for (const x of i.flatMap(y => y.split("|"))) assert(ids.includes(x), x);
 const tess = id => C.CATALOGO.find(e => e.id === id).moduli.reduce((t, m) => t + m.tess, 0);
 for (const [id, n] of Object.entries({ base: 72, locande: 18, mercanti: 24, drago: 30, torre: 18, abbazia: 12, conte: 22, ponti: 12, pecore: 18, circo: 20, torri25: 13, messaggeri25: 12, tornei25: 9, circo25: 20, locande25: 24, commercianti25: 24, fata25: 21, assedio25: 18, castelli25: 16, pastori25: 19 })) eq(tess(id), n, id);
 
@@ -141,12 +141,29 @@ assert(L.trova('In parità, il drago e la fata', 'parita fata') && !L.trova('dra
   L.leggiBackup(JSON.stringify(v));
   for (const x of ['zz', '__proto__', 3]) for (const k of [p => { p.regEd = x; }, p => { p.regEsp = { base: x }; }]) { const y = structuredClone(v); k(y.partita); assert.throws(() => L.leggiBackup(JSON.stringify(y))); }
   for (const id in C.VARIANTI) for (const [ed, r] of Object.entries(C.VARIANTI[id])) {
-    assert(m(id) && C.EDR[ed], id); if (Array.isArray(r)) assert(r.every(x => C.FASI[x[0]] && x[1].length > 10), id + ed); else assert(r === '=' || m(r), id + ed);
+    assert(m(id) && C.EDIZIONI[ed], id); if (typeof r === 'object') assert((r.regole || r).every(x => C.FASI[x[0]] && x[1].length > 10), id + ed); else assert(r === '=' || m(r), id + ed);
   }
   for (const e of C.CATALOGO) for (const ed of L.scelteEd(e)) { v.partita.regEsp = { [e.id]: ed }; for (const x of e.moduli) assert(L.regole(v, x, true).length || !x.regole.length, x.id + ed); }
   for (const k in C.MANUALI1) assert(C.CATALOGO.some(e => e.id === k), k);
 }
 eq(L.punti('citta', { n: 2, stemmi: 1, completa: true, piccola: true }), 3); eq(L.punti('citta', { n: 2, stemmi: 1, completa: true }), 6); eq(L.punti('citta', { n: 3, completa: true, piccola: true }), 6); eq(L.punti('citta', { n: 2, piccola: true }), 2);
+
+// Difetti trovati nelle prove
+{
+  const v = L.statoIniziale(); v.partita.col = ['casa', 'amici'];
+  for (let i = 0; i < 300; i++) { const o = L.aCaso(v, 220); assert(!(o.includes('con-conte') && (o.includes('fiume') || o.includes('con-fiume'))), 'conte e fiume'); }
+  v.partita.moduli = ['base', 'fiume', 'con-conte']; assert(L.avvisi(v).some(t => /alternative/.test(t)));
+  v.partita.moduli = ['base', 'fiume']; let R = L.riepilogo(v); eq(R.tess - R.fiume - R.iniziale, 71); eq(R.fiume, 12); eq(R.iniziale, 0);
+  v.partita.moduli = ['base']; R = L.riepilogo(v); eq(R.iniziale, 1);
+  v.partita.moduli = ['base', 'dra-drago', 'dra-fata', 'mer-costruttore', 'tl-torri', 'ca-circo', 'pec-tess', 'abate'];
+  assert(L.incroci(v).some(t => /torna a casa anche il costruttore/.test(t)) && L.incroci(v).some(t => /mai su un giardino/.test(t)));
+  v.partita.regEd = 'c3'; assert(L.accesi(v).has('fa5-drago')); assert(L.incroci(v).some(t => /torna a casa anche il costruttore/.test(t)) && L.incroci(v).some(t => /manda a casa le guardie/.test(t)));
+  assert(!L.incroci(v).some(t => /mai su un giardino|non può entrare/.test(t)));
+  // il totale finale contiene sempre i bonus, anche partendo da una copia con i bonus già tra le mosse
+  v.partita.moduli = ['base', 'predoni']; v.partita.beni = { g1: { pred: 1 } }; v.partita.log = [{ g: ['g1'], p: 5, che: 'x' }, { g: ['g1'], p: 3, che: 'Predone rimasto', fin: true }];
+  eq(L.ordine(L.leggiBackup(JSON.stringify(v)), true)[0].p, 8);
+}
+for (const [t, q] of [['I contadini restano', 'contadino'], ['In parità', 'pareggio'], ['Campo: 3 punti', 'quanto vale un campo'], ['città con cattedrale rimaste incomplete', 'cattedrale incompleta'], ['Campo', 'prato']]) assert(L.trova(t, q), q);
 
 // Una copia della prima versione resta valida; quelle malformate no
 const v1 = L.statoIniziale(); delete v1.amici; delete v1.storico; delete v1.partita.beni; delete v1.partita.segni; delete v1.partita.spunte; delete v1.partita.regEd; delete v1.partita.regEsp;
