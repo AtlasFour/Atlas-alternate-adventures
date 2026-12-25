@@ -84,7 +84,7 @@
         ['fine', 'Mago e strega valgono anche sulle strade e città incomplete.'] ] } ] },
     { id: 'predoni', nome: 'I Predoni', gruppo: 'Big Box', moduli: [
       { id: 'predoni', nome: 'Predoni', tess: 8, g: [[1, 'predone']], regole: [
-        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, mettono il predone anche gli altri. Nelle ristampe dal 2021 lo mette solo il prossimo che non ce l\'ha ancora.'],
+        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, mettono il predone anche gli altri.'],
         ['punti', 'Quando quel giocatore fa punti, tu ne prendi la metà, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te. Non puoi rinunciare per aspettare un colpo migliore.'],
         ['punti', 'I punti rubati non si possono rubare: se la figura si muove per quello, il predone la segue.'],
         ['fine', 'Se il tuo predone è ancora sul segnapunti, prendi 3 punti.'] ] } ] },
@@ -140,7 +140,7 @@
       { id: 'con-fiume', nome: 'Fiume II', tess: 12, regole: [
         ['prep', 'Rimetti nella scatola la tessera iniziale. Parti dalla sorgente, gioca subito la biforcazione, mescola le altre tessere fiume e metti il lago in fondo. I due rami non si possono ricongiungere.'],
         ['tessera', 'Sul lago con il vulcano non si mettono meeple. Chi lo piazza gioca subito un altro turno con una tessera normale.'],
-        ['fine', 'Il porcile vale come un maiale per il suo campo, se giocate con Mercanti e Costruttori.'] ] } ] },
+        ['fine', 'Il porcile aggiunge 1 punto per ogni città completa del suo campo, e si somma al maiale. Vale solo se giocate con Mercanti e Costruttori.'] ] } ] },
     { id: 'catapulta', nome: '7. La Catapulta', gruppo: 'Altre edizioni', ed: 'c1', moduli: [
       { id: 'catapulta', nome: 'Catapulta', tess: 12, g: [[4, 'segnalini catapulta (uno per tipo)']], c: [[1, 'catapulta'], [1, 'asta per misurare']], regole: [
         ['punti', 'Hai pescato una tessera fiera? Finisci il turno, poi scegli un tuo segnalino e lancialo con la catapulta. In senso orario gli altri lanciano lo stesso tipo, un tiro a testa. Alla fine ognuno riprende il suo.'],
@@ -161,7 +161,7 @@
       { id: 'pon-bazar', nome: 'Bazar', tess: 8, regole: [
         ['punti', 'A fine turno, con una tessera bazar, scopri tante tessere quanti sono i giocatori. Chi siede dopo di te ne sceglie una e apre l\'asta: un\'offerta in punti a testa.'],
         ['punti', 'Chi ha aperto l\'asta decide: compra, pagando l\'offerta più alta a chi l\'ha fatta, oppure vende e incassa quei punti. Chi ha preso una tessera esce dall\'asta; l\'ultima è gratis. Poi le piazzate in ordine e da queste non partono altri bazar.'],
-        ['punti', 'Niente asta se restano meno tessere dei giocatori. Se offre solo chi ha scelto la tessera, paga e nessuno incassa.'],
+        ['punti', 'Niente asta se restano meno tessere dei giocatori. Si può offrire più di quello che si ha e finire sotto zero. Se offre solo chi ha scelto la tessera, paga e nessuno incassa.'],
         ['punti', 'Variante veloce: niente asta, ognuno sceglie una tessera a partire da chi siede dopo di te e la piazza subito.'] ] } ] },
     { id: 'pecore', nome: '9. Pecore e Colline', gruppo: 'Espansioni grandi', moduli: [
       { id: 'pec-tess', nome: 'Colline e vigne', tess: 18, regole: [
@@ -422,10 +422,88 @@
     fata25: nuovo(3), torri25: nuovo(4), messaggeri25: nuovo(5), tornei25: nuovo(6), assedio25: nuovo(7), castelli25: nuovo(8), pastori25: nuovo(9), circo25: nuovo(10)
   };
 
+  // Regole nelle altre edizioni, dai manuali originali. '=' = uguali; un id = quelle della parte gemella; una lista = riscritte.
+  // Se manca, quella parte non esiste in quell'edizione e restano le regole della scatola.
+  const EDR = { c1: 'Prima edizione', c2: 'Edizione 2017', c3: 'Edizione attuale' };
+  const VARIANTI = {};
+  const parte = id => CATALOGO.flatMap(e => e.moduli).find(m => m.id === id);
+  // Copia delle regole con alcune righe cambiate; null toglie la riga.
+  const cambia = (id, righe) => parte(id).regole.map((r, i) => i in righe ? righe[i] && [r[0], righe[i], ...r.slice(2)] : r).filter(Boolean);
+  const metti = (ed, v) => { for (const id in v) (VARIANTI[id] ??= {})[ed] = v[id]; };
+  const uguali = ids => Object.fromEntries(ids.split(' ').map(i => [i, '=']));
+  const GEMELLE = [['loc-tess', 'lo5-tess'], ['mer-costruttore', 'co5-costr'], ['mer-maiale', 'co5-maiale'], ['dra-drago', 'fa5-drago'], ['dra-fata', 'fa5-fata'], ['dra-port', 'fa5-port'],
+    ['pon-ponti', 'cp5-ponti'], ['pon-cast', 'cp5-cast'], ['pec-past', 'pa5-past'], ['cir-acro', 'ca-acro']];
+  for (const [v, n] of GEMELLE) { metti('c3', { [v]: n }); metti('c2', { [n]: v }); if (v !== 'cir-acro') metti('c1', { [n]: v }); }
+  metti('c1', {
+    ...uguali('fiume loc-tess loc-grande loc-sesto lo5-grande lo5-sesto mer-merci co5-merci mer-costruttore mer-maiale macchine traghetti oro mago cerchi dra-drago dra-port torre abb-tess abb-abb abb-borgo abb-fien con-re con-sant pon-ponti pon-cast pec-tess'),
+    base: cambia('base', {
+      5: 'Città completa: 2 punti per tessera e 2 per ogni stemma. Se è di 2 sole tessere: 2 punti in tutto, più 1 per ogni stemma. Le ultime stampe non hanno questa eccezione: se è il vostro caso, per il gioco base scegliete l\'edizione 2017.',
+      9: 'Campo: 3 punti per ogni città completa che tocca. Se hai più campi che toccano la stessa città, quella città la conti una volta sola. I contadini restano sul campo fino a qui.'
+    }),
+    messaggi: cambia('messaggi', {
+      1: 'Per ogni zona che ti dà punti scegli quale dei tuoi due segnapunti avanza.',
+      2: 'Se nel tuo turno la figura si ferma sullo 0 o su un multiplo di 5, pesca un messaggio: fai quello che dice, oppure prendi 2 punti. Vale anche se lì c\'è già una figura di un altro.',
+      3: 'Con le zone completate nel turno peschi al massimo un messaggio. I punti di un messaggio, però, possono fartene pescare altri.'
+    }),
+    predoni: cambia('predoni', {
+      0: 'Piazzata una tessera predone, puoi mettere il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, può metterlo chi non ce l\'ha ancora sul segnapunti.',
+      1: 'Quando quel giocatore fa punti, tu ne prendi la metà, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te. Se completa più zone, rubi solo sulla prima.',
+      3: null
+    }),
+    'dra-fata': cambia('dra-fata', {
+      0: 'Se non piazzi meeple, puoi mettere la fata su una tessera con un tuo meeple. Resta lì anche quando il meeple torna a casa.',
+      1: 'Se la fata è sulla stessa tessera di un tuo meeple, prendi 1 punto.',
+      2: 'Se fa punti una zona e lì un tuo meeple sta con la fata, prendi 3 punti in più, anche se la zona non te ne dà.'
+    }),
+    'dra-princ': cambia('dra-princ', { 0: 'Se allunghi una città che ha già cavalieri con la principessa, devi mandarne via uno a tua scelta, e in questo turno non piazzi meeple. Se la città è vuota, piazzi come al solito.' }),
+    'abb-carro': cambia('abb-carro', { 1: 'Dopo i punti, invece di riprenderlo puoi spostarlo su una strada, una città o un monastero incompleto e libero, collegato alla zona appena completata.' }),
+    'con-conte': cambia('con-conte', {
+      2: 'Prima di assegnare una zona, puoi spostarci i meeple dal quartiere giusto: castello per le città, fabbro per le strade, cattedrale per i monasteri, mercato per i campi (a fine partita). Chi è di turno decide se comincia lui o chi siede alla sua sinistra. Il quartiere con il conte è bloccato.',
+      3: 'Il manuale della prima edizione non dice se Carcassonne conta come città per i campi: decidetelo prima di iniziare.'
+    }),
+    'con-fiume': cambia('con-fiume', { 1: 'Sul lago con il vulcano non si mettono meeple. Piazzarlo non conta come un turno.', 2: 'Il porcile aggiunge 1 punto per ogni città completa del suo campo, e si somma al maiale.' }),
+    'pon-bazar': cambia('pon-bazar', {
+      1: 'Chi ha aperto l\'asta decide: compra, pagando l\'offerta più alta a chi l\'ha fatta, oppure vende e incassa quei punti. Chi ha preso una tessera esce dall\'asta; l\'ultima è gratis. Poi le piazzate in ordine, a partire da chi siede dopo chi ha aperto il bazar. Da queste non partono altri bazar.',
+      2: 'Non puoi offrire più punti di quelli che hai. Se avete tutti 0 punti, usate la variante veloce. Se offre solo chi ha scelto la tessera, paga e nessuno incassa.'
+    }),
+    'pec-past': cambia('pec-past', { 1: 'Quando allunghi il campo del tuo pastore scegli: pescare un altro segnalino, oppure portare il gregge alla stalla.' })
+  });
+  metti('c2', uguali('lo5-grande lo5-sesto co5-merci ca-circo ca-dir'));
+  metti('c3', {
+    ...uguali('base fiume abate loc-grande loc-sesto mer-merci macchine traghetti oro cerchi cir-circo cir-dir'),
+    messaggi: cambia('messaggi', {
+      1: 'In un turno avanza uno solo dei tuoi due segnapunti, a tua scelta, anche se completi più zone.',
+      2: 'Se alla fine del tuo turno la figura che hai mosso è sullo 0 o su un multiplo di 5, pesca un messaggio: fai quello che dice, oppure prendi 2 punti. Vale anche se lì c\'è già una figura di un altro.',
+      3: 'Un solo messaggio per turno.'
+    }),
+    mago: cambia('mago', { 0: 'Piazzata una tessera magica, devi mettere o spostare il mago o la strega su una strada o una città, mai sulla stessa zona da cui l\'hai preso. Mai tutti e due sulla stessa zona.' }),
+    predoni: cambia('predoni', {
+      0: 'Hai pescato una tessera predone? Prima di piazzarla, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, lo mette chi non ce l\'ha ancora sul segnapunti. In alcune ristampe dal 2021 lo mette solo il primo di loro.',
+      1: 'Quando quel giocatore fa punti, tu prendi la metà di tutti i punti che ha fatto in quel turno, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te.'
+    }),
+    'dra-drago': [
+      ['tessera', 'Vulcano (oggi «tana del drago»): porta lì il drago e giralo. Su questa tessera non si mettono meeple.'],
+      ...parte('fa5-drago').regole.slice(3)
+    ],
+    'pec-tess': cambia('pec-tess', { 2: 'Monastero o giardino completo, con un monaco o un abate: 3 punti in più per ogni vigna nelle 8 tessere intorno. Nel conteggio finale le vigne non valgono. Le colline nell\'edizione attuale non ci sono: per loro restano le regole del 2017.' })
+  });
+
+  // Manuali della prima edizione, dal sito dell'editore.
+  const uno = (u, t = 'Manuale della prima edizione, in inglese') => [t, CU + u];
+  const MANUALI1 = {
+    base: uno('59/35/cf/1774447459/CC_1.0_Regola_IT.pdf', 'Manuale della prima edizione, in italiano'), fiume: uno('59/35/cf/1774447459/CC_1.0_Regola_IT.pdf', 'Manuale della prima edizione, in italiano'),
+    locande: uno('c0/33/e7/1715104317/cc-1-0-1-exp-en.pdf'), mercanti: uno('22/g0/af/1715104318/cc-1-0-2-exp-en.pdf'), drago: uno('bd/dd/b8/1715104317/cc-1-0-3-exp-en.pdf'),
+    torre: uno('bf/8d/05/1715104320/cc-1-0-4-exp-en.pdf'), abbazia: uno('29/2f/1f/1715104323/cc-1-0-5-exp-en.pdf'), conte: uno('83/01/31/1715104322/cc-1-0-6-exp-en.pdf'),
+    ponti: uno('df/f6/d5/1715104325/cc-1-0-8-exp-en.pdf'), pecore: uno('74/6b/e6/1715104325/cc-1-0-9-exp-en.pdf'),
+    macchine: uno('7e/45/b5/1715104326/1.0_Mini_1_The_Flying_Machines_rule.pdf'), messaggi: uno('d5/f2/fc/1715104324/1.0_Mini_2_The_Messengers_rule.pdf'), traghetti: uno('d9/e0/0d/1715104326/1.0_Mini_3_The_Ferries_rule.pdf'),
+    oro: uno('bd/f8/54/1736253911/1.0_Mini_4_The_Gold_Mines_rule.pdf'), mago: uno('50/41/54/1715104325/1.0_Mini_5_Mage_and_Witch_rule.pdf'), predoni: uno('3c/21/03/1715104326/1.0_Mini_6_The_Robbers_rule.pdf'),
+    cerchi: uno('f9/42/95/1715104327/1.0_Mini_7_The_Crop_Circles_rule.pdf')
+  };
+
   const NOTE_ED = {
-    c1: 'Prima edizione: disegni diversi e, in alcune scatole, contenuto e punteggi diversi. Prima di mescolarla, confronta i dorsi delle tessere e usa il manuale di quella scatola.',
+    c1: 'Prima edizione: disegni diversi e, in alcune scatole, contenuto e punteggi diversi. Prima di mescolarla, confronta i dorsi delle tessere.',
     c3: 'Terza edizione: disegni diversi e qualche regola rivista. Prima di mescolarla, confronta i dorsi delle tessere e il manuale.'
   };
 
-  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, COPPIE, SERVE, NOVITA25, MANUALI, NOTE_ED };
+  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, COPPIE, SERVE, NOVITA25, MANUALI, NOTE_ED, EDR, VARIANTI, MANUALI1 };
 })(typeof window !== 'undefined' ? window : globalThis);

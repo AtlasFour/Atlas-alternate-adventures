@@ -1,6 +1,6 @@
 // Funzioni senza interfaccia: si provano con node tests/logica.test.js
 (function (root) {
-  const { CATALOGO, INCROCI } = root.CARCA;
+  const { CATALOGO, INCROCI, VARIANTI, EDR } = root.CARCA;
   const MAX = 999;
   const lim = (x, a = 0, b = MAX) => Math.max(a, Math.min(b, Math.trunc(+x) || 0));
   const nuovoId = () => Math.random().toString(36).slice(2, 9);
@@ -16,7 +16,7 @@
       partita: {
         col: ['casa'], moduli: ['base', 'fiume', 'abate', 'loc-tess', 'loc-grande'], solo: [],
         gioc: [{ id: 'g1', nome: 'Giocatore 1', col: 1 }, { id: 'g2', nome: 'Giocatore 2', col: 0 }],
-        log: [], beni: {}, segni: {}, spunte: {}
+        log: [], beni: {}, segni: {}, spunte: {}, regEd: '', regEsp: {}
       }
     };
   }
@@ -40,8 +40,34 @@
     const on = new Set(s.partita.moduli), solo = new Set(s.partita.solo);
     return disponibili(s).map(d => ({ ...d, moduli: d.moduli.filter(m => on.has(m.id)).map(m => solo.has(m.id) && puoSolo(m) ? { ...m, g: [], c: [], regole: [], solo: true } : m) })).filter(d => d.moduli.length);
   }
-  // Parti in gioco con le loro regole.
-  const accesi = s => new Set(attivi(s).flatMap(d => d.moduli.filter(m => !m.solo).map(m => m.id)));
+  // Edizione delle regole: quella scelta per l'espansione, poi quella della partita, poi quella stampata sulla scatola.
+  const PARTI = new Map(CATALOGO.flatMap(e => e.moduli.map(m => [m.id, { esp: e, m }])));
+  const natia = esp => esp.ed || 'c2';
+  const scatole = (s, id) => [...new Set(s.collezioni.filter(c => s.partita.col.includes(c.id)).map(c => c.poss[id]?.ed).filter(Boolean))];
+  function edVoluta(s, esp) {
+    const eds = scatole(s, esp.id);
+    return s.partita.regEsp[esp.id] || s.partita.regEd || (!eds.length || eds.includes(natia(esp)) ? natia(esp) : eds[0]);
+  }
+  // Regole di una parte in un'edizione, o null se lì non esiste. id = parte di cui valgono le regole.
+  function inEdizione(id, ed) {
+    const { esp, m } = PARTI.get(id), v = (VARIANTI[id] || {})[ed];
+    if (ed === natia(esp) || v === '=') return { id, regole: m.regole };
+    if (!v) return null;
+    if (Array.isArray(v)) return { id, regole: v, cambiate: true };
+    const g = inEdizione(v, ed); // della gemella non serve la preparazione: le tessere sono quelle della nostra scatola
+    return { id: g.id, regole: m.regole.filter(r => r[0] === 'prep').concat(g.regole.filter(r => r[0] !== 'prep')), gemella: true };
+  }
+  function versione(s, m) {
+    const p = PARTI.get(m.id); if (!p) return { id: m.id, regole: m.regole };
+    const vuole = edVoluta(s, p.esp), v = inEdizione(m.id, vuole);
+    return v ? { ...v, ed: vuole } : { id: m.id, regole: p.m.regole, ed: natia(p.esp), manca: vuole };
+  }
+  // Edizioni tra cui si può scegliere per un'espansione.
+  const scelteEd = esp => Object.keys(EDR).filter(k => k === natia(esp) || esp.moduli.some(m => (VARIANTI[m.id] || {})[k]));
+  const edDi = (s, id) => versione(s, PARTI.get(id).m).ed;
+
+  // Parti in gioco con le loro regole. Se valgono quelle della parte gemella, c'è il suo id.
+  const accesi = s => new Set(attivi(s).flatMap(d => d.moduli.filter(m => !m.solo).map(m => versione(s, m).id)));
 
   function riepilogo(s) {
     const mod = attivi(s).flatMap(d => d.moduli);
@@ -101,11 +127,12 @@
     });
   }
 
-  // Punti di una zona. o: n, stemmi, completa, locanda, cattedrale, mago, strega, vigne, maiale, castelli, ponti, nuova (locande del 2025)
+  // Punti di una zona. o: n, stemmi, completa, locanda, cattedrale, mago, strega, vigne, maiale, castelli, ponti, nuova (locande del 2025), piccola (città da 2 tessere della prima edizione)
   function punti(tipo, o) {
     const n = lim(o.n), st = lim(o.stemmi), cast = lim(o.castelli);
     let p;
     if (tipo === 'strada') p = (o.locanda ? (o.completa ? 2 * n : o.nuova ? n : 0) : n) + lim(o.ponti) * (o.completa ? 3 : 1);
+    else if (tipo === 'citta' && o.piccola && o.completa && n === 2 && !o.cattedrale) p = 2 + st;
     else if (tipo === 'citta') p = o.cattedrale ? (o.completa ? 3 * (n + st) : o.nuova ? n + st : 0) : (o.completa ? 2 : 1) * (n + st);
     else if (tipo === 'monastero') return o.completa ? 9 + 3 * lim(o.vigne, 0, 8) : 1 + Math.min(8, n);
     else if (tipo === 'campo') return n * (o.maiale ? 4 : 3) + cast * (o.maiale ? 5 : 4);
@@ -117,16 +144,17 @@
     return p;
   }
 
-  // Dopo un punteggio: la figura è da sola sullo 0 o su un multiplo di 5?
+  // Dopo un punteggio: la figura è sullo 0 o su un multiplo di 5? Con le regole 2017 deve anche essere da sola.
   function messaggio(s, id, m) {
     const c = f => ((totale(s, f[0], f[1]) % 50) + 50) % 50, qui = c([id, m]);
-    return qui % 5 === 0 && !s.partita.gioc.some(g => g.id !== id && [false, true].some(x => c([g.id, x]) === qui));
+    return qui % 5 === 0 && (edDi(s, 'messaggi') !== 'c2' || !s.partita.gioc.some(g => g.id !== id && [false, true].some(x => c([g.id, x]) === qui)));
   }
 
   // Regole visibili di un modulo, tolte quelle superate da altri moduli in gioco.
   function regole(s, m, tutte) {
+    if (m.solo) return [];
     const on = tutte ? new Set() : accesi(s);
-    return m.regole.filter(r => !(r[2] || []).some(i => on.has(i)));
+    return versione(s, m).regole.filter(r => !(r[2] || []).some(i => on.has(i)));
   }
 
   // fig: undefined = totale, false = segnapunti, true = messaggera
@@ -147,7 +175,7 @@
       if (max) out.push({ g: P.gioc.filter(g => b(g, k) === max).map(g => g.id), p: 10, che: t });
     }
     if (on.has('oro')) for (const g of P.gioc) if (b(g, 'oro')) out.push({ g: [g.id], p: punti('oro', { n: b(g, 'oro') }), che: 'Lingotti' });
-    if (on.has('predoni')) for (const g of P.gioc) if (b(g, 'pred')) out.push({ g: [g.id], p: 3, che: 'Predone rimasto' });
+    if (on.has('predoni') && edDi(s, 'predoni') !== 'c1') for (const g of P.gioc) if (b(g, 'pred')) out.push({ g: [g.id], p: 3, che: 'Predone rimasto' });
     if (on.has('con-re')) for (const [k, t] of [['re', 'Re'], ['ladro', 'Predone']]) {
       const x = P.segni[k];
       if (x && P.gioc.some(g => g.id === x.g) && lim(x.n)) out.push({ g: [x.g], p: lim(x.n), che: t });
@@ -183,7 +211,7 @@
     const modulo = m => obj(m) && str(m.id) && str(m.nome) && (m.tess === undefined || num(m.tess)) && pezzi(m.g) && pezzi(m.c) &&
       arr(m.regole) && m.regole.every(r => arr(r) && root.CARCA.FASI[r[0]] && str(r[1], 2000) && r[2] === undefined);
     if (!obj(s) || !obj(s.partita)) throw new Error('formato');
-    s.amici ??= []; s.storico ??= []; s.partita.beni ??= {}; s.partita.segni ??= {}; s.partita.spunte ??= {}; s.partita.solo ??= [];
+    s.amici ??= []; s.storico ??= []; s.partita.beni ??= {}; s.partita.segni ??= {}; s.partita.spunte ??= {}; s.partita.solo ??= []; s.partita.regEd ??= ''; s.partita.regEsp ??= {};
     const P = s.partita;
     const ok = s.v === 1 && arr(s.collezioni) && s.collezioni.length &&
       s.collezioni.every(c => obj(c) && str(c.id) && str(c.nome) && obj(c.poss) && Object.values(c.poss).every(p => obj(p) && str(p.ed) && root.CARCA.EDIZIONI[p.ed] && strs(p.via))) &&
@@ -193,6 +221,7 @@
       arr(P.log) && P.log.every(r => obj(r) && strs(r.g) && num(r.p) && str(r.che) && (r.i === undefined || str(r.i)) && (r.da === undefined || str(r.da))) &&
       obj(P.beni) && Object.values(P.beni).every(b => obj(b) && Object.values(b).every(num)) &&
       obj(P.segni) && Object.values(P.segni).every(x => obj(x) && str(x.g) && num(x.n)) && obj(P.spunte) &&
+      (P.regEd === '' || Object.hasOwn(EDR, P.regEd)) && obj(P.regEsp) && Object.values(P.regEsp).every(x => typeof x === 'string' && Object.hasOwn(EDR, x)) &&
       arr(s.amici) && s.amici.every(a => obj(a) && str(a.nome) && colore(a.col)) &&
       arr(s.storico) && s.storico.every(p => obj(p) && str(p.id) && num(p.t) && num(p.tess) && strs(p.esp) && arr(p.gioc) && p.gioc.length && p.gioc.every(g => obj(g) && str(g.nome) && colore(g.col) && num(g.p)));
     if (!ok) throw new Error('formato');
@@ -228,5 +257,5 @@
     return false;
   }
 
-  root.LOGICA = { puoSolo, accesi, applica, lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, inGioco, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
+  root.LOGICA = { versione, edVoluta, edDi, scelteEd, puoSolo, accesi, applica, lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, inGioco, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
 })(typeof window !== 'undefined' ? window : globalThis);

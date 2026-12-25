@@ -91,6 +91,22 @@ const sezioni = (lista, fai, testa) => {
   }).join('');
 };
 
+// Scelta dell'edizione delle regole, in «Partita» e in «Regole».
+function vistaEdizioni() {
+  const P = S.partita, att = L.attivi(S), scelte = att.map(d => d.esp).filter(e => L.scelteEd(e).length > 1), ecc = scelte.filter(e => P.regEsp[e.id]).length;
+  const manca = {}; for (const d of att) for (const m of d.moduli) { const v = m.solo ? {} : L.versione(S, m); if (v.manca) (manca[v.manca] ??= []).push(d.esp.moduli.length > 1 ? m.nome : d.esp.nome); }
+  return `<h2>Edizione delle regole</h2><div class="riga">${[['', 'Come le scatole'], ...Object.entries(C.EDR)].map(([k, t]) => btn('reged', k, t, '', P.regEd === k)).join('')}</div>
+    <p class="soft">${P.regEd ? 'Vale per regole e punti, qualunque scatola usiate.' : 'Ogni scatola usa le regole della sua edizione.'}</p>
+    ${Object.entries(manca).map(([k, v]) => `<p class="soft">${{ c1: 'Nella prima edizione', c2: 'Nell\'edizione 2017', c3: 'Nell\'edizione attuale' }[k]} non ci sono: ${h(v.join(', '))}. Qui restano le regole della scatola.</p>`).join('')}
+    ${scelte.length ? `<details class="box" data-k="regesp"><summary>Scegli per ogni espansione${ecc ? ` (${ecc} ${ecc === 1 ? 'cambiata' : 'cambiate'})` : ''}</summary>${scelte.map(e => `<label>${h(e.nome)}<select data-c="regesp" data-id="${h(e.id)}" id="regesp-${h(e.id)}"><option value="">${P.regEd ? 'Come sopra' : 'Come la scatola'}</option>${L.scelteEd(e).map(k => `<option value="${k}" ${P.regEsp[e.id] === k ? 'selected' : ''}>${h(C.EDR[k])}</option>`).join('')}</select></label>`).join('')}</details>` : ''}`;
+}
+// Prima il manuale dell'edizione scelta, poi gli altri.
+function manuali(esp, ed) {
+  const m = C.MANUALI[esp.id] || [], uno = C.MANUALI1[esp.id], g = ed === 'c3' && !esp.ed ? (C.COPPIE.find(x => x[0] === esp.id) || [])[1] : ed !== 'c3' && esp.ed === 'c3' ? (C.COPPIE.find(x => x[1] === esp.id) || [])[0] : '';
+  const prima = ed === 'c1' ? [uno || C.MANUALI1[g]].filter(Boolean) : g ? C.MANUALI[g] : [];
+  return [...new Map([...prima, ...(ed === 'c2' ? [...m].sort((a, b) => /2017/.test(b[0]) - /2017/.test(a[0])) : m)].map(x => [x[1], x])).values()];
+}
+
 const vistaTavolo = () => {
   if (!sulSito) return `<details class="box" data-k="tavolo"><summary>Giocare con più telefoni</summary><p>Per segnare ognuno i suoi punti dal proprio telefono, aprite tutti <a href="https://atlasfour.github.io/Atlas-alternate-adventures/carcassonne/" target="_blank" rel="noopener">la versione sul sito</a>.</p></details>`;
   if (!tavolo) return `<details class="box" data-k="tavolo"><summary>Giocare con più telefoni</summary><p>Ognuno segna i suoi punti dal proprio telefono. Serve internet, non serve un account.</p>${btn('apritavolo', '', 'Apri un tavolo', 'pri lar')}
@@ -144,6 +160,7 @@ const viste = {
       const conT = m.filter(L.puoSolo), solo = conT.length > 0 && k === conT.length && conT.every(x => on.has(x.id) && P.solo.includes(x.id)), tutto = k === m.length && !m.some(x => P.solo.includes(x.id));
       return [solo ? 'Solo le tessere' : k ? `${k} di ${m.length} in gioco` : 'Non in gioco', btn('esp', esp.id, 'Tutto', '', tutto) + (conT.length ? btn('espsolo', esp.id, 'Solo tessere', '', solo) : '') + (k ? btn('espvia', esp.id, 'Togli') : '')];
     }) || '<p>Nessuna parte in gioco.</p>' : '<p>Nessuna espansione qui. Aggiungile in «Scatole».</p>'}
+    ${vistaEdizioni()}
     <h2>Prepara il tavolo</h2>
     <details class="box" data-k="prep"><summary>Pezzi e passi da spuntare</summary>
       <h3>A ogni giocatore</h3>${R.giocatore.map((x, i) => sp('g' + i + x[1].slice(0, 50), x[0] + ' ' + x[1])).join('')}
@@ -161,7 +178,7 @@ const viste = {
     return `<h2>${U.tutte ? 'Tutte le regole' : 'Regole di questa partita'}</h2>
     <input id="cerca" type="search" placeholder="Cerca: drago, locanda, parità…" aria-label="Cerca nelle regole" value="${h(U.cerca)}">
     <div class="scorri">${btn('fase', '', 'Tutto', '', !U.fase)}${Object.entries(C.FASI).map(([k, t]) => btn('fase', k, t, '', U.fase === k)).join('')}</div>
-    ${ck('tutte', '', U.tutte, 'Mostra anche le espansioni non in gioco')}<div id="elenco">${elenco()}</div>`;
+    ${ck('tutte', '', U.tutte, 'Mostra anche le espansioni non in gioco')}${ospite() ? '' : `<details class="box" data-k="edreg"><summary>Edizione: ${h(S.partita.regEd ? C.EDR[S.partita.regEd] : 'come le scatole')}</summary>${vistaEdizioni()}</details>`}<div id="elenco">${elenco()}</div>`;
   },
 
   punti() {
@@ -224,7 +241,7 @@ const sotto = {
     const cast = on.has('pon-cast') ? passo('castelli', c.castelli || 0, 'Castelli') : '';
     const campi = {
       strada: () => n('Tessere') + `<div class="due">${o('completa', 'Completa')}${o('locanda', 'Con locanda', ['loc-tess', 'lo5-tess'])}${magia}</div>` + (on.has('cp5-ponti') ? passo('ponti', c.ponti || 0, 'Ponti') : ''),
-      citta: () => n('Tessere') + passo('stemmi', c.stemmi || 0, 'Stemmi') + `<div class="due">${o('completa', 'Completa')}${o('cattedrale', 'Con cattedrale', ['loc-tess', 'lo5-tess'])}${magia}</div>`,
+      citta: () => n('Tessere') + passo('stemmi', c.stemmi || 0, 'Stemmi') + (calcolo().piccola ? '<p class="soft">Prima edizione: una città completa di 2 tessere vale 2 punti, più 1 per stemma.</p>' : '') + `<div class="due">${o('completa', 'Completa')}${o('cattedrale', 'Con cattedrale', ['loc-tess', 'lo5-tess'])}${magia}</div>`,
       monastero: () => o('completa', 'Completo (vale anche per giardini, abbazie e santuari)') + (c.completa ? (on.has('pec-tess') || on.has('pa5-tess') ? passo('vigne', c.vigne || 0, 'Vigne intorno') : '') : passo('n', c.n || 0, 'Tessere intorno, da 0 a 8')),
       campo: () => n('Città complete') + cast + o('maiale', 'Con il maiale', 'mer-maiale'),
       fienile: () => n('Città complete') + cast,
@@ -273,7 +290,7 @@ const sotto = {
   },
 
   fine() {
-    const P = S.partita, on = moduliOn(), b = L.bonus(S), beni = [...(on.has('mer-merci') || on.has('co5-merci') ? [['vino', on.has('mer-merci') ? 'Vino' : 'Pollo'], ['grano', 'Grano'], ['stoffa', 'Stoffa']] : []), ...(on.has('oro') ? [['oro', 'Lingotti']] : []), ...(on.has('predoni') ? [['pred', 'Predone rimasto (1 = sì)']] : [])];
+    const P = S.partita, on = moduliOn(), b = L.bonus(S), beni = [...(on.has('mer-merci') || on.has('co5-merci') ? [['vino', on.has('mer-merci') ? 'Vino' : 'Pollo'], ['grano', 'Grano'], ['stoffa', 'Stoffa']] : []), ...(on.has('oro') ? [['oro', 'Lingotti']] : []), ...(on.has('predoni') && L.edDi(S, 'predoni') !== 'c1' ? [['pred', 'Predone rimasto (1 = sì)']] : [])];
     const ord = L.ordine(S), primi = ord.filter(x => x.pos === 1), fatto = P.log.some(r => r.fin);
     const segno = (k, t, u) => `<div class="box"><h3>${t}</h3><label>Ce l'ha<select id="segno-${k}" data-c="segno" data-id="${k}"><option value="">nessuno</option>${P.gioc.map(g => `<option value="${h(g.id)}" ${P.segni[k]?.g === g.id ? 'selected' : ''}>${h(g.nome)}</option>`).join('')}</select></label>${passo(k, P.segni[k]?.n || 0, u, 'data-segno')}</div>`;
     return `<h2>Fine partita</h2>
@@ -297,7 +314,7 @@ const sotto = {
 
 const mostraBonus = b => b.length ? `<div class="box"><h3>Bonus calcolati</h3>${b.map(r => `<div class="lista"><span>${h(r.che)}: ${h(r.g.map(id => gioc(id)?.nome).join(', '))}</span><b>+${r.p}</b></div>`).join('')}</div>` : '';
 // Solo le opzioni che valgono per le espansioni in gioco adesso.
-const calcolo = () => { const on = moduliOn(); return { ...U.calc, nuova: on.has('lo5-tess') && !on.has('loc-tess'), ponti: on.has('cp5-ponti') ? U.calc.ponti : 0 }; };
+const calcolo = () => { const on = moduliOn(); return { ...U.calc, nuova: on.has('lo5-tess') && !on.has('loc-tess'), piccola: L.edDi(S, 'base') === 'c1', ponti: on.has('cp5-ponti') ? U.calc.ponti : 0 }; };
 const testoSegna = () => { const c = U.calc, p = L.punti(c.tipo, calcolo()), chi = c.g.map(id => gioc(id)?.nome).filter(Boolean); return chi.length ? `Segna ${p} a ${h(chi.join(' e '))}` : `${p} ${p === 1 ? 'punto' : 'punti'}: tocca chi li prende`; };
 
 function guarda() {
@@ -314,10 +331,10 @@ function elenco() {
   let resto = 0;
   const out = fonte.flatMap(({ esp, eds, moduli }) => moduli.map(m => {
     const r = L.regole(S, m, U.tutte).filter(([f, t]) => (!U.fase || f === U.fase) && (!q || L.trova(esp.nome + ' ' + m.nome + ' ' + t, q)));
-    const nota = S.note[m.id] || '';
+    const nota = S.note[m.id] || '', v = m.solo ? {} : L.versione(S, m), nostra = v.cambiate ? new Set(m.regole.map(x => x[1])) : null;
     if (!r.length && !(q && L.trova(nota, q))) return '';
-    return `<details class="box reg" style="--t:${tinta(esp)}" data-k="r-${h(m.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${D.tessera(m.id)}<span>${h(esp.moduli.length > 1 ? m.nome : esp.nome)}${esp.moduli.length < 2 ? '' : `<small>${h(esp.nome)}</small>`}</span></summary>${r.map(([f, t]) => `<div class="r"><span class="f ${f}">${CORTE[f]}</span><span>${h(t)}</span></div>`).join('')}
-      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${(C.MANUALI[esp.id] || []).map(([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${h(t)} (PDF)</a></p>`).join('')}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
+    return `<details class="box reg" style="--t:${tinta(esp)}" data-k="r-${h(m.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${D.tessera(m.id)}<span>${h(esp.moduli.length > 1 ? m.nome : esp.nome)}<small>${h([esp.moduli.length > 1 && esp.nome, v.ed && 'regole: ' + C.EDR[v.ed]].filter(Boolean).join(', '))}</small></span></summary>${v.manca ? `<p class="dub">Nell'altra edizione questa parte non c'è: valgono le regole della scatola.</p>` : ''}${v.gemella ? '<p class="soft">Regole di un\'altra edizione: nomi e pezzi possono essere diversi dai vostri.</p>' : ''}${r.map(([f, t]) => `<div class="r"><span class="f ${f}">${CORTE[f]}</span><span>${nostra && !nostra.has(t) ? '<b class="cambia">Cambia</b> ' : ''}${h(t)}</span></div>`).join('')}
+      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${manuali(esp, v.ed).map(([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${h(t)} (PDF)</a></p>`).join('')}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
       <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(m.id)}" id="nota-${h(m.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
   })).join('');
   const soli = U.tutte || q ? [] : L.attivi(S).flatMap(d => d.moduli.filter(m => m.solo).map(m => d.esp.moduli.length > 1 ? m.nome : d.esp.nome));
@@ -398,6 +415,7 @@ const azioni = {
     if (x && m.includes(id) && !m.includes(x) && L.disponibili(S).some(d => d.moduli.some(y => y.id === x))) { m.push(x); toast('Aggiunte anche le tessere che servono'); }
   },
   filtro: id => { U.solo = id; },
+  reged: id => { S.partita.regEd = id; },
   async installa() { const p = invito; invito = null; await p?.prompt(); },
   caso(id) { ricorda(); S.partita.solo = []; S.partita.moduli = L.aCaso(S, +id); toast('Mazzo sorteggiato', true); },
   solobase() { ricorda(); S.partita.solo = []; S.partita.moduli = ['base']; toast('Resta solo il gioco base', true); },
@@ -541,6 +559,7 @@ addEventListener('change', e => {
   const t = e.target, { a, c, id } = t.dataset;
   if (a && t.type === 'checkbox') azioni[a](id, t);
   else if (c === 'ed') col().poss[id].ed = t.value;
+  else if (c === 'regesp') { if (t.value) S.partita.regEsp[id] = t.value; else delete S.partita.regEsp[id]; }
   else if (c === 'ladro') U.calc.ladro = t.value;
   else if (c === 'segno') manda({ t: 'segno', k: id, g: t.value, n: S.partita.segni[id]?.n || 0 });
   else if (c === 'foto') { if (t.files[0]) caricaFoto(t.files[0]); return; }

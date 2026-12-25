@@ -80,3 +80,4 @@ summary{cursor:pointer;font-weight:800;min-height:46px;padding:10px 0}
 .salto{animation:salto .5s}@keyframes salto{40%{transform:translateY(-10px) rotate(-8deg)}}
 @media(min-width:700px){.pg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cambia{font-size:13px;border-radius:6px;padding:2px 6px;background:#a92c1a;color:#fff}

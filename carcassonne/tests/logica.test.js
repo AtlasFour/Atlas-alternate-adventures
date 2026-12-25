@@ -120,8 +120,36 @@ const cl = L.classifica([{ gioc: [{ nome: 'Ada', p: 50 }, { nome: 'Leo', p: 50 }
 assert.deepStrictEqual(cl.map(r => [r.nome, r.vinte, r.partite, r.media]), [['Leo', 2, 2, 55], ['Ada', 1, 2, 40]]);
 assert(L.trova('In parità, il drago e la fata', 'parita fata') && !L.trova('drago', 'drago fata'));
 
+// Edizione delle regole
+{
+  const v = L.statoIniziale(), m = id => C.CATALOGO.flatMap(e => e.moduli).find(x => x.id === id), txt = id => L.regole(v, m(id)).map(r => r[1]).join(' ');
+  v.partita.moduli = ['base', 'loc-tess', 'mer-maiale', 'messaggi', 'predoni', 'torre', 'pon-ponti', 'dra-drago']; v.partita.beni = { g1: { pred: 1 } };
+  eq(L.edDi(v, 'base'), 'c2'); assert(L.accesi(v).has('loc-tess') && /incomplete valgono 0/.test(txt('loc-tess')));
+  v.partita.log = [{ g: ['g1'], p: 10, che: 'x' }, { g: ['g2'], p: 10, che: 'x' }]; assert(!L.messaggio(v, 'g1', false));
+  eq(L.bonus(v).length, 1);
+  v.partita.regEd = 'c3';
+  assert(L.accesi(v).has('lo5-tess') && !L.accesi(v).has('loc-tess') && L.accesi(v).has('co5-maiale') && L.accesi(v).has('cp5-ponti'));
+  assert(!/fiume/.test(txt('loc-tess')), 'niente preparazione della gemella'); assert(/3 a testa/.test(txt('pon-ponti')) && /3 punti per ogni ponte/.test(txt('pon-ponti')));
+  eq(L.versione(v, m('torre')).manca, 'c3'); assert(txt('torre').length); assert(L.messaggio(v, 'g1', false)); eq(L.riepilogo(v).tess, 72 + 18 + 8 + 18 + 4 + 18);
+  v.partita.regEsp = { locande: 'c2' }; assert(L.accesi(v).has('loc-tess') && L.accesi(v).has('co5-maiale'));
+  v.partita.regEd = 'c1'; v.partita.regEsp = {}; assert(/2 sole tessere/.test(txt('base'))); eq(L.bonus(v).length, 0); eq(L.regole({ ...v, partita: { ...v.partita, moduli: [] } }, m('loc-tess')).length, 3);
+  v.partita.solo = ['loc-tess']; assert(!L.accesi(v).has('loc-tess')); eq(L.regole(v, L.attivi(v).flatMap(d => d.moduli).find(x => x.id === 'loc-tess')).length, 0);
+  // la scatola di un'altra edizione porta le sue regole
+  v.partita.regEd = ''; v.collezioni[0].poss.predoni.ed = 'c1'; eq(L.edDi(v, 'predoni'), 'c1'); eq(L.edDi(v, 'base'), 'c2');
+  // una 2025 con le regole vecchie
+  v.partita.col = ['casa', 'amici']; v.partita.moduli = ['base', 'ca-acro']; v.partita.regEd = 'c2'; assert(L.accesi(v).has('cir-acro')); v.partita.regEd = 'c1'; assert(L.accesi(v).has('ca-acro'));
+  L.leggiBackup(JSON.stringify(v));
+  for (const x of ['zz', '__proto__', 3]) for (const k of [p => { p.regEd = x; }, p => { p.regEsp = { base: x }; }]) { const y = structuredClone(v); k(y.partita); assert.throws(() => L.leggiBackup(JSON.stringify(y))); }
+  for (const id in C.VARIANTI) for (const [ed, r] of Object.entries(C.VARIANTI[id])) {
+    assert(m(id) && C.EDR[ed], id); if (Array.isArray(r)) assert(r.every(x => C.FASI[x[0]] && x[1].length > 10), id + ed); else assert(r === '=' || m(r), id + ed);
+  }
+  for (const e of C.CATALOGO) for (const ed of L.scelteEd(e)) { v.partita.regEsp = { [e.id]: ed }; for (const x of e.moduli) assert(L.regole(v, x, true).length || !x.regole.length, x.id + ed); }
+  for (const k in C.MANUALI1) assert(C.CATALOGO.some(e => e.id === k), k);
+}
+eq(L.punti('citta', { n: 2, stemmi: 1, completa: true, piccola: true }), 3); eq(L.punti('citta', { n: 2, stemmi: 1, completa: true }), 6); eq(L.punti('citta', { n: 3, completa: true, piccola: true }), 6); eq(L.punti('citta', { n: 2, piccola: true }), 2);
+
 // Una copia della prima versione resta valida; quelle malformate no
-const v1 = L.statoIniziale(); delete v1.amici; delete v1.storico; delete v1.partita.beni; delete v1.partita.segni; delete v1.partita.spunte;
+const v1 = L.statoIniziale(); delete v1.amici; delete v1.storico; delete v1.partita.beni; delete v1.partita.segni; delete v1.partita.spunte; delete v1.partita.regEd; delete v1.partita.regEsp;
 assert.deepStrictEqual(L.leggiBackup(JSON.stringify(v1)), L.statoIniziale());
 const rompi = f => { const x = L.statoIniziale(); f(x); assert.throws(() => L.leggiBackup(JSON.stringify(x))); };
 rompi(x => x.extra.push({ id: 'a', nome: 'a', gruppo: 'a', moduli: [{ id: 'a', nome: 'a', regole: [], c: [null] }] }));
