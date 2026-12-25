@@ -124,14 +124,14 @@ const sotto = {
     const c = U.calc, on = moduliOn(), P = S.partita, ord = L.ordine(S), qualcuno = ord.some(x => x.p);
     if (!P.gioc.length) return '<p>Aggiungi i giocatori in «Partita».</p>';
     if (!TIPI.some(t => t[0] === c.tipo && (!t[2] || on.has(t[2])))) c.tipo = 'strada';
-    const o = (k, t, mod) => !mod || on.has(mod) ? ck('opz', k, c[k], t) : '';
+    const o = (k, t, mod) => !mod || [].concat(mod).some(m => on.has(m)) ? ck('opz', k, c[k], t) : '';
     const n = t => `<p>${t}</p><div class="dita">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => btn('n', i, i, '', c.n === i)).join('')}</div>${passo('n', c.n ?? 0, 'Altro numero')}`;
     const magia = o('mago', 'Con mago', 'mago') + o('strega', 'Con strega', 'mago');
     const cast = on.has('pon-cast') ? passo('castelli', c.castelli || 0, 'Castelli') : '';
     const campi = {
-      strada: () => n('Tessere') + `<div class="due">${o('completa', 'Completa')}${o('locanda', 'Con locanda', 'loc-tess')}${magia}</div>`,
-      citta: () => n('Tessere') + passo('stemmi', c.stemmi || 0, 'Stemmi') + `<div class="due">${o('completa', 'Completa')}${o('cattedrale', 'Con cattedrale', 'loc-tess')}${magia}</div>`,
-      monastero: () => o('completa', 'Completo (vale anche per giardini, abbazie e santuari)') + (c.completa ? (on.has('pec-tess') ? passo('vigne', c.vigne || 0, 'Vigne intorno') : '') : passo('n', c.n || 0, 'Tessere intorno, da 0 a 8')),
+      strada: () => n('Tessere') + `<div class="due">${o('completa', 'Completa')}${o('locanda', 'Con locanda', ['loc-tess', 'lo5-tess'])}${magia}</div>` + (on.has('cp5-ponti') ? passo('ponti', c.ponti || 0, 'Ponti') : ''),
+      citta: () => n('Tessere') + passo('stemmi', c.stemmi || 0, 'Stemmi') + `<div class="due">${o('completa', 'Completa')}${o('cattedrale', 'Con cattedrale', ['loc-tess', 'lo5-tess'])}${magia}</div>`,
+      monastero: () => o('completa', 'Completo (vale anche per giardini, abbazie e santuari)') + (c.completa ? (on.has('pec-tess') || on.has('pa5-tess') ? passo('vigne', c.vigne || 0, 'Vigne intorno') : '') : passo('n', c.n || 0, 'Tessere intorno, da 0 a 8')),
       campo: () => n('Città complete') + cast + o('maiale', 'Con il maiale', 'mer-maiale'),
       fienile: () => n('Città complete') + cast,
       altro: () => n('Punti (con il meno si tolgono)') + `<label>Motivo<input id="motivo" data-n="motivo" maxlength="40" value="${h(c.motivo)}" placeholder="Riscatto, fata, circo…"></label>`
@@ -179,7 +179,7 @@ const sotto = {
   },
 
   fine() {
-    const P = S.partita, on = moduliOn(), b = L.bonus(S), beni = [...(on.has('mer-merci') ? [['vino', 'Vino'], ['grano', 'Grano'], ['stoffa', 'Stoffa']] : []), ...(on.has('oro') ? [['oro', 'Lingotti']] : []), ...(on.has('predoni') ? [['pred', 'Predone rimasto (1 = sì)']] : [])];
+    const P = S.partita, on = moduliOn(), b = L.bonus(S), beni = [...(on.has('mer-merci') || on.has('co5-merci') ? [['vino', on.has('mer-merci') ? 'Vino' : 'Pollo'], ['grano', 'Grano'], ['stoffa', 'Stoffa']] : []), ...(on.has('oro') ? [['oro', 'Lingotti']] : []), ...(on.has('predoni') ? [['pred', 'Predone rimasto (1 = sì)']] : [])];
     const ord = L.ordine(S), primi = ord.filter(x => x.pos === 1), fatto = P.log.some(r => r.fin);
     const segno = (k, t, u) => `<div class="box"><h3>${t}</h3><label>Ce l'ha<select id="segno-${k}" data-c="segno" data-id="${k}"><option value="">nessuno</option>${P.gioc.map(g => `<option value="${h(g.id)}" ${P.segni[k]?.g === g.id ? 'selected' : ''}>${h(g.nome)}</option>`).join('')}</select></label>${passo(k, P.segni[k]?.n || 0, u, 'data-segno')}</div>`;
     return `<h2>Fine partita</h2>
@@ -202,7 +202,9 @@ const sotto = {
 };
 
 const mostraBonus = b => b.length ? `<div class="box"><h3>Bonus calcolati</h3>${b.map(r => `<div class="lista"><span>${h(r.che)}: ${h(r.g.map(id => gioc(id)?.nome).join(', '))}</span><b>+${r.p}</b></div>`).join('')}</div>` : '';
-const testoSegna = () => { const c = U.calc, p = L.punti(c.tipo, c), chi = c.g.map(id => gioc(id)?.nome).filter(Boolean); return chi.length ? `Segna ${p} a ${h(chi.join(' e '))}` : `${p} ${p === 1 ? 'punto' : 'punti'}: tocca chi li prende`; };
+// Solo le opzioni che valgono per le espansioni in gioco adesso.
+const calcolo = () => { const on = moduliOn(); return { ...U.calc, nuova: on.has('lo5-tess') && !on.has('loc-tess'), ponti: on.has('cp5-ponti') ? U.calc.ponti : 0 }; };
+const testoSegna = () => { const c = U.calc, p = L.punti(c.tipo, calcolo()), chi = c.g.map(id => gioc(id)?.nome).filter(Boolean); return chi.length ? `Segna ${p} a ${h(chi.join(' e '))}` : `${p} ${p === 1 ? 'punto' : 'punti'}: tocca chi li prende`; };
 
 function guarda() {
   const d = spettatore.dati;
@@ -224,7 +226,7 @@ function elenco() {
     const nota = S.note[esp.id] || '';
     if (!righe && !(q && L.trova(nota, q))) return '';
     return `<details class="box reg" data-k="r-${h(esp.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${simb(esp)}${h(esp.nome)}</summary>${righe}
-      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${C.MANUALI[esp.id] ? `<p><a href="${C.MANUALI[esp.id]}" target="_blank" rel="noopener">Manuale ufficiale (PDF in inglese)</a></p>` : ''}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
+      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${C.MANUALI[esp.id] ? `<p><a href="${C.MANUALI[esp.id]}" target="_blank" rel="noopener">Manuale ufficiale (PDF in ${C.MANUALI[esp.id].endsWith('_DE.pdf') ? 'tedesco' : 'inglese'})</a></p>` : ''}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
       <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(esp.id)}" id="nota-${h(esp.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
   }).join('');
   const inc = U.tutte ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));
@@ -293,7 +295,7 @@ const azioni = {
   segna() {
     const c = U.calc, P = S.partita; c.g = c.g.filter(gioc);
     if (!c.g.length) return toast('Tocca prima chi prende i punti');
-    const p = L.punti(c.tipo, c), che = c.tipo === 'altro' ? (c.motivo || 'Altro') : TIPI.find(t => t[0] === c.tipo)[1];
+    const p = L.punti(c.tipo, calcolo()), che = c.tipo === 'altro' ? (c.motivo || 'Altro') : TIPI.find(t => t[0] === c.tipo)[1];
     if (!p) return toast('Sono 0 punti: non c\'è niente da segnare');
     ricorda(); P.log.push({ g: [...c.g], p, che, ...(c.m ? { m: true } : {}) });
     let t = `${p > 0 ? '+' : ''}${p} a ${c.g.map(id => gioc(id).nome).join(', ')}`;

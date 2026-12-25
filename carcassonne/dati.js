@@ -16,7 +16,7 @@
   const CATALOGO = [
     { id: 'base', nome: 'Gioco base', gruppo: 'Base', moduli: [
       { id: 'base', nome: 'Tessere e meeple', tess: 72, g: [[7, 'meeple da giocare'], [1, 'meeple sul segnapunti']], regole: [
-        ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei']],
+        ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei', 'as-assedio']],
         ['prep', 'Mescola le tessere coperte. Ognuno tiene 7 meeple e ne mette 1 sullo zero del segnapunti.'],
         ['tessera', 'Pesca una tessera e affiancala ad almeno un\'altra: strade, città e campi devono combaciare. Se non entra da nessuna parte, scartala e pescane un\'altra.'],
         ['meeple', 'Puoi mettere 1 meeple sulla tessera appena piazzata: strada, città, monastero o campo. La zona non deve avere già meeple, nemmeno tuoi.'],
@@ -181,6 +181,45 @@
       { id: 'cir-dir', nome: 'Direttore del circo', tess: 0, g: [[1, 'direttore del circo']], regole: [
         ['meeple', 'Il direttore si piazza come un meeple normale, ma non può fare l\'acrobata.'],
         ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lui e nelle 8 intorno.'] ] } ] },
+    { id: 'locande25', nome: '1. Locande e Cattedrali (2025)', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'lo5-tess', nome: 'Locande e cattedrali', tess: 24, regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
+        ['punti', 'Strada completa con almeno una locanda: 2 punti per tessera invece di 1.'],
+        ['punti', 'Città completa con almeno una cattedrale: 3 punti per tessera e 3 per stemma.'],
+        ['fine', 'Strade con locanda e città con cattedrale rimaste incomplete valgono come le altre: 1 punto per tessera e per stemma. Nella vecchia edizione valevano 0.'] ] },
+      { id: 'lo5-grande', nome: 'Meeple grande', tess: 0, g: [[1, 'meeple grande']], regole: [
+        ['meeple', 'Il meeple grande si piazza come uno normale, ma vale 2 quando si conta la maggioranza.'] ] },
+      { id: 'lo5-sesto', nome: 'Sesto giocatore', tess: 0, regole: [
+        ['prep', 'Aggiunge 8 meeple e 1 abate rosa: si può giocare in 6.'] ] } ] },
+    { id: 'commercianti25', nome: '2. Commercianti e Costruttori', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'co5-merci', nome: 'Merci', tess: 24, c: [[9, 'segnalini pollo'], [6, 'segnalini grano'], [5, 'segnalini stoffa']], regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
+        ['punti', 'Chi completa una città prende un segnalino per ogni simbolo merce al suo interno, anche se i punti vanno ad altri.'],
+        ['fine', 'Per ogni merce, chi ha più segnalini prende 10 punti. In parità, 10 a tutti.'] ] },
+      { id: 'co5-costr', nome: 'Costruttrice', tess: 0, g: [[1, 'costruttrice']], regole: [
+        ['meeple', 'Quando piazzi un brigante o un cavaliere puoi mettergli accanto anche la costruttrice. Non sta mai da sola: se lui torna a casa, torna anche lei.'],
+        ['tessera', 'Se allunghi la zona con la tua costruttrice, mettila accanto al mazzo. A fine turno la riprendi e giochi subito un altro turno.'],
+        ['punti', 'La costruttrice vale 0 per la maggioranza.'] ] },
+      { id: 'co5-maiale', nome: 'Maiale', tess: 0, g: [[1, 'maiale']], regole: [
+        ['meeple', 'Quando piazzi un contadino puoi mettergli accanto anche il maiale. Non sta mai da solo.'],
+        ['punti', 'Quando si completa una città con almeno uno stemma, tutti i maiali fanno punti, da chi è di turno in senso orario: 3 per ogni città completa che tocca il loro campo. La maggioranza non conta.'],
+        ['punti', 'Poi il maiale torna a te e, se vuoi, riprendi anche il suo contadino.'],
+        ['fine', 'A fine partita il maiale non dà punti.'] ] } ] },
+    { id: 'fata25', nome: '3. La Fata e il Drago', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'fa5-drago', nome: 'Drago', tess: 21, c: [[1, 'drago'], [1, 'sorgente doppia'], [1, 'lago doppio']], regole: [
+        ['prep', 'Mescola le 26 tessere nuove con le altre, poi togline 5 a caso dal mazzo, coperte, e rimettile nella scatola.'],
+        ['prep', 'Con Il Fiume (consigliato), la sorgente doppia sostituisce quella normale. Il lago normale si mescola con le tessere fiume e si può mettere a una delle due estremità; il lago doppio si piazza per ultimo. Senza Il Fiume, questi pezzi restano nella scatola.'],
+        ['tessera', 'Tana del drago: porta lì il drago e giralo. Su questa tessera non si mettono meeple. Vale anche per la tana sul lago doppio, ma sull\'altra metà del lago un meeple può andare.'],
+        ['tessera', 'Quando giri il drago, deve guardare una tessera vicina e, se possibile, un meeple in linea retta senza buchi in mezzo. Se ci sono più direzioni, scegli tu.'],
+        ['tessera', 'Hai pescato il simbolo del drago? Prima di piazzare la tessera, il drago si muove 2 volte: va dritto fino all\'ultima tessera, manda a casa tutti i meeple dove passa, poi si gira. Se non è sul tavolo, non succede nulla.'] ] },
+      { id: 'fa5-fata', nome: 'Fata', tess: 0, c: [[1, 'fata']], regole: [
+        ['punti', 'Se in questo turno hai completato una strada o una città che non ti ha dato punti, puoi mettere la fata accanto a un tuo meeple.'],
+        ['punti', 'Quando la zona del meeple con la fata fa punti, prendi 3 punti in più, anche se la zona non te ne dà. Poi, se il meeple torna a casa, la fata esce dal tavolo.'],
+        ['tessera', 'Se il drago entra nella tessera della fata, il tuo meeple si salva, gli altri no. Il drago si ferma e finisce davanti a te.'],
+        ['inizio', 'Se hai il drago davanti, prima di pescare mettilo su una tana a tua scelta e giralo.'],
+        ['fine', 'La fata vale 3 punti anche nel conteggio finale.'] ] },
+      { id: 'fa5-port', nome: 'Portale magico', tess: 0, regole: [
+        ['meeple', 'Con un portale puoi mettere il meeple su qualsiasi tessera, in una zona libera e incompleta, ma non sulle tane del drago. I campi non sono mai completi.'] ] } ] },
     { id: 'torri25', nome: '4. Torri e Ladri', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
       { id: 'tl-torri', nome: 'Torri e ladri', tess: 13, c: [[20, 'piani di torre'], [5, 'tessere torre'], [1, 'torre portatessere (facoltativa)']], regole: [
         ['prep', 'Tieni a parte le 5 tessere torre, coperte. Con Il Fiume, la tessera fiume con la torre va insieme alle altre del fiume; senza, rimettila nella scatola. Mescola il resto nel mazzo.'],
@@ -223,6 +262,46 @@
         ['tessera', 'Nel tuo turno pesca la tessera normale, ma piazza prima il premio. Se hai tenuto l\'emblema, mettilo sulla statua. Sui premi e sulla tessera torneo non si mettono meeple.'],
         ['punti', 'Quando un meeple candidato torna a casa, riprendi il suo emblema.'],
         ['fine', 'Dopo l\'ultimo torneo si piazzano i premi vinti e si finisce. Ogni tuo emblema su una statua vale 3 punti per ogni stemma di quella città, anche se è incompleta.'] ] } ] },
+    { id: 'assedio25', nome: '7. Assedio e Difesa', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'as-assedio', nome: 'Assedio e difesa', tess: 18, g: [[2, 'meeple normali in più']], c: [[2, 'tessere fortezza'], [3, 'catapulte']], regole: [
+        ['prep', 'Le 2 tessere fortezza, unite e dal lato giusto per quanti siete, sostituiscono la tessera iniziale. Metti la sorgente del Fiume a un capo del fiume della fortezza. Se non giocate con Il Fiume, metti il lago all\'altro capo.'],
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate. Si consiglia di giocare con l\'Abate.'],
+        ['tessera', 'Simbolo assedio: prima di piazzare la tessera, metti una catapulta alla postazione indicata. Con il punto di domanda scegli tu. Con due simboli, risolvili da sinistra.'],
+        ['tessera', 'Se lì c\'è già una catapulta, parte l\'attacco: 3 punti per ogni proprio meeple in quella postazione. Chi non ne ha deve riprendere dal tavolo un cavaliere, un brigante o un monaco (o l\'abate), secondo la postazione. Poi si toglie tutto da lì.'],
+        ['meeple', 'Se piazzi un cavaliere, un brigante, un monaco o l\'abate, puoi mettere anche un meeple normale nella fila della sua postazione.'],
+        ['meeple', 'Se piazzi un contadino, puoi mettere anche un meeple normale sullo spazio a forma di meeple di una postazione a scelta. Lì se ne possono impilare quanti si vuole.'],
+        ['punti', 'Se hai riempito la fila, parte il contrattacco prima degli altri punti: 3 punti per ogni proprio meeple in quella postazione, compresi quelli impilati. Poi tutti tornano a casa e la catapulta si toglie.'],
+        ['fine', 'Prima del conteggio finale c\'è un contrattacco in ogni postazione. Per i contadini la fortezza è una città completa.'] ] } ] },
+    { id: 'castelli25', nome: '8. Castelli e Ponti', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'cp5-tess', nome: 'Tessere', tess: 16, regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
+        ['tessera', 'In un turno si costruisce una cosa sola: un ponte, un castello o un granaio.'] ] },
+      { id: 'cp5-ponti', nome: 'Ponti', tess: 0, c: [[12, 'ponti']], regole: [
+        ['tessera', 'Una tessera con campo su due lati opposti può andare contro una strada aperta: mettici subito un ponte che la continua. Uno per tessera, e due ponti non si possono toccare.'],
+        ['meeple', 'Puoi mettere un meeple sul ponte, se la strada è libera, o su una zona sotto il ponte.'],
+        ['punti', 'Strada completa: 3 punti per ogni ponte, oltre a 1 per ogni tessera con un tratto di strada. I ponti non dividono i campi.'],
+        ['fine', 'Nelle strade incomplete ogni ponte vale 1 punto.'] ] },
+      { id: 'cp5-cast', nome: 'Castelli', tess: 0, c: [[6, 'tessere castello']], regole: [
+        ['tessera', 'Se completi una città di 2 soli pezzi puoi coprirla con un castello, invece di prendere i punti. Il meeple normale che c\'era, di chiunque sia, ci sale sopra e diventa una dama. Non si può se c\'è una figura speciale.'],
+        ['meeple', 'Se il castello appena costruito è vuoto, puoi metterci un meeple normale come dama.'],
+        ['punti', 'Se non piazzi meeple e non riprendi l\'abate, puoi riprendere una tua dama: 1 punto per lei e 1 per ogni cavaliere e ogni altra dama sul tavolo, di chiunque. Non nel turno in cui è salita.'],
+        ['fine', 'Per i contadini un castello vale 3 punti, come una città.'] ] },
+      { id: 'cp5-gran', nome: 'Granai', tess: 0, c: [[6, 'tessere granaio']], regole: [
+        ['tessera', 'Se 4 tessere si toccano in un angolo che è tutto campo e in quel campo hai un contadino non ancora su un granaio, puoi costruirci un granaio e spostarlo lì.'],
+        ['punti', 'Prendi subito 1 punto per ogni contadino sul tavolo, di chiunque, compresi quelli sui granai. Ogni granaio fa punti una volta sola.'],
+        ['fine', 'I contadini sui granai contano come tutti gli altri.'] ] } ] },
+    { id: 'pastori25', nome: '9. Pecore e Pastori', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
+      { id: 'pa5-tess', nome: 'Tessere, oche e vigne', tess: 19, regole: [
+        ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
+        ['punti', 'Monastero o giardino con un monaco o un abate: 3 punti in più per ogni vigna intorno, anche in diagonale.'],
+        ['punti', 'Oche: se porti tu il gregge a casa, prendi 1 punto in più per ogni tessera con oche sotto il tuo pastore o intorno. Solo chi è di turno.'],
+        ['fine', 'Vigne e oche non danno punti nel conteggio finale.'] ] },
+      { id: 'pa5-past', nome: 'Pastori', tess: 0, g: [[1, 'pastore']], c: [[16, 'segnalini gregge'], [2, 'segnalini lupo'], [1, 'sacchetto']], regole: [
+        ['meeple', 'Il pastore va in un campo senza altri pastori, anche se ci sono contadini. Dove c\'è un pastore non si possono aggiungere contadini. Poi pesca subito un segnalino.'],
+        ['tessera', 'Se allunghi il campo del tuo pastore, scegli: pescare un altro segnalino, oppure portare a casa il gregge. Se il campo è chiuso, devi portarlo a casa.'],
+        ['tessera', 'Pecore: mettile accanto al pastore. Lupo: tutti i pastori di quel campo tornano a casa e i segnalini tornano nel sacchetto.'],
+        ['punti', 'Gregge a casa: 1 punto per ogni pecora del campo, a ogni pastore presente. Poi pastori e segnalini tornano a posto.'],
+        ['fine', 'Il gregge ancora nel campo non dà punti.'] ] } ] },
     { id: 'circo25', nome: '10. Circo e Artisti', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
       { id: 'ca-circo', nome: 'Tendone e spettacoli', tess: 12, c: [[1, 'tendone'], [16, 'segnalini spettacolo']], regole: [
         ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
@@ -280,18 +359,18 @@
   ];
 
   // Coppie con lo stesso numero ma regole diverse: [vecchia, nuova].
-  const COPPIE = [['torre', 'torri25'], ['abbazia', 'messaggeri25'], ['conte', 'tornei25'], ['circo', 'circo25']];
+  const COPPIE = [['locande', 'locande25'], ['mercanti', 'commercianti25'], ['drago', 'fata25'], ['ponti', 'castelli25'], ['pecore', 'pastori25'], ['torre', 'torri25'], ['abbazia', 'messaggeri25'], ['conte', 'tornei25'], ['circo', 'circo25']];
   // Cosa cambia nella scatola del 2025, per chi segna l'edizione c3 su una voce della vecchia.
   const NOVITA25 = {
-    locande: 'Nella scatola del 2025 le tessere sono 24 invece di 18.',
-    mercanti: 'Nel 2025 il vino è diventato pollo, il costruttore si piazza insieme a un meeple e il maiale fa punti durante la partita. Usa il manuale del 2025.',
-    drago: 'Nel 2025 è diventata «La Fata e il Drago»: niente principessa, e drago e fata si muovono in modo diverso. Usa il manuale del 2025.',
-    torre: 'Nel 2025 il numero 4 è «Torri e Ladri», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
-    abbazia: 'Nel 2025 il numero 5 è «Messaggeri e Sindaci», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
+    locande: 'Nel 2025 ci sono più tessere, e locande e cattedrali incomplete non valgono più 0. Segnala nel gruppo «Edizione 2025».',
+    mercanti: 'Nel 2025 il vino è diventato pollo, e costruttore e maiale funzionano in modo diverso. Segnala nel gruppo «Edizione 2025».',
+    drago: 'Nel 2025 è diventata «La Fata e il Drago»: niente principessa, e drago e fata si muovono in modo diverso. Segnala nel gruppo «Edizione 2025».',
+    torre: 'Nel 2025 il numero 4 è «Torri e Ladri», con regole nuove. Segnala nel gruppo «Edizione 2025».',
+    abbazia: 'Nel 2025 il numero 5 è «Messaggeri e Sindaci», con regole nuove. Segnala nel gruppo «Edizione 2025».',
     conte: 'Nel 2025 il numero 6 è «Tornei ed Emblemi», un\'altra espansione. Segnala nel gruppo «Edizione 2025».',
-    ponti: 'Nel 2025 è diventata «Castelli e Ponti»: niente bazar, ci sono i granai e i castelli fanno punti in modo diverso. Usa il manuale del 2025.',
-    pecore: 'Nel 2025 è diventata «Pecore e Pastori»: niente colline, ci sono le oche. Usa il manuale del 2025.',
-    circo: 'Per la scatola del 2025 usa «Circo e Artisti» nel gruppo «Edizione 2025».'
+    ponti: 'Nel 2025 è diventata «Castelli e Ponti»: niente bazar, ci sono i granai e i castelli fanno punti in modo diverso. Segnala nel gruppo «Edizione 2025».',
+    pecore: 'Nel 2025 è diventata «Pecore e Pastori»: niente colline, ci sono le oche. Segnala nel gruppo «Edizione 2025».',
+    circo: 'Nel 2025 è diventata «Circo e Artisti». Segnala nel gruppo «Edizione 2025».'
   };
 
   const HG = 'https://www.hans-im-glueck.de/wp-content/uploads/', AS = 'https://cdn.svc.asmodee.net/production-zman/uploads/2024/';
@@ -301,6 +380,8 @@
     drago: AS + '09/zm7813_carcassonne_exp3_rules.pdf', torre: HG + '2023/07/carcassonne-ii-ext4-rules.pdf', abbazia: AS + '09/zm7815_carcassonne_exp5_rules.pdf',
     conte: AS + '10/Count-King-Robber-Rulebook.pdf', ponti: HG + '2023/07/carcassonne_exp8_rules.pdf', pecore: 'https://cundco.de/media/98/e3/12/1715104334/cc-2-1-9-exp-en.pdf',
     circo: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', torri25: HG + '2025/11/CC_ERW_4_2025_rules_EN.pdf', messaggeri25: HG + '2025/11/CC_ERW_5_2025_rules_EN.pdf',
+    locande25: HG + '2025/11/CC_ERW_1_2025_rules_DE.pdf', commercianti25: HG + '2025/11/CC_ERW_2_2025_rules_EN.pdf', fata25: HG + '2025/11/CC_ERW_3_2025_rules_EN.pdf',
+    assedio25: HG + '2025/11/CC_ERW_7_2025_rules_EN.pdf', castelli25: HG + '2025/11/CC_ERW_8_2025_rules_EN.pdf', pastori25: HG + '2025/11/CC_ERW_9_2025_rules_EN.pdf',
     tornei25: HG + '2025/11/CC_ERW_6_2025_rules_EN.pdf', circo25: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', nebbie: AS + '10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf'
   };
 

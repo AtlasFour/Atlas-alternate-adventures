@@ -8,7 +8,7 @@
   function statoIniziale() {
     const mie = {};
     const loro = {}; // la nuova edizione regalata agli amici
-    for (const e of CATALOGO) if (!e.ed) mie[e.id] = { ed: 'c2', via: [] }; else if (e.gruppo === 'Edizione 2025') loro[e.id] = { ed: e.ed, via: [] };
+    for (const e of CATALOGO) if (!e.ed) mie[e.id] = { ed: 'c2', via: [] }; else if (['torri25', 'messaggeri25', 'tornei25', 'circo25'].includes(e.id)) loro[e.id] = { ed: e.ed, via: [] };
     return {
       v: 1,
       collezioni: [{ id: 'casa', nome: 'Casa nostra', poss: mie }, { id: 'amici', nome: 'Amici', poss: loro }],
@@ -40,7 +40,7 @@
   function riepilogo(s) {
     const mod = attivi(s).flatMap(d => d.moduli);
     const n = s.partita.gioc.length;
-    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei'].some(i => mod.some(m => m.id === i)) && mod.some(m => m.id === 'base');
+    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei', 'as-assedio'].some(i => mod.some(m => m.id === i)) && mod.some(m => m.id === 'base');
     const tess = mod.reduce((t, m) => t + (m.tess || 0), 0) - (senza ? 1 : 0); // la tessera iniziale torna nella scatola
     return {
       tess, aTesta: n ? Math.floor(tess / n) : 0,
@@ -56,7 +56,7 @@
   function avvisi(s) {
     const a = [], att = attivi(s), on = new Set(att.flatMap(d => d.moduli.map(m => m.id)));
     if (!on.has('base')) a.push('Manca il gioco base.');
-    if (s.partita.gioc.length > 5 && !disponibili(s).some(d => d.moduli.some(m => m.id === 'loc-sesto'))) a.push('In 6 serve il sesto colore, che sta in Locande e Cattedrali.');
+    if (s.partita.gioc.length > 5 && !disponibili(s).some(d => d.moduli.some(m => m.id === 'loc-sesto' || m.id === 'lo5-sesto'))) a.push('In 6 serve il sesto colore, che sta in Locande e Cattedrali.');
     const eds = new Set(att.flatMap(d => d.eds));
     const nomi = id => (att.find(d => d.esp.id === id && d.moduli.length) || { esp: {} }).esp.nome;
     for (const [v, n] of root.CARCA.COPPIE) if (nomi(v) && nomi(n)) a.push(`«${nomi(v)}» e «${nomi(n)}» sono la vecchia e la nuova versione dello stesso numero: giocatene una sola.`);
@@ -69,19 +69,21 @@
     const d = disponibili(s), out = d.filter(x => x.esp.id === 'base').flatMap(x => x.moduli);
     let tot = out.reduce((t, m) => t + (m.tess || 0), 0);
     const resto = d.filter(x => x.esp.id !== 'base').map(x => [caso(), x]).sort((a, b) => a[0] - b[0]);
+    const presi = new Set(), doppio = id => root.CARCA.COPPIE.some(([v, n]) => (id === v && presi.has(n)) || (id === n && presi.has(v)));
     for (const [, x] of resto) {
+      if (doppio(x.esp.id)) continue; // mai vecchia e nuova versione insieme
       const t = x.moduli.reduce((k, m) => k + (m.tess || 0), 0);
-      if (tot + t <= limite) { out.push(...x.moduli); tot += t; }
+      if (tot + t <= limite) { presi.add(x.esp.id); out.push(...x.moduli); tot += t; }
     }
     return out.map(m => m.id);
   }
 
-  // Punti di una zona. o: n, stemmi, completa, locanda, cattedrale, mago, strega, vigne, maiale, castelli
+  // Punti di una zona. o: n, stemmi, completa, locanda, cattedrale, mago, strega, vigne, maiale, castelli, ponti, nuova (locande del 2025)
   function punti(tipo, o) {
     const n = lim(o.n), st = lim(o.stemmi), cast = lim(o.castelli);
     let p;
-    if (tipo === 'strada') p = o.locanda ? (o.completa ? 2 * n : 0) : n;
-    else if (tipo === 'citta') p = o.cattedrale ? (o.completa ? 3 * (n + st) : 0) : (o.completa ? 2 : 1) * (n + st);
+    if (tipo === 'strada') p = (o.locanda ? (o.completa ? 2 * n : o.nuova ? n : 0) : n) + lim(o.ponti) * (o.completa ? 3 : 1);
+    else if (tipo === 'citta') p = o.cattedrale ? (o.completa ? 3 * (n + st) : o.nuova ? n + st : 0) : (o.completa ? 2 : 1) * (n + st);
     else if (tipo === 'monastero') return o.completa ? 9 + 3 * lim(o.vigne, 0, 8) : 1 + Math.min(8, n);
     else if (tipo === 'campo') return n * (o.maiale ? 4 : 3) + cast * (o.maiale ? 5 : 4);
     else if (tipo === 'fienile') return n * 4 + cast * 5;
@@ -117,7 +119,7 @@
   function bonus(s) {
     const P = s.partita, on = new Set(attivi(s).flatMap(d => d.moduli.map(m => m.id))), out = [];
     const b = (g, k) => lim((P.beni[g.id] || {})[k]);
-    if (on.has('mer-merci')) for (const [k, t] of [['vino', 'Vino'], ['grano', 'Grano'], ['stoffa', 'Stoffa']]) {
+    if (on.has('mer-merci') || on.has('co5-merci')) for (const [k, t] of [['vino', on.has('mer-merci') ? 'Vino' : 'Pollo'], ['grano', 'Grano'], ['stoffa', 'Stoffa']]) {
       const max = Math.max(0, ...P.gioc.map(g => b(g, k)));
       if (max) out.push({ g: P.gioc.filter(g => b(g, k) === max).map(g => g.id), p: 10, che: t });
     }

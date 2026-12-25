@@ -9,7 +9,7 @@ eq(new Set(ids).size, ids.length);
 for (const e of C.CATALOGO) for (const m of e.moduli) for (const [f, t] of m.regole) assert(C.FASI[f] && t, m.id);
 for (const [i] of C.INCROCI) for (const x of i) assert(ids.includes(x), x);
 const tess = id => C.CATALOGO.find(e => e.id === id).moduli.reduce((t, m) => t + m.tess, 0);
-for (const [id, n] of Object.entries({ base: 72, locande: 18, mercanti: 24, drago: 30, torre: 18, abbazia: 12, conte: 22, ponti: 12, pecore: 18, circo: 20, torri25: 13, messaggeri25: 12, tornei25: 9, circo25: 20 })) eq(tess(id), n, id);
+for (const [id, n] of Object.entries({ base: 72, locande: 18, mercanti: 24, drago: 30, torre: 18, abbazia: 12, conte: 22, ponti: 12, pecore: 18, circo: 20, torri25: 13, messaggeri25: 12, tornei25: 9, circo25: 20, locande25: 24, commercianti25: 24, fata25: 21, assedio25: 18, castelli25: 16, pastori25: 19 })) eq(tess(id), n, id);
 
 // Punti
 eq(L.punti('strada', { n: 4, completa: true }), 4);
@@ -27,6 +27,18 @@ eq(L.punti('monastero', { n: 5 }), 6);
 eq(L.punti('campo', { n: 3, maiale: true }), 12);
 eq(L.punti('fienile', { n: 2, castelli: 1 }), 13);
 eq(L.punti('oro', { n: 5 }), 10);
+
+// Regole di punteggio dell'edizione 2025 (esempi dei manuali)
+eq(L.punti('strada', { n: 3, locanda: true, nuova: true }), 3);
+eq(L.punti('citta', { n: 3, stemmi: 1, cattedrale: true, nuova: true }), 4);
+eq(L.punti('strada', { n: 7, ponti: 2, completa: true }), 13);
+eq(L.punti('strada', { n: 3, ponti: 1 }), 4);
+for (const id of C.CATALOGO.filter(e => e.gruppo === 'Edizione 2025').map(e => e.id)) assert(C.MANUALI[id], id);
+{
+  const v = L.statoIniziale(); v.partita.col = ['casa', 'amici'];
+  for (const e of C.CATALOGO) v.collezioni[1].poss[e.id] = { ed: 'c3', via: [] };
+  for (let i = 0; i < 100; i++) { v.partita.moduli = L.aCaso(v, 400); assert(!L.avvisi(v).some(a => a.includes('giocatene una sola'))); }
+}
 
 // Partita e collezioni
 const s = L.statoIniziale();
