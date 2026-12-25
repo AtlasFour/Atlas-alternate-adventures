@@ -20,6 +20,8 @@ eq(L.punti('citta', { n: 3, stemmi: 1 }), 4);
 eq(L.punti('citta', { n: 3, stemmi: 1, completa: true, cattedrale: true }), 12);
 eq(L.punti('citta', { n: 3, completa: true, mago: true }), 9);
 eq(L.punti('strada', { n: 5, completa: true, strega: true }), 3);
+eq(L.punti('strada', { n: 4, locanda: true, mago: true }), 4);
+eq(L.punti('citta', { n: 8, stemmi: 2, completa: true, mago: true }), 28);
 eq(L.punti('monastero', { completa: true, vigne: 2 }), 15);
 eq(L.punti('monastero', { n: 5 }), 6);
 eq(L.punti('campo', { n: 3, maiale: true }), 12);
@@ -28,7 +30,7 @@ eq(L.punti('oro', { n: 5 }), 10);
 
 // Partita e collezioni
 const s = L.statoIniziale();
-eq(L.riepilogo(s).tess, 72 + 12 + 18);
+eq(L.riepilogo(s).tess, 71 + 12 + 18);
 s.collezioni[0].poss.locande.via.push('loc-grande');
 assert(!L.attivi(s).some(d => d.moduli.some(m => m.id === 'loc-grande')), 'una parte tolta sparisce dalla partita');
 s.collezioni[1].poss.locande = { ed: 'c1', via: [] };
@@ -41,4 +43,32 @@ for (let i = 0; i < 50; i++) {
 }
 assert.deepStrictEqual(L.leggiBackup(JSON.stringify(s)), s);
 assert.throws(() => L.leggiBackup('{"v":1}'));
+
+// Limiti, messaggera, bonus, classifica
+eq(L.punti('citta', { n: 99999999999, completa: true }), 1998);
+eq(L.punti('altro', { n: -5 }), -5);
+const q = L.statoIniziale();
+q.partita.moduli = ['base', 'mer-merci', 'oro', 'con-re', 'fiume'];
+q.partita.log = [{ g: ['g1', 'g2'], p: 8, che: 'x' }, { g: ['g1'], p: 3, che: 'y', m: true }];
+eq(L.totale(q, 'g1'), 11); eq(L.totale(q, 'g1', false), 8); eq(L.totale(q, 'g1', true), 3);
+assert.deepStrictEqual(L.ordine(q).map(x => x.pos), [1, 2]);
+q.partita.beni = { g1: { vino: 2, oro: 5 }, g2: { vino: 2, grano: 1 } };
+q.partita.segni = { re: { g: 'g2', n: 7 }, ladro: { g: '', n: 3 } };
+assert.deepStrictEqual(L.bonus(q).map(b => [b.che, b.p, b.g.length]), [['Vino', 10, 2], ['Grano', 10, 1], ['Lingotti', 10, 1], ['Re', 7, 1]]);
+assert(!L.regole(q, C.CATALOGO[0].moduli[0]).some(r => r[1].startsWith('Metti la tessera iniziale')));
+q.partita.log = [{ g: ['g1'], p: 10, che: 'x' }];
+assert(L.messaggio(q, 'g1', false)); q.partita.log.push({ g: ['g2'], p: 10, che: 'x' }); assert(!L.messaggio(q, 'g1', false), 'casella occupata');
+for (const k in C.MANUALI) assert(C.CATALOGO.some(e => e.id === k), k);
+const cl = L.classifica([{ gioc: [{ nome: 'Ada', p: 50 }, { nome: 'Leo', p: 50 }] }, { gioc: [{ nome: 'ada ', p: 30 }, { nome: 'Leo', p: 60 }] }]);
+assert.deepStrictEqual(cl.map(r => [r.nome, r.vinte, r.partite, r.media]), [['Leo', 2, 2, 55], ['Ada', 1, 2, 40]]);
+assert(L.trova('In parità, il drago e la fata', 'parita fata') && !L.trova('drago', 'drago fata'));
+
+// Una copia della prima versione resta valida; quelle malformate no
+const v1 = L.statoIniziale(); delete v1.amici; delete v1.storico; delete v1.partita.beni; delete v1.partita.segni; delete v1.partita.spunte;
+assert.deepStrictEqual(L.leggiBackup(JSON.stringify(v1)), L.statoIniziale());
+const rompi = f => { const x = L.statoIniziale(); f(x); assert.throws(() => L.leggiBackup(JSON.stringify(x))); };
+rompi(x => x.extra.push({ id: 'a', nome: 'a', gruppo: 'a', moduli: [{ id: 'a', nome: 'a', regole: [], c: [null] }] }));
+rompi(x => { x.partita.gioc[0].nome = 'a'.repeat(200); });
+rompi(x => { x.note.base = {}; });
+rompi(x => { x.storico.push({ id: 'a', t: 1, tess: 1, esp: [], gioc: [] }); });
 console.log('ok');

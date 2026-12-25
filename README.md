@@ -96,4 +96,4 @@ Da fare una volta sola, nelle impostazioni del repo:
 
 ## Carcassonne in tavola
 
-Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso e segnapunti. I dati delle espansioni stanno in `carcassonne/dati.js`; il campo `dubbi` segna le regole da ricontrollare sul manuale. Test: `node carcassonne/tests/logica.test.js`.
+Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso, segnapunti con tabellone (anche su foto), bonus finali, storico e classifica. La diretta tra telefoni funziona solo nella versione aperta da Claude, che ha un database. I dati delle espansioni stanno in `carcassonne/dati.js`; le regole vengono dai manuali ufficiali elencati in `MANUALI`; il campo `dubbi` segna quelle da ricontrollare. Test: `node carcassonne/tests/logica.test.js`.

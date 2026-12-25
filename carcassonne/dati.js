@@ -1,7 +1,8 @@
 // Catalogo: ogni espansione ha dei moduli attivabili uno per uno.
 // tess = tessere mescolate nel mazzo; g = pezzi per giocatore; c = pezzi comuni.
-// regole: [fase, testo]. Fasi: prep, inizio, tessera, meeple, punti, fine.
-// dubbi = cosa non è stato confermato da una fonte e va ricontrollato sul manuale.
+// regole: [fase, testo, seNon]: con seNon la regola sparisce se uno di quei moduli è in gioco.
+// Fasi: prep, inizio, tessera, meeple, punti, fine.
+// dubbi = cosa non è stato confermato sul manuale. Le altre regole vengono dai manuali in MANUALI.
 (function (root) {
   const FASI = {
     prep: 'Preparazione', inizio: 'Inizio turno', tessera: '1. Piazza la tessera',
@@ -15,7 +16,8 @@
   const CATALOGO = [
     { id: 'base', nome: 'Gioco base', gruppo: 'Base', moduli: [
       { id: 'base', nome: 'Tessere e meeple', tess: 72, g: [[7, 'meeple da giocare'], [1, 'meeple sul segnapunti']], regole: [
-        ['prep', 'Metti la tessera iniziale al centro e mescola le altre coperte. Ognuno tiene 7 meeple e ne mette 1 sullo zero del segnapunti.'],
+        ['prep', 'Metti la tessera iniziale al centro.', ['fiume', 'con-fiume', 'con-conte', 'nebbie']],
+        ['prep', 'Mescola le tessere coperte. Ognuno tiene 7 meeple e ne mette 1 sullo zero del segnapunti.'],
         ['tessera', 'Pesca una tessera e affiancala ad almeno un\'altra: strade, città e campi devono combaciare. Se non entra da nessuna parte, scartala e pescane un\'altra.'],
         ['meeple', 'Puoi mettere 1 meeple sulla tessera appena piazzata: strada, città, monastero o campo. La zona non deve avere già meeple, nemmeno tuoi.'],
         ['punti', 'Strada completa: 1 punto per tessera.'],
@@ -26,7 +28,7 @@
         ['fine', 'Campo: 3 punti per ogni città completa che tocca. I contadini restano sul campo fino a qui.'] ] } ] },
     { id: 'fiume', nome: 'Il Fiume', gruppo: 'Big Box', moduli: [
       { id: 'fiume', nome: 'Tessere fiume', tess: 12, regole: [
-        ['prep', 'Il fiume sostituisce la tessera iniziale: parti dalla sorgente, tieni da parte il lago e mescola le altre tessere fiume a parte. Si piazzano per prime, poi si chiude con il lago.'],
+        ['prep', 'Rimetti nella scatola la tessera iniziale. Parti dalla sorgente, mescola le altre tessere fiume e metti il lago in fondo. Il fiume si piazza per intero prima delle altre tessere.'],
         ['tessera', 'Il fiume deve continuare e non può fare due curve di fila nella stessa direzione.'],
         ['meeple', 'Sul fiume non si mettono meeple. Sulle altre zone della tessera sì.'] ] } ] },
     { id: 'abate', nome: 'L\'Abate', gruppo: 'Big Box', moduli: [
@@ -46,153 +48,194 @@
     { id: 'mercanti', nome: '2. Mercanti e Costruttori', gruppo: 'Big Box', moduli: [
       { id: 'mer-merci', nome: 'Tessere e merci', tess: 24, c: [[20, 'segnalini merce (9 vino, 6 grano, 5 stoffa)'], [1, 'sacchetto']], regole: [
         ['punti', 'Chi completa una città prende un segnalino per ogni simbolo merce che contiene, anche se la città è di altri o di nessuno.'],
-        ['fine', 'Per vino, grano e stoffa: chi ne ha di più prende 10 punti. In parità, 10 a ciascuno.'] ] },
+        ['fine', 'Per vino, grano e stoffa: chi ne ha di più prende 10 punti. In parità, 10 a ciascuno. Li calcola «Fine partita».'] ] },
       { id: 'mer-costruttore', nome: 'Costruttore', tess: 0, g: [[1, 'costruttore']], regole: [
         ['meeple', 'Il costruttore si aggiunge a una tua strada o città dove hai già un meeple. Non conta per la maggioranza.'],
         ['tessera', 'Se allunghi la strada o la città con il tuo costruttore, dopo questo giro ne fai subito un altro completo. Massimo un turno extra: non si concatena.'] ] },
       { id: 'mer-maiale', nome: 'Maiale', tess: 0, g: [[1, 'maiale']], regole: [
         ['meeple', 'Il maiale si aggiunge a un campo dove hai già un contadino. Non conta per la maggioranza.'],
         ['fine', 'Se hai la maggioranza del campo, il maiale ti fa prendere 4 punti per città invece di 3.'] ] } ] },
-    { id: 'macchine', nome: 'Mini: Macchine volanti', gruppo: 'Big Box', dubbi: 'Valori del dado e zone di atterraggio: controlla il manuale.', moduli: [
+    { id: 'macchine', nome: 'Mini: Macchine volanti', gruppo: 'Big Box', moduli: [
       { id: 'macchine', nome: 'Macchine volanti', tess: 8, c: [[1, 'dado volo']], regole: [
         ['meeple', 'Dalla macchina volante puoi lanciare un meeple: tira il dado (da 1 a 3) e vola di tante tessere nella direzione indicata.'],
         ['meeple', 'Atterra su una strada, città o monastero incompleto a tua scelta, anche se già occupato. Non nei campi. Se non c\'è posto, il meeple torna a te.'] ] } ] },
-    { id: 'messaggi', nome: 'Mini: I Messaggi', gruppo: 'Big Box', dubbi: 'Alternativa dei 2 punti: controlla il manuale.', moduli: [
+    { id: 'messaggi', nome: 'Mini: I Messaggi', gruppo: 'Big Box', moduli: [
       { id: 'messaggi', nome: 'Messaggi', tess: 0, g: [[1, 'messaggera sul segnapunti']], c: [[8, 'tessere messaggio']], regole: [
         ['prep', 'Mescola i messaggi coperti e metti la messaggera sullo zero, accanto all\'altro segnapunti.'],
         ['punti', 'Per ogni punteggio scegli quale dei tuoi due segnapunti avanza: l\'intero valore va a uno solo.'],
-        ['punti', 'Se uno dei due si ferma su una casella scura, pesca un messaggio ed eseguilo, oppure prendi 2 punti. Un solo messaggio per punteggio.'],
-        ['fine', 'Il tuo totale è la somma dei due segnapunti.'] ] } ] },
-    { id: 'traghetti', nome: 'Mini: I Traghetti', gruppo: 'Big Box', dubbi: 'Dettagli sullo spostamento: controlla il manuale.', moduli: [
+        ['punti', 'Se la figura si ferma sullo 0 o su un multiplo di 5, pesca un messaggio: fai quello che dice, oppure prendi 2 punti. Non peschi se lì c\'è già una figura di un altro.'],
+        ['punti', 'Un solo messaggio per turno. Se però ti fermi su una di quelle caselle con i punti di un messaggio, ne peschi un secondo.'],
+        ['fine', 'Prima dei punti finali somma i due segnapunti. Da lì in poi non si pescano messaggi.'] ] } ] },
+    { id: 'traghetti', nome: 'Mini: I Traghetti', gruppo: 'Big Box', moduli: [
       { id: 'traghetti', nome: 'Traghetti', tess: 8, c: [[8, 'traghetti']], regole: [
         ['meeple', 'Piazzata una tessera lago, metti un meeple se vuoi, poi un traghetto che collega due delle strade. Le altre finiscono al lago.'],
-        ['tessera', 'Se allunghi una strada che porta a un traghetto già in gioco, puoi spostarlo su un altro collegamento della stessa tessera. Ogni traghetto si sposta una volta per turno.'] ] } ] },
-    { id: 'oro', nome: 'Mini: Miniere d\'oro', gruppo: 'Big Box', dubbi: 'Fasce di punteggio dei lingotti: controlla il manuale.', moduli: [
+        ['tessera', 'Se allunghi una strada che ha già un traghetto, puoi girarlo su un altro collegamento della sua tessera. Vale solo per il più vicino, uno per ogni direzione in cui allunghi, e una volta per turno.'] ] } ] },
+    { id: 'oro', nome: 'Mini: Miniere d\'oro', gruppo: 'Big Box', dubbi: 'Per il valore dei lingotti fa fede il gettone punteggio della scatola.', moduli: [
       { id: 'oro', nome: 'Miniere d\'oro', tess: 8, c: [[16, 'lingotti']], regole: [
         ['tessera', 'Piazzata una miniera, metti un lingotto su quella tessera e uno su una vicina, anche in diagonale.'],
-        ['punti', 'Chi prende i punti di una zona completata raccoglie i lingotti sulle sue tessere. In parità si prendono a turno.'],
+        ['punti', 'Chi prende i punti di una zona completata raccoglie i lingotti sulle sue tessere. In parità si prendono uno alla volta, a partire da chi è di turno.'],
         ['fine', 'Da 1 a 3 lingotti: 1 punto l\'uno. Da 4 a 6: 2. Da 7 a 9: 3. Da 10 in su: 4.'] ] } ] },
     { id: 'mago', nome: 'Mini: Mago e Strega', gruppo: 'Big Box', moduli: [
       { id: 'mago', nome: 'Mago e strega', tess: 8, c: [[1, 'mago'], [1, 'strega']], regole: [
         ['tessera', 'Piazzata una tessera magica, devi mettere o spostare il mago o la strega su una strada o città incompleta. Mai tutti e due sulla stessa zona.'],
+        ['tessera', 'Se non c\'è una zona adatta, togline uno dal tavolo.'],
         ['punti', 'Con il mago: 1 punto in più per ogni tessera della zona. Con la strega: punti dimezzati, arrotondati per eccesso.'],
         ['punti', 'Quando la zona viene completata, la figura esce dal tabellone fino alla prossima tessera magica.'],
         ['fine', 'Mago e strega valgono anche sulle strade e città incomplete.'] ] } ] },
     { id: 'predoni', nome: 'Mini: I Predoni', gruppo: 'Big Box', moduli: [
       { id: 'predoni', nome: 'Predoni', tess: 8, g: [[1, 'predone']], regole: [
-        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario.'],
-        ['punti', 'Quando quel giocatore fa punti, tu ne prendi la metà, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te.'] ] } ] },
+        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi tocca al prossimo giocatore che non ha ancora il predone sul segnapunti.'],
+        ['punti', 'Quando quel giocatore fa punti, tu ne prendi la metà, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te. Non puoi rinunciare per aspettare un colpo migliore.'],
+        ['punti', 'I punti rubati non si possono rubare: se la figura si muove per quello, il predone la segue.'],
+        ['fine', 'Se il tuo predone è ancora sul segnapunti, prendi 3 punti.'] ] } ] },
     { id: 'cerchi', nome: 'Mini: Cerchi nel grano', gruppo: 'Big Box', moduli: [
       { id: 'cerchi', nome: 'Cerchi nel grano', tess: 6, regole: [
-        ['meeple', 'Chi piazza la tessera sceglie per tutti: aggiungere un meeple accanto a uno proprio già in gioco, oppure riprenderne uno.'],
-        ['meeple', 'Il simbolo dice quale: forcone = contadino, stemma = cavaliere in città, clava = brigante su strada. Si va in ordine, da chi siede dopo di te.'] ] } ] },
+        ['punti', 'Finito il turno, chi ha piazzato la tessera sceglie per tutti: aggiungere un meeple accanto a uno proprio già in gioco, oppure riprenderne uno.'],
+        ['punti', 'Il simbolo dice quale: forcone = contadino, stemma = cavaliere in città, clava = brigante su strada. Comincia chi siede dopo di te, tu sei l\'ultimo. Chi non ha quel tipo di meeple salta.'] ] } ] },
     { id: 'drago', nome: '3. La Principessa e il Drago', gruppo: 'Espansioni grandi', moduli: [
       { id: 'dra-drago', nome: 'Drago (vulcani e tessere drago)', tess: 18, c: [[1, 'drago']], regole: [
-        ['tessera', 'Vulcano: il drago si sposta su quella tessera, dove non puoi mettere meeple.'],
+        ['tessera', 'Vulcano: il drago si sposta su quella tessera, dove non puoi mettere meeple. Puoi però spostare la fata.'],
         ['tessera', 'Tessera drago: metti l\'eventuale meeple, poi il drago si muove di 6 tessere. A turno ognuno lo sposta di una, mai in diagonale e mai due volte sulla stessa. I meeple che incontra tornano ai proprietari.'],
         ['tessera', 'Se peschi una tessera drago prima di qualunque vulcano, mettila da parte e pescane un\'altra. Rimescolala quando esce un vulcano.'] ] },
       { id: 'dra-fata', nome: 'Fata', tess: 0, c: [[1, 'fata']], regole: [
-        ['meeple', 'Se non piazzi meeple, puoi mettere la fata accanto a uno dei tuoi.'],
+        ['meeple', 'Se non piazzi meeple, puoi mettere la fata accanto a uno dei tuoi. Resta lì anche quando il meeple torna a casa.'],
         ['inizio', 'Se la fata è accanto a un tuo meeple, prendi 1 punto.'],
         ['punti', 'Se fa punti la zona dove la fata è accanto a un tuo meeple, prendi 3 punti in più, anche senza maggioranza.'] ] },
       { id: 'dra-princ', nome: 'Principesse', tess: 6, regole: [
         ['meeple', 'Se allunghi una città con la principessa, puoi mandare via un cavaliere da quella città. In quel caso non piazzi meeple.'] ] },
       { id: 'dra-port', nome: 'Portali magici', tess: 6, regole: [
         ['meeple', 'Dal portale puoi piazzare il meeple su qualunque tessera, in una zona incompleta e libera.'] ] } ] },
-    { id: 'torre', nome: '4. La Torre', gruppo: 'Espansioni grandi', dubbi: 'Piani per giocatore e riscatto di 3 punti: controlla il manuale.', moduli: [
-      { id: 'torre', nome: 'Torri', tess: 18, c: [[30, 'piani di torre'], [1, 'torre portatessere']], regole: [
+    { id: 'torre', nome: '4. La Torre', gruppo: 'Espansioni grandi', moduli: [
+      { id: 'torre', nome: 'Torri', tess: 18, c: [[30, 'piani di torre, da dividere'], [1, 'torre portatessere']], regole: [
         ['prep', 'Dividi i piani di torre: 10 a testa in 2, 9 in 3, 7 in 4, 6 in 5, 5 in 6.'],
         ['meeple', 'Invece di piazzare un meeple, puoi aggiungere un piano a una torre e catturarne uno: sulla torre o in linea retta, fino a tante tessere quanti sono i piani.'],
-        ['meeple', 'Oppure metti un meeple in cima a una torre: da quel momento è chiusa.'],
-        ['meeple', 'Due giocatori con un prigioniero a testa l\'uno dell\'altro li scambiano subito. Altrimenti, nel tuo turno, riscatti un meeple pagando 3 punti a chi lo tiene.'] ] } ] },
+        ['meeple', 'Oppure metti un meeple in cima a una torre: da quel momento è chiusa e lui resta lì fino alla fine, se nessuno lo cattura.'],
+        ['meeple', 'Due giocatori con un prigioniero a testa l\'uno dell\'altro li scambiano subito. Altrimenti, nel tuo turno, puoi riscattare un meeple pagando 3 punti a chi lo tiene, se li hai.'] ] } ] },
     { id: 'abbazia', nome: '5. Abbazie e Borgomastri', gruppo: 'Espansioni grandi', moduli: [
       { id: 'abb-tess', nome: 'Tessere terreno', tess: 12, regole: [] },
       { id: 'abb-abb', nome: 'Abbazie', tess: 0, g: [[1, 'tessera abbazia']], regole: [
-        ['tessera', 'Invece di pescare, puoi mettere la tua abbazia in un buco con tessere sui 4 lati. Chiude tutte le zone che tocca e fa punti come un monastero.'] ] },
+        ['tessera', 'Invece di pescare, puoi mettere la tua abbazia in un buco con tessere sui 4 lati. Chiude tutte le zone che tocca e fa punti come un monastero. Puoi metterci un meeple.'] ] },
       { id: 'abb-borgo', nome: 'Borgomastro', tess: 0, g: [[1, 'borgomastro']], regole: [
-        ['meeple', 'Il borgomastro va solo in città. Per la maggioranza vale quanto gli stemmi della città: senza stemmi vale 0.'] ] },
+        ['meeple', 'Il borgomastro va solo in una città senza altri meeple. Per la maggioranza vale quanto gli stemmi della città: senza stemmi vale 0.'] ] },
       { id: 'abb-carro', nome: 'Carro', tess: 0, g: [[1, 'carro']], regole: [
         ['meeple', 'Il carro va su strade, città o monasteri come un meeple normale, non nei campi.'],
-        ['punti', 'Dopo i punti, invece di riprenderlo puoi spostarlo su una zona vicina, incompleta e libera.'] ] },
+        ['punti', 'Dopo i punti, invece di riprenderlo puoi spostarlo su una zona incompleta e libera della stessa tessera o di una vicina, anche in diagonale.'] ] },
       { id: 'abb-fien', nome: 'Fienile', tess: 0, g: [[1, 'fienile']], regole: [
-        ['meeple', 'Il fienile va dove si toccano gli angoli di 4 tessere, tutti campo. Quel campo non deve avere altri fienili.'],
+        ['meeple', 'Il fienile va dove si toccano gli angoli di 4 tessere, tutti campo. Quel campo può avere contadini, ma non un altro fienile.'],
         ['punti', 'Appena c\'è un fienile, i contadini di quel campo fanno punti e tornano a casa: 3 per città completa. Se altri contadini si collegano più tardi, fanno 1 per città.'],
         ['fine', 'Fienile: 4 punti per ogni città completa che tocca il campo.'] ] } ] },
-    { id: 'conte', nome: '6. Conte, Re e Predone', gruppo: 'Espansioni grandi', dubbi: 'Conte ed eretici: controlla il manuale.', moduli: [
+    { id: 'conte', nome: '6. Conte, Re e Predone', gruppo: 'Espansioni grandi', moduli: [
       { id: 'con-conte', nome: 'Conte e città di Carcassonne', tess: 0, c: [[1, 'conte'], [2, 'tessere grandi della città']], regole: [
-        ['prep', 'La città di Carcassonne è il punto di partenza. Il conte sta nel castello.'],
-        ['punti', 'Se con la tua tessera fai fare punti ad altri e tu non ne prendi, puoi mettere un meeple in un quartiere di Carcassonne e poi spostare il conte.'],
-        ['punti', 'Prima di assegnare una zona, puoi spostarci i meeple dal quartiere giusto: castello per le città, fabbro per le strade, cattedrale per i monasteri, mercato per i campi (a fine partita). Il quartiere con il conte è bloccato.'] ] },
+        ['prep', 'La città di Carcassonne sostituisce la tessera iniziale. Il conte parte dal castello.'],
+        ['punti', 'Se con la tua tessera fai fare punti ad altri e tu non ne prendi, puoi mettere un meeple in un quartiere di Carcassonne, anche dove c\'è il conte, e poi spostare il conte. Uno solo per turno.'],
+        ['punti', 'Prima di assegnare una zona, puoi spostarci i meeple dal quartiere giusto: castello per le città, fabbro per le strade, cattedrale per i monasteri, mercato per i campi (a fine partita). Il quartiere con il conte è bloccato.'],
+        ['fine', 'Nel suo campo, Carcassonne vale come una città completa: 3 punti.'] ] },
       { id: 'con-re', nome: 'Re e predone', tess: 5, c: [[1, 'tessera re'], [1, 'tessera predone']], regole: [
         ['punti', 'Chi completa la città più grande finora prende il re. Chi completa la strada più lunga finora prende il predone. Passano di mano quando vengono superate.'],
         ['fine', 'Re: 1 punto per ogni città completa sul tabellone. Predone: 1 punto per ogni strada completa.'] ] },
       { id: 'con-sant', nome: 'Santuari ed eretici', tess: 5, regole: [
-        ['meeple', 'Il santuario funziona come un monastero. Se è vicino a un monastero occupato, anche in diagonale, parte una sfida.'],
-        ['punti', 'Nella sfida, chi completa per primo prende 9 punti e l\'altro 0.'] ] },
+        ['meeple', 'Il santuario funziona come un monastero. Se è vicino a un monastero occupato, anche in diagonale, parte una sfida. Un santuario non può toccare più di un monastero, e viceversa.'],
+        ['punti', 'Nella sfida, chi completa per primo prende 9 punti e l\'altro 0. Se si completano insieme, 9 a entrambi.'],
+        ['fine', 'Le sfide non finite si ignorano: ognuno prende i punti della sua zona incompleta.'] ] },
       { id: 'con-fiume', nome: 'Fiume II', tess: 12, regole: [
-        ['prep', 'Si gioca come Il Fiume, prima di tutte le altre tessere. Con una biforcazione, si completano entrambi i rami.'] ] } ] },
+        ['prep', 'Rimetti nella scatola la tessera iniziale. Parti dalla sorgente, gioca subito la biforcazione, mescola le altre tessere fiume e metti il lago in fondo. I due rami non si possono ricongiungere.'],
+        ['tessera', 'Sul lago con il vulcano non si mettono meeple. Chi lo piazza gioca subito un altro turno con una tessera normale.'],
+        ['fine', 'Il porcile vale come un maiale per il suo campo, se giocate con Mercanti e Costruttori.'] ] } ] },
     { id: 'catapulta', nome: '7. La Catapulta', gruppo: 'Altre edizioni', ed: 'c1', dubbi: 'Uscita solo nella prima edizione. Per le regole usa il manuale.', moduli: [
       { id: 'catapulta', nome: 'Catapulta', tess: 12, c: [[1, 'catapulta']], regole: [
         ['tessera', 'Quando esce una tessera fiera, si sceglie una prova con la catapulta e si lanciano i segnalini. Le prove sono sul manuale.'] ] } ] },
-    { id: 'ponti', nome: '8. Bazar, Ponti e Castelli', gruppo: 'Espansioni grandi', dubbi: 'Numero di pezzi a testa e dettagli dell\'asta: controlla il manuale.', moduli: [
-      { id: 'pon-ponti', nome: 'Ponti', tess: 4, c: [[12, 'ponti']], regole: [
+    { id: 'ponti', nome: '8. Bazar, Ponti e Castelli', gruppo: 'Espansioni grandi', moduli: [
+      { id: 'pon-ponti', nome: 'Ponti', tess: 4, c: [[12, 'ponti, da dividere']], regole: [
         ['prep', 'Ponti: 3 a testa fino a 4 giocatori, 2 a testa in 5 o 6.'],
-        ['tessera', 'Un ponte porta una strada sopra la tessera appena piazzata o una accanto. Non separa campi né città e conta come strada.'] ] },
-      { id: 'pon-cast', nome: 'Castelli', tess: 0, c: [[12, 'castelli']], regole: [
+        ['tessera', 'Un ponte porta una strada sopra la tessera appena piazzata o una accanto. Le due estremità devono poggiare su un campo. Non separa campi né città, conta come strada, e su ogni tessera ce ne sta uno solo.'],
+        ['meeple', 'Se il ponte è sulla tessera appena piazzata, puoi metterci un meeple come su una strada.'] ] },
+      { id: 'pon-cast', nome: 'Castelli', tess: 0, c: [[12, 'castelli, da dividere']], regole: [
         ['prep', 'Castelli: 3 a testa fino a 4 giocatori, 2 a testa in 5 o 6.'],
         ['punti', 'Se completi una città di 2 sole tessere, puoi farne un castello invece di prendere i punti. Il meeple resta lì.'],
-        ['punti', 'Il castello prende i punti della prima zona completata dopo nelle tessere vicine, una volta sola.'],
-        ['fine', 'Nei campi, un castello vale 4 punti invece di 3.'] ] },
+        ['punti', 'Il castello prende gli stessi punti della prima zona completata nelle 6 tessere vicine (le sue 2 e le 2 per lato), anche se è di altri o di nessuno. Vale una volta sola, poi il meeple torna a te.'],
+        ['fine', 'Nei campi, un castello vale 4 punti invece di 3. Un castello che non ha ancora fatto punti non ne dà.'] ] },
       { id: 'pon-bazar', nome: 'Bazar', tess: 8, regole: [
         ['punti', 'A fine turno, con una tessera bazar, scopri tante tessere quanti sono i giocatori. Chi siede dopo di te ne sceglie una e apre l\'asta: un\'offerta in punti a testa.'],
-        ['punti', 'Chi ha aperto l\'asta decide: compra, pagando l\'offerta più alta a chi l\'ha fatta, oppure vende e incassa quei punti. Ognuno finisce con una tessera, poi le piazzate in ordine. Durante questo giro non partono altri bazar.'] ] } ] },
-    { id: 'pecore', nome: '9. Pecore e Colline', gruppo: 'Espansioni grandi', dubbi: 'Dettagli su pastore, stalla e lupo: controlla il manuale.', moduli: [
+        ['punti', 'Chi ha aperto l\'asta decide: compra, pagando l\'offerta più alta a chi l\'ha fatta, oppure vende e incassa quei punti. Chi ha preso una tessera esce dall\'asta; l\'ultima è gratis. Poi le piazzate in ordine e da queste non partono altri bazar.'],
+        ['punti', 'Niente asta se restano meno tessere dei giocatori. Se offre solo chi ha scelto la tessera, paga e nessuno incassa.'],
+        ['punti', 'Variante veloce: niente asta, ognuno sceglie una tessera a partire da chi siede dopo di te e la piazza subito.'] ] } ] },
+    { id: 'pecore', nome: '9. Pecore e Colline', gruppo: 'Espansioni grandi', moduli: [
       { id: 'pec-tess', nome: 'Colline e vigne', tess: 18, regole: [
         ['tessera', 'Collina: mettici sotto una tessera pescata coperta, senza guardarla.'],
-        ['punti', 'Se c\'è parità per una zona, vince chi ha un meeple su una collina.'],
+        ['punti', 'In parità, vince chi in quella zona ha un meeple su una tessera collina. Vale anche a fine partita.'],
         ['punti', 'Monastero completo: 3 punti in più per ogni vigna nelle 8 tessere intorno.'] ] },
       { id: 'pec-past', nome: 'Pastori e greggi', tess: 0, g: [[1, 'pastore']], c: [[18, 'segnalini pecora e lupo'], [1, 'sacchetto']], regole: [
-        ['meeple', 'Il pastore va in un campo senza altre figure. Pesca subito un segnalino dal sacchetto.'],
-        ['punti', 'Quando allunghi il campo del tuo pastore scegli: pescare un altro segnalino, oppure portare il gregge alla stalla.'],
-        ['punti', 'Alla stalla: 1 punto per pecora, contando tutte quelle del campo, e il pastore torna a te. Se peschi il lupo, il gregge e i pastori di quel campo se ne vanno senza punti.'],
+        ['meeple', 'Il pastore va in un campo senza altri pastori; i contadini non danno fastidio. Pesca subito un segnalino: se è il lupo, il pastore torna da te.'],
+        ['punti', 'Quando allunghi il campo del tuo pastore scegli: pescare un altro segnalino, oppure portare il gregge alla stalla. Se il campo si chiude, il gregge va alla stalla da solo.'],
+        ['punti', 'Alla stalla: 1 punto per pecora, contando tutte quelle del campo. I punti vanno a ogni pastore presente e i pastori tornano a casa. Se peschi il lupo, il gregge e i pastori di quel campo se ne vanno senza punti.'],
         ['fine', 'I greggi ancora nei campi non danno punti.'] ] } ] },
-    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', dubbi: 'Valori degli animali: controlla i segnalini.', moduli: [
+    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', dubbi: 'Confrontata con il manuale del 2025: per il valore degli animali guarda i segnalini.', moduli: [
       { id: 'cir-circo', nome: 'Tendone e animali', tess: 12, c: [[1, 'tendone'], [16, 'segnalini animale']], regole: [
-        ['tessera', 'Piazzata una tessera circo, prima fa punti il circo precedente. Poi metti un animale coperto sulla nuova e sopra il tendone.'],
-        ['punti', 'Scopri l\'animale: ognuno prende il suo valore (da 1 a 7) per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono.'],
+        ['punti', 'Hai piazzato una tessera circo? Prima i punti normali. Poi mettici sopra un animale coperto, sposta lì il tendone e scopri l\'animale che c\'era sotto.'],
+        ['punti', 'Ognuno prende il suo valore (da 1 a 7) per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono.'],
         ['fine', 'L\'ultimo circo in gioco fa punti allo stesso modo.'] ] },
       { id: 'cir-acro', nome: 'Acrobati', tess: 8, regole: [
         ['meeple', 'Sulla tessera acrobati, o se la tua tessera le sta vicino, puoi mettere un meeple nella piramide: due alla base e uno in cima.'],
-        ['punti', 'Con la piramide completa, chi vuole la fa segnare al posto di piazzare un meeple: 5 punti per ogni meeple, a ciascun proprietario.'],
+        ['punti', 'Dal turno dopo, chi ha un meeple in una piramide completa può farle fare punti invece di piazzare un meeple: 5 punti per ogni meeple, a ciascun proprietario. Poi i meeple tornano a casa.'],
         ['fine', 'Le piramidi incomplete danno comunque 5 punti per meeple.'] ] },
       { id: 'cir-dir', nome: 'Direttore del circo', tess: 0, g: [[1, 'direttore del circo']], regole: [
         ['meeple', 'Il direttore si piazza come un meeple normale, ma non può fare l\'acrobata.'],
         ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lui e nelle 8 intorno.'] ] } ] },
-    { id: 'nebbie', nome: 'Nebbie su Carcassonne', gruppo: 'Altre edizioni', ed: 'c3', dubbi: 'Le fonti trovate non concordano sui fantasmi. Castelli e cimiteri qui non ci sono: usa il manuale.', moduli: [
-      { id: 'nebbie', nome: 'Nebbie e fantasmi (versione competitiva)', tess: 60, c: [[15, 'fantasmi']], regole: [
-        ['prep', 'Mescola le 60 tessere con quelle del gioco base e metti i 15 fantasmi accanto al segnapunti. La campagna cooperativa si gioca invece da sola.'],
-        ['tessera', 'Se allunghi un banco di nebbia, metti un fantasma accanto al meeple di un avversario. Al terzo fantasma, quel meeple torna al proprietario.'],
-        ['punti', 'Ogni fantasma accanto a un meeple che fa punti toglie 2 punti.'] ] } ] }
+    { id: 'nebbie', nome: 'Nebbie su Carcassonne', gruppo: 'Altre edizioni', ed: 'c3', moduli: [
+      { id: 'nebbie', nome: 'Fantasmi, castelli e cimiteri', tess: 60, g: [[2, 'meeple guardiani (tieni 5 meeple normali)']], c: [[15, 'fantasmi']], regole: [
+        ['prep', 'Usa la tessera iniziale grande di Nebbie. Ognuno tiene 5 meeple normali e 2 guardiani. Questa è la versione competitiva: la campagna cooperativa si gioca con il suo manuale.'],
+        ['tessera', 'Se allunghi un banco di nebbia, metti un fantasma accanto al meeple di un avversario. Se un lato di nebbia finisce contro uno senza nebbia, mettine uno accanto a un tuo meeple.'],
+        ['tessera', 'Al terzo fantasma, meeple e fantasmi tornano nelle riserve. I guardiani non si spaventano: niente fantasmi accanto a loro.'],
+        ['punti', 'Ogni fantasma accanto al meeple che fa punti toglie 2 punti. Il totale non scende sotto zero.'],
+        ['punti', 'Cimitero circondato: niente punti, ma prendi un altro guardiano.'],
+        ['punti', 'Castello circondato: 2 punti per ogni tessera con nebbia intorno, compresa la sua.'],
+        ['fine', 'Ogni fantasma toglie 1 punto. Castello incompleto: 1 punto più 1 per ogni tessera con nebbia intorno. Il cimitero non dà nulla.'] ] } ] }
   ];
 
   // Casi che nascono solo quando i moduli elencati sono tutti in gioco.
   const INCROCI = [
-    [['loc-tess', 'mago'], 'Mago su strada con locanda o città con cattedrale: prima il valore pieno per tessera, poi 1 punto in più per tessera.'],
-    [['mer-maiale', 'abb-fien'], 'Il maiale conta per i contadini quando arriva un fienile (4 punti per città), ma non aumenta i punti del fienile.'],
-    [['loc-grande', 'abb-borgo'], 'Il meeple grande vale sempre 2; il borgomastro vale quanto gli stemmi. In una città con pochi stemmi conviene il grande.'],
-    [['dra-drago', 'dra-fata'], 'Il drago non può entrare nella tessera della fata: i meeple lì sono al sicuro.'],
-    [['predoni', 'messaggi'], 'Prima si risolvono i predoni, poi i messaggi. I punti dei messaggi non si rubano.'],
+    [['loc-tess', 'mago'], 'Strada con locanda o città con cattedrale rimasta incompleta: vale 0, ma il mago dà comunque 1 punto per tessera. Con la strega, prima somma tutto e poi dimezza.'],
+    [['mer-maiale', 'abb-fien'], 'Con il tuo maiale nel campo, il fienile fa prendere ai contadini 1 punto in più per città: 4 invece di 3, o 2 invece di 1.'],
+    [['mer-maiale', 'pon-cast'], 'Nel campo con il tuo maiale, un castello vale 5 punti.'],
+    [['pon-cast', 'abb-fien'], 'A fine partita il fienile prende 5 punti per ogni castello che tocca il campo.'],
+    [['dra-drago', 'dra-fata'], 'Il drago non può entrare nella tessera della fata: le figure lì sono al sicuro.'],
+    [['dra-drago', 'mer-costruttore'], 'Se il drago mangia il tuo ultimo meeple di una zona, torna a casa anche il costruttore o il maiale che era con lui.'],
+    [['dra-drago', 'pec-past'], 'Il drago mangia il pastore e il suo gregge, ma solo quelli sulla tessera dove passa.'],
+    [['dra-drago', 'torre'], 'Il drago può mangiare anche il meeple in cima a una torre.'],
+    [['dra-drago', 'pon-cast'], 'Il drago non mangia i meeple nei castelli.'],
+    [['dra-fata', 'torre'], 'La fata non protegge dalla cattura con la torre.'],
+    [['dra-fata', 'mer-costruttore'], 'Il punto di inizio turno della fata si prende una volta sola, anche con il doppio turno del costruttore.'],
+    [['dra-port', 'mer-costruttore'], 'Dal portale non si piazzano costruttore e maiale.'],
+    [['torre', 'pon-cast'], 'La torre non cattura i meeple nei castelli.'],
+    [['torre', 'abb-fien'], 'La torre non cattura i fienili. Carri e borgomastri sì.'],
+    [['predoni', 'messaggi'], 'Se arrivi su un multiplo di 5 grazie a un furto, peschi comunque il messaggio.'],
+    [['messaggi', 'loc-grande'], 'Nei messaggi che contano cavalieri o contadini, il meeple grande vale 1.'],
+    [['messaggi', 'mer-costruttore'], 'Nel doppio turno puoi pescare un messaggio per ogni tessera.'],
+    [['traghetti', 'mer-costruttore'], 'Girare un traghetto non fa scattare il doppio turno: serve una tessera sulla strada del costruttore.'],
     [['macchine', 'pon-cast'], 'Con la macchina volante non si atterra su un castello.'],
-    [['macchine', 'abb-fien'], 'Con la macchina volante non si atterra su un fienile.'],
-    [['fiume', 'con-fiume'], 'Due fiumi insieme: usa una sola sorgente e un solo lago per ramo, oppure scegline uno.'],
-    [['fiume', 'con-conte'], 'Fiume e città di Carcassonne sono entrambi una partenza: accordatevi prima su dove inizia il fiume.'],
-    [['pon-cast', 'abb-fien'], 'A fine partita il fienile prende 5 punti per ogni castello che tocca il campo.']
+    [['fiume', 'con-fiume'], 'I due fiumi si possono unire: tieni una sola sorgente e un solo lago.'],
+    [['con-fiume', 'con-conte'], 'Fiume II e città di Carcassonne non vanno usati insieme: il fiume può restare bloccato. Scegline uno.'],
+    [['fiume', 'con-conte'], 'Fiume e città di Carcassonne sono due partenze alternative: scegline una.'],
+    [['con-conte', 'abb-fien'], 'Con un fienile appena piazzato puoi spostare in quel campo i meeple dal mercato, prima dei punti.'],
+    [['con-re', 'pon-cast'], 'I castelli non contano come città complete per il re.'],
+    [['pec-tess', 'abate'], 'Le vigne danno punti all\'abate solo su un monastero completo, mai su un giardino.'],
+    [['pec-tess', 'pon-bazar'], 'Se vinci all\'asta una collina, la tessera da metterci sotto si pesca solo quando la piazzi.'],
+    [['mer-costruttore', 'pon-bazar'], 'Se la tessera bazar allunga la zona del tuo costruttore, prima si fa l\'asta e poi il doppio turno.']
   ];
+
+  const HG = 'https://www.hans-im-glueck.de/wp-content/uploads/', AS = 'https://cdn.svc.asmodee.net/production-zman/uploads/2024/';
+  const BB = HG + '2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf';
+  const MANUALI = {
+    base: BB, fiume: BB, abate: BB, locande: BB, mercanti: BB, macchine: BB, messaggi: BB, traghetti: BB, oro: BB, mago: BB, predoni: BB, cerchi: BB,
+    drago: AS + '09/zm7813_carcassonne_exp3_rules.pdf', torre: HG + '2023/07/carcassonne-ii-ext4-rules.pdf', abbazia: AS + '09/zm7815_carcassonne_exp5_rules.pdf',
+    conte: AS + '10/Count-King-Robber-Rulebook.pdf', ponti: HG + '2023/07/carcassonne_exp8_rules.pdf', pecore: 'https://cundco.de/media/98/e3/12/1715104334/cc-2-1-9-exp-en.pdf',
+    circo: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', nebbie: AS + '10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf'
+  };
 
   const NOTE_ED = {
     c1: 'Prima edizione: disegni diversi e, in alcune scatole, contenuto e punteggi diversi. Prima di mescolarla, confronta i dorsi delle tessere e usa il manuale di quella scatola.',
     c3: 'Terza edizione: disegni diversi e qualche regola rivista. Prima di mescolarla, confronta i dorsi delle tessere e il manuale.'
   };
 
-  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, NOTE_ED };
+  root.CARCA = { FASI, EDIZIONI, COLORI, CATALOGO, INCROCI, MANUALI, NOTE_ED };
 })(typeof window !== 'undefined' ? window : globalThis);

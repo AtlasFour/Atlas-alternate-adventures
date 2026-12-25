@@ -3,34 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>Carcassonne in tavola</title>
-<meta name="claude:search" content="Aiutante per il gioco da tavolo Carcassonne, in italiano. Si segnano le espansioni possedute, si scelgono quelle in gioco modulo per modulo, si vedono solo le regole della partita in corso, i pezzi da preparare e si tengono i punti. Companion app e segnapunti con testata illustrata a tessere.">
+<meta name="claude:search" content="Aiutante per il gioco da tavolo Carcassonne, in italiano. Si segnano le scatole possedute, si scelgono le espansioni in gioco toccando tessere illustrate, si leggono solo le regole della partita in corso e si tengono i punti su un tabellone con i meeple. Ha preparazione guidata, bonus finali, storico, classifica e punteggio in diretta. Companion app e segnapunti.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12356b">
+<meta name="theme-color" content="#143a73">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Carcassonne in tavola</h1>
-  <p id="sotto"></p>
-  <svg class="scena" viewBox="0 0 600 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M0 62Q150 30 300 58T600 48V110H0Z" fill="#4f8a3c"/>
-    <path d="M0 84Q170 56 340 82T600 74V110H0Z" fill="#6fa644"/>
-    <g fill="#c98a4b"><path d="M218 44h164v36H218z"/><path d="M204 30h26v52h-26zM286 22h28v58h-28zM370 30h26v52h-26z"/></g>
-    <g fill="#a86d35"><path d="M220 30h10v52h-10zM303 22h11v58h-11zM386 30h10v52h-10zM230 72h140v8H230z"/></g>
-    <g fill="#b5301f"><path d="M200 31l17-23 17 23zM282 23l18-23 18 23zM366 31l17-23 17 23z"/><path d="M240 44l14-12 14 12zM332 44l14-12 14 12z"/></g>
-    <path d="M292 80V64a8 8 0 0 1 16 0v16z" fill="#4a2a14"/>
-    <path d="M293 80Q290 94 240 98T150 110h36Q200 104 250 102T308 80z" fill="#f3e7c8"/>
-    <g fill="#f3e7c8"><path d="M478 52h40v24h-40z"/><path d="M518 40h14v36h-14z"/></g><path d="M474 53l8-13h34l6 13zM515 41l10-18 10 18z" fill="#b5301f"/>
-    <g fill="#2f6430"><circle cx="70" cy="62" r="11"/><circle cx="86" cy="66" r="9"/><circle cx="130" cy="70" r="8"/><circle cx="446" cy="68" r="9"/><circle cx="566" cy="66" r="12"/></g>
-  </svg>
-</header>
+<header><h1>Carcassonne in tavola</h1><div id="striscia"></div></header>
+<svg id="scena" viewBox="0 0 600 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a73"/><stop offset="1" stop-color="#5f9bd1"/></linearGradient></defs>
+  <path d="M0 0h600v170H0z" fill="url(#cielo)"/><circle cx="430" cy="42" r="19" fill="#ffd45c"/>
+  <path d="M0 108Q90 72 190 98T400 88T600 104V170H0z" fill="#6f9f86"/>
+  <path d="M0 124Q150 92 300 118T600 110V170H0z" fill="#4d8538"/>
+  <g><path d="M206 76h188v52H206z" fill="#c98a4b"/><path d="M206 116h188v12H206z" fill="#a86d35"/>
+  <path d="M206 76v-7h12v7zM230 76v-7h12v7zM254 76v-7h12v7zM334 76v-7h12v7zM358 76v-7h12v7zM382 76v-7h12v7z" fill="#c98a4b"/>
+  <path d="M190 58h32v72h-32zM280 44h40v86h-40zM378 58h32v72h-32z" fill="#dba062"/><path d="M212 58h10v72h-10zM307 44h13v86h-13zM400 58h10v72h-10z" fill="#b0743a"/>
+  <path d="M185 59l21-30 21 30zM274 45l26-36 26 36zM373 59l21-30 21 30z" fill="#b8321f"/><path d="M206 29l21 30h-10zM300 9l26 36h-12zM394 29l21 30h-10z" fill="#8d2114"/>
+  <path d="M300 9V0l14 4-14 4z" fill="#ffd45c"/><path d="M201 76h8v13h-8zM296 60h8v14h-8zM389 76h8v13h-8z" fill="#4a2a14"/><path d="M289 130v-20a11 11 0 0 1 22 0v20z" fill="#4a2a14"/></g>
+  <path d="M0 146Q170 118 340 136T600 130V170H0z" fill="#79ad48"/>
+  <path d="M290 129Q292 146 240 150T140 170h48Q220 160 262 156T311 129z" fill="#f6e9c9"/>
+  <g fill="#2f6430"><circle cx="120" cy="120" r="12"/><circle cx="138" cy="125" r="9"/><circle cx="452" cy="122" r="11"/><circle cx="470" cy="127" r="8"/></g>
+  <path transform="translate(168 122) scale(1.300)" fill="#e9b11c" d="M12 2a4 4 0 0 0-3.800 5.200C5 8.300 1.500 10 1.500 12c0 1.500 3 2 5.500 2-1 3-3.500 5-3.500 7 0 .7.500 1 1.200 1h5.300c1 0 1-3 2-3s1 3 2 3h5.300c.7 0 1.200-.3 1.200-1 0-2-2.500-4-3.500-7 2.500 0 5.500-.5 5.500-2 0-2-3.500-3.700-6.700-4.800A4 4 0 0 0 12 2z"/>
+  <path transform="translate(400 126) scale(1.300)" fill="#c8321f" d="M12 2a4 4 0 0 0-3.800 5.200C5 8.300 1.500 10 1.500 12c0 1.500 3 2 5.500 2-1 3-3.500 5-3.500 7 0 .7.500 1 1.200 1h5.300c1 0 1-3 2-3s1 3 2 3h5.300c.7 0 1.200-.3 1.200-1 0-2-2.500-4-3.500-7 2.500 0 5.500-.5 5.500-2 0-2-3.500-3.700-6.700-4.800A4 4 0 0 0 12 2z"/>
+</svg>
 <main id="main"></main>
 <nav id="nav" aria-label="Sezioni"></nav>
 <script src="dati.js"></script>
 <script src="logica.js"></script>
+<script src="disegni.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
