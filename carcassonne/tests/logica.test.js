@@ -65,6 +65,41 @@ for (let i = 0; i < 50; i++) {
 assert.deepStrictEqual(L.leggiBackup(JSON.stringify(s)), s);
 assert.throws(() => L.leggiBackup('{"v":1}'));
 
+// Parti singole
+{
+  const v = L.statoIniziale(); v.collezioni[1].poss.fata25 = { ed: 'c3', via: [] }; v.partita.col = ['casa', 'amici'];
+  v.partita.moduli = ['base', 'dra-fata']; eq(L.riepilogo(v).tess, 72);
+  assert.deepStrictEqual(L.inGioco(v), ['Gioco base', 'Fata']);
+  v.partita.moduli = ['base', 'fa5-port']; assert(L.avvisi(v).some(a => a.includes('usa le tessere di')));
+  v.partita.moduli.push('fa5-drago'); assert(!L.avvisi(v).some(a => a.includes('usa le tessere di')));
+  for (let i = 0; i < 200; i++) {
+    v.partita.moduli = L.aCaso(v, 150); const o = v.partita.moduli;
+    eq(new Set(o).size, o.length); assert(L.riepilogo(v).tess <= 150 && !o.includes('loc-sesto'));
+    for (const [a, b] of Object.entries(C.SERVE)) assert(!o.includes(a) || o.includes(b), a);
+  }
+  v.note = { drago: 'casa' }; const n = L.leggiBackup(JSON.stringify(v)).note; eq(n['dra-fata'], 'casa'); assert(!('drago' in n));
+}
+
+// Solo le tessere, senza regole
+{
+  const v = L.statoIniziale(); v.partita.moduli = ['base', 'dra-drago', 'dra-fata', 'con-fiume']; v.partita.solo = ['dra-drago', 'con-fiume'];
+  eq(L.riepilogo(v).tess, 71 + 18 + 12); assert(!L.accesi(v).has('dra-drago') && L.accesi(v).has('con-fiume'), 'il fiume tiene le sue regole');
+  assert(!L.riepilogo(v).comuni.some(x => x[1] === 'drago') && L.riepilogo(v).comuni.some(x => x[1] === 'fata'));
+  v.partita.moduli = ['base', 'mer-merci', 'te-tornei', 'cir-circo', 'cir-acro']; v.partita.solo = ['mer-merci', 'cir-circo', 'cir-acro']; v.partita.beni = { g1: { vino: 3 } };
+  assert.deepStrictEqual(L.bonus(v), []); assert.deepStrictEqual(L.inGioco(v), ['Gioco base', 'Merci (solo tessere)', '10. Il Circo (solo tessere)'].map(x => x.startsWith('Merci') ? '2. Mercanti e Costruttori (solo tessere)' : x));
+}
+
+// Mosse da altri telefoni
+{
+  const v = L.statoIniziale(), r = (x = {}) => ({ t: 'segna', righe: [{ i: 'a1', g: ['g1'], p: 5, che: 'Strada', ...x }] });
+  assert(L.applica(v, r(), 'g1')); assert(L.applica(v, r(), 'g1')); eq(L.totale(v, 'g1'), 5, 'ripetuta conta una volta');
+  for (const x of [{ g: ['zz'] }, { p: NaN }, { p: 1e9 }, { che: '' }, { che: 'x'.repeat(99) }, { g: ['g1', 'g1'] }, { i: 3 }]) assert(!L.applica(v, r({ i: 'b', ...x }), 'g1'), JSON.stringify(x));
+  assert(!L.applica(v, { t: 'togli', ids: ['a1'] }, 'g2'), 'non si tolgono le mosse altrui'); assert(L.applica(v, { t: 'togli', ids: ['a1'] }, 'g1'));
+  assert(!L.applica(v, { t: 'bene', g: 'g2', k: 'oro', n: 2 }, 'g1')); assert(L.applica(v, { t: 'bene', g: 'g1', k: 'oro', n: 2 }, 'g1')); assert(!L.applica(v, { t: 'bene', g: 'g1', k: '__proto__', n: 2 }, 'g1'));
+  for (let i = 0; i < 6; i++) L.applica(v, { t: 'nuovo', id: 'n' + i, nome: 'N' + i }, ''); eq(v.partita.gioc.length, 6); eq(new Set(v.partita.gioc.map(g => g.col)).size, 6);
+  assert(!L.applica(v, null, '') && !L.applica(v, { t: 'boh' }, '')); L.leggiBackup(JSON.stringify(v));
+}
+
 // Limiti, messaggera, bonus, classifica
 eq(L.punti('citta', { n: 99999999999, completa: true }), 1998);
 eq(L.punti('altro', { n: -5 }), -5);

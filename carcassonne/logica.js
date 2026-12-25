@@ -14,7 +14,7 @@
       collezioni: [{ id: 'casa', nome: 'Casa nostra', poss: mie }, { id: 'amici', nome: 'Amici', poss: loro }],
       extra: [], note: {}, amici: [], storico: [],
       partita: {
-        col: ['casa'], moduli: ['base', 'fiume', 'abate', 'loc-tess', 'loc-grande'],
+        col: ['casa'], moduli: ['base', 'fiume', 'abate', 'loc-tess', 'loc-grande'], solo: [],
         gioc: [{ id: 'g1', nome: 'Giocatore 1', col: 1 }, { id: 'g2', nome: 'Giocatore 2', col: 0 }],
         log: [], beni: {}, segni: {}, spunte: {}
       }
@@ -32,15 +32,21 @@
     }).filter(d => d.moduli.length);
   }
 
+  // Il fiume e la base non si possono giocare senza le loro regole.
+  const puoSolo = m => m.tess > 0 && m.regole.length > 0 && !['base', 'fiume', 'con-fiume', 'nebbie'].includes(m.id);
+
+  // Parti in gioco. Quelle in "solo" danno le tessere al mazzo, ma niente pezzi né regole.
   function attivi(s) {
-    const on = new Set(s.partita.moduli);
-    return disponibili(s).map(d => ({ ...d, moduli: d.moduli.filter(m => on.has(m.id)) })).filter(d => d.moduli.length);
+    const on = new Set(s.partita.moduli), solo = new Set(s.partita.solo);
+    return disponibili(s).map(d => ({ ...d, moduli: d.moduli.filter(m => on.has(m.id)).map(m => solo.has(m.id) && puoSolo(m) ? { ...m, g: [], c: [], regole: [], solo: true } : m) })).filter(d => d.moduli.length);
   }
+  // Parti in gioco con le loro regole.
+  const accesi = s => new Set(attivi(s).flatMap(d => d.moduli.filter(m => !m.solo).map(m => m.id)));
 
   function riepilogo(s) {
     const mod = attivi(s).flatMap(d => d.moduli);
     const n = s.partita.gioc.length;
-    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei', 'as-assedio'].some(i => mod.some(m => m.id === i)) && mod.some(m => m.id === 'base');
+    const senza = ['fiume', 'con-fiume', 'con-conte', 'nebbie', 'te-tornei', 'as-assedio'].some(i => mod.some(m => m.id === i && !m.solo)) && mod.some(m => m.id === 'base');
     const tess = mod.reduce((t, m) => t + (m.tess || 0), 0) - (senza ? 1 : 0); // la tessera iniziale torna nella scatola
     return {
       tess, aTesta: n ? Math.floor(tess / n) : 0,
@@ -49,7 +55,7 @@
   }
 
   function incroci(s) {
-    const on = new Set(attivi(s).flatMap(d => d.moduli.map(m => m.id)));
+    const on = accesi(s);
     return INCROCI.filter(([ids]) => ids.every(i => on.has(i))).map(x => x[1]);
   }
 
@@ -57,6 +63,10 @@
     const a = [], att = attivi(s), on = new Set(att.flatMap(d => d.moduli.map(m => m.id)));
     if (!on.has('base')) a.push('Manca il gioco base.');
     if (s.partita.gioc.length > 5 && !disponibili(s).some(d => d.moduli.some(m => m.id === 'loc-sesto' || m.id === 'lo5-sesto'))) a.push('In 6 serve il sesto colore, che sta in Locande e Cattedrali.');
+    for (const d of att) for (const m of d.moduli) {
+      const x = root.CARCA.SERVE[m.id];
+      if (x && !on.has(x)) a.push(`«${m.nome}» usa le tessere di «${d.esp.moduli.find(y => y.id === x).nome}»: mettile in gioco.`);
+    }
     const eds = new Set(att.flatMap(d => d.eds));
     const nomi = id => (att.find(d => d.esp.id === id && d.moduli.length) || { esp: {} }).esp.nome;
     for (const [v, n] of root.CARCA.COPPIE) if (nomi(v) && nomi(n)) a.push(`«${nomi(v)}» e «${nomi(n)}» sono la vecchia e la nuova versione dello stesso numero: giocatene una sola.`);
@@ -64,18 +74,31 @@
     return a;
   }
 
-  // Sceglie espansioni intere a caso senza superare il limite di tessere.
+  // Sorteggia le singole parti senza superare il limite di tessere.
   function aCaso(s, limite, caso = Math.random) {
-    const d = disponibili(s), out = d.filter(x => x.esp.id === 'base').flatMap(x => x.moduli);
-    let tot = out.reduce((t, m) => t + (m.tess || 0), 0);
-    const resto = d.filter(x => x.esp.id !== 'base').map(x => [caso(), x]).sort((a, b) => a[0] - b[0]);
-    const presi = new Set(), doppio = id => root.CARCA.COPPIE.some(([v, n]) => (id === v && presi.has(n)) || (id === n && presi.has(v)));
-    for (const [, x] of resto) {
-      if (doppio(x.esp.id)) continue; // mai vecchia e nuova versione insieme
-      const t = x.moduli.reduce((k, m) => k + (m.tess || 0), 0);
-      if (tot + t <= limite) { presi.add(x.esp.id); out.push(...x.moduli); tot += t; }
+    const tutte = disponibili(s).flatMap(d => d.moduli.map(m => ({ m, e: d.esp.id }))), t = m => m.tess || 0;
+    const out = tutte.filter(x => x.e === 'base').map(x => x.m), presi = new Set(), ids = new Set(out.map(m => m.id));
+    let tot = out.reduce((k, m) => k + t(m), 0);
+    const doppio = id => root.CARCA.COPPIE.some(([v, n]) => (id === v && presi.has(n)) || (id === n && presi.has(v)));
+    const resto = tutte.filter(x => x.e !== 'base').map(x => [caso(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    for (const { m, e } of resto) {
+      const serve = tutte.find(x => x.m.id === root.CARCA.SERVE[m.id] && !ids.has(x.m.id)), nuovi = serve ? [serve.m, m] : [m];
+      if (ids.has(m.id) || doppio(e) || (root.CARCA.SERVE[m.id] && !serve && !ids.has(root.CARCA.SERVE[m.id]))) continue; // mai vecchia e nuova versione insieme
+      if (/-sesto$/.test(m.id) ? s.partita.gioc.length < 6 : !t(m) && caso() > .35) continue; // i pezzi senza tessere non riempiono il mazzo: ne esce circa uno su tre
+      const n = nuovi.reduce((k, x) => k + t(x), 0);
+      if (tot + n > limite) continue;
+      tot += n; presi.add(e); for (const x of nuovi) { ids.add(x.id); out.push(x); }
     }
     return out.map(m => m.id);
+  }
+
+  // Nomi da mostrare: l'espansione se è in gioco intera, altrimenti le sue parti.
+  function inGioco(s) {
+    return attivi(s).flatMap(d => {
+      const nome = d.esp.nome, tess = d.esp.moduli.filter(m => m.tess).length;
+      if (d.moduli.every(m => m.solo) && d.moduli.length === tess) return [nome + ' (solo tessere)'];
+      return d.moduli.length === d.esp.moduli.length && !d.moduli.some(m => m.solo) ? [nome] : d.moduli.map(m => m.nome + (m.solo ? ' (solo tessere)' : ''));
+    });
   }
 
   // Punti di una zona. o: n, stemmi, completa, locanda, cattedrale, mago, strega, vigne, maiale, castelli, ponti, nuova (locande del 2025)
@@ -102,7 +125,7 @@
 
   // Regole visibili di un modulo, tolte quelle superate da altri moduli in gioco.
   function regole(s, m, tutte) {
-    const on = new Set(tutte ? [] : attivi(s).flatMap(d => d.moduli.map(x => x.id)));
+    const on = tutte ? new Set() : accesi(s);
     return m.regole.filter(r => !(r[2] || []).some(i => on.has(i)));
   }
 
@@ -117,7 +140,7 @@
 
   // Bonus finali dai beni raccolti e da re e predone.
   function bonus(s) {
-    const P = s.partita, on = new Set(attivi(s).flatMap(d => d.moduli.map(m => m.id))), out = [];
+    const P = s.partita, on = accesi(s), out = [];
     const b = (g, k) => lim((P.beni[g.id] || {})[k]);
     if (on.has('mer-merci') || on.has('co5-merci')) for (const [k, t] of [['vino', on.has('mer-merci') ? 'Vino' : 'Pollo'], ['grano', 'Grano'], ['stoffa', 'Stoffa']]) {
       const max = Math.max(0, ...P.gioc.map(g => b(g, k)));
@@ -160,21 +183,50 @@
     const modulo = m => obj(m) && str(m.id) && str(m.nome) && (m.tess === undefined || num(m.tess)) && pezzi(m.g) && pezzi(m.c) &&
       arr(m.regole) && m.regole.every(r => arr(r) && root.CARCA.FASI[r[0]] && str(r[1], 2000) && r[2] === undefined);
     if (!obj(s) || !obj(s.partita)) throw new Error('formato');
-    s.amici ??= []; s.storico ??= []; s.partita.beni ??= {}; s.partita.segni ??= {}; s.partita.spunte ??= {};
+    s.amici ??= []; s.storico ??= []; s.partita.beni ??= {}; s.partita.segni ??= {}; s.partita.spunte ??= {}; s.partita.solo ??= [];
     const P = s.partita;
     const ok = s.v === 1 && arr(s.collezioni) && s.collezioni.length &&
       s.collezioni.every(c => obj(c) && str(c.id) && str(c.nome) && obj(c.poss) && Object.values(c.poss).every(p => obj(p) && str(p.ed) && root.CARCA.EDIZIONI[p.ed] && strs(p.via))) &&
       arr(s.extra) && s.extra.every(e => obj(e) && str(e.id) && str(e.nome) && str(e.gruppo) && arr(e.moduli) && e.moduli.every(modulo)) &&
-      obj(s.note) && Object.values(s.note).every(n => str(n, 20000)) && strs(P.col) && strs(P.moduli) &&
+      obj(s.note) && Object.values(s.note).every(n => str(n, 20000)) && strs(P.col) && strs(P.moduli) && strs(P.solo) &&
       arr(P.gioc) && P.gioc.length <= 6 && P.gioc.every(g => obj(g) && str(g.id) && str(g.nome) && colore(g.col)) &&
-      arr(P.log) && P.log.every(r => obj(r) && strs(r.g) && num(r.p) && str(r.che)) &&
+      arr(P.log) && P.log.every(r => obj(r) && strs(r.g) && num(r.p) && str(r.che) && (r.i === undefined || str(r.i)) && (r.da === undefined || str(r.da))) &&
       obj(P.beni) && Object.values(P.beni).every(b => obj(b) && Object.values(b).every(num)) &&
       obj(P.segni) && Object.values(P.segni).every(x => obj(x) && str(x.g) && num(x.n)) && obj(P.spunte) &&
       arr(s.amici) && s.amici.every(a => obj(a) && str(a.nome) && colore(a.col)) &&
       arr(s.storico) && s.storico.every(p => obj(p) && str(p.id) && num(p.t) && num(p.tess) && strs(p.esp) && arr(p.gioc) && p.gioc.length && p.gioc.every(g => obj(g) && str(g.nome) && colore(g.col) && num(g.p)));
     if (!ok) throw new Error('formato');
+    for (const r of P.log) r.i ??= nuovoId();
+    // Gli appunti erano per espansione, ora sono per parte.
+    for (const e of CATALOGO) if (s.note[e.id] !== undefined && !e.moduli.some(m => m.id === e.id)) {
+      for (const m of e.moduli) s.note[m.id] ||= s.note[e.id];
+      delete s.note[e.id];
+    }
     return s;
   }
 
-  root.LOGICA = { lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
+  // Applica alla partita una mossa, anche arrivata da un altro telefono. da = giocatore che la manda, '' = chi ospita.
+  function applica(s, a, da) {
+    const P = s.partita, c = id => typeof id === 'string' && P.gioc.some(g => g.id === id), testo = (x, n) => typeof x === 'string' && x.trim() && x.length <= n;
+    if (!a || typeof a !== 'object') return false;
+    if (a.t === 'segna') {
+      const r = a.righe;
+      if (!Array.isArray(r) || !r.length || r.length > 3 || !r.every(x => x && Array.isArray(x.g) && x.g.length && x.g.every(c) && new Set(x.g).size === x.g.length && Number.isInteger(x.p) && Math.abs(x.p) <= 9999 && testo(x.che, 80) && testo(x.i, 20))) return false;
+      for (const x of r) if (!P.log.some(y => y.i === x.i)) P.log.push({ i: x.i, g: [...x.g], p: x.p, che: x.che, ...(x.m === true ? { m: true } : {}), ...(da ? { da } : {}) });
+      return true;
+    }
+    if (a.t === 'togli') {
+      if (!Array.isArray(a.ids)) return false;
+      const n = P.log.length; P.log = P.log.filter(r => !(a.ids.includes(r.i) && (!da || r.da === da))); return P.log.length < n;
+    }
+    if (a.t === 'bene') { if (!c(a.g) || (da && a.g !== da) || !['vino', 'grano', 'stoffa', 'oro', 'pred'].includes(a.k)) return false; (P.beni[a.g] ??= {})[a.k] = lim(a.n); return true; }
+    if (a.t === 'segno') { if (!['re', 'ladro'].includes(a.k) || (a.g !== '' && !c(a.g))) return false; P.segni[a.k] = { g: a.g, n: lim(a.n) }; return true; }
+    if (a.t === 'nuovo') {
+      if (!testo(a.id, 20) || !testo(a.nome, 30) || P.gioc.length >= 6 || P.gioc.some(g => g.id === a.id)) return false;
+      const usati = P.gioc.map(g => g.col); P.gioc.push({ id: a.id, nome: a.nome.trim(), col: root.CARCA.COLORI.findIndex((_, k) => !usati.includes(k)) }); return true;
+    }
+    return false;
+  }
+
+  root.LOGICA = { puoSolo, accesi, applica, lim, nuovoId, statoIniziale, catalogo, disponibili, attivi, riepilogo, incroci, avvisi, aCaso, inGioco, punti, regole, totale, messaggio, ordine, bonus, classifica, trova, leggiBackup };
 })(typeof window !== 'undefined' ? window : globalThis);

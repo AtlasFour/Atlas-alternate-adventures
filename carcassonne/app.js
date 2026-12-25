@@ -15,48 +15,135 @@ let S, rotto = leggi(K + '-rotto') || '', salvo = true;
 }
 let foto = null; try { foto = JSON.parse(leggi(KF)); } catch (e) { /* foto illeggibile: si ricarica */ }
 if (!foto || !/^data:image\/jpeg;base64,/.test(foto.img) || !Array.isArray(foto.p)) foto = null;
-const U = { sch: 'partita', cerca: '', fase: '', tutte: false, scat: '', vista: 'segna', x: {}, incolla: '', codice: '', tara: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
-let annulla = null, tToast, db = null, diretta = null, spettatore = null;
+const U = { sch: 'partita', cerca: '', fase: '', tutte: false, scat: '', vista: 'segna', solo: '', x: {}, incolla: '', codice: '', tara: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
+let invito = null, annulla = null, tToast, db = null, diretta = null, spettatore = null;
 
-function salva() { salvo = scrivi(K, JSON.stringify(S)); trasmetti(); }
+function salva() { if (ospite()) { scrivi(K, JSON.stringify(mio)); return; } tavolo?.aggiorna(); salvo = scrivi(K, JSON.stringify(S)); trasmetti(); }
 function toast(t, conAnnulla) {
   clearTimeout(tToast); $('#toast')?.remove();
   document.body.insertAdjacentHTML('beforeend', `<div id="toast" role="status"><span>${h(t)}</span>${conAnnulla ? '<button data-a="annulla">Annulla</button>' : ''}</div>`);
   tToast = setTimeout(() => $('#toast')?.remove(), conAnnulla ? 9000 : 2800);
 }
 // Da chiamare prima di una modifica che si può annullare.
-const ricorda = () => { annulla = JSON.stringify(S); };
+const ricorda = () => { annulla = ospite() ? null : JSON.stringify(S); };
+
+// Tavolo con più telefoni. Da ospite, S è la partita di chi ospita e "mio" lo stato di questo telefono.
+const KT = 'carca-tavolo', T = window.TAVOLO, sulSito = !window.claude;
+let tavolo = null, mio = null, base = null, qr = '', luce = null;
+const ospite = () => tavolo?.ruolo === 'ospite';
+const link = () => location.origin + location.pathname + '#tavolo=' + tavolo.cod;
+const io = () => gioc(tavolo?.io) ? tavolo.io : '';
+const miei = () => io() ? [io()] : [];
+const tienimi = () => scrivi(KT, tavolo ? JSON.stringify({ ruolo: tavolo.ruolo, cod: tavolo.cod, io: tavolo.io || '', coda: tavolo.coda || [] }) : null);
+async function sveglia() { try { if (tavolo?.ruolo === 'host' && document.visibilityState === 'visible') luce = await navigator.wakeLock?.request('screen'); } catch (e) { /* lo schermo si spegnerà da solo */ } }
+function rifai() { S = structuredClone(base); S.note = mio.note; for (const a of tavolo.coda) L.applica(S, a, tavolo.io); U.calc.g = U.calc.g.filter(gioc); }
+// Ogni modifica ai punti passa da qui: chi ospita la applica, un ospite la manda.
+function manda(a) {
+  if (!ospite()) return L.applica(S, a, '');
+  tavolo.mossa({ ...a, x: L.nuovoId() + L.nuovoId() }); rifai(); return true;
+}
+const cambiato = () => { tienimi(); if (!document.activeElement?.matches('[data-c=nome],[data-c=nomecol],[data-x],textarea')) disegna(); else disegna.poi = true; };
+function apriTavolo(cod, chi = '') {
+  tavolo = T.ospita(cod, {
+    stato: () => ({ collezioni: S.collezioni, extra: S.extra, partita: { ...S.partita, spunte: {} } }), cambia: cambiato,
+    mossa(a, da) {
+      if (!L.applica(S, a, a.t === 'nuovo' ? '' : gioc(da) ? da : '?')) return;
+      annulla = null; if ($('#toast button')) $('#toast').remove();
+      if (a.t === 'segna') toast(a.righe.map(r => `${r.p > 0 ? '+' : ''}${r.p} a ${r.g.map(x => gioc(x).nome).join(', ')}`).join(', '));
+      salva(); cambiato();
+    }
+  });
+  tavolo.io = chi; tienimi(); sveglia();
+  qr = ''; T.qr(link()).then(x => { qr = x; disegna(); }).catch(() => {});
+}
+function entraTavolo(cod, chi = '', coda = []) {
+  mio = S; base = null; U.sch = 'partita'; U.calc.g = [];
+  tavolo = T.entra(cod, chi, coda, {
+    salva: tienimi, cambia: cambiato,
+    stato(s) {
+      let n; try { n = L.leggiBackup(JSON.stringify({ v: 1, note: {}, ...s, amici: [], storico: [] })); } catch (e) { return false; }
+      base = n; rifai(); if (!U.calc.g.length) U.calc.g = miei(); return true;
+    },
+    fine() { esciTavolo(); toast('Chi ospitava ha chiuso il tavolo'); disegna(); }
+  });
+  tienimi();
+}
+function esciTavolo() { const o = ospite(); tavolo?.chiudi(); luce?.release().catch(() => {}); luce = null; tavolo = null; tienimi(); if (o) { S = mio; mio = base = null; U.sch = 'partita'; U.vista = 'segna'; } U.calc.g = []; }
+document.addEventListener('visibilitychange', sveglia);
+addEventListener('focusout', () => setTimeout(() => { if (disegna.poi) cambiato(); }, 0));
 
 const colore = c => C.COLORI[c][1], omino = (c, cl) => D.omino(colore(c), cl);
-const moduliOn = () => new Set(L.attivi(S).flatMap(d => d.moduli.map(m => m.id)));
+const moduliOn = () => L.accesi(S);
 const gioc = id => S.partita.gioc.find(g => g.id === id);
 const ck = (a, id, on, t, extra = '', dati = '') => `<label class="ck"><input type="checkbox" data-a="${a}" data-id="${h(id)}" ${dati} id="${h(a + '-' + id)}" ${on ? 'checked' : ''}><span>${t}</span>${extra}</label>`;
 const btn = (a, id, t, cl = '', pr) => `<button data-a="${a}" data-id="${h(id)}" class="${cl}" ${pr === undefined ? '' : `aria-pressed="${!!pr}"`}>${t}</button>`;
 const passo = (k, v, t, attr = 'data-n') => `<div><span>${t}</span><div class="passo"><button data-a="meno" aria-label="${t}: meno">−</button><input id="p-${h(k)}" ${attr}="${h(k)}" type="number" inputmode="numeric" value="${v}" aria-label="${t}"><button data-a="piu" aria-label="${t}: più">+</button></div></div>`;
 const nT = n => n === 1 ? '1 tessera' : n + ' tessere';
-const simb = e => D.simbolo(e.id);
+const TINTE = ['#9c4a24', '#80551c', '#a92c1a', '#4d5a6b', '#7a3d6a', '#1f4f94', '#5c6623', '#1c6c7a', '#3c7031', '#b04c12'];
+const tinta = e => TINTE[parseInt(e.nome, 10) - 1] || '#143a73';
+const tessera = (a, m, si, sotto, dati = '') => `<button class="t" data-a="${a}" data-id="${h(m.id)}" ${dati} id="${a}-${h(m.id)}" aria-pressed="${!!si}">${D.tessera(m.id)}${si ? D.omino('#ffd45c', 'segno') : ''}<b>${h(m.nome)}</b><small>${sotto}</small></button>`;
+// Le espansioni di una parte sola stanno insieme in una griglia; le grandi hanno il loro riquadro.
+const sezioni = (lista, fai, testa) => {
+  const una = lista.filter(d => d.esp.moduli.length === 1 && d.moduli.length), tante = lista.filter(d => d.esp.moduli.length > 1 && d.moduli.length);
+  return (una.length ? `<div class="tess">${una.map(d => fai(d.esp, { ...d.moduli[0], nome: d.esp.nome })).join('')}</div>` : '') + tante.map(({ esp, moduli }) => {
+    const [stato, bottone] = testa(esp);
+    return `<section class="esp" style="--t:${tinta(esp)}"><div class="testa"><h3>${h(esp.nome)}<small>${stato}</small></h3><span class="riga">${bottone}</span></div><div class="tess">${moduli.map(m => fai(esp, m)).join('')}</div></section>`;
+  }).join('');
+};
+
+const vistaTavolo = () => {
+  if (!sulSito) return `<details class="box" data-k="tavolo"><summary>Giocare con più telefoni</summary><p>Per segnare ognuno i suoi punti dal proprio telefono, aprite tutti <a href="https://atlasfour.github.io/Atlas-alternate-adventures/carcassonne/" target="_blank" rel="noopener">la versione sul sito</a>.</p></details>`;
+  if (!tavolo) return `<details class="box" data-k="tavolo"><summary>Giocare con più telefoni</summary><p>Ognuno segna i suoi punti dal proprio telefono. Serve internet, non serve un account.</p>${btn('apritavolo', '', 'Apri un tavolo', 'pri lar')}
+    <label>Oppure entra con il codice di chi ospita<input id="codice" data-c="codice" maxlength="6" autocapitalize="characters" autocomplete="off" value="${h(U.codice)}"></label>${btn('entratavolo', '', 'Entra')}
+    <p class="soft">I telefoni si trovano con il servizio gratuito PeerJS. Nomi, punti ed espansioni viaggiano cifrati.</p></details>`;
+  const pres = tavolo.presenti();
+  return `<div class="box verde tavolo"><h3>Tavolo aperto</h3><p>Fate inquadrare il QR, oppure date il codice.</p>${qr}<b class="cod">${h(tavolo.cod)}</b>
+    <p>${{ apro: 'Apro il tavolo…', aperto: pres.length ? (pres.length === 1 ? '1 telefono collegato' : pres.length + ' telefoni collegati') + (pres.some(gioc) ? ': ' + h([...new Set(pres)].map(x => gioc(x)?.nome).filter(Boolean).join(', ')) : '') : 'In attesa degli altri', fuori: 'Senza rete: nessuno può entrare. Riprovo da solo.' }[tavolo.stato]}</p>
+    <div class="riga"><span>Io sono</span>${S.partita.gioc.map(g => btn('sono', g.id, omino(g.col) + ' ' + h(g.nome), '', tavolo.io === g.id)).join('')}</div>
+    <div class="riga">${btn('invita', '', 'Manda il link', 'pri')}${btn('escitavolo', '', 'Chiudi il tavolo', 'no')}</div>
+    <p class="soft">Tieni l'app aperta su questo telefono: la partita è qui. Se si chiude, le mosse degli altri aspettano e arrivano quando la riapri.</p></div>`;
+};
+const statoOspite = () => tavolo.stato === 'aperto' ? (tavolo.coda.length ? 'Invio le tue mosse…' : 'Collegato') : { cerco: 'Mi collego…', chiuso: 'Non trovo il tavolo. Controlla che chi ospita abbia l\'app aperta. Riprovo.', fuori: 'Collegamento perso. Riprovo da solo; puoi continuare a segnare.' }[tavolo.stato];
+function vistaOspite() {
+  if (!tavolo.pronto) return `<h2>Tavolo ${h(tavolo.cod)}</h2><div class="box podio">${omino(1, 'g')}<p>${h(tavolo.stato === 'fuori' ? 'Non riesco a collegarmi. Riprovo.' : statoOspite())}</p>${btn('escitavolo', '', 'Lascia stare', 'no')}</div>`;
+  const P = S.partita, R = L.riepilogo(S);
+  return `<h2>Tavolo ${h(tavolo.cod)}</h2><p>${h(statoOspite())}</p>
+    <h2>${io() ? 'Tu sei' : 'Chi sei?'}</h2><div class="pg">${P.gioc.map(g => `<button data-a="sono" data-id="${h(g.id)}" aria-pressed="${tavolo.io === g.id}" style="--c:${colore(g.col)};--s:${[3, 5].includes(g.col) ? '#241a00' : '#fff'}">${omino(g.col, 'g')}<b style="font-size:21px">${h(g.nome)}</b></button>`).join('')}</div>
+    ${!io() && P.gioc.length < 6 ? `<label>Non ci sei? Scrivi il tuo nome<input id="nuovonome" maxlength="30" autocomplete="off"></label>${btn('sonoaltro', '', 'Aggiungimi')}` : ''}
+    <h2>In gioco</h2><div class="box verde"><div class="num"><div><b>${R.tess}</b>tessere in tutto</div><div><b>${R.aTesta}</b>turni circa a testa</div></div></div>
+    ${L.inGioco(S).map(t => `<p>${h(t)}</p>`).join('')}
+    <div class="riga">${btn('escitavolo', '', 'Esci dal tavolo', 'no')}</div>`;
+}
 
 const viste = {
   partita() {
+    if (ospite()) return vistaOspite();
     const P = S.partita, R = L.riepilogo(S), on = new Set(P.moduli), disp = L.disponibili(S), n = P.gioc.length;
     const liberi = S.amici.filter(a => !P.gioc.some(g => g.nome.trim().toLowerCase() === a.nome.toLowerCase()));
     const prep = L.attivi(S).flatMap(d => d.moduli.flatMap(m => L.regole(S, m).map((r, i) => [m.id + i, r])).filter(([, r]) => r[0] === 'prep').map(([k, r]) => [k, r[1]]));
     const sp = (k, t) => ck('spunta', k, P.spunte[k], h(t));
     return `${rotto ? `<p class="avv">I dati salvati su questo telefono non si leggevano, quindi l'app è ripartita da zero. Ne ho tenuta una copia.</p><div class="riga">${btn('copiarotto', '', 'Copia i vecchi dati')}${btn('viarotto', '', 'Elimina la copia', 'no')}</div>` : ''}
+    ${invito ? `<div class="box verde inst">${D.omino('#143a73', 'g')}<span><b>Tienila sul telefono</b><br>Si apre come un'app e funziona anche senza rete.</span>${btn('installa', '', 'Installa', 'pri')}</div>` : ''}
     <h2>Chi gioca</h2>
-    ${P.gioc.map(g => `<div class="gioc"><button data-a="colore" data-id="${h(g.id)}" aria-label="Colore ${C.COLORI[g.col][0]}, tocca per cambiare">${omino(g.col)}</button>
+    ${P.gioc.map(g => `<div class="gioc" style="--c:${colore(g.col)}"><button data-a="colore" data-id="${h(g.id)}" aria-label="Colore ${C.COLORI[g.col][0]}, tocca per cambiare">${omino(g.col)}</button>
       <input id="nome-${h(g.id)}" data-c="nome" data-id="${h(g.id)}" value="${h(g.nome)}" aria-label="Nome" maxlength="30">${btn('viagioc', g.id, 'Togli', 'no')}</div>`).join('')}
     ${n < 6 ? `<div class="riga">${btn('piugioc', '', 'Aggiungi giocatore')}${liberi.map(a => btn('abituale', a.nome, omino(a.col) + ' ' + h(a.nome))).join('')}</div>` : ''}
+    ${vistaTavolo()}
     <h2>Espansioni in gioco</h2>
     ${S.collezioni.length > 1 ? `<div class="riga"><span class="soft">Prendi da</span>${S.collezioni.map(c => btn('col', c.id, h(c.nome), '', P.col.includes(c.id))).join('')}</div>` : ''}
     <div class="box verde"><div class="num"><div><b>${R.tess}</b>tessere in tutto</div><div><b>${R.aTesta}</b>turni circa a testa</div></div>
     <p class="soft">Sorteggia un mazzo</p><div class="riga">${btn('caso', 110, 'Fino a 110')}${btn('caso', 150, 'Fino a 150')}${btn('caso', 220, 'Fino a 220')}${btn('solobase', '', 'Solo base')}</div></div>
     ${L.avvisi(S).map(a => `<p class="avv">${h(a)}</p>`).join('')}
-    ${disp.length ? `<div class="tess">${disp.map(({ esp, moduli }) => {
-      const k = moduli.filter(m => on.has(m.id)).length, tutto = k === moduli.length, t = moduli.reduce((a, m) => a + (m.tess || 0), 0);
-      return `<div class="t ${tutto ? 'on' : k ? 'meta' : ''}"><button data-a="esp" data-id="${h(esp.id)}" aria-pressed="${tutto ? 'true' : k ? 'mixed' : 'false'}"><span class="dis">${simb(esp)}${k ? `<i>${tutto ? '✓' : k + '/' + moduli.length}</i>` : ''}</span><span class="nm">${h(esp.nome)}</span><small>${t ? nT(t) : 'Solo pezzi'}</small></button>
-      ${moduli.length > 1 ? `<details data-k="${h(esp.id)}"><summary>Scegli le parti</summary>${moduli.map(m => ck('mod', m.id, on.has(m.id), h(m.nome))).join('')}</details>` : ''}</div>`;
-    }).join('')}</div>` : '<p>Nessuna espansione qui. Aggiungile in «Scatole».</p>'}
+    <div class="riga">${btn('filtro', '', 'Tutte le parti', '', !U.solo)}${btn('filtro', 'si', 'Solo quelle in gioco', '', U.solo)}</div>
+    ${disp.length ? sezioni(disp.map(d => ({ ...d, moduli: d.moduli.filter(m => !U.solo || on.has(m.id)) })), (esp, m) => {
+      const pz = (m.g || []).concat(m.c || []).length;
+      const si = on.has(m.id), solo = P.solo.includes(m.id);
+      return `<div>${tessera('mod', m, si, m.tess ? nT(m.tess) : pz ? 'Solo pezzi' : 'Solo regole')}${si && L.puoSolo(m) ? btn('solo', m.id, solo ? 'Senza regole' : 'Con regole', 'mini', solo) : ''}</div>`;
+    }, esp => {
+      const m = disp.find(d => d.esp.id === esp.id).moduli, k = m.filter(x => on.has(x.id)).length;
+      const conT = m.filter(L.puoSolo), solo = conT.length > 0 && k === conT.length && conT.every(x => on.has(x.id) && P.solo.includes(x.id)), tutto = k === m.length && !m.some(x => P.solo.includes(x.id));
+      return [solo ? 'Solo le tessere' : k ? `${k} di ${m.length} in gioco` : 'Non in gioco', btn('esp', esp.id, 'Tutto', '', tutto) + (conT.length ? btn('espsolo', esp.id, 'Solo tessere', '', solo) : '') + (k ? btn('espvia', esp.id, 'Togli') : '')];
+    }) || '<p>Nessuna parte in gioco.</p>' : '<p>Nessuna espansione qui. Aggiungile in «Scatole».</p>'}
     <h2>Prepara il tavolo</h2>
     <details class="box" data-k="prep"><summary>Pezzi e passi da spuntare</summary>
       <h3>A ogni giocatore</h3>${R.giocatore.map((x, i) => sp('g' + i + x[1].slice(0, 50), x[0] + ' ' + x[1])).join('')}
@@ -79,7 +166,8 @@ const viste = {
 
   punti() {
     if (spettatore) return guarda();
-    const v = [['segna', 'Segna'], ['tabellone', 'Tabellone'], ['mosse', 'Mosse'], ['fine', 'Fine'], ['diretta', 'Diretta']];
+    const v = [['segna', 'Segna'], ['tabellone', 'Tabellone'], ['mosse', 'Mosse'], ['fine', 'Fine']].concat(sulSito ? [] : [['diretta', 'Diretta']]);
+    if (!v.some(x => x[0] === U.vista)) U.vista = 'segna';
     return `<div class="scorri">${v.map(([k, t]) => btn('vista', k, t, '', U.vista === k)).join('')}</div>${sotto[U.vista]()}`;
   },
 
@@ -98,13 +186,19 @@ const viste = {
     return `<h2>Le vostre scatole</h2>
     <div class="riga">${S.collezioni.map(k => btn('scat', k.id, h(k.nome), '', k.id === c.id)).join('')}${btn('piucol', '', 'Nuova collezione')}</div>
     <label>Nome della collezione<input id="nomecol" data-c="nomecol" value="${h(c.nome)}" maxlength="40"></label>
-    ${gruppi.map(g => `<h2>${h({ 'Big Box': 'Dentro la Big Box 2017' }[g] || g)}</h2><div class="tess">${L.catalogo(S).filter(e => e.gruppo === g).map(e => {
-      const p = c.poss[e.id], manca = p ? e.moduli.filter(m => p.via.includes(m.id)).length : 0;
-      return `<div class="t ${p ? manca ? 'meta' : 'on' : ''}"><button data-a="ho" data-id="${h(e.id)}" aria-pressed="${!!p}"><span class="dis">${simb(e)}${p ? '<i>✓</i>' : ''}</span><span class="nm">${h(e.nome)}</span><small>${p ? (p.ed === 'c2' ? 'Ce l\'abbiamo' : h(C.EDIZIONI[p.ed])) + (manca ? ', in parte' : '') : 'Non c\'è'}</small></button>
-      ${p ? `<details data-k="h-${h(e.id)}"><summary>Edizione e parti</summary><select data-c="ed" data-id="${h(e.id)}" id="ed-${h(e.id)}" aria-label="Edizione di ${h(e.nome)}">${Object.entries(C.EDIZIONI).filter(([k]) => e.gruppo !== 'Edizione 2025' || k === 'c3').map(([k, t]) => `<option value="${k}" ${p.ed === k ? 'selected' : ''}>${t}</option>`).join('')}</select>${p.ed === 'c3' && C.NOVITA25[e.id] ? `<p class="dub">${h(C.NOVITA25[e.id])}</p>` : ''}
-        ${e.moduli.length > 1 ? e.moduli.map(m => ck('parte', m.id, !p.via.includes(m.id), h(m.nome), '', `data-e="${h(e.id)}"`)).join('') : ''}</details>` : ''}
-      ${S.extra.includes(e) ? `<div class="riga" style="padding:0 10px">${btn('modextra', e.id, 'Modifica')}${btn('viaextra', e.id, 'Elimina', 'no')}</div>` : ''}</div>`;
-    }).join('')}</div>`).join('')}
+    <p class="soft">Tocca le parti che avete.</p>
+    ${gruppi.map(g => `<h2>${h({ 'Big Box': 'Dentro la Big Box 2017' }[g] || g)}</h2>${sezioni(L.catalogo(S).filter(e => e.gruppo === g).map(esp => ({ esp, moduli: esp.moduli })), (e, m) => {
+      const p = c.poss[e.id], si = !!p && !p.via.includes(m.id);
+      return tessera('parte', m, si, si ? 'Ce l\'abbiamo' : 'Non c\'è', `data-e="${h(e.id)}"`);
+    }, e => {
+      const p = c.poss[e.id], k = p ? e.moduli.filter(m => !p.via.includes(m.id)).length : 0;
+      return [k === e.moduli.length ? 'Completa' : k ? `${k} di ${e.moduli.length} parti` : 'Non c\'è', btn('ho', e.id, k === e.moduli.length ? 'Togli tutto' : 'Abbiamo tutto')];
+    })}`).join('')}
+    <details class="box" data-k="edizioni"><summary>Edizione di ogni scatola</summary>${L.catalogo(S).filter(e => c.poss[e.id] && e.gruppo !== 'Edizione 2025').map(e => {
+      const p = c.poss[e.id];
+      return `<label>${h(e.nome)}<select data-c="ed" data-id="${h(e.id)}" id="ed-${h(e.id)}">${Object.entries(C.EDIZIONI).map(([k, t]) => `<option value="${k}" ${p.ed === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${p.ed === 'c3' && C.NOVITA25[e.id] ? `<p class="dub">${h(C.NOVITA25[e.id])}</p>` : ''}`;
+    }).join('')}</details>
+    ${S.extra.length ? `<details class="box" data-k="vostre"><summary>Modifica quelle aggiunte da voi</summary>${S.extra.map(e => `<div class="lista"><span>${h(e.nome)}</span><span class="riga">${btn('modextra', e.id, 'Modifica')}${btn('viaextra', e.id, 'Elimina', 'no')}</span></div>`).join('')}</details>` : ''}
     <details class="box" data-k="extra" id="formextra"><summary>${x.id ? 'Modifica: ' + h(x.nome) : 'Aggiungi un\'espansione che manca'}</summary>
       ${campo('nome', 'Nome', 'input', 'maxlength="60"')}${campo('tess', 'Tessere nel mazzo', 'input', 'type="number" inputmode="numeric" min="0"')}
       ${campo('pezzi', 'Pezzi per giocatore, separati da virgola', 'input', 'placeholder="1 mongolfiera, 2 gettoni"')}${campo('comuni', 'Pezzi comuni, separati da virgola')}
@@ -137,8 +231,8 @@ const sotto = {
       altro: () => n('Punti (con il meno si tolgono)') + `<label>Motivo<input id="motivo" data-n="motivo" maxlength="40" value="${h(c.motivo)}" placeholder="Riscatto, fata, circo…"></label>`
     };
     return `<div class="pg">${P.gioc.map(g => { const x = ord.find(y => y.g === g), pari = ord.filter(y => y.pos === x.pos).length > 1;
-      return `<button data-a="chi" data-id="${h(g.id)}" aria-pressed="${c.g.includes(g.id)}" style="--c:${colore(g.col)}">${omino(g.col, 'g' + (U.salta?.includes(g.id) ? ' salto' : ''))}<b>${x.p}</b><span class="n">${h(g.nome)}</span>${qualcuno ? `<em>${pari ? 'pari ' : ''}${x.pos}°</em>` : ''}</button>`; }).join('')}</div>
-    <p class="soft">Tocca chi prende i punti. In parità toccane più di uno.</p>
+      return `<button data-a="chi" data-id="${h(g.id)}" aria-pressed="${c.g.includes(g.id)}" style="--c:${colore(g.col)};--s:${[3, 5].includes(g.col) ? '#241a00' : '#fff'}">${omino(g.col, 'g' + (U.salta?.includes(g.id) ? ' salto' : ''))}<b>${x.p}</b><span class="n">${h(g.nome)}</span>${qualcuno ? `<em>${pari ? 'pari ' : ''}${x.pos}°</em>` : ''}</button>`; }).join('')}</div>
+    <p class="soft">${ospite() && tavolo.stato !== 'aperto' ? h(statoOspite()) : 'Tocca chi prende i punti. In parità toccane più di uno' + (tavolo ? ' e segnate una volta sola.' : '.')}</p>
     <div class="scorri">${TIPI.filter(t => !t[2] || on.has(t[2])).map(t => btn('tipo', t[0], t[1], '', c.tipo === t[0])).join('')}</div>
     <div class="box">${campi[c.tipo]()}
       ${on.has('messaggi') ? ck('opz', 'm', c.m, 'Muovi la messaggera invece del segnapunti') : ''}
@@ -174,8 +268,8 @@ const sotto = {
 
   mosse() {
     const l = S.partita.log;
-    return `<h2>Mosse segnate</h2>${l.length ? l.map((r, i) => `<div class="lista"><b>${r.p > 0 ? '+' : ''}${r.p}</b><span>${h(r.che)}${r.m ? ' (messaggera)' : ''}<br><small>${h(r.g.map(id => gioc(id)?.nome).filter(Boolean).join(', '))}</small></span>${btn('vialog', i, 'Togli', 'no')}</div>`).reverse().join('') : '<p>Ancora nessuna.</p>'}
-    <div class="riga">${l.length ? btn('azzera', '', 'Ricomincia da zero', 'no') : ''}</div>`;
+    return `<h2>Mosse segnate</h2>${l.length ? l.map(r => `<div class="lista"><b>${r.p > 0 ? '+' : ''}${r.p}</b><span>${h(r.che)}${r.m ? ' (messaggera)' : ''}<br><small>${h(r.g.map(id => gioc(id)?.nome).filter(Boolean).join(', '))}</small></span>${ospite() && r.da !== tavolo.io ? '' : btn('vialog', r.i, 'Togli', 'no')}</div>`).reverse().join('') : '<p>Ancora nessuna.</p>'}
+    <div class="riga">${l.length && !ospite() ? btn('azzera', '', 'Ricomincia da zero', 'no') : ''}</div>`;
   },
 
   fine() {
@@ -184,12 +278,12 @@ const sotto = {
     const segno = (k, t, u) => `<div class="box"><h3>${t}</h3><label>Ce l'ha<select id="segno-${k}" data-c="segno" data-id="${k}"><option value="">nessuno</option>${P.gioc.map(g => `<option value="${h(g.id)}" ${P.segni[k]?.g === g.id ? 'selected' : ''}>${h(g.nome)}</option>`).join('')}</select></label>${passo(k, P.segni[k]?.n || 0, u, 'data-segno')}</div>`;
     return `<h2>Fine partita</h2>
     <p>Prima segna in «Segna» le zone rimaste incomplete${on.has('abb-fien') ? ', i campi e i fienili' : ' e i campi'}. Qui si contano i bonus.</p>
-    ${beni.length ? P.gioc.map(g => `<div class="box"><h3>${omino(g.col)} ${h(g.nome)}</h3><div class="beni">${beni.map(([k, t]) => passo(g.id + ':' + k, P.beni[g.id]?.[k] || 0, t, 'data-bene')).join('')}</div></div>`).join('') : ''}
+    ${beni.length ? P.gioc.filter(g => !ospite() || g.id === tavolo.io).map(g => `<div class="box"><h3>${omino(g.col)} ${h(g.nome)}</h3><div class="beni">${beni.map(([k, t]) => passo(g.id + ':' + k, P.beni[g.id]?.[k] || 0, t, 'data-bene')).join('')}</div></div>`).join('') : ''}
     ${on.has('con-re') ? segno('re', 'Re', 'Città complete sul tavolo') + segno('ladro', 'Predone', 'Strade complete sul tavolo') : ''}
     <div id="bonus">${mostraBonus(b)}</div>
-    ${beni.length || on.has('con-re') ? btn('bonus', '', fatto ? 'Ricalcola i bonus' : 'Aggiungi i bonus ai punti', 'lar') : ''}
+    ${ospite() ? '<p class="soft">I bonus li aggiunge chi ospita, che poi chiude la partita.</p>' : beni.length || on.has('con-re') ? btn('bonus', '', fatto ? 'Ricalcola i bonus' : 'Aggiungi i bonus ai punti', 'lar') : ''}
     ${primi.length ? `<div class="box verde podio">${primi.map(x => omino(x.g.col, 'g')).join('')}<h3>${primi.length > 1 ? 'Pari merito: ' : 'In testa: '}${h(primi.map(x => x.g.nome).join(', '))}</h3>${ord.map(x => `<div class="lista"><b>${x.pos}°</b>${omino(x.g.col)}<span>${h(x.g.nome)}</span><b>${x.p}</b></div>`).join('')}</div>
-    ${btn('archivia', '', 'Chiudi e metti nello storico', 'pri lar')}` : ''}`;
+    ${ospite() ? '' : btn('archivia', '', 'Chiudi e metti nello storico', 'pri lar')}` : ''}`;
   },
 
   diretta() {
@@ -218,34 +312,34 @@ function elenco() {
   const q = U.cerca.trim();
   const fonte = U.tutte ? L.catalogo(S).map(esp => ({ esp, eds: [], moduli: esp.moduli })) : L.attivi(S);
   let resto = 0;
-  const out = fonte.map(({ esp, eds, moduli }, i) => {
-    const righe = moduli.map(m => {
-      const r = L.regole(S, m, U.tutte).filter(([f, t]) => (!U.fase || f === U.fase) && (!q || L.trova(esp.nome + ' ' + m.nome + ' ' + t, q)));
-      return r.length ? `${moduli.length > 1 ? `<h4>${h(m.nome)}</h4>` : ''}${r.map(([f, t]) => `<div class="r"><span class="f ${f}">${CORTE[f]}</span><span>${h(t)}</span></div>`).join('')}` : '';
-    }).join('');
-    const nota = S.note[esp.id] || '';
-    if (!righe && !(q && L.trova(nota, q))) return '';
-    return `<details class="box reg" data-k="r-${h(esp.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${simb(esp)}${h(esp.nome)}</summary>${righe}
+  const out = fonte.flatMap(({ esp, eds, moduli }) => moduli.map(m => {
+    const r = L.regole(S, m, U.tutte).filter(([f, t]) => (!U.fase || f === U.fase) && (!q || L.trova(esp.nome + ' ' + m.nome + ' ' + t, q)));
+    const nota = S.note[m.id] || '';
+    if (!r.length && !(q && L.trova(nota, q))) return '';
+    return `<details class="box reg" style="--t:${tinta(esp)}" data-k="r-${h(m.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${D.tessera(m.id)}<span>${h(esp.moduli.length > 1 ? m.nome : esp.nome)}${esp.moduli.length < 2 ? '' : `<small>${h(esp.nome)}</small>`}</span></summary>${r.map(([f, t]) => `<div class="r"><span class="f ${f}">${CORTE[f]}</span><span>${h(t)}</span></div>`).join('')}
       ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${(C.MANUALI[esp.id] || []).map(([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${h(t)} (PDF)</a></p>`).join('')}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
-      <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(esp.id)}" id="nota-${h(esp.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
-  }).join('');
+      <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(m.id)}" id="nota-${h(m.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
+  })).join('');
+  const soli = U.tutte || q ? [] : L.attivi(S).flatMap(d => d.moduli.filter(m => m.solo).map(m => d.esp.moduli.length > 1 ? m.nome : d.esp.nome));
   const inc = U.tutte ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));
-  return (inc.length ? `<details class="box verde" data-k="inc" ${q || inc.length < 4 ? 'open' : ''}><summary>Quando due espansioni si incrociano (${inc.length})</summary>${inc.map(t => `<p>${h(t)}</p>`).join('')}</details>` : '') + (out || '<p>Nessuna regola trovata.</p>');
+  return (soli.length ? `<div class="box verde"><h3>In gioco solo le tessere</h3><p>${h(soli.join(', '))}. Ignorate i simboli speciali: contano solo strade, città, monasteri e campi.</p></div>` : '') + (inc.length ? `<details class="box verde" data-k="inc" ${q || inc.length < 4 ? 'open' : ''}><summary>Quando due espansioni si incrociano (${inc.length})</summary>${inc.map(t => `<p>${h(t)}</p>`).join('')}</details>` : '') + (out || '<p>Nessuna regola trovata.</p>');
 }
 
 function disegna() {
+  let sel = null; try { sel = document.activeElement?.selectionStart ?? null; } catch (e) { /* idem */ }
   const f = document.activeElement?.id, y = scrollY, stessa = disegna.sch === U.sch + U.vista;
   const aperti = Object.fromEntries($$('main details[data-k]').map(d => [d.dataset.k, d.open])), sx = $$('.scorri').map(e => e.scrollLeft);
   document.body.classList.toggle('gioco', U.sch !== 'partita' && !spettatore);
   $('#scena').style.display = U.sch === 'partita' ? '' : 'none';
   $('#striscia').innerHTML = L.ordine(S).map(x => `<span title="${h(x.g.nome)}">${omino(x.g.col)}${x.p}</span>`).join('');
-  $('#nav').innerHTML = SCHEDE.map(([k, t]) => `<button data-a="vai" data-id="${k}" ${U.sch === k ? 'aria-current="page"' : ''}>${D.ico[k]}${t}</button>`).join('');
-  $('#main').innerHTML = (salvo ? '' : '<p class="avv">Questo browser non sta salvando i dati: copiali da «Scatole» prima di chiudere.</p>') + viste[U.sch]();
+  disegna.poi = false;
+  $('#nav').innerHTML = SCHEDE.filter(x => !ospite() || ['partita', 'regole', 'punti'].includes(x[0])).map(([k, t]) => `<button data-a="vai" data-id="${k}" ${U.sch === k ? 'aria-current="page"' : ''}>${D.ico[k]}${k === 'partita' && ospite() ? 'Tavolo' : t}</button>`).join('');
+  $('#main').innerHTML = (salvo ? '' : '<p class="avv">Questo browser non sta salvando i dati: copiali da «Scatole» prima di chiudere.</p>') + (ospite() && !tavolo.pronto ? vistaOspite() : viste[U.sch]());
   U.salta = null;
   if (stessa) {
     $$('main details[data-k]').forEach(d => { if (d.dataset.k in aperti && !(d.classList.contains('reg') && (U.fase || U.cerca))) d.open = aperti[d.dataset.k]; });
     $$('.scorri').forEach((e, i) => { e.scrollLeft = sx[i] || 0; });
-    scrollTo(0, y); if (f) document.getElementById(f)?.focus({ preventScroll: true });
+    scrollTo(0, y); if (f) { const n = document.getElementById(f); n?.focus({ preventScroll: true }); if (sel !== null) try { n.setSelectionRange(sel, sel); } catch (e) { /* non è un campo di testo */ } }
   } else if (disegna.sch) scrollTo(0, 0);
   disegna.sch = U.sch + U.vista;
 }
@@ -257,11 +351,11 @@ function copiaTesto(t) {
   const mano = () => { document.body.insertAdjacentHTML('beforeend', '<textarea id="mano" readonly style="position:fixed;inset:20% 16px auto;z-index:9;width:auto;height:40vh"></textarea>'); const m = $('#mano'); m.value = t; m.focus(); m.select(); m.onblur = () => m.remove(); toast('Tieni premuto sul testo e copialo'); };
   navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Copiato'), mano) : mano();
 }
-function nuovaPartita() { Object.assign(S.partita, { log: [], beni: {}, segni: {}, spunte: {} }); U.calc.g = []; }
+function nuovaPartita() { Object.assign(S.partita, { log: [], beni: {}, segni: {}, spunte: {} }); U.calc.g = miei(); }
 
 const azioni = {
   vai: id => { U.sch = id; }, vista: id => { U.vista = id; U.tara = null; },
-  annulla() { if (annulla) { S = JSON.parse(annulla); annulla = null; U.calc.g = []; toast('Annullato'); } },
+  annulla() { if (ospite()) { if (U.ultime) { manda({ t: 'togli', ids: U.ultime }); U.ultime = null; U.calc.g = miei(); toast('Annullato'); } return; } if (annulla) { S = JSON.parse(annulla); annulla = null; U.calc.g = []; toast('Annullato'); } },
   piugioc() {
     const P = S.partita, usati = P.gioc.map(g => g.col), nomi = P.gioc.map(g => g.nome); let i = 1; while (nomi.includes('Giocatore ' + i)) i++;
     P.gioc.push({ id: L.nuovoId(), nome: 'Giocatore ' + i, col: C.COLORI.findIndex((_, k) => !usati.includes(k)) });
@@ -281,11 +375,32 @@ const azioni = {
   col: id => togli(S.partita.col, id),
   esp(id) {
     const P = S.partita, m = L.disponibili(S).find(d => d.esp.id === id).moduli.map(x => x.id), tutti = m.every(x => P.moduli.includes(x));
-    P.moduli = P.moduli.filter(x => !m.includes(x)).concat(tutti ? [] : m);
+    const pieno = tutti && !m.some(x => P.solo.includes(x));
+    P.solo = P.solo.filter(x => !m.includes(x)); P.moduli = P.moduli.filter(x => !m.includes(x)).concat(pieno ? [] : m);
   },
-  mod: id => togli(S.partita.moduli, id),
-  caso(id) { ricorda(); S.partita.moduli = L.aCaso(S, +id); toast('Mazzo sorteggiato', true); },
-  solobase() { ricorda(); S.partita.moduli = ['base']; toast('Resta solo il gioco base', true); },
+  espvia(id) { const P = S.partita, m = L.catalogo(S).find(e => e.id === id).moduli.map(x => x.id); P.moduli = P.moduli.filter(x => !m.includes(x)); P.solo = P.solo.filter(x => !m.includes(x)); },
+  espsolo(id) {
+    const P = S.partita, t = L.disponibili(S).find(d => d.esp.id === id).moduli.filter(L.puoSolo).map(m => m.id), gia = t.every(x => P.solo.includes(x) && P.moduli.includes(x));
+    azioni.espvia(id); if (!gia) { P.moduli.push(...t); P.solo.push(...t); }
+  },
+  solo: id => togli(S.partita.solo, id),
+  apritavolo() { apriTavolo(T.nuovoCodice()); },
+  entratavolo() { const c = U.codice.trim().toUpperCase(); if (!/^[A-Z]{6}$/.test(c)) return toast('Il codice ha 6 lettere'); entraTavolo(c); },
+  escitavolo() { esciTavolo(); },
+  sono(id) { if (ospite()) { if (tavolo.coda.length) return toast('Aspetta: sto ancora mandando le tue mosse'); tavolo.sono(id); } else tavolo.io = tavolo.io === id ? '' : id; tienimi(); U.calc.g = miei(); if (ospite()) U.sch = 'punti'; },
+  sonoaltro() {
+    const nome = $('#nuovonome').value.trim(); if (!nome) return toast('Scrivi il tuo nome');
+    const id = 'o' + L.nuovoId(); manda({ t: 'nuovo', id, nome }); tavolo.sono(id); U.calc.g = miei(); U.sch = 'punti';
+  },
+  invita() { navigator.share ? navigator.share({ title: 'Carcassonne in tavola', text: 'Entra al tavolo ' + tavolo.cod, url: link() }).catch(() => {}) : copiaTesto(link()); return false; },
+  mod(id) {
+    const m = S.partita.moduli, x = C.SERVE[id]; togli(m, id); S.partita.solo = S.partita.solo.filter(y => y !== id);
+    if (x && m.includes(id) && !m.includes(x) && L.disponibili(S).some(d => d.moduli.some(y => y.id === x))) { m.push(x); toast('Aggiunte anche le tessere che servono'); }
+  },
+  filtro: id => { U.solo = id; },
+  async installa() { const p = invito; invito = null; await p?.prompt(); },
+  caso(id) { ricorda(); S.partita.solo = []; S.partita.moduli = L.aCaso(S, +id); toast('Mazzo sorteggiato', true); },
+  solobase() { ricorda(); S.partita.solo = []; S.partita.moduli = ['base']; toast('Resta solo il gioco base', true); },
   spunta: (id, el) => { if (el.checked) S.partita.spunte[id] = true; else delete S.partita.spunte[id]; },
   fase: id => { U.fase = id; }, tutte: (id, el) => { U.tutte = el.checked; },
   tipo: id => { const c = U.calc; U.calc = { tipo: id, n: Math.max(0, c.n), completa: c.completa, g: c.g, m: c.m, ladro: c.ladro }; },
@@ -297,21 +412,22 @@ const azioni = {
     if (!c.g.length) return toast('Tocca prima chi prende i punti');
     const p = L.punti(c.tipo, calcolo()), che = c.tipo === 'altro' ? (c.motivo || 'Altro') : TIPI.find(t => t[0] === c.tipo)[1];
     if (!p) return toast('Sono 0 punti: non c\'è niente da segnare');
-    ricorda(); P.log.push({ g: [...c.g], p, che, ...(c.m ? { m: true } : {}) });
+    ricorda(); const righe = [{ i: L.nuovoId(), g: [...c.g], p, che, ...(c.m ? { m: true } : {}) }];
     let t = `${p > 0 ? '+' : ''}${p} a ${c.g.map(id => gioc(id).nome).join(', ')}`;
     if (c.ladro && gioc(c.ladro) && p > 0) {
-      if (c.g.length === 1 && c.g[0] !== c.ladro) { const q = Math.ceil(p / 2); P.log.push({ g: [c.ladro], p: q, che: 'Predone su ' + gioc(c.g[0]).nome }); t += `, +${q} a ${gioc(c.ladro).nome}`; }
+      if (c.g.length === 1 && c.g[0] !== c.ladro) { const q = Math.ceil(p / 2); righe.push({ i: L.nuovoId(), g: [c.ladro], p: q, che: 'Predone su ' + gioc(c.g[0]).nome }); t += `, +${q} a ${gioc(c.ladro).nome}`; }
       else t += '. Predone non contato: segna un solo derubato';
     }
+    manda({ t: 'segna', righe }); U.ultime = righe.map(r => r.i);
     if (moduliOn().has('messaggi') && c.g.some(id => L.messaggio(S, id, !!c.m))) t += '. Multiplo di 5: messaggio';
-    U.salta = [...c.g]; U.calc = { tipo: c.tipo, n: 1, completa: c.completa, g: [] }; toast(t, true);
+    U.salta = [...c.g]; U.calc = { tipo: c.tipo, n: 1, completa: c.completa, g: miei() }; toast(t, true);
   },
-  vialog(id) { ricorda(); S.partita.log.splice(+id, 1); toast('Mossa tolta', true); },
+  vialog(id) { ricorda(); manda({ t: 'togli', ids: [id] }); toast('Mossa tolta', !ospite()); },
   azzera() { ricorda(); nuovaPartita(); toast('Punti azzerati', true); },
-  bonus() { ricorda(); const P = S.partita; P.log = P.log.filter(r => !r.fin).concat(L.bonus(S)); toast('Bonus aggiunti', true); },
+  bonus() { ricorda(); const P = S.partita; P.log = P.log.filter(r => !r.fin).concat(L.bonus(S).map(r => ({ ...r, i: L.nuovoId() }))); toast('Bonus aggiunti', true); },
   archivia() {
     ricorda(); const P = S.partita;
-    S.storico.push({ id: L.nuovoId(), t: Date.now(), tess: L.riepilogo(S).tess, esp: L.attivi(S).map(d => d.esp.nome), gioc: P.gioc.map(g => ({ nome: g.nome.trim() || 'Senza nome', col: g.col, p: L.totale(S, g.id) })) });
+    S.storico.push({ id: L.nuovoId(), t: Date.now(), tess: L.riepilogo(S).tess, esp: L.inGioco(S), gioc: P.gioc.map(g => ({ nome: g.nome.trim() || 'Senza nome', col: g.col, p: L.totale(S, g.id) })) });
     for (const g of P.gioc) { const n = g.nome.trim(); if (n && !/^Giocatore \d$/.test(n) && !S.amici.some(a => a.nome.toLowerCase() === n.toLowerCase())) S.amici.push({ nome: n, col: g.col }); }
     nuovaPartita(); U.sch = 'storico'; U.vista = 'segna'; toast('Partita archiviata', true);
   },
@@ -332,9 +448,15 @@ const azioni = {
   },
   ho(id) {
     const p = col().poss; if (!p[id]) { p[id] = { ed: L.catalogo(S).find(e => e.id === id).ed || 'c2', via: [] }; return; }
+    if (p[id].via.length) { p[id].via = []; return; }
     ricorda(); delete p[id]; toast('Tolta da ' + col().nome, true);
   },
-  parte: (id, el) => togli(col().poss[el.dataset.e].via, id),
+  parte(id, el) {
+    const p = col().poss, k = el.dataset.e, e = L.catalogo(S).find(x => x.id === k), altre = e.moduli.map(m => m.id).filter(x => x !== id);
+    if (!p[k]) { p[k] = { ed: e.ed || 'c2', via: altre }; return; }
+    togli(p[k].via, id);
+    if (e.moduli.every(m => p[k].via.includes(m.id))) delete p[k];
+  },
   salvaextra() {
     const x = U.x, nome = (x.nome || '').trim(); if (!nome) { toast('Manca il nome'); $('#x-nome').focus(); return false; }
     const id = x.id || 'x' + L.nuovoId();
@@ -351,7 +473,7 @@ const azioni = {
     $('#formextra').open = true; setTimeout(() => $('#formextra').scrollIntoView(), 0);
   },
   lasciaextra() { U.x = {}; $('#formextra').open = false; },
-  viaextra(id) { ricorda(); S.extra = S.extra.filter(e => e.id !== id); S.collezioni.forEach(c => delete c.poss[id]); toast('Espansione eliminata', true); },
+  viaextra(id) { ricorda(); U.x = {}; S.extra = S.extra.filter(e => e.id !== id); S.collezioni.forEach(c => delete c.poss[id]); toast('Espansione eliminata', true); },
   copia() { copiaTesto(JSON.stringify(S)); return false; },
   copiarotto() { copiaTesto(rotto); return false; },
   viarotto() { rotto = ''; scrivi(K + '-rotto', null); },
@@ -387,7 +509,7 @@ function gira(b, d) {
 // Una scrittura alla volta, solo se i punti sono cambiati.
 async function trasmetti() {
   const d = diretta; if (!d || !db || d.occupato) return;
-  const dati = { gioc: S.partita.gioc.map(g => ({ nome: g.nome, col: g.col, p: L.totale(S, g.id) })), tess: L.riepilogo(S).tess, esp: L.attivi(S).map(x => x.esp.nome), ultime: S.partita.log.slice(-6).reverse().map(r => `${r.che}: ${r.p} a ${r.g.map(id => gioc(id)?.nome).filter(Boolean).join(', ')}`) };
+  const dati = { gioc: S.partita.gioc.map(g => ({ nome: g.nome, col: g.col, p: L.totale(S, g.id) })), tess: L.riepilogo(S).tess, esp: L.inGioco(S), ultime: S.partita.log.slice(-6).reverse().map(r => `${r.che}: ${r.p} a ${r.g.map(id => gioc(id)?.nome).filter(Boolean).join(', ')}`) };
   const t = JSON.stringify(dati); if (t === d.ult) return;
   d.occupato = true; let err = '';
   try { await db.doc('dirette/' + d.cod).set(dati); d.ult = t; } catch (e) { err = e.code === 'invalid_argument' ? 'Con questo account puoi guardare, ma non trasmettere.' : 'Invio non riuscito. Riprovo alla prossima mossa.'; }
@@ -420,7 +542,7 @@ addEventListener('change', e => {
   if (a && t.type === 'checkbox') azioni[a](id, t);
   else if (c === 'ed') col().poss[id].ed = t.value;
   else if (c === 'ladro') U.calc.ladro = t.value;
-  else if (c === 'segno') S.partita.segni[id] = { g: t.value, n: S.partita.segni[id]?.n || 0 };
+  else if (c === 'segno') manda({ t: 'segno', k: id, g: t.value, n: S.partita.segni[id]?.n || 0 });
   else if (c === 'foto') { if (t.files[0]) caricaFoto(t.files[0]); return; }
   else return;
   annulla = null; if ($('#toast button')) $('#toast').remove();
@@ -438,8 +560,8 @@ addEventListener('input', e => {
     $$('.dita button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.id === U.calc.n));
   }
   if (n) $('#segna').innerHTML = testoSegna();
-  if (bene) { const [g, k] = bene.split(':'); (P.beni[g] ??= {})[k] = L.lim(t.value); if (t.value !== '') t.value = P.beni[g][k]; }
-  if (segno) { P.segni[segno] = { g: P.segni[segno]?.g || '', n: L.lim(t.value) }; if (t.value !== '') t.value = P.segni[segno].n; }
+  if (bene) { const [g, k] = bene.split(':'); manda({ t: 'bene', g, k, n: L.lim(t.value) }); if (t.value !== '') t.value = L.lim(t.value); }
+  if (segno) { manda({ t: 'segno', k: segno, g: P.segni[segno]?.g || '', n: L.lim(t.value) }); if (t.value !== '') t.value = L.lim(t.value); }
   if (bene || segno) $('#bonus').innerHTML = mostraBonus(L.bonus(S));
   if (c === 'nome') gioc(id).nome = t.value;
   if (c === 'nomecol') { col().nome = t.value; const b = $('[data-a=scat][aria-pressed=true]'); if (b) b.textContent = t.value; }
@@ -447,9 +569,28 @@ addEventListener('input', e => {
   if (['nome', 'nomecol', 'nota'].includes(c) || bene || segno) { annulla = null; if ($('#toast button')) $('#toast').remove(); salva(); }
 });
 
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invito = e; if (U.sch === 'partita') disegna(); });
+addEventListener('appinstalled', () => { invito = null; navigator.storage?.persist?.(); if (U.sch === 'partita') disegna(); });
+
 const hot = window.claude?.hot;
 if (hot?.data?.U) { Object.assign(U, hot.data.U); diretta = hot.data.dir ? { cod: hot.data.dir, err: '', ult: '' } : null; }
 hot?.snapshot?.(() => ({ U: { ...U, tara: null, salta: null }, dir: diretta?.cod || '' }));
+// Un tavolo lasciato aperto riprende da solo; il link del QR porta dentro.
+function daLink() {
+  const c = location.hash.match(/^#tavolo=([A-Za-z]{6})$/); if (!c || !sulSito) return false;
+  history.replaceState(null, '', location.pathname);
+  const cod = c[1].toUpperCase(); if (tavolo?.cod !== cod) { if (tavolo) esciTavolo(); entraTavolo(cod); } return true;
+}
+{
+  let v = null; try { v = JSON.parse(leggi(KT)); } catch (e) { /* niente da riprendere */ }
+  const stesso = v && location.hash.toUpperCase() === '#TAVOLO=' + v.cod;
+  if (stesso) history.replaceState(null, '', location.pathname);
+  if (sulSito && v && /^[A-Z]{6}$/.test(v.cod) && (stesso || !/^#tavolo=/.test(location.hash))) {
+    if (v.ruolo === 'host') apriTavolo(v.cod, v.io); else entraTavolo(v.cod, v.io, Array.isArray(v.coda) ? v.coda : []);
+  } else daLink();
+}
+addEventListener('hashchange', () => { if (daLink()) disegna(); });
+if (tavolo) U.calc.g = miei();
 salva(); disegna();
 Promise.resolve(window.claude?.use?.('db')).then(x => { db = x || null; trasmetti(); if (db && U.sch === 'punti' && U.vista === 'diretta') disegna(); }).catch(() => {});
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
