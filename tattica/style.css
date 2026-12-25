@@ -74,7 +74,8 @@ canvas{image-rendering:pixelated;display:block}
 .az.rosso{color:#fff;background:linear-gradient(#e2573a,#a92d1b)}.az.verde{color:#fff;background:linear-gradient(#3fa873,#226b48)}.az.oro{background:linear-gradient(#ffe08a,#d99c38)}.az.rosso,.az.verde{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.25)}
 /* più di tre azioni: icona sopra, testo piccolo sotto, sempre su una riga */
 .fitti{flex-wrap:nowrap;gap:5px}.fitti .az{flex:1 1 0;flex-direction:column;gap:0;padding:2px;font-size:13px;line-height:1.05}.fitti .az span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fitti .icona{width:22px;height:22px}
-@media (max-width:390px){.fitti{gap:3px;margin:0 -5px}.fitti .az{font-size:12px;padding:2px 0;letter-spacing:-.2px}.dati{font-size:13px;gap:4px 7px}.dato{gap:2px}.dato small{font-size:12px}}
+.fitti{gap:3px;margin:0 -5px}.fitti .az{font-size:12px;padding:2px 0;letter-spacing:-.3px}
+@media (max-width:390px){.fitti .az{font-size:11.5px}.dati{font-size:13px;gap:4px 7px}.dato{gap:2px}.dato small{font-size:12px}}
 /* previsione: i due a confronto */
 .scontro{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px}.parte{border:2px solid #21120f;border-radius:5px;padding:4px 5px;display:grid;gap:4px;background:linear-gradient(#1f5c8f,#182c40);box-shadow:inset 0 0 0 1px rgba(230,182,85,.6)}.parte.loro{background:linear-gradient(#a03322,#40191a)}
 .capo{display:flex;gap:7px;align-items:center}.capo>div{flex:1}.parte.loro .capo{flex-direction:row-reverse}.parte.loro .capo>div{text-align:right}.parte .busto{margin:0}.parte .busto canvas{width:40px;height:40px}.parte .nome{display:block;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.parte .barra-vita{height:10px}.conto{font-size:14px;line-height:1.15}.conto b{font-size:17px}.conto .zero{color:#ffd76a}
