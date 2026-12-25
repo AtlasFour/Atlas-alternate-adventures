@@ -63,14 +63,14 @@
       { id: 'messaggi', nome: 'Messaggi', tess: 0, g: [[1, 'messaggera sul segnapunti']], c: [[8, 'tessere messaggio']], regole: [
         ['prep', 'Mescola i messaggi coperti e metti la messaggera sullo zero, accanto all\'altro segnapunti.'],
         ['punti', 'Per ogni punteggio scegli quale dei tuoi due segnapunti avanza: l\'intero valore va a uno solo.'],
-        ['punti', 'Se la figura si ferma sullo 0 o su un multiplo di 5, pesca un messaggio: fai quello che dice, oppure prendi 2 punti. Non peschi se lì c\'è già una figura di un altro.'],
+        ['punti', 'Se nel tuo turno la figura si ferma sullo 0 o su un multiplo di 5, pesca un messaggio: fai quello che dice, oppure prendi 2 punti. Non peschi se lì c\'è già una figura di un altro.'],
         ['punti', 'Un solo messaggio per turno. Se però ti fermi su una di quelle caselle con i punti di un messaggio, ne peschi un secondo.'],
         ['fine', 'Prima dei punti finali somma i due segnapunti. Da lì in poi non si pescano messaggi.'] ] } ] },
     { id: 'traghetti', nome: 'Mini: I Traghetti', gruppo: 'Big Box', moduli: [
       { id: 'traghetti', nome: 'Traghetti', tess: 8, c: [[8, 'traghetti']], regole: [
         ['meeple', 'Piazzata una tessera lago, metti un meeple se vuoi, poi un traghetto che collega due delle strade. Le altre finiscono al lago.'],
         ['tessera', 'Se allunghi una strada che ha già un traghetto, puoi girarlo su un altro collegamento della sua tessera. Vale solo per il più vicino, uno per ogni direzione in cui allunghi, e una volta per turno.'] ] } ] },
-    { id: 'oro', nome: 'Mini: Miniere d\'oro', gruppo: 'Big Box', dubbi: 'Per il valore dei lingotti fa fede il gettone punteggio della scatola.', moduli: [
+    { id: 'oro', nome: 'Mini: Miniere d\'oro', gruppo: 'Big Box', moduli: [
       { id: 'oro', nome: 'Miniere d\'oro', tess: 8, c: [[16, 'lingotti']], regole: [
         ['tessera', 'Piazzata una miniera, metti un lingotto su quella tessera e uno su una vicina, anche in diagonale.'],
         ['punti', 'Chi prende i punti di una zona completata raccoglie i lingotti sulle sue tessere. In parità si prendono uno alla volta, a partire da chi è di turno.'],
@@ -84,7 +84,7 @@
         ['fine', 'Mago e strega valgono anche sulle strade e città incomplete.'] ] } ] },
     { id: 'predoni', nome: 'Mini: I Predoni', gruppo: 'Big Box', moduli: [
       { id: 'predoni', nome: 'Predoni', tess: 8, g: [[1, 'predone']], regole: [
-        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi tocca al prossimo giocatore che non ha ancora il predone sul segnapunti.'],
+        ['tessera', 'Piazzata una tessera predone, metti il tuo predone sul segnapunti, accanto al segnalino di un avversario. Se è già lì, puoi spostarlo. Poi, in ordine di turno, mettono il predone anche gli altri. Nelle ristampe dal 2021 lo mette solo il prossimo che non ce l\'ha ancora.'],
         ['punti', 'Quando quel giocatore fa punti, tu ne prendi la metà, arrotondata per eccesso. Lui tiene i suoi. Poi il predone torna a te. Non puoi rinunciare per aspettare un colpo migliore.'],
         ['punti', 'I punti rubati non si possono rubare: se la figura si muove per quello, il predone la segue.'],
         ['fine', 'Se il tuo predone è ancora sul segnapunti, prendi 3 punti.'] ] } ] },
@@ -141,9 +141,13 @@
         ['prep', 'Rimetti nella scatola la tessera iniziale. Parti dalla sorgente, gioca subito la biforcazione, mescola le altre tessere fiume e metti il lago in fondo. I due rami non si possono ricongiungere.'],
         ['tessera', 'Sul lago con il vulcano non si mettono meeple. Chi lo piazza gioca subito un altro turno con una tessera normale.'],
         ['fine', 'Il porcile vale come un maiale per il suo campo, se giocate con Mercanti e Costruttori.'] ] } ] },
-    { id: 'catapulta', nome: '7. La Catapulta', gruppo: 'Altre edizioni', ed: 'c1', dubbi: 'Uscita solo nella prima edizione. Per le regole usa il manuale.', moduli: [
-      { id: 'catapulta', nome: 'Catapulta', tess: 12, c: [[1, 'catapulta']], regole: [
-        ['tessera', 'Quando esce una tessera fiera, si sceglie una prova con la catapulta e si lanciano i segnalini. Le prove sono sul manuale.'] ] } ] },
+    { id: 'catapulta', nome: '7. La Catapulta', gruppo: 'Altre edizioni', ed: 'c1', moduli: [
+      { id: 'catapulta', nome: 'Catapulta', tess: 12, g: [[4, 'segnalini catapulta (uno per tipo)']], c: [[1, 'catapulta'], [1, 'asta per misurare']], regole: [
+        ['punti', 'Hai pescato una tessera fiera? Finisci il turno, poi scegli un tuo segnalino e lancialo con la catapulta. In senso orario gli altri lanciano lo stesso tipo, un tiro a testa. Alla fine ognuno riprende il suo.'],
+        ['punti', 'Abbattere: ogni meeple toccato dal segnalino torna al proprietario, anche i tuoi e anche quelli urtati da un altro meeple.'],
+        ['punti', 'Sedurre: se il segnalino si ferma sulle tessere, puoi scambiare il meeple avversario più vicino con uno dei tuoi, dalla riserva o dal tavolo.'],
+        ['punti', 'Bersaglio: chi si ferma più vicino alla tessera fiera prende 5 punti. In parità, 5 a tutti.'],
+        ['punti', 'Presa: metti l\'asta a metà strada tra te e chi siede alla tua sinistra e lancia oltre l\'asta. Se l\'altro prende il segnalino, o il tiro è corto, 5 punti a lui. Se non lo prende o lo tocca soltanto, 5 a te. Poi tocca a lui lanciare, finché hanno lanciato tutti.'] ] } ] },
     { id: 'ponti', nome: '8. Bazar, Ponti e Castelli', gruppo: 'Espansioni grandi', moduli: [
       { id: 'pon-ponti', nome: 'Ponti', tess: 4, c: [[12, 'ponti, da dividere']], regole: [
         ['prep', 'Ponti: 3 a testa fino a 4 giocatori, 2 a testa in 5 o 6.'],
@@ -169,18 +173,19 @@
         ['punti', 'Quando allunghi il campo del tuo pastore scegli: pescare un altro segnalino, oppure portare il gregge alla stalla. Se il campo si chiude, il gregge va alla stalla da solo.'],
         ['punti', 'Alla stalla: 1 punto per pecora, contando tutte quelle del campo. I punti vanno a ogni pastore presente e i pastori tornano a casa. Se peschi il lupo, il gregge e i pastori di quel campo se ne vanno senza punti.'],
         ['fine', 'I greggi ancora nei campi non danno punti.'] ] } ] },
-    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', dubbi: 'Non ho trovato il manuale di quell\'edizione: le regole vengono da quello del 2025, quasi uguale. Per il valore degli animali guarda i segnalini.', moduli: [
+    { id: 'circo', nome: '10. Il Circo', gruppo: 'Espansioni grandi', moduli: [
       { id: 'cir-circo', nome: 'Tendone e animali', tess: 12, c: [[1, 'tendone'], [16, 'segnalini animale']], regole: [
         ['punti', 'Hai piazzato una tessera circo? Prima i punti normali. Poi mettici sopra un animale coperto, sposta lì il tendone e scopri l\'animale che c\'era sotto.'],
-        ['punti', 'Ognuno prende il suo valore (da 1 a 7) per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono.'],
+        ['punti', 'Ognuno prende il suo valore per ogni proprio meeple sulla tessera e nelle 8 intorno. I meeple restano dove sono, l\'animale esce dal gioco.'],
+        ['punti', 'Valori: pulce 1, scimmia 3, foca 4, orso 5, tigre 6, elefante 7.'],
         ['fine', 'L\'ultimo circo in gioco fa punti allo stesso modo.'] ] },
       { id: 'cir-acro', nome: 'Acrobati', tess: 8, regole: [
         ['meeple', 'Sulla tessera acrobati, o se la tua tessera le sta vicino, puoi mettere un meeple nella piramide: due alla base e uno in cima.'],
-        ['punti', 'Dal turno dopo, chi ha un meeple in una piramide completa può farle fare punti invece di piazzare un meeple: 5 punti per ogni meeple, a ciascun proprietario. Poi i meeple tornano a casa.'],
+        ['punti', 'Dal turno dopo, invece di piazzare un meeple puoi far segnare una piramide completa, anche se non ci sono tuoi meeple: 5 punti per ogni meeple, a ciascun proprietario. Poi i meeple tornano a casa.'],
         ['fine', 'Le piramidi incomplete danno comunque 5 punti per meeple.'] ] },
       { id: 'cir-dir', nome: 'Direttore del circo', tess: 0, g: [[1, 'direttore del circo']], regole: [
         ['meeple', 'Il direttore si piazza come un meeple normale, ma non può fare l\'acrobata.'],
-        ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lui e nelle 8 intorno.'] ] } ] },
+        ['punti', 'Quando la sua zona fa punti, prendi 2 punti in più per ogni tessera circo o acrobati sotto di lui e nelle 8 intorno, anche se la zona non te ne dà. Vale anche a fine partita.'] ] } ] },
     { id: 'locande25', nome: '1. Locande e Cattedrali (2025)', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
       { id: 'lo5-tess', nome: 'Locande e cattedrali', tess: 24, regole: [
         ['prep', 'Una tessera ha il fiume: mettila con quelle del Fiume, o nella scatola se non lo usate.'],
@@ -252,7 +257,7 @@
     { id: 'tornei25', nome: '6. Tornei ed Emblemi', gruppo: 'Edizione 2025', ed: 'c3', moduli: [
       { id: 'te-tornei', nome: 'Tornei ed emblemi', tess: 9, g: [[5, 'emblemi (0, 1, 2, 3, 5)']], c: [[1, 'tessera torneo'], [12, 'tessere premio'], [1, 'corona']], regole: [
         ['prep', 'La tessera torneo sostituisce quella iniziale. Con Il Fiume, invece, si piazza quando esce la prima curva, e la tessera fiume nuova va con le altre del fiume. Senza, rimettila nella scatola.'],
-        ['prep', 'Dividi il mazzo in pile e metti le tessere premio coperte in cima a tutte tranne la prima. I premi che avanzano formano l\'ultima pila. La casella di partenza della corona è nella tabella del manuale.'],
+        ['prep', 'Dividi il mazzo in pile e metti le tessere premio coperte in cima a tutte tranne la prima. I premi che avanzano formano l\'ultima pila. La casella di partenza della corona è nella tabella del manuale. Con altre espansioni le pile aumentano: vedi la tabella in fondo alle «Domande e combinazioni».'],
         ['prep', 'Pile di tessere: 6 in due o tre giocatori, 5 in quattro, 4 in cinque, 3 in sei. Premi su ogni pila: 2, oppure 3 se siete in cinque o sei.'],
         ['tessera', 'Se allunghi una zona con un tuo brigante, cavaliere o contadino, puoi mettergli sotto un emblema coperto: è candidato al torneo. Uno per turno. Non vale per un contadino già circondato da 8 tessere.'],
         ['tessera', 'Se devi pescare e la pila è finita, prima si fa il torneo indicato dalla corona: strade, città o campi. Chi ha un candidato adatto scopre 1 emblema.'],
@@ -355,6 +360,29 @@
     [['con-re', 'pon-cast'], 'I castelli non contano come città complete per il re.'],
     [['pec-tess', 'abate'], 'Le vigne danno punti all\'abate solo su un monastero completo, mai su un giardino.'],
     [['pec-tess', 'pon-bazar'], 'Se vinci all\'asta una collina, la tessera da metterci sotto si pesca solo quando la piazzi.'],
+    [['lo5-grande', 'tl-torri'], 'Il meeple grande non può fare la guardia sulla torre.'],
+    [['lo5-grande', 'ca-acro'], 'Il meeple grande non può fare l\'acrobata.'],
+    [['lo5-grande', 'as-assedio'], 'Il meeple grande non va nelle postazioni della fortezza, ma un attacco può farti riprendere quello sul tavolo.'],
+    [['co5-costr', 'ms-muni'], 'Il municipio non fa scattare il doppio turno della costruttrice.'],
+    [['co5-maiale', 'as-assedio'], 'Per il maiale la fortezza conta come una città completa.'],
+    [['fa5-drago', 'tl-torri'], 'Il drago manda a casa le guardie sulle torri, ma lascia le torri.'],
+    [['fa5-port', 'tl-torri'], 'Dal portale non si mettono guardie sulle torri.'],
+    [['fa5-drago', 'ms-sind'], 'Il drago manda a casa anche sindaci, messaggeri e spaventapasseri.'],
+    [['fa5-drago', 'cp5-cast'], 'Il drago non tocca le dame nei castelli.'],
+    [['fa5-drago', 'cp5-gran'], 'Il drago non tocca i contadini sui granai.'],
+    [['fa5-drago', 'pa5-past'], 'Se il drago manda a casa un pastore, tornano nel sacchetto anche i suoi segnalini.'],
+    [['tl-torri', 'ms-muni'], 'Puoi mettere una guardia anche se la tessera che hai piazzato nel raggio della torre è il municipio.'],
+    [['tl-torri', 'te-tornei'], 'Con una tessera premio non si mettono guardie. La tessera torneo conta come 6 tessere per il raggio. Un ladro pescato si risolve prima di piazzare il premio.'],
+    [['tl-torri', 'ca-circo'], 'Le guardie sulle torri contano per lo spettacolo del circo.'],
+    [['te-tornei', 'ms-sind'], 'Sindaco, messaggero e spaventapasseri in piedi non possono essere candidati al torneo.'],
+    [['te-tornei', 'ms-muni'], 'Il municipio non conta per il valore del torneo e non fa candidare meeple. A pila finita puoi piazzarlo invece di fare subito il torneo.'],
+    [['te-tornei', 'ca-dir'], 'La direttrice del circo non può essere candidata al torneo.'],
+    [['te-tornei', 'ca-circo'], 'Se peschi una tessera circo e hai un premio da piazzare, prima piazza il premio. Il circo si conta dopo, come sempre.'],
+    [['ms-sind', 'ca-circo'], 'Sindaci, messaggeri e spaventapasseri contano per lo spettacolo, ma non fanno gli acrobati.'],
+    [['ms-mess', 'ca-circo'], 'Tessere circo e acrobati contano come incroci per il viaggio del messaggero.'],
+    [['ms-muni', 'cp5-cast'], 'Non si costruisce un castello su una città che tocca un municipio.'],
+    [['ca-circo', 'cp5-cast'], 'Dame nei castelli e contadini sui granai non contano per lo spettacolo.'],
+    [['ca-circo', 'as-assedio'], 'I meeple nelle postazioni della fortezza non contano per lo spettacolo.'],
     [['mer-costruttore', 'pon-bazar'], 'Se la tessera bazar allunga la zona del tuo costruttore, prima si fa l\'asta e poi il doppio turno.']
   ];
 
@@ -373,16 +401,22 @@
     circo: 'Nel 2025 è diventata «Circo e Artisti». Segnala nel gruppo «Edizione 2025».'
   };
 
-  const HG = 'https://www.hans-im-glueck.de/wp-content/uploads/', AS = 'https://cdn.svc.asmodee.net/production-zman/uploads/2024/';
-  const BB = HG + '2023/06/Carc-Big-Box_Rulebook_EN-komprimiert.pdf-komprimiert_1.pdf';
+  // Manuali ufficiali: [etichetta, indirizzo]. BB = Big Box 2017 (inglese); IT = Big Box attuale (italiano).
+  const CU = 'https://cundco.de/media/', HG = 'https://www.hans-im-glueck.de/wp-content/uploads/';
+  const bb = p => ['Manuale della Big Box 2017, in inglese', CU + 'd4/1c/e9/1715104341/bigbox-2-1-rules.pdf#page=' + p];
+  const it = (p, t = 'Manuale in italiano della Big Box attuale (qualche regola può cambiare)') => [t, CU + '07/eb/8d/1775038687/CC_BB_3.1_Regola_IT.pdf#page=' + p];
+  const en = u => ['Manuale in inglese', CU + u];
+  const nuovo = (n, ...altri) => [...altri, ['Manuale 2025 in inglese', HG + (n === 1 ? '2023/06/CC_ERW_1_2025_rules_EN_web1.pdf' : `2025/11/CC_ERW_${n}_2025_rules_EN.pdf`)],
+    ['Domande e combinazioni tra le espansioni 2025, in inglese', CU + 'cc/c6/4c/1758720966/CC_expansions_FAQ.pdf']];
   const MANUALI = {
-    base: BB, fiume: BB, abate: BB, locande: BB, mercanti: BB, macchine: BB, messaggi: BB, traghetti: BB, oro: BB, mago: BB, predoni: BB, cerchi: BB,
-    drago: AS + '09/zm7813_carcassonne_exp3_rules.pdf', torre: HG + '2023/07/carcassonne-ii-ext4-rules.pdf', abbazia: AS + '09/zm7815_carcassonne_exp5_rules.pdf',
-    conte: AS + '10/Count-King-Robber-Rulebook.pdf', ponti: HG + '2023/07/carcassonne_exp8_rules.pdf', pecore: 'https://cundco.de/media/98/e3/12/1715104334/cc-2-1-9-exp-en.pdf',
-    circo: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', torri25: HG + '2025/11/CC_ERW_4_2025_rules_EN.pdf', messaggeri25: HG + '2025/11/CC_ERW_5_2025_rules_EN.pdf',
-    locande25: HG + '2025/11/CC_ERW_1_2025_rules_DE.pdf', commercianti25: HG + '2025/11/CC_ERW_2_2025_rules_EN.pdf', fata25: HG + '2025/11/CC_ERW_3_2025_rules_EN.pdf',
-    assedio25: HG + '2025/11/CC_ERW_7_2025_rules_EN.pdf', castelli25: HG + '2025/11/CC_ERW_8_2025_rules_EN.pdf', pastori25: HG + '2025/11/CC_ERW_9_2025_rules_EN.pdf',
-    tornei25: HG + '2025/11/CC_ERW_6_2025_rules_EN.pdf', circo25: HG + '2025/11/CC_ERW_10_2025_rules_EN.pdf', nebbie: AS + '10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf'
+    base: [it(3), bb(3)], fiume: [it(9), bb(9)], abate: [it(9), bb(9)], locande: [bb(10)], mercanti: [bb(12)],
+    macchine: [it(15), bb(15)], messaggi: [it(16), bb(15)], traghetti: [it(17), bb(17)], oro: [it(18), bb(18)], mago: [it(19), bb(19)], predoni: [it(20), bb(20)], cerchi: [it(21), bb(21)],
+    drago: [en('37/c7/21/1715104337/cc-2-1-3-exp-en.pdf')], torre: [en('b3/fd/26/1715104332/cc-2-1-4-exp-en.pdf')], abbazia: [en('3a/d6/82/1715104334/cc-2-1-5-exp-en.pdf')],
+    conte: [en('fd/e0/c4/1715104327/cc-2-1-6-exp-en.pdf')], catapulta: [en('b4/50/1c/1715104316/cc-1-0-7-exp-en.pdf')], ponti: [en('06/8f/b0/1715104334/cc-2-1-8-exp-en.pdf')],
+    pecore: [en('98/e3/12/1715104334/cc-2-1-9-exp-en.pdf')], circo: [en('97/84/b1/1715104337/cc-2-1-10-exp-en.pdf')],
+    nebbie: [['Domande frequenti in italiano (Giochi Uniti)', 'https://www.giochiuniti.it/blog/wp-content/uploads/2026/07/Nebbie-Carcassonne-FAQ_03-2023_ita.pdf'], ['Regole competitive in inglese', 'https://cdn.svc.asmodee.net/production-zman/uploads/2024/10/Mists_over_CC_extra_sheet_EN_Update_03-23_Partner.pdf']],
+    locande25: nuovo(1, it(10, 'Manuale in italiano, dalla Big Box attuale')), commercianti25: nuovo(2, it(12, 'Manuale in italiano, dalla Big Box attuale')),
+    fata25: nuovo(3), torri25: nuovo(4), messaggeri25: nuovo(5), tornei25: nuovo(6), assedio25: nuovo(7), castelli25: nuovo(8), pastori25: nuovo(9), circo25: nuovo(10)
   };
 
   const NOTE_ED = {

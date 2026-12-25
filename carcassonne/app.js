@@ -226,7 +226,7 @@ function elenco() {
     const nota = S.note[esp.id] || '';
     if (!righe && !(q && L.trova(nota, q))) return '';
     return `<details class="box reg" data-k="r-${h(esp.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${simb(esp)}${h(esp.nome)}</summary>${righe}
-      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${C.MANUALI[esp.id] ? `<p><a href="${C.MANUALI[esp.id]}" target="_blank" rel="noopener">Manuale ufficiale (PDF in ${C.MANUALI[esp.id].endsWith('_DE.pdf') ? 'tedesco' : 'inglese'})</a></p>` : ''}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
+      ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${(C.MANUALI[esp.id] || []).map(([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${h(t)} (PDF)</a></p>`).join('')}${eds.filter(e => C.NOTE_ED[e] && esp.gruppo !== 'Edizione 2025').map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
       <label class="soft">Regole di casa e appunti<textarea data-c="nota" data-id="${h(esp.id)}" id="nota-${h(esp.id)}" maxlength="5000">${h(nota)}</textarea></label></details>`;
   }).join('');
   const inc = U.tutte ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));

@@ -79,6 +79,7 @@ assert.deepStrictEqual(L.bonus(q).map(b => [b.che, b.p, b.g.length]), [['Vino', 
 assert(!L.regole(q, C.CATALOGO[0].moduli[0]).some(r => r[1].startsWith('Metti la tessera iniziale')));
 q.partita.log = [{ g: ['g1'], p: 10, che: 'x' }];
 assert(L.messaggio(q, 'g1', false)); q.partita.log.push({ g: ['g2'], p: 10, che: 'x' }); assert(!L.messaggio(q, 'g1', false), 'casella occupata');
+for (const e of C.CATALOGO) assert((C.MANUALI[e.id] || []).length && C.MANUALI[e.id].every(([t, u]) => t && /^https:.*\.pdf(#page=\d+)?$/.test(u)), e.id);
 for (const k in C.MANUALI) assert(C.CATALOGO.some(e => e.id === k), k);
 const cl = L.classifica([{ gioc: [{ nome: 'Ada', p: 50 }, { nome: 'Leo', p: 50 }] }, { gioc: [{ nome: 'ada ', p: 30 }, { nome: 'Leo', p: 60 }] }]);
 assert.deepStrictEqual(cl.map(r => [r.nome, r.vinte, r.partite, r.media]), [['Leo', 2, 2, 55], ['Ada', 1, 2, 40]]);
