@@ -134,3 +134,9 @@ body{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}#segna{bottom:c
 @media(prefers-reduced-motion:reduce){#sfondo b{display:none}}
 @media(max-height:500px){#scena{display:none!important}}
 #striscia .omino{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff9)}
+#elenco>h2{display:table;background:var(--card);border:2px solid var(--oro);border-radius:12px;box-shadow:inset 0 0 0 3px var(--orlo),0 3px 9px #0005;padding:9px 16px;margin:22px 0 12px}
+.piccoli button{min-height:44px;font-size:1.0625rem}
+.tab{max-width:430px}.tavola{fill:var(--orlo);stroke:var(--oro);stroke-width:2}.casella{fill:var(--campo);stroke:var(--oro);stroke-width:1.300}.cinque{fill:color-mix(in srgb,var(--oro) 55%,var(--campo))}.numero{font-size:9.5px;font-weight:700;fill:var(--ink)}.iniziale{font-size:10.5px;font-weight:700;text-anchor:middle}
+.schede{position:relative}.totali span{display:inline-flex;max-width:100%;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--oro);border-radius:24px;padding:7px 14px 7px 10px}
+.posto{display:flex;align-items:center;gap:14px;padding:8px 18px 8px 14px;margin:8px 0;border-left-width:9px}.posto em{font-style:normal;font-weight:700;min-width:1ch;color:var(--soft);font-size:1.3125rem}.posto .omino.g{width:34px;height:34px}.posto b{margin-left:auto;font-size:2rem;line-height:1.1}
+input[type=file]{display:block;width:100%;margin-top:6px}

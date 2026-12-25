@@ -4,7 +4,9 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const h = x => String(x ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SCHEDE = [['partita', 'Partita'], ['regole', 'Regole'], ['punti', 'Punti'], ['storico', 'Storico'], ['scatole', 'Scatole']];
 const TIPI = [['strada', 'Strada'], ['citta', 'Città'], ['monastero', 'Monastero'], ['campo', 'Campo'], ['fienile', 'Fienile', 'abb-fien'], ['altro', 'Altro']];
+const TITOLI = { 'Big Box': 'Big Box 2017', Base: 'Gioco base' };
 const FILTRI = { prep: ['Prepara', ['prep']], turno: ['Turno', ['inizio', 'tessera', 'meeple']], punti: ['Punti', ['punti']], fine: ['Fine', ['fine']] };
+const DOVE = [['partita', 'Questa partita'], ['mie', 'Le nostre'], ['tutte', 'Tutte']];
 const CORTE = { prep: 'Prepara', inizio: 'Inizio', tessera: 'Tessera', meeple: 'Meeple', punti: 'Punti', fine: 'Fine' };
 const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const scrivi = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -16,7 +18,7 @@ let S, rotto = leggi(K + '-rotto') || '', salvo = true;
 }
 let foto = null; try { foto = JSON.parse(leggi(KF)); } catch (e) { /* foto illeggibile: si ricarica */ }
 if (!foto || !/^data:image\/jpeg;base64,/.test(foto.img) || !Array.isArray(foto.p)) foto = null;
-const U = { sch: 'partita', cerca: '', fase: '', tutte: false, scat: '', vista: 'segna', aggiungi: false, opz: false, nomeg: '', finale: false, x: {}, incolla: '', codice: '', nuovo: '', tara: null, prec: null, fin: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
+const U = { sch: 'partita', cerca: '', fase: '', dove: 'partita', scat: '', vista: 'segna', aggiungi: false, opz: false, nomeg: '', finale: false, x: {}, incolla: '', codice: '', nuovo: '', tara: null, prec: null, fin: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
 // Aspetto: riguarda solo questo telefono, quindi sta fuori dai dati della partita.
 const KA = 'carca-aspetto', A = { tema: '', sfoc: true, anim: true }, temaPagina = document.documentElement.dataset.theme || '';
 try { const v = JSON.parse(leggi(KA)) || {}; if (['light', 'dark'].includes(v.tema)) A.tema = v.tema; A.sfoc = v.sfoc !== false; A.anim = v.anim !== false; } catch (e) { /* valori di partenza */ }
@@ -217,16 +219,17 @@ const viste = {
   },
 
   regole() {
-    return `<h2>${U.tutte ? 'Tutte le regole' : 'Regole di questa partita'}</h2>
+    return `<h2>Regole</h2>
     <input id="cerca" type="search" placeholder="Cerca: drago, locanda, parità…" aria-label="Cerca nelle regole" value="${h(U.cerca)}">
-    <div class="tre">${Object.entries(FILTRI).map(([k, [t]]) => btn('fase', k, t, '', U.fase === k)).join('')}</div>
+    <div class="tre">${DOVE.map(([k, x]) => btn('dove', k, x, '', U.dove === k)).join('')}</div>
+    <div class="tre piccoli">${Object.entries(FILTRI).map(([k, [t]]) => btn('fase', k, t, '', U.fase === k)).join('')}</div>
     ${ospite() ? '' : vistaEdizioni()}
-    ${ck('tutte', '', U.tutte, 'Mostra anche le espansioni non in gioco')}<div id="elenco">${elenco()}</div>`;
+    <div id="elenco">${elenco()}</div>`;
   },
 
   punti() {
     if (spettatore) return guarda();
-    const v = [['segna', 'Segna'], ['mosse', 'Mosse'], ['fine', 'Fine'], ['tabellone', 'Tabellone']].concat(sulSito ? [] : [['diretta', 'Diretta']]);
+    const v = [['segna', 'Segna'], ['mosse', 'Classifica'], ['fine', 'Fine'], ['tabellone', 'Tabellone']].concat(sulSito ? [] : [['diretta', 'Diretta']]);
     if (!v.some(x => x[0] === U.vista)) U.vista = 'segna';
     return `${U.fin ? vistaFine(U.fin) : ''}<h2 class="sr">Punti</h2><div class="scorri schede">${v.map(([k, t]) => btn('vista', k, t, '', U.vista === k)).join('')}</div>${sotto[U.vista]()}`;
   },
@@ -248,7 +251,7 @@ const viste = {
     <div class="riga">${S.collezioni.map(k => btn('scat', k.id, h(k.nome), '', k.id === c.id)).join('')}${btn('piucol', '', 'Nuova collezione')}</div>
     <label>Nome della collezione<input id="nomecol" data-c="nomecol" value="${h(c.nome)}" maxlength="40"></label>
     <p class="soft">Tocca le parti che avete.</p>
-    ${gruppi.map(g => { const es = L.catalogo(S).filter(e => e.gruppo === g), nn = es.filter(e => c.poss[e.id]).length; return `<details class="gruppo" data-k="g-${h(g)}"><summary>${h({ 'Big Box': 'Big Box 2017', Base: 'Gioco base' }[g] || g)}<small>${nn ? `${nn} di ${es.length}` : 'Nessuna'}</small></summary>${sezioni(L.catalogo(S).filter(e => e.gruppo === g).map(esp => ({ esp, moduli: esp.moduli })), (e, m) => {
+    ${gruppi.map(g => { const es = L.catalogo(S).filter(e => e.gruppo === g), nn = es.filter(e => c.poss[e.id]).length; return `<details class="gruppo" data-k="g-${h(g)}"><summary>${h(TITOLI[g] || g)}<small>${nn ? `${nn} di ${es.length}` : 'Nessuna'}</small></summary>${sezioni(L.catalogo(S).filter(e => e.gruppo === g).map(esp => ({ esp, moduli: esp.moduli })), (e, m) => {
       const p = c.poss[e.id], si = !!p && !p.via.includes(m.id);
       return tessera('parte', m, si, si ? 'Ce l\'abbiamo' : 'Non c\'è', `data-e="${h(e.id)}"`);
     }, e => {
@@ -303,7 +306,7 @@ const sotto = {
   },
 
   tabellone() {
-    const figure = S.partita.gioc.flatMap(g => [[g, L.totale(S, g.id, false), false]].concat(moduliOn().has('messaggi') ? [[g, L.totale(S, g.id, true), true]] : []));
+    const figure = S.partita.gioc.flatMap(g => [[g, L.totale(S, g.id, false), false]].concat(moduliOn().has('messaggi') ? [[g, L.totale(S, g.id, true), true]].filter(x => x[1]) : [])); // la messaggera compare quando si muove
     const cella = n => ((n % 50) + 50) % 50, pari = {}, posto = figure.map(([g, n, m]) => { const c = cella(n); pari[c] = (pari[c] ?? -1) + 1; return { g, n, m, c, i: pari[c] }; });
     if (U.tara) {
       const t = U.tara;
@@ -316,13 +319,13 @@ const sotto = {
       const passoF = 50 / foto.p.length, xy = c => { const k = Math.floor(c / passoF), a = foto.p[k], b = foto.p[(k + 1) % foto.p.length], f = c / passoF - k; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
       vista = `<div class="foto"><img src="${foto.img}" alt="Il vostro tabellone">${posto.map(q => { const [x, y] = xy(q.c); return `<svg class="omino" viewBox="0 0 24 24" style="left:${x + q.i * 2.5}%;top:${y - q.i * 2}%"><path d="${D.forma}" fill="${colore(q.g.col)}" ${q.m ? 'stroke="#fff" stroke-width="2"' : ''}/></svg>`; }).join('')}</div>`;
     } else {
-      const xy = c => c < 12 ? [c, 0] : c < 26 ? [11, c - 11] : c < 37 ? [36 - c, 14] : [0, 50 - c];
-      vista = `<svg class="tab" viewBox="-2 -2 244 304" role="img" aria-label="Segnapunti: ${h(figure.map(([g, n, m]) => g.nome + (m ? ' messaggera ' : ' ') + n).join(', '))}"><rect x="-2" y="-2" width="244" height="304" rx="8" fill="#8a5628"/><rect x="20" y="20" width="200" height="260" fill="#79ad48"/>
-      ${Array.from({ length: 50 }, (_, c) => { const [x, y] = xy(c), s = c % 5 === 0; return `<rect x="${x * 20 + .7}" y="${y * 20 + .7}" width="18.600" height="18.600" rx="2" fill="${s ? '#7d1d16' : '#f6e9c9'}"/><text x="${x * 20 + 10}" y="${y * 20 + 13}" text-anchor="middle" font-size="8" font-weight="700" fill="${s ? '#fff' : '#8d7a55'}">${c}</text>`; }).join('')}
-      ${figure.map(([g, n, m], i) => `<path transform="translate(38 ${40 + i * 19}) scale(.7)" d="${D.forma}" fill="${colore(g.col)}" stroke="#fff" stroke-width="${m ? 2.5 : 1}"/><text x="62" y="${53 + i * 19}" font-size="13" font-weight="700" fill="#14240c">${h(g.nome.slice(0, 13))}${m ? ' (mess.)' : ''}</text><text x="206" y="${53 + i * 19}" font-size="14" font-weight="800" text-anchor="end" fill="#14240c">${n}</text>`).join('')}
-      ${posto.map(q => { const [x, y] = xy(q.c); return `<path transform="translate(${x * 20 + 1 + q.i * 3} ${y * 20 - q.i * 3}) scale(.76)" d="${D.forma}" fill="${colore(q.g.col)}" stroke="#fff" stroke-width="${q.m ? 2.5 : 1.2}"/>`; }).join('')}</svg>`;
+      // Serpentina dal basso, cinque caselle per riga: grande quanto basta per leggerla dal telefono.
+      const xy = c => { const r = Math.floor(c / 5), k = c % 5; return [(r % 2 ? 4 - k : k) * 50, (9 - r) * 32]; };
+      vista = `<svg class="tab" viewBox="-5 -5 258 328" role="img" aria-label="Segnapunti: ${h(figure.map(([g, n, m]) => g.nome + (m ? ' messaggera ' : ' ') + n).join(', '))}"><rect class="tavola" x="-4" y="-4" width="256" height="326" rx="9"/>
+      ${Array.from({ length: 50 }, (_, c) => { const [x, y] = xy(c); return `<rect class="casella${c % 5 ? '' : ' cinque'}" x="${x + 1}" y="${y + 1}" width="46" height="28" rx="6"/><text class="numero" x="${x + 5}" y="${y + 11}">${c}</text>`; }).join('')}
+      ${posto.map(q => { const [x, y] = xy(q.c), scuro = [3, 5].includes(q.g.col), k = pari[q.c] < 2 ? .92 : .7, u = 24 * k; return `<g transform="translate(${x + 47 - u - q.i % 4 * (k > .8 ? 20 : 10.5)} ${y + 29 - u - (q.i >> 2) % 3 * 9}) scale(${k})"><path d="${D.forma}" fill="${colore(q.g.col)}" stroke="${q.m ? '#fff' : '#21140a'}" stroke-width="${q.m ? 3 : 1.6}"/><text class="iniziale" x="12" y="16" fill="${scuro ? '#241a00' : '#fff'}">${h([...q.g.nome.trim()][0]?.toUpperCase() || '')}</text></g>`; }).join('')}</svg>`;
     }
-    return `${vista}<p class="soft">Un giro sono 50 caselle; accanto al nome c'è il totale vero.${moduliOn().has('messaggi') ? ' La messaggera ha il bordo bianco spesso.' : ''}</p>
+    return `${vista}<div class="riga totali">${S.partita.gioc.map(g => { const n = L.totale(S, g.id, false), m = L.totale(S, g.id, true); return `<span>${omino(g.col)}${h(g.nome)}: <b>${n}</b>${n >= 50 ? `<small>giro ${Math.floor(n / 50) + 1}</small>` : ''}${m ? `<small>messaggera ${m}</small>` : ''}</span>`; }).join('')}</div><p class="soft">Un giro sono 50 caselle; accanto al nome c'è il totale vero.${moduliOn().has('messaggi') ? ' La messaggera ha il bordo bianco spesso.' : ''}</p>
     <div class="box"><h3>Il vostro tabellone</h3><p>Scatta una foto dall'alto e i meeple si muoveranno lì sopra.</p>
       <label>${foto ? 'Cambia foto' : 'Scegli una foto'}<input id="foto" type="file" accept="image/*" data-c="foto"></label>
       ${foto ? `<div class="riga">${btn('tara', 5, '10 tocchi, più veloce')}${btn('tara', 1, '50 tocchi, più preciso')}${btn('viafoto', '', 'Togli la foto', 'no')}</div>` : ''}</div>`;
@@ -330,7 +333,8 @@ const sotto = {
 
   mosse() {
     const l = S.partita.log, nomi = r => r.g.map(id => gioc(id)?.nome).filter(Boolean).join(', '), furto = r => l.find(x => x.i === r.i + '+');
-    return `<h2>Mosse segnate</h2>${l.length ? l.filter(r => !(r.i.endsWith('+') && l.some(x => x.i + '+' === r.i))).map(r => { const f = furto(r); return `<div class="lista"><b>${r.p > 0 ? '+' : ''}${r.p}</b><span>${h(r.che)}${r.m ? ' (messaggera)' : ''}<br><small>${h(nomi(r))}${f ? `. Il predone dà ${f.p} a ${h(nomi(f))}` : ''}</small></span>${ospite() && r.da !== tavolo.io ? '' : btn('vialog', r.i, 'Togli' + sr(r.che + ' di ' + nomi(r)), 'no')}</div>`; }).reverse().join('') : '<p>Ancora nessuna.</p>'}
+    const o = L.ordine(S);
+    return `<h2 class="sr">Classifica</h2>${o.map(x => `<div class="box posto"><em>${x.pos}</em>${omino(x.g.col, 'g')}<span>${h(x.g.nome)}</span><b>${x.p}</b></div>`).join('')}<h2>Mosse segnate</h2>${l.length ? l.filter(r => !(r.i.endsWith('+') && l.some(x => x.i + '+' === r.i))).map(r => { const f = furto(r); return `<div class="lista"><b>${r.p > 0 ? '+' : ''}${r.p}</b><span>${h(r.che)}${r.m ? ' (messaggera)' : ''}<br><small>${h(nomi(r))}${f ? `. Il predone dà ${f.p} a ${h(nomi(f))}` : ''}</small></span>${ospite() && r.da !== tavolo.io ? '' : btn('vialog', r.i, 'Togli' + sr(r.che + ' di ' + nomi(r)), 'no')}</div>`; }).reverse().join('') : '<p>Ancora nessuna.</p>'}
     <div class="riga">${l.length && !ospite() ? btn('azzera', '', 'Ricomincia da zero', 'no') : ''}</div>`;
   },
 
@@ -386,24 +390,32 @@ function elenco() {
   const q = U.cerca.trim(), fasi = U.fase && FILTRI[U.fase][1];
   const cerca = (esp, m, r) => r.filter(([f, t]) => (!fasi || fasi.includes(f)) && (!q || L.trova(esp.nome + ' ' + m.nome + ' ' + t, q)));
   const riga = ([f, t], nuova) => `<div class="r"><span class="f ${f}">${CORTE[f]}</span><span>${nuova ? '<b class="cambia">Cambia</b> ' : ''}${h(t)}</span></div>`;
-  const fonte = (U.tutte ? L.catalogo(S).map(esp => ({ esp, eds: [], moduli: esp.moduli })) : L.attivi(S)).sort(perNumero);
+  const qui = U.dove === 'partita', gruppi = [...new Set(L.catalogo(S).map(e => e.gruppo))];
+  // «Le nostre»: tutto quello che c'è in una qualunque delle collezioni.
+  const fonte = (qui ? L.attivi(S) : U.dove === 'mie' ? L.disponibili({ ...S, partita: { ...S.partita, col: S.collezioni.map(c => c.id) } }) : L.catalogo(S).map(esp => ({ esp, eds: [], moduli: esp.moduli })))
+    .sort((a, b) => (qui ? 0 : gruppi.indexOf(a.esp.gruppo) - gruppi.indexOf(b.esp.gruppo)) || perNumero(a, b));
+  let gruppo = '';
   let resto = 0;
-  const out = fonte.flatMap(({ esp, eds, moduli }) => moduli.map(m => {
-    const r = cerca(esp, m, L.regole(S, m, U.tutte)), nota = S.note[m.id] || '';
+  const out = fonte.map(({ esp, eds, moduli }) => { const pezzi = moduli.map(m => {
+    const r = cerca(esp, m, L.regole(S, m, !qui)), nota = S.note[m.id] || '';
     if (!r.length && !(q && L.trova(nota, q))) return '';
     const v = m.solo ? {} : L.versione(S, m), diversa = v.cambiate || v.gemella, prima = new Set(m.regole.map(x => x[1])), [uno, ...man] = manuali(esp, v.ed);
     const link = ([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${h(t)} (PDF)</a></p>`;
-    return `<details class="box reg" style="--t:${tinta(esp)}" data-k="r-${h(m.id)}" ${q || U.fase || resto++ < 1 ? 'open' : ''}><summary>${D.tessera(m.id)}<span>${h(esp.moduli.length > 1 ? m.nome : esp.nome)}<small>${h([esp.moduli.length > 1 && esp.nome, v.ed && C.EDIZIONI[v.ed]].filter(Boolean).join(' · '))}</small>${diversa ? `<small><b class="cambia">Diversa ${h(C.EDIZIONI[L.natia(esp)].toLowerCase().replace('edizione', 'dall\'edizione').replace('prima dall\'edizione', 'dalla prima edizione'))}</b></small>` : ''}</span></summary>
+    return `<details class="box reg" style="--t:${tinta(esp)}" data-k="r-${h(m.id)}" ${q || U.fase || qui && resto++ < 1 ? 'open' : ''}><summary>${D.tessera(m.id)}<span>${h(esp.moduli.length > 1 ? m.nome : esp.nome)}<small>${h([esp.moduli.length > 1 && esp.nome, v.ed && C.EDIZIONI[v.ed]].filter(Boolean).join(' · '))}</small>${diversa ? `<small><b class="cambia">Diversa ${h(C.EDIZIONI[L.natia(esp)].toLowerCase().replace('edizione', 'dall\'edizione').replace('prima dall\'edizione', 'dalla prima edizione'))}</b></small>` : ''}</span></summary>
       ${v.manca ? `<p class="dub">${h(C.EDIZIONI[v.manca])}: questa parte non c'è. Valgono le regole della scatola.</p>` : ''}${r.map(x => riga(x, v.cambiate && !prima.has(x[1]))).join('')}
       ${diversa ? `<details data-k="o-${h(m.id)}"><summary>Com'erano nella scatola</summary>${m.regole.map(x => riga(x)).join('')}</details>` : ''}
       ${esp.dubbi ? `<p class="dub">Da ricontrollare. ${h(esp.dubbi)}</p>` : ''}${uno ? link(uno) : ''}${man.length ? `<details data-k="m-${h(m.id)}"><summary>Altri manuali</summary>${man.map(link).join('')}</details>` : ''}${eds.filter(e => C.NOTE_ED[e] && !esp.ed).map(e => `<p class="dub">${h((e === 'c3' && C.NOVITA25[esp.id]) || C.NOTE_ED[e])}</p>`).join('')}
       <details data-k="n-${h(m.id)}" ${nota ? 'open' : ''}><summary>Regole di casa e appunti</summary><textarea data-c="nota" data-id="${h(m.id)}" id="nota-${h(m.id)}" aria-label="Appunti su ${h(m.nome)}" maxlength="5000">${h(nota)}</textarea></details></details>`;
-  })).join('');
-  const soli = U.tutte || q ? [] : L.attivi(S).flatMap(d => { const x = d.moduli.filter(m => m.solo); return !x.length ? [] : d.esp.moduli.length > 1 ? [`${d.esp.nome}: ${x.map(m => m.nome).join(', ')}`] : [d.esp.nome]; });
-  const inc = U.tutte ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));
-  const fuori = q && !U.tutte ? L.catalogo(S).filter(e => e.moduli.some(m => !moduliOn().has(m.id) && cerca(e, m, m.regole).length)).length : 0;
+  }).join('');
+    if (qui || !pezzi || gruppo === esp.gruppo) return pezzi;
+    gruppo = esp.gruppo; return `<h2>${h(TITOLI[gruppo] || gruppo)}</h2>${pezzi}`;
+  }).join('');
+  const soli = !qui || q ? [] : L.attivi(S).flatMap(d => { const x = d.moduli.filter(m => m.solo); return !x.length ? [] : d.esp.moduli.length > 1 ? [`${d.esp.nome}: ${x.map(m => m.nome).join(', ')}`] : [d.esp.nome]; });
+  const inc = !qui ? [] : L.incroci(S).filter(t => !q || L.trova(t, q));
+  const visti = new Set(fonte.flatMap(d => d.moduli.map(m => m.id)));
+  const fuori = q && U.dove !== 'tutte' ? L.catalogo(S).filter(e => e.moduli.some(m => !visti.has(m.id) && cerca(e, m, m.regole).length)).length : 0;
   return (soli.length ? `<div class="box verde"><h3>In gioco solo le tessere</h3>${soli.map(t => `<p>${h(t)}</p>`).join('')}<p>Ignorate i simboli speciali: contano solo strade, città, monasteri e campi.</p></div>` : '') + (inc.length ? `<details class="box verde" data-k="inc" ${q || inc.length < 4 ? 'open' : ''}><summary>Quando due espansioni si incrociano (${inc.length})</summary>${inc.map(t => `<p>${h(t)}</p>`).join('')}</details>` : '')
-    + (out || (inc.length ? '' : `<p>Nessuna regola trovata${fuori ? ' tra quelle in gioco' : ''}.</p>`)) + (!out && fuori ? btn('cercatutte', '', fuori === 1 ? 'Cerca in un\'espansione non in gioco' : `Cerca in ${fuori} espansioni non in gioco`) : '');
+    + (out || (inc.length ? '' : `<p>Nessuna regola trovata${fuori ? ' qui' : ''}.</p>`)) + (!out && fuori ? btn('cercatutte', '', fuori === 1 ? 'Cerca in un\'altra espansione' : `Cerca in altre ${fuori} espansioni`) : '');
 }
 
 function disegna() {
@@ -419,11 +431,13 @@ function disegna() {
   $('#main').innerHTML = (salvo ? '' : '<p class="avv">Questo browser non sta salvando i dati: copiali da «Scatole» prima di chiudere.</p>') + (ospite() && !tavolo.pronto ? vistaOspite() : viste[U.sch]());
   U.salta = null;
   if (stessa) {
-    $$('main details[data-k]').forEach(d => { if (d.dataset.k in aperti && !(d.dataset.k.startsWith('r-') && (U.fase || U.cerca))) d.open = aperti[d.dataset.k]; });
+    $$('main details[data-k]').forEach(d => { if (d.dataset.k in aperti && !(d.dataset.k.startsWith('r-') && (U.fase || U.cerca || disegna.dove !== U.dove))) d.open = aperti[d.dataset.k]; });
     $$('.scorri').forEach((e, i) => { e.scrollLeft = sx[i] || 0; });
     scrollTo(0, y); if (f || fa) { const n = f ? document.getElementById(f) : $(fa); n?.focus({ preventScroll: true }); if (sel !== null) try { n.setSelectionRange(sel, sel); } catch (e) { /* non è un campo di testo */ } }
   } else if (disegna.sch) scrollTo(0, 0);
-  disegna.sch = U.sch + U.vista;
+  disegna.sch = U.sch + U.vista; disegna.dove = U.dove;
+  // Su schermi stretti la scheda scelta resta in vista.
+  const sc = $('.schede'), at = sc?.querySelector('[aria-pressed=true]'); if (at) sc.scrollLeft = at.offsetLeft - (sc.clientWidth - at.offsetWidth) / 2;
   // Una voce di cronologia per scheda: il tasto indietro torna alla precedente.
   if (sulSito) try { const s = { sch: U.sch, vista: U.vista }, v = history.state; if (!v?.sch) history.replaceState(s, ''); else if (v.sch !== s.sch || v.vista !== s.vista) history.pushState(s, ''); } catch (e) { /* senza cronologia si usa la barra */ }
 }
@@ -492,14 +506,14 @@ const azioni = {
     if (x && m.includes(id) && !m.includes(x) && L.disponibili(S).some(d => d.moduli.some(y => y.id === x))) { m.push(x); toast('Aggiunte anche le tessere che servono'); }
   },
   viaecc() { S.partita.regEsp = {}; }, viafin() { U.fin = null; },
-  cercatutte() { U.tutte = true; }, pred(id, el) { manda({ t: 'bene', g: id, k: 'pred', n: el.checked ? 1 : 0 }); },
+  cercatutte() { U.dove = 'tutte'; }, pred(id, el) { manda({ t: 'bene', g: id, k: 'pred', n: el.checked ? 1 : 0 }); },
   finale(id) { U.finale = !!id; U.vista = id ? 'segna' : 'fine'; U.calc = { tipo: 'strada', n: 1, completa: !id, g: miei() }; },
   reged: id => { S.partita.regEd = id; },
   async installa() { const p = invito; invito = null; await p?.prompt(); },
   caso(id) { ricorda(); S.partita.solo = []; S.partita.moduli = L.aCaso(S, +id); toast('Mazzo sorteggiato', true); },
   solobase() { ricorda(); S.partita.solo = []; S.partita.moduli = ['base']; toast('Resta solo il gioco base', true); },
   spunta: (id, el) => { if (el.checked) S.partita.spunte[id] = true; else delete S.partita.spunte[id]; },
-  fase: id => { U.fase = U.fase === id ? '' : id; }, tutte: (id, el) => { U.tutte = el.checked; },
+  fase: id => { U.fase = U.fase === id ? '' : id; }, dove: id => { U.dove = id; },
   tipo: id => { const c = U.calc; U.calc = { tipo: id, n: Math.max(0, c.n), alto: c.alto && c.n > 10, completa: c.completa, g: c.g, m: c.m, ladro: c.ladro }; },
   opz(id, el) { const c = U.calc; c[id] = el.checked; if (el.checked && id === 'mago') c.strega = false; if (el.checked && id === 'strega') c.mago = false; },
   n: id => { U.calc.n = +id; U.calc.alto = false; }, stemmi: id => { U.calc.stemmi = +id; U.calc.altiS = false; },
