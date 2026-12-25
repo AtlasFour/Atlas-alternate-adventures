@@ -24,6 +24,7 @@ jobs:
         run: |
           node tests/engine.test.js
           node carcassonne/tests/logica.test.js
+          node tattica/tests/regole.test.js
 
       - name: Prepara i file dell'app
         run: |
@@ -34,6 +35,9 @@ jobs:
           cp -r carcassonne _site/carcassonne
           rm -r _site/carcassonne/tests
           sed -i "s/const CACHE = 'carca-v[0-9]*'/const CACHE = 'carca-${GITHUB_SHA::7}'/" _site/carcassonne/sw.js
+          cp -r tattica _site/tattica
+          rm -r _site/tattica/tests
+          sed -i "s/const CACHE = 'tattica-v[0-9]*'/const CACHE = 'tattica-${GITHUB_SHA::7}'/" _site/tattica/sw.js
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

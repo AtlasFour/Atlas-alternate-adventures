@@ -97,3 +97,14 @@ Da fare una volta sola, nelle impostazioni del repo:
 ## Carcassonne in tavola
 
 Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso, segnapunti con tabellone (anche su foto), bonus finali, storico e classifica. La diretta tra telefoni funziona solo nella versione aperta da Claude, che ha un database. I dati delle espansioni stanno in `carcassonne/dati.js`; le regole vengono dai manuali ufficiali elencati in `MANUALI`; il campo `dubbi` segna quelle da ricontrollare. Test: `node carcassonne/tests/logica.test.js`.
+
+## La nona campana (gioco tattico)
+
+Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia a bivi ed editor. Mondo, personaggi, mappe e grafica sono originali.
+
+- **Battaglia**: movimento a caselle, previsione dello scontro, triangolo spada/ascia/lancia, terreno, livelli, rinforzi, nemici da convincere parlando, clessidra per tornare indietro.
+- **Storia**: usa `engine.js`, lo stesso formato del lettore. Una scena con il nome di una mappa comincia con quella battaglia. Dopo, nelle condizioni ci sono `turni`, `caduti`, `caduto_<nome>`, `<nome>_con_noi`.
+- **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
+- **Editor**: mappe, squadra, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
+- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `editor.js`, `disegni.js`.
+- **Test**: `node tattica/tests/regole.test.js` (con `--bilancio` stampa quanto spesso il computer vince ogni battaglia).

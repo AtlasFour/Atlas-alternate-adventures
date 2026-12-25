@@ -1,0 +1,69 @@
+// Attrezzi usati da tutte le schermate.
+const R = Regole, S = SpriteForge, D = Disegni, E = StoryEngine;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// el('div', {className:'x', onclick(){}}, figli...) - i testi sono sempre testo, mai HTML
+function el(tag, prop, ...figli) {
+  const e = document.createElement(tag);
+  for (const k in prop || {}) if (k.startsWith('aria-') || k === 'role' || k === 'style' || k === 'for') e.setAttribute(k, prop[k]); else e[k] = prop[k];
+  e.append(...figli.flat().filter(f => f !== null && f !== undefined && f !== false));
+  return e;
+}
+const btn = (testo, fn, classe) => el('button', { type: 'button', className: classe || '', onclick: fn }, testo);
+const attesa = ms => new Promise(r => setTimeout(r, ms));
+const FERMO = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const Mem = {
+  leggi(k, d) { try { const v = JSON.parse(localStorage.getItem('tattica-' + k)); return v === null ? d : v; } catch (e) { return d; } },
+  scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
+};
+const Opz = Object.assign({ duelli: true, veloce: false }, Mem.leggi('opzioni', {}));
+
+let tAvviso;
+function avviso(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 3200); }
+
+// Foglio dal basso. foglio(titolo, figli...) lo apre, chiudi() lo chiude.
+let fuocoPrima = null, allaChiusura = null;
+function foglio(titolo, ...figli) {
+  if ($('foglio').hidden) fuocoPrima = document.activeElement;
+  allaChiusura = null;
+  const box = el('div', { className: 'carta', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo, tabIndex: -1 }, el('h2', {}, titolo), ...figli);
+  $('foglio').replaceChildren(box); $('foglio').hidden = false; box.focus({ preventScroll: true });
+  return box;
+}
+function chiudi() { $('foglio').hidden = true; $('foglio').replaceChildren(); if (fuocoPrima && fuocoPrima.isConnected) fuocoPrima.focus(); const f = allaChiusura; allaChiusura = null; if (f) f(); }
+$('foglio').onclick = e => { if (e.target === $('foglio') && $('foglio').dataset.fisso !== '1') chiudi(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('foglio').hidden && $('foglio').dataset.fisso !== '1') chiudi(); });
+function conferma(titolo, testo, si, fn) { foglio(titolo, el('p', {}, testo), el('div', { className: 'due' }, btn('Annulla', chiudi, 'no'), btn(si, () => { chiudi(); fn(); }, 'si'))); }
+
+// Sprite: un disegno per codice, posa e verso, tenuto in memoria.
+const Sprite = {
+  mem: new Map(),
+  di(codice, anim, f, gira) {
+    const k = codice + anim + f + (gira ? '<' : '');
+    if (!this.mem.has(k)) { if (this.mem.size > 1500) this.mem.clear(); this.mem.set(k, S.toCanvas(codice, { anim, frame: f, flip: !!gira })); }
+    return this.mem.get(k);
+  },
+  codice(u) { return u._codice || Aspetti.codice(u, S, R); },
+  copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
+  // Primo piano: testa e spalle.
+  volto(u, gira) { const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
+  fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
+};
+
+const App = {
+  schermo: null,
+  mostra(nodo) { if (this.schermo && this.schermo.via) this.schermo.via(); this.schermo = nodo; $('app').replaceChildren(nodo); return nodo; },
+  campagne() { return [CAMPAGNA, ...Mem.leggi('campagne', [])]; },
+  campagna(id) { return this.campagne().find(c => c.id === id); },
+};
+
+function vita(pv, max) { const q = pv / max; return el('div', { className: 'vita' + (q <= .3 ? ' poca' : q <= .6 ? ' media' : '') }, el('i', { style: `width:${Math.max(0, q * 100)}%` })); }
+async function scarica(nome, testo) {
+  if (self.claude && self.claude.use) {
+    try { const d = await self.claude.use('downloads'); if (d) { await d.save({ filename: nome, data: testo }); return; } } catch (e) { if (e && e.code === 'declined') return; }
+    avviso('Da qui non si salvano file: usa «Copia»'); return;
+  }
+  const a = el('a', { href: URL.createObjectURL(new Blob([testo], { type: 'application/json' })), download: nome }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}

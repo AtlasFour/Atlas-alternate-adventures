@@ -1,0 +1,7 @@
+{
+  "id": "./", "name": "La nona campana", "short_name": "Nona campana",
+  "description": "Gioco tattico a turni con storia a bivi ed editor.",
+  "lang": "it", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#24414b", "theme_color": "#24414b", "categories": ["games"],
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
