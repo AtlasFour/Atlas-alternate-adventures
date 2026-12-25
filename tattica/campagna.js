@@ -15,7 +15,7 @@
   ],
   mappe: {
     ponte: {
-      nome: 'Il ponte di Altacorda', partenze: [[3, 10], [4, 10], [2, 11], [5, 11]], obiettivo: { tipo: 'tutti' },
+      nome: 'Il ponte di Altacorda', premio: 100, partenze: [[3, 10], [4, 10], [2, 11], [5, 11]], obiettivo: { tipo: 'tutti' },
       righe: ['MMt..:.t', 'Mt...:..', 't..h.:.t', '....::..', '..t.:..t', '~~~==~~~', '~~~==~~~', 't...:..t', '..t.:...', '....:.h.', 't...::..', 'tt...:.t'],
       nemici: [
         { classe: 'predone', liv: 1, x: 4, y: 7, ia: 'attacca' }, { classe: 'predone', liv: 1, x: 2, y: 4, ia: 'attacca' },
@@ -24,7 +24,7 @@
       ],
     },
     granaio: {
-      nome: 'Il granaio in fiamme', partenze: [[3, 11], [4, 11], [2, 12], [5, 12], [3, 12]], obiettivo: { tipo: 'resisti', turni: 6 },
+      nome: 'Il granaio in fiamme', premio: 120, partenze: [[3, 11], [4, 11], [2, 12], [5, 12], [3, 12]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['tt.:..tt', 't..:...t', '...:.c..', 'c..:....', '...:..c.', '.c.::...', '....:.t.', 't..F:F..', '.t..:..t', '..c.:.c.', '....:...', '.t..:..t', 't...:..t'],
       nemici: [
         { classe: 'lupo', liv: 1, x: 1, y: 3 }, { classe: 'lupo', liv: 1, x: 6, y: 3 }, { classe: 'spettro', arma: 'lancia', liv: 1, x: 3, y: 2 },
@@ -34,7 +34,7 @@
       ],
     },
     carro: {
-      nome: 'Il carro di bronzo', partenze: [[1, 11], [2, 11], [1, 12], [2, 12], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 6, y: 0 },
+      nome: 'Il carro di bronzo', premio: 150, partenze: [[1, 11], [2, 11], [1, 12], [2, 12], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 6, y: 0 },
       righe: ['MMMMh.:.', 'MMht..:.', 'Mt...::t', 't.ww.:..', '.www.:.h', '.ww..:.t', 't...::..', '..t.:..M', '.h..:.MM', '...::.tM', 't.::...t', '..:...ht', '.::..ttt'],
       nemici: [
         { classe: 'lanciere', liv: 2, x: 4, y: 8 }, { classe: 'arciere', liv: 2, x: 2, y: 7, ia: 'guardia' }, { classe: 'spadaccino', liv: 2, x: 5, y: 6 },
@@ -43,12 +43,22 @@
         { classe: 'spadaccino', liv: 2, x: 7, y: 5, turno: 4 },
       ],
     },
+    assedio: {
+      nome: 'Notte ad Altacorda', premio: 140, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 9]], obiettivo: { tipo: 'resisti', turni: 5 },
+      righe: ['##.::.##', 't..::..t', '.c.::.c.', '...::...', 'c..::..c', '..t::t..', '...FF...', '.c.::.c.', '...CC...', 'c..::..c', '...::...', '.c.::.c.'],
+      nemici: [
+        { classe: 'lanciere', liv: 2, x: 3, y: 2 }, { classe: 'predone', liv: 3, x: 4, y: 2 }, { classe: 'arciere', liv: 2, x: 2, y: 1, ia: 'attacca' },
+        { eroe: 'selce', x: 5, y: 3, ia: 'guardia', se: 'villaggio_salvo' }, { eroe: 'zeno', x: 2, y: 3, ia: 'guardia', se: 'campana_presa' },
+        { classe: 'spadaccino', liv: 3, x: 3, y: 0, turno: 3 }, { classe: 'corazziere', liv: 2, x: 4, y: 0, turno: 3 }, { classe: 'predone', liv: 3, x: 0, y: 5, turno: 4 },
+      ],
+    },
     torre: {
-      nome: 'La torre muta', partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
+      nome: 'La torre muta', premio: 100, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '##_##_##', '#______#', '#_#__#_#', '#_F__F_#', '###__###', 't..::..t', '.t.::.t.', 'h..::..h', 't..::..t'],
       nemici: [
         { classe: 'lanciere', liv: 3, x: 3, y: 9 }, { classe: 'arciere', liv: 3, x: 2, y: 8, ia: 'guardia' }, { classe: 'spadaccino', liv: 3, x: 5, y: 8, ia: 'guardia' },
         { classe: 'corazziere', liv: 3, x: 2, y: 5, ia: 'guardia' }, { classe: 'fuochista', liv: 3, x: 5, y: 4, ia: 'guardia' },
+        { classe: 'lanciere', liv: 4, x: 3, y: 6, ia: 'guardia', se: 'guerra' }, { classe: 'arciere', liv: 4, x: 4, y: 3, ia: 'guardia', se: 'guerra' },
         { classe: 'spadaccino', nome: 'Il Reggente Corvino', arma: 'spadone', liv: 5, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@corvino' },
       ],
     },
@@ -56,12 +66,36 @@
       nome: 'Dentro la Bruma', partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['wtt~~ttw', 't.wCCw.t', '..w..w..', 't......t', '~~.hh.~~', '~~....~~', 'w..tt..w', '..w..w..', 't......t', '~.h..h.~', '~......~', 't......t', 'tt....tt'],
       nemici: [
-        { classe: 'lupo', liv: 3, x: 1, y: 7 }, { classe: 'lupo', liv: 3, x: 6, y: 7 }, { classe: 'spettro', arma: 'lancia', liv: 3, x: 3, y: 5, ia: 'guardia' },
-        { classe: 'spettro', arma: 'brace', liv: 3, x: 5, y: 3, ia: 'guardia' }, { classe: 'spettro', arma: 'lama', liv: 3, x: 2, y: 3, ia: 'guardia' },
-        { classe: 'spettro', nome: 'Il Primo Campanaro', arma: 'fulmine', liv: 5, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@campanaro' },
+        { classe: 'lupo', liv: 6, x: 1, y: 7 }, { classe: 'lupo', liv: 6, x: 6, y: 7 }, { classe: 'spettro', arma: 'lancia', liv: 6, x: 3, y: 5, ia: 'guardia' },
+        { classe: 'spettro', arma: 'brace', liv: 6, x: 5, y: 3, ia: 'guardia' }, { classe: 'spettro', arma: 'lama', liv: 6, x: 2, y: 3, ia: 'guardia' },
+        { classe: 'spettro', nome: 'Il Primo Campanaro', arma: 'fulmine', liv: 13, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@campanaro' },
+        { classe: 'corazziere', nome: 'Guardia di bruma', liv: 7, x: 3, y: 2, ia: 'guardia' }, { classe: 'spettro', arma: 'brace', liv: 6, x: 4, y: 2, ia: 'guardia' },
+        { classe: 'lupo', liv: 7, x: 0, y: 8, turno: 3 }, { classe: 'lupo', liv: 7, x: 7, y: 8, turno: 3 },
       ],
     },
   },
+  citta: {
+    nome: 'Altacorda',
+    // Ogni frase vale se la storia ricorda quella parola ("!parola" = non la ricorda). Vince l'ultima valida.
+    gente: [
+      { nome: 'Nonna Ghisa', sprite: '@ghisa', dice: [['', 'Il campanile vuoto fa corrente. Ho messo due scialli e un gatto.'], ['villaggio_salvo', 'Quelli di Granaio dormono in casa mia. Russano in tre tonalità. Che bellezza.'], ['campana_presa', 'Una campana l’avete ripresa. Quelli di Granaio, però, non li sento bussare.'], ['citta_difesa', 'Stanotte ho tirato una pentola a un corazziere. La pentola sta bene.'], ['tregua', 'Coi soldi del Reggente ho rifatto il tetto. Piove uguale, ma dentro la testa.']] },
+      { nome: 'Pìo', sprite: '@pio', dice: [['', 'Da grande faccio il campanaro. O il lupo. Non ho deciso.'], ['zeno_con_noi', 'Zeno mi ha fatto tenere la scure! Con due mani. E lui teneva me.'], ['citta_difesa', 'Ho contato i soldati. Erano mille. Mamma dice nove.'], ['guerra', 'Il messaggero mi ha dato un bottone. Dice che a lui non serve più.']] },
+      { nome: 'Mastra Ildegarda', sprite: '@ildegarda', dice: [['', 'Una campana si fonde in un giorno e si accorda in un anno. Quelli della torre non hanno pazienza.'], ['selce_con_noi', 'La vostra fuochista mi ha sistemato il mantice. Non ditele che ho pianto.'], ['cantiere_fucina', 'Senti che tiraggio, adesso! Questa fucina canta.'], ['sa_tutto', 'Tre colpi, dici? Mia madre li batteva sull’incudine a fine giornata. Vuol dire: tocca a te.']] },
+      { nome: 'Il Conta', sprite: '@conta', dice: [['', 'Tengo il registro di chi manca. Preferirei tenere quello delle galline.'], ['caduti', 'Ho scritto un nome a matita. A matita, capisci? Così si può cancellare.'], ['tregua', 'Ho messo la tregua tra le entrate. Poi l’ho spostata tra i debiti.'], ['guerra', 'Altacorda non è in vendita. L’ho scritto grande, che si legga dalla torre.']] },
+    ],
+  },
+  // Tre dialoghi per coppia (uno per grado) e una riga per il finale.
+  legami: [
+    { a: 'bruno', b: 'dalia', testi: ['Bruno: Tieni lo stocco come se dovesse scappare.\nDalia: E se scappa?\nBruno: Allora lo stringi meno. Le cose che stringi troppo le perdi per stanchezza.\nDalia: Parliamo ancora di spade?\nBruno: Io parlo sempre di spade.', 'Dalia: Quello stemma che hai grattato via dallo scudo. Era della torre.\nBruno: Sei anni di guardia. Poi hanno cominciato a chiamare “bronzo” le campane.\nDalia: Perché non me l’hai detto prima?\nBruno: Perché avresti smesso di darmi le spalle in battaglia. E mi piaceva, quella fiducia.', 'Dalia: Ho paura di decidere male.\nBruno: Decidi. Se è male, siamo in due a rimediare. Se è bene, dirò che era idea mia.\nDalia: E se cado?\nBruno: Ho uno scudo largo. L’ho scelto apposta.'], epilogo: 'Bruno si fece dipingere uno stemma nuovo sullo scudo: una campana storta. L’aveva disegnata Dalia, e lui non disse mai che era storta.' },
+    { a: 'dalia', b: 'orso', testi: ['Orso: Bevi. È per i nervi.\nDalia: Sa di prato.\nOrso: È un prato. Bollito.\nDalia: Funziona?\nOrso: Hai smesso di tremare per dirmi che fa schifo.', 'Dalia: Conoscevi mia madre?\nOrso: Suonava la quinta campana. Sempre mezzo battito in ritardo.\nDalia: Mi dicevano che era perfetta.\nOrso: Ti hanno mentito per gentilezza. Aspettava che l’eco della quarta finisse. Diceva che interrompere è da maleducati.', 'Orso: Ho le mani vecchie, Dalia. Qualcuno dovrà imparare a cucire la gente.\nDalia: Io so solo suonare.\nOrso: È lo stesso mestiere. Ascolti dove manca qualcosa, e stai lì finché torna.'], epilogo: 'Orso le lasciò il quaderno delle erbe. Sull’ultima pagina c’era scritto soltanto: mezzo battito, senza fretta.' },
+    { a: 'dalia', b: 'tea', testi: ['Tea: Fai rumore quando cammini.\nDalia: Sono una campanara.\nTea: Appunto. Ti sentono arrivare da tre secoli.\nDalia: Insegnami.\nTea: Lezione uno: smetti di chiederlo ad alta voce.', 'Dalia: Tre passi, e nemmeno una foglia!\nTea: Una. Ma l’ho presa io al volo.\nDalia: Perché mi aiuti?\nTea: Quando ero nel bosco da sola contavo i rintocchi per non perdermi. Eri tu, l’ottava. Ti devo qualche strada di casa.', 'Tea: Se la Bruma sparisce, che cosa conterai?\nDalia: Le frecce che ti restano. Così so quando venire a riprenderti.\nTea: Ne tengo sempre una da parte.\nDalia: Per i nemici?\nTea: Per avere una scusa per tornare.'], epilogo: 'Tea ripartì tre volte e tre volte tornò, sempre con una freccia sola nella faretra.' },
+    { a: 'bruno', b: 'orso', testi: ['Orso: Togli l’armatura, devo vedere quella spalla.\nBruno: Sta bene.\nOrso: Sta parlando. Scricchiola una frase intera.\nBruno: E che cosa dice?\nOrso: Che sei un testone.', 'Bruno: Quanti ne hai persi, tu?\nOrso: Di pazienti? Li ricordo tutti. Ma ogni sera ne ripeto uno guarito, prima di dormire.\nBruno: Chi tocca stasera?\nOrso: Una spalla. Parla troppo, ma si muove di nuovo.', 'Bruno: Quando finisce, apro una locanda. Porte larghe, niente gradini.\nOrso: Perché niente gradini?\nBruno: Hai le ginocchia di un secolo fa. Dove credi che ti metta, in cantina?'], epilogo: 'La locanda di Bruno non aveva gradini. Orso si lamentò per anni della zuppa, ogni sera, dallo stesso tavolo.' },
+    { a: 'orso', b: 'tea', testi: ['Orso: Queste bacche dove le hai trovate?\nTea: Dove il cinghiale non le mangiava.\nOrso: Molto saggio, il cinghiale. Sono veleno.\nTea: Lo so. Volevo vedere se lo sapevi tu.', 'Tea: Non mi piace quando mi curi.\nOrso: Fa male?\nTea: No. È quello il problema. Mi abituo.\nOrso: Abituarsi a non soffrire non è un vizio, ragazza.', 'Tea: Ho raccolto un sacco di quelle radici amare. Per la tua scorta.\nOrso: È il lavoro di tre giorni.\nTea: Due. Il terzo ho dormito sotto un albero, senza svegliarmi a ogni rumore.\nOrso: Allora la medicina funziona.'], epilogo: 'Nell’orto di Orso crebbero erbe che nessun libro nominava. Tea le aveva chiamate tutte con nomi di cinghiali.' },
+    { a: 'selce', b: 'tea', testi: ['Selce: Hai ancora il mio arco?\nTea: Era mio. Te l’avevo prestato.\nSelce: L’ho rotto e te ne ho fatto uno nuovo.\nTea: Lo so. Tira a sinistra.\nSelce: E lo usi ancora.\nTea: Ho imparato a mirare a destra.', 'Tea: Sei andata via senza dire niente.\nSelce: Se te l’avessi detto mi avresti fermata.\nTea: Sì.\nSelce: E avresti avuto ragione. Era quello che non volevo sentire.', 'Selce: Ho costruito un forno. Piccolo. Non brucia niente, a parte il pane.\nTea: Il pane lo bruci sempre.\nSelce: Il fondo. È la parte che piace a te.\nTea: Te lo sei ricordato.'], epilogo: 'Il forno di Selce aprì all’alba, ogni giorno. La prima pagnotta, bruciata sotto, non era mai in vendita.' },
+    { a: 'dalia', b: 'zeno', testi: ['Zeno: Comandi come una che chiede scusa.\nDalia: Mi dispiace.\nZeno: Ecco.\nDalia: Come dovrei comandare?\nZeno: Uguale. Ma senza scusarti con me: io ti seguo già.', 'Dalia: Ti pesa stare qui, invece che al villaggio?\nZeno: Al villaggio taglio legna. Qui taglio la strada a chi lo brucia. È lo stesso albero.\nDalia: Mi insegni quel colpo dall’alto?\nZeno: Prima mangia. Pesi come il manico.', 'Zeno: Mia sorella ha chiamato la capra come te.\nDalia: Come… come me?\nZeno: È testarda e suona a ogni passo. È un onore. Quella capra decide per tutti.'], epilogo: 'A Granaio la capra Dalia guidò il gregge per undici anni. Dalia, quella vera, andava a trovarla ogni primavera.' },
+    { a: 'orso', b: 'zeno', testi: ['Zeno: Non mi servono erbe. Ho la barba.\nOrso: La barba non ferma il sangue.\nZeno: La tua sì. Ci si perde dentro.\nOrso: Siediti, spiritoso.', 'Orso: Chi ti ha insegnato a fasciare così?\nZeno: Le capre. Si agitano meno dei soldati.\nOrso: È una buona fasciatura.\nZeno: Lo dirò alla capra.', 'Zeno: Mio padre aveva una barba come la tua. L’hanno portato via con la prima campana.\nOrso: Non posso essere lui.\nZeno: No. Ma puoi restare seduto qui finché il fuoco si spegne.\nOrso: Metti un altro ceppo, allora.'], epilogo: 'Ogni inverno Zeno portava a Orso un carro di legna, e si fermava finché non era finita.' },
+    { a: 'bruno', b: 'selce', testi: ['Bruno: Tu eri alla fonderia. Io alla porta.\nSelce: Allora ci siamo già incontrati.\nBruno: Salutavi sempre. Nessuno salutava le guardie.\nSelce: Avevi l’aria di uno che voleva andarsene.', 'Selce: Come si fa a smettere di sentirsi in colpa?\nBruno: Non lo so. Io intanto porto pesi. Quando arrivo a sera, la colpa è stanca anche lei.\nSelce: E la mattina?\nBruno: La mattina c’è chi ha bisogno di una mano. Di solito basta.', 'Selce: Ho rifuso il tuo vecchio stemma. Quello della torre.\nBruno: L’avevo buttato.\nSelce: L’avevo raccolto. Adesso è una fibbia. Tiene su qualcosa, invece di pesare.\nBruno: Mi sta larga.\nSelce: Allora mangia di più.'], epilogo: 'Con il bronzo dei cannoni mai finiti Selce e Bruno fusero cento campanelli, uno per ogni porta della valle.' },
+  ],
   storia: `titolo: La nona campana
 descrizione: Otto campane tengono lontana la Bruma. La nona tace.
 variabili: pieta=0
@@ -118,13 +152,13 @@ Dalia: Lasciatelo a me. Se riesco ad arrivargli vicino, gli parlo.
 Il primo sole passa tra le case. La Bruma si ritira a malincuore, come una marea.
 -> (zeno_con_noi) granaio_zeno
 Orso: Abbiamo salvato quasi tutti. Quasi.
--> porte_torre
+-> arrivo
 
 === granaio_zeno
 Zeno: Credevo foste gente del Reggente. Mi hanno portato via la campana e poi mi hanno detto di stare tranquillo.
 Dalia: E sei stato tranquillo?
 Zeno: Per niente.
--> porte_torre
+-> arrivo
 
 === verso_carro
 sfondo: monte
@@ -137,17 +171,98 @@ Dalia: Allora devo arrivarle vicino, prima che lo faccia una freccia.
 Il carro è fermo in cima al passo. Sotto il telo, il bronzo è ancora tiepido di sole.
 -> (selce_con_noi) carro_selce
 Bruno: Una campana su otto. È un inizio.
--> porte_torre
+-> arrivo
 
 === carro_selce
 Selce: Mi avevano promesso un forno per il pane. Poi ho visto cosa ci mettevano dentro.
 Dalia: Ti serve ancora, un forno?
 Selce: Mi serve dormire la notte. Vengo con voi.
+-> arrivo
+
+=== arrivo
+sfondo: villaggio
+# Capitolo 3: Altacorda
+Altacorda è una città costruita attorno a un vuoto: il gancio del campanile, senza più campana.
+Bruno: Qui abbiamo un tetto e una fucina. E gente che ci guarda come se sapessimo che cosa fare.
+Dalia: Allora facciamo finta di saperlo. Di solito funziona fino a cena.
+
+=== citta_rifugio
+sfondo: villaggio
+La terza sera il vento cambia. Porta odore di pece.
+Tea: Torce, sulla strada nord. Tante. E marciano al passo.
+Orso: Soldati del Reggente. Vengono a prendersi anche il gancio?
+-> (villaggio_salvo) allarme_selce
+-> allarme_zeno
+
+=== allarme_selce
+Tea: C'è una fuochista con loro. È Selce, siamo cresciute nella stessa strada. Quella non brucia case, Dalia. Parlale.
+-> assedio
+
+=== allarme_zeno
+Bruno: Non sono solo soldati. C'è un uomo di Granaio, con una scure. Dietro di lui, il fumo.
+Dalia: Il villaggio che non abbiamo aiutato. Ha ragione a essere qui. Fatemi arrivare fino a lui.
+-> assedio
+
+=== assedio
+~ citta_difesa = si
+All'alba i soldati si ritirano. Sulle mura c'è chi ride, chi piange e chi ha già cominciato a spazzare.
+-> (villaggio_salvo e selce_con_noi) dopo_selce
+-> (campana_presa e zeno_con_noi) dopo_zeno
+-> consiglio
+
+=== dopo_selce
+Selce: Mi hanno detto di dar fuoco al granaio. Un altro. Ho finito le scuse per farlo.
+Tea: Sei in ritardo di sei anni.
+Selce: Lo so. Ho portato il pane.
+-> consiglio
+
+=== dopo_zeno
+Zeno: Abbiamo visto le vostre schiene andare dietro a un carro. Mia sorella è viva perché corre forte, non grazie a voi.
+Dalia: Non ho una scusa. Ho una campana e un posto a tavola.
+Zeno: Comincio dal posto a tavola.
+-> consiglio
+
+=== consiglio
+Con il sole arriva un messaggero, solo e disarmato. Il Reggente offre una tregua: denaro per i danni, se Altacorda gli lascia la nona campana.
+Orso: Se accettiamo, stanotte si dorme. Non è poco. Ho visto le facce dei bambini.
+Tea: Se accettiamo, la prossima volta sapranno quanto costiamo.
+Bruno: La torre avrà meno guardie, con una tregua. Lo dico e non ne vado fiero.
+Tutti guardano Dalia. Nessuno, stavolta, prova a contare per lei.
+* Accetta la tregua e il denaro -> tregua
+* Rimanda indietro il messaggero -> guerra
+* (legame_bruno_dalia >= 2) Bruno, tu in quella torre ci hai vissuto. Che cosa non ci stai dicendo? -> confessione
+
+=== tregua
+~ tregua = si
+~ rintocchi + 120
+Dalia: Prendiamo il denaro. Servirà a rifare i tetti. Poi andremo a parlare con lui, tregua o no.
+Tea: Questa non è una tregua. È una bugia con il timbro.
+Dalia: Lo so. Me la porto io.
+-> citta_vigilia
+
+=== guerra
+~ guerra = si
+~ pieta + 1
+Dalia: Di' al Reggente che Altacorda non è in vendita. E dagli da mangiare, prima che riparta.
+Il messaggero mangia in silenzio. Alla porta si volta, come se volesse dire grazie, e invece saluta da soldato.
+-> citta_vigilia
+
+=== confessione
+~ guerra = si
+~ sa_tutto = si
+Bruno: Montavo la guardia alla nona campana. Di notte qualcuno, dall'altra parte, batteva tre colpi. Come chi bussa.
+Dalia: E tu?
+Bruno: Una volta ho risposto. Ha smesso per un mese. Non è un mostro, là dentro. È uno che aspetta il cambio.
+-> citta_vigilia
+
+=== citta_vigilia
+sfondo: villaggio
+È l'ultima sera ad Altacorda. Qualcuno ha appeso una pentola di rame sopra la porta delle mura. Quando tira vento, suona.
 -> porte_torre
 
 === porte_torre
 sfondo: torre
-# Capitolo 3: La torre muta
+# Capitolo 4: La torre muta
 La torre del Reggente è l'unica della valle senza suono. In cima, coperta da un drappo, c'è la nona campana.
 Bruno: È qui che finisce, allora.
 Dalia: È qui che ricomincia a suonare.
@@ -160,6 +275,7 @@ Dalia: E i cannoni?
 Corvino: Per quando smetterà di aspettare.
 * Fondi la nona campana, come voleva lui -> fine_cannoni
 * (pieta >= 1) Tendigli la mano e chiedi tutta la verità -> verita
+* (sa_tutto) Digli dei tre colpi che ha sentito Bruno -> tre_colpi
 * Suona la nona ed entra nella Bruma -> suona
 
 === verita
@@ -167,9 +283,14 @@ Corvino: Il Primo Campanaro. Ha legato la Bruma al suo rimpianto. Se qualcuno lo
 ~ sa_tutto = si
 -> suona
 
+=== tre_colpi
+Corvino: Li sentivate anche voi. Credevo di essere io a impazzire.
+Dalia: Bussa da cent'anni. Nessuno ha mai pensato di aprire.
+-> suona
+
 === suona
 sfondo: bruma
-# Capitolo 4: Dentro la Bruma
+# Capitolo 5: Dentro la Bruma
 La nona campana ha una voce bassissima. La si sente nelle ossa. Poi la nebbia si apre come una porta.
 Dalia: State vicini. Qui dentro chi resta solo si perde.
 

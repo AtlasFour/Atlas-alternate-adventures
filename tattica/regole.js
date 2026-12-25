@@ -15,6 +15,9 @@
     intesa: 10,         // mira e schivata in più accanto a un compagno
     clessidre: 3,
     livelloMax: 20,
+    promozione: 3,      // livello minimo per cambiare classe
+    legami: [3, 7, 12], // punti per i tre gradi di legame
+    maxArmi: 3,
   };
 
   const STAT = ['pv', 'for', 'mag', 'abi', 'vel', 'fort', 'dif', 'res'];
@@ -40,20 +43,26 @@
   const VINCE = { spada: 'ascia', ascia: 'lancia', lancia: 'spada' };
   const TIPI = { spada: 'Spada', ascia: 'Ascia', lancia: 'Lancia', arco: 'Arco', magia: 'Magia', cura: 'Cura', artigli: 'Artigli' };
   const ARMI = {
-    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 5, mira: 90, crit: 0, peso: 5, min: 1, max: 1 },
-    stocco: { nome: 'Stocco', tipo: 'spada', pot: 6, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante' },
-    spadone: { nome: 'Spadone', tipo: 'spada', pot: 9, mira: 75, crit: 0, peso: 11, min: 1, max: 1 },
-    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 7, mira: 80, crit: 0, peso: 8, min: 1, max: 1 },
-    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 5, mira: 65, crit: 0, peso: 10, min: 1, max: 2 },
-    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 6, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia' },
-    scure: { nome: 'Scure', tipo: 'ascia', pot: 8, mira: 75, crit: 0, peso: 9, min: 1, max: 1 },
-    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 6, mira: 60, crit: 0, peso: 11, min: 1, max: 2 },
-    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 9, mira: 60, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante' },
-    arco: { nome: 'Arco corto', tipo: 'arco', pot: 6, mira: 85, crit: 0, peso: 5, min: 2, max: 2 },
-    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 5, mira: 70, crit: 0, peso: 9, min: 2, max: 3 },
-    brace: { nome: 'Brace', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 4, min: 1, max: 2 },
-    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 8, mira: 75, crit: 5, peso: 7, min: 1, max: 2 },
-    rintocco: { nome: 'Rintocco', tipo: 'cura', pot: 10, mira: 100, crit: 0, peso: 2, min: 1, max: 1 },
+    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 5, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40 },
+    stocco: { nome: 'Stocco', tipo: 'spada', pot: 6, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
+    spadone: { nome: 'Spadone', tipo: 'spada', pot: 9, mira: 75, crit: 0, peso: 11, min: 1, max: 1, prezzo: 60 },
+    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 7, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 40 },
+    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 5, mira: 65, crit: 0, peso: 10, min: 1, max: 2, prezzo: 50 },
+    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 6, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia', prezzo: 60 },
+    scure: { nome: 'Scure', tipo: 'ascia', pot: 8, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 40 },
+    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 6, mira: 60, crit: 0, peso: 11, min: 1, max: 2, prezzo: 50 },
+    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 9, mira: 60, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
+    arco: { nome: 'Arco corto', tipo: 'arco', pot: 6, mira: 85, crit: 0, peso: 5, min: 2, max: 2, prezzo: 40 },
+    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 5, mira: 70, crit: 0, peso: 9, min: 2, max: 3, prezzo: 60 },
+    brace: { nome: 'Brace', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 4, min: 1, max: 2, prezzo: 40 },
+    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 8, mira: 75, crit: 5, peso: 7, min: 1, max: 2, prezzo: 80 },
+    rintocco: { nome: 'Rintocco', tipo: 'cura', pot: 10, mira: 100, crit: 0, peso: 2, min: 1, max: 1, prezzo: 40 },
+    acciaio: { nome: 'Lama temprata', tipo: 'spada', pot: 8, mira: 85, crit: 0, peso: 7, min: 1, max: 1, prezzo: 90, fucina: 1 },
+    alabarda: { nome: 'Alabarda', tipo: 'lancia', pot: 10, mira: 75, crit: 0, peso: 10, min: 1, max: 1, prezzo: 100, fucina: 1 },
+    bipenne: { nome: 'Bipenne', tipo: 'ascia', pot: 11, mira: 70, crit: 5, peso: 11, min: 1, max: 1, prezzo: 100, fucina: 1 },
+    arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 9, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 100, fucina: 1 },
+    vampa: { nome: 'Vampa', tipo: 'magia', pot: 9, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 110, fucina: 1 },
+    carillon: { nome: 'Carillon', tipo: 'cura', pot: 18, mira: 100, crit: 0, peso: 3, min: 1, max: 1, prezzo: 90, fucina: 1 },
     zanne: { nome: 'Zanne', tipo: 'artigli', pot: 6, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
   };
 
@@ -68,9 +77,65 @@
     ombra: { nome: 'Ombra', mov: 6, cos: 6, armi: ['spada'], base: [16, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
     fuochista: { nome: 'Fuochista', mov: 5, cos: 5, armi: ['magia'], base: [16, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
     curatrice: { nome: 'Erborista', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [16, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
-    lupo: { nome: 'Lupo della Bruma', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia'], base: [18, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
-    spettro: { nome: 'Spettro', mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [17, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
+    lupo: { nome: 'Lupo della Bruma', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [18, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
+    spettro: { nome: 'Spettro', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [17, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
+
+  // Talenti delle classi avanzate: una regola in più per ciascuna.
+  const TALENTI = {
+    eco: { nome: 'Eco', testo: 'A inizio turno i compagni accanto recuperano 3 di vita.' },
+    scudo: { nome: 'Scudo vivo', testo: 'I compagni accanto subiscono 2 danni in meno.' },
+    falco: { nome: 'Occhio lungo', testo: 'Tira con l’arco una casella più lontano.' },
+    passo: { nome: 'Passo sicuro', testo: 'Boschi, colline e paludi costano un solo passo.' },
+    furia: { nome: 'Furia', testo: 'Sotto metà vita fa 4 danni in più.' },
+    solitario: { nome: 'Solitario', testo: 'Senza compagni accanto: +15 a colpire e +15 al critico.' },
+    mani: { nome: 'Mani lunghe', testo: 'Cura anche a due caselle di distanza.' },
+    ardore: { nome: 'Ardore', testo: 'Le magie fanno 3 danni in più.' },
+    agile: { nome: 'Agile', testo: 'Schiva il 15% dei colpi in più.' },
+    luce: { nome: 'Contro la Bruma', testo: 'Potenza doppia contro lupi e spettri della Bruma.' },
+  };
+  // [classe di partenza, id, nome, talento, bonus ai valori, extra]
+  const V = (pv, fo, mag, abi, vel, fort, dif, res) => [pv, fo, mag, abi, vel, fort, dif, res];
+  [
+    ['campanara', 'bronzo', 'Voce di bronzo', 'eco', V(3, 1, 3, 1, 1, 2, 1, 3), { armi: ['spada', 'cura'], dono: 'rintocco' }],
+    ['campanara', 'rintoccante', 'Lama che rintocca', 'solitario', V(3, 3, 0, 3, 2, 0, 1, 1), { armi: ['spada'], mov: 6 }],
+    ['spadaccino', 'duellante', 'Duellante', 'solitario', V(3, 2, 0, 3, 2, 1, 1, 1), {}],
+    ['spadaccino', 'errante', 'Lama errante', 'passo', V(3, 2, 0, 2, 2, 1, 2, 1), { mov: 6 }],
+    ['lanciere', 'alfiere', 'Alfiere', 'scudo', V(4, 2, 0, 1, 1, 2, 2, 2), { armi: ['lancia', 'spada'], dono: 'lama' }],
+    ['lanciere', 'picchiere', 'Picchiere', 'furia', V(4, 3, 0, 2, 2, 0, 1, 0), {}],
+    ['predone', 'spaccamonti', 'Spaccamonti', 'passo', V(5, 3, 0, 1, 1, 1, 2, 0), { mov: 6 }],
+    ['predone', 'furente', 'Furente', 'furia', V(4, 4, 0, 2, 2, 0, 0, 0), {}],
+    ['corazziere', 'bastione', 'Bastione', 'scudo', V(5, 1, 0, 1, 0, 1, 4, 3), {}],
+    ['corazziere', 'ariete', 'Ariete', 'furia', V(4, 4, 0, 2, 2, 0, 1, 0), { mov: 5 }],
+    ['arciere', 'falco', 'Occhio di falco', 'falco', V(3, 2, 0, 3, 1, 1, 1, 1), {}],
+    ['arciere', 'battitore', 'Battitore', 'passo', V(4, 2, 0, 1, 3, 1, 2, 1), { armi: ['arco', 'spada'], dono: 'lama', mov: 6 }],
+    ['ombra', 'notturno', 'Lama notturna', 'solitario', V(2, 3, 0, 3, 1, 1, 0, 1), {}],
+    ['ombra', 'funambolo', 'Funambolo', 'agile', V(3, 1, 0, 2, 3, 2, 1, 1), { mov: 7 }],
+    ['fuochista', 'piromante', 'Piromante', 'ardore', V(3, 0, 3, 2, 1, 1, 1, 2), {}],
+    ['fuochista', 'lanternaio', 'Portalanterna', 'luce', V(4, 0, 2, 1, 1, 2, 2, 3), { armi: ['magia', 'cura'], dono: 'rintocco' }],
+    ['curatrice', 'maestrerbe', 'Mano d’oro', 'mani', V(4, 0, 3, 1, 1, 2, 1, 3), {}],
+    ['curatrice', 'esorcista', 'Esorcista', 'luce', V(3, 0, 4, 3, 1, 1, 1, 2), {}],
+  ].forEach(([da, id, nome, talento, bonus, x]) => {
+    const c = CLASSI[da];
+    CLASSI[id] = { nome, da, talento, bonus, dono: x.dono, mov: x.mov || c.mov, cos: c.cos + 1, armi: x.armi || c.armi, tag: c.tag, base: c.base.map((v, i) => v + bonus[i]), cres: c.cres, look: Object.assign({}, c.look, { shoulders: 'tondi', cloak: 'lungo' }) };
+  });
+  const promozioni = cl => Object.keys(CLASSI).filter(k => CLASSI[k].da === cl);
+  const puoPromuovere = u => u.liv >= COSTANTI.promozione && promozioni(u.classe).length > 0;
+  function promuovi(u, nuova) {
+    if (!puoPromuovere(u) || CLASSI[nuova].da !== u.classe) return false;
+    u.classe = nuova; const c = CLASSI[nuova];
+    STAT.forEach((k, i) => { u.stat[k] += c.bonus[i]; });
+    if (c.dono && !u.armi.includes(c.dono) && u.armi.length < COSTANTI.maxArmi) u.armi.push(c.dono);
+    return true;
+  }
+  const talento = (u, t) => CLASSI[u.classe].talento === t;
+  const portata = (u, w) => ({ min: w.min, max: w.max + (w.tipo === 'arco' && talento(u, 'falco') ? 1 : 0) });
+  const aTiro = (u, w, d) => { const p = portata(u, w); return w.tipo !== 'cura' && d >= p.min && d <= p.max; };
+  const raggioCura = u => talento(u, 'mani') ? 2 : 1;
+
+  // Legami: chiave con i due nomi in ordine alfabetico, "bruno_dalia".
+  const chiave = (a, b) => [a, b].sort().join('_');
+  const grado = punti => COSTANTI.legami.filter(s => punti >= s).length;
 
   const IA = { attacca: 'Avanza sempre', guardia: 'Attacca chi si avvicina', fermo: 'Non si muove' };
   const OBIETTIVI = { tutti: 'Sconfiggi tutti i nemici', capo: 'Sconfiggi il comandante', resisti: 'Resisti', raggiungi: 'Porta il capo squadra al traguardo' };
@@ -101,10 +166,10 @@
 
   // ---------- battaglia ----------
   function creaBattaglia(camp, idMappa, squadra, opz) {
-    const m = camp.mappe[idMappa];
+    const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: COSTANTI.clessidre, esito: null, vars: {}, caduti: [],
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: {}, caduti: [],
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -113,6 +178,9 @@
       st.unita.push(u);
     });
     m.nemici.forEach((n, i) => {
+      // "se" fa comparire il nemico solo se la storia ricorda quella cosa; chi è già con noi (o è caduto) non torna.
+      if (n.se && !vs[n.se]) return;
+      if (n.eroe && (vs[n.eroe + '_con_noi'] || vs['caduto_' + n.eroe])) return;
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
       const u = eroe ? creaEroe(eroe) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
       Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo });
@@ -129,6 +197,7 @@
   const trova = (st, id) => st.unita.find(u => u.id === id);
   function costo(st, u, x, y) {
     const t = terreno(st, x, y);
+    if (t.aspro && talento(u, 'passo')) return 1;
     return t.costo + (t.aspro && (CLASSI[u.classe].tag || []).includes('pesante') ? 1 : 0);
   }
 
@@ -164,28 +233,36 @@
   function minaccia(st, u, fermo) {
     const out = new Set(), r = fermo ? { a: { x: u.x, y: u.y, libera: true } } : raggiungibili(st, u);
     const ws = u.armi.map(a => ARMI[a]).filter(a => a.tipo !== 'cura');
-    for (const k in r) if (r[k].libera) for (const w of ws) for (let dx = -w.max; dx <= w.max; dx++) for (let dy = -w.max; dy <= w.max; dy++) {
-      const d = Math.abs(dx) + Math.abs(dy);
-      if (d >= w.min && d <= w.max && dentro(st, r[k].x + dx, r[k].y + dy)) out.add((r[k].x + dx) + ',' + (r[k].y + dy));
+    for (const w of ws) { const { min, max } = portata(u, w);
+      for (const k in r) if (r[k].libera) for (let dx = -max; dx <= max; dx++) for (let dy = -max; dy <= max; dy++) {
+        const d = Math.abs(dx) + Math.abs(dy);
+        if (d >= min && d <= max && dentro(st, r[k].x + dx, r[k].y + dy)) out.add((r[k].x + dx) + ',' + (r[k].y + dy));
+      }
     }
     return out;
   }
 
   const triangolo = (a, b) => VINCE[a.tipo] === b.tipo ? 1 : VINCE[b.tipo] === a.tipo ? -1 : 0;
   const velocita = (u, w) => u.stat.vel - Math.max(0, (w ? w.peso : 0) - CLASSI[u.classe].cos);
+  const accanto = (st, u, t) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1 && (!t || talento(o, t)));
+  // Somma dei gradi di legame con i compagni entro due caselle (al massimo 4).
+  const legame = (st, u) => !u.eroe || u.lato !== 'noi' ? 0 : Math.min(4, st.unita.reduce((s, o) => s + (o.id !== u.id && o.eroe && o.lato === 'noi' && dist(o, u) <= 2 ? (st.gradi || {})[chiave(u.eroe, o.eroe)] || 0 : 0), 0));
   const intesa = (st, u) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1) ? COSTANTI.intesa : 0;
 
   function colpoDi(st, a, d, wa, wd) {
     const t = terreno(st, d.x, d.y), tri = wd ? triangolo(wa, wd) : 0, magia = wa.tipo === 'magia';
-    const eff = wa.contro && (CLASSI[d.classe].tag || []).includes(wa.contro);
-    const forza = (magia ? a.stat.mag : a.stat.for) + (wa.pot + tri * COSTANTI.triDanno) * (eff ? COSTANTI.efficace : 1);
-    const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a);
-    const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d);
+    const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
+    const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
+    const forza = (magia ? a.stat.mag : a.stat.for) + (wa.pot + tri * COSTANTI.triDanno) * (eff ? COSTANTI.efficace : 1)
+      + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0);
+    const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0);
+    const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo;
+    const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d) + ld * 5 + (talento(d, 'agile') ? 15 : 0);
     return {
-      danno: Math.max(0, forza - (magia ? d.stat.res : d.stat.dif) - t.dif),
+      danno: Math.max(0, forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo),
       mira: limita(mira - schiva, 0, 100),
-      crit: limita(wa.crit + Math.floor(a.stat.abi / 2) - d.stat.fort, 0, 100),
-      tri, eff: !!eff,
+      crit: limita(wa.crit + Math.floor(a.stat.abi / 2) + solo - d.stat.fort, 0, 100),
+      tri, eff: !!eff, legame: la,
       volte: velocita(a, wa) - velocita(d, wd) >= COSTANTI.doppio ? 2 : 1,
     };
   }
@@ -195,7 +272,7 @@
     const st2 = pos ? Object.assign({}, st, { unita: st.unita.map(u => u.id === a.id ? a : u) }) : st;
     const wa = ARMI[a.armi[indice === undefined ? attiva(a) : indice]];
     const id = attiva(d), wd = id >= 0 ? ARMI[d.armi[id]] : null, r = dist(a, d);
-    const risponde = !!wd && r >= wd.min && r <= wd.max;
+    const risponde = !!wd && aTiro(d, wd, r);
     return { a: colpoDi(st2, a, d, wa, wd), d: risponde ? colpoDi(st2, d, a, wd, wa) : null, armaA: wa, armaD: wd };
   }
 
@@ -215,6 +292,10 @@
     }
     return ev;
   }
+
+  // Allenamento in città: un livello a chi è rimasto indietro rispetto al più esperto.
+  const puoAllenare = (u, squadra) => u.liv < Math.max(...squadra.map(o => o.liv)) - 1;
+  function allena(u, seme) { const s = { seme }, f = Object.assign({}, u, { lato: 'noi', pv: 1, stat: u.stat }), exp = f.exp; f.exp = 0; const ev = guadagna(s, f, 100); u.liv = f.liv; u.exp = exp; return ev; }
 
   function attacca(st, a, d, indice) {
     if (indice !== undefined) a.arma = indice;
@@ -248,10 +329,15 @@
     if (u.lato === 'noi') st.caduti.push(u.eroe);
     if (u.capo) st[u.lato === 'noi' ? 'capoPerso' : 'capoVinto'] = true;
   }
-  const potereCura = u => { const w = u.armi.map(a => ARMI[a]).find(a => a.tipo === 'cura'); return w ? w.pot + Math.floor(u.stat.mag / 2) : 0; };
+  // Chi combatte vicino impara a conoscersi: punti legame raccolti durante la battaglia.
+  function avvicina(st, a, b, n) {
+    if (!st.punti || !a.eroe || !b.eroe || a.eroe === b.eroe || a.lato !== 'noi' || b.lato !== 'noi') return;
+    const k = chiave(a.eroe, b.eroe); st.punti[k] = Math.min(6, (st.punti[k] || 0) + n); // al massimo 6 a battaglia
+  }
+  const potereCura = u => { const w = u.armi.map(a => ARMI[a]).filter(a => a.tipo === 'cura').sort((a, b) => b.pot - a.pot)[0]; return w ? w.pot + Math.floor(u.stat.mag / 2) : 0; };
   function cura(st, a, d) {
     const q = Math.min(potereCura(a), d.stat.pv - d.pv); d.pv += q; a.fatto = true;
-    const ev = [{ tipo: 'cura', da: a.id, a: d.id, quanto: q }], g = guadagna(st, a, 15); if (g) ev.push(g);
+    const ev = [{ tipo: 'cura', da: a.id, a: d.id, quanto: q }], g = guadagna(st, a, 15); if (g) ev.push(g); avvicina(st, a, d, 2);
     controlla(st); return ev;
   }
   function bevi(st, u) {
@@ -281,6 +367,8 @@
     const ev = [];
     st.unita.forEach(u => { u.fatto = false; });
     if (st.fase === 'noi') {
+      const noi = st.unita.filter(u => u.lato === 'noi' && u.eroe);
+      noi.forEach((a, i) => noi.slice(i + 1).forEach(b => { if (dist(a, b) === 1) avvicina(st, a, b, 1); }));
       st.fase = 'loro';
       st.rinforzi = st.rinforzi.filter(r => {
         if (r.turno > st.turno + 1) return true;
@@ -292,7 +380,7 @@
       if (st.obiettivo.tipo === 'resisti' && st.turno > st.obiettivo.turni) { st.esito = st.esito || 'vittoria'; return ev; }
     }
     st.unita.filter(u => u.lato === st.fase).forEach(u => {
-      const t = terreno(st, u.x, u.y), q = t.cura ? Math.min(Math.ceil(u.stat.pv * t.cura), u.stat.pv - u.pv) : 0;
+      const t = terreno(st, u.x, u.y), q = Math.min((t.cura ? Math.ceil(u.stat.pv * t.cura) : 0) + (accanto(st, u, 'eco') ? 3 : 0), u.stat.pv - u.pv);
       if (q > 0) { u.pv += q; ev.push({ tipo: 'cura', da: u.id, a: u.id, quanto: q }); }
     });
     return ev;
@@ -307,12 +395,12 @@
     const prova = (v, o) => { if (!best || v > best.v) best = Object.assign({ v }, o); };
     const pc = potereCura(u);
     if (pc) for (const o of st.unita) if (o.lato === u.lato && o.id !== u.id && o.pv < o.stat.pv * 0.7)
-      for (const p of posti) if (dist(p, o) === 1) prova(20 + o.stat.pv - o.pv, { x: p.x, y: p.y, bersaglio: o.id, cura: true });
+      for (const p of posti) if (dist(p, o) >= 1 && dist(p, o) <= raggioCura(u)) prova(20 + o.stat.pv - o.pv, { x: p.x, y: p.y, bersaglio: o.id, cura: true });
     for (const d of st.unita) if (d.lato !== u.lato) for (const p of posti) {
       const k = dist(p, d);
       u.armi.forEach((id, i) => {
         const w = ARMI[id];
-        if (w.tipo === 'cura' || k < w.min || k > w.max) return;
+        if (!aTiro(u, w, k)) return;
         const f = previsione(st, u, d, i, { x: p.x, y: p.y, arma: i }), m = f.a.mira / 100;
         const att = f.a.danno * m * f.a.volte, sub = f.d ? f.d.danno * f.d.mira / 100 * f.d.volte : 0;
         const uccide = f.a.danno >= d.pv ? 25 * m : f.a.danno * f.a.volte >= d.pv ? 15 * m * m : 0;
@@ -341,6 +429,15 @@
     return m.cura ? cura(st, u, d) : attacca(st, u, d, m.arma);
   }
 
+  // Pattuglia fuori dalle mura: una mappa piccola, diversa a ogni seme, tarata sulla squadra.
+  function pattuglia(squadra, seme) {
+    const s = { seme }, w = 8, h = 10, righe = [];
+    for (let y = 0; y < h; y++) { let r = ''; for (let x = 0; x < w; x++) { const c = caso(s); r += y > 7 || y < 2 ? (c < .12 ? 't' : '.') : c < .2 ? 't' : c < .27 ? 'h' : c < .33 ? 'w' : '.'; } righe.push(r); }
+    const liv = Math.max(1, Math.round(squadra.reduce((a, u) => a + u.liv, 0) / squadra.length) - 1), n = Math.min(6, squadra.length), nemici = [];
+    for (let i = 0; i < n; i++) { const lupo = caso(s) < .6; nemici.push({ classe: lupo ? 'lupo' : 'spettro', arma: lupo ? 'zanne' : ['lancia', 'brace', 'lama'][caso(s) * 3 | 0], liv, x: 1 + i, y: i % 2 ? 2 : 0, ia: i % 2 ? 'attacca' : 'guardia' }); }
+    return { nome: 'Pattuglia nella nebbia', righe, partenze: [[2, 8], [3, 8], [4, 8], [5, 8], [3, 9], [4, 9]], obiettivo: { tipo: 'tutti' }, nemici, premio: 50 };
+  }
+
   // Controlla una campagna e ritorna gli errori in parole semplici.
   function verifica(camp) {
     const err = [];
@@ -351,6 +448,7 @@
       if (!e.armi.length) err.push(`${e.nome} non ha armi`);
       e.armi.forEach(a => { if (!ARMI[a] || !CLASSI[e.classe].armi.includes(ARMI[a].tipo)) err.push(`${e.nome} (${CLASSI[e.classe].nome}) non sa usare ${ARMI[a] ? ARMI[a].nome : a}`); });
     }
+    for (const l of camp.legami || []) for (const k of ['a', 'b']) if (!camp.eroi.some(e => e.id === l[k])) err.push(`Un legame cita «${l[k]}», che non esiste`);
     for (const id in camp.mappe) {
       const m = camp.mappe[id], w = m.righe[0].length, dove = `Mappa «${m.nome}»: `;
       const passa = (x, y) => y >= 0 && y < m.righe.length && x >= 0 && x < w && (TERRENI[m.righe[y][x]] || TERRENI.M).costo < 99;
@@ -361,7 +459,7 @@
       m.nemici.forEach(n => {
         const k = n.x + ',' + n.y, chi = n.nome || (n.classe && CLASSI[n.classe].nome) || n.eroe;
         if (!passa(n.x, n.y)) err.push(dove + chi + ' è su un ostacolo');
-        if (!(n.turno > 1)) { if (viste.has(k)) err.push(dove + 'due unità sulla stessa casella (' + chi + ')'); viste.add(k); }
+        if (!(n.turno > 1) && !n.se) { if (viste.has(k)) err.push(dove + 'due unità sulla stessa casella (' + chi + ')'); viste.add(k); }
         if (n.eroe && !camp.eroi.some(e => e.id === n.eroe)) err.push(dove + 'il personaggio ' + n.eroe + ' non esiste');
         if (!n.eroe && n.arma && !CLASSI[n.classe].armi.includes(ARMI[n.arma].tipo)) err.push(dove + `${chi} non sa usare ${ARMI[n.arma].nome}`);
       });
@@ -378,5 +476,5 @@
     return err;
   }
 
-  return { COSTANTI, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, VINCE, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, convincibile, parla, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, VINCE, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, convincibile, parla, attendi, controlla, passa, decidi, esegui, verifica };
 });

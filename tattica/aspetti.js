@@ -12,17 +12,28 @@
     orso: { species: 'nano', hair: 'corti', beard: 'lunga', head: 'niente', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'bastone', offhand: 'niente', colors: { ...C, skin: 9, hair: 5, eyes: 32, cloth: 5, armor: 37, trim: 36, pants: 14, boots: 14, gloves: 9, belt: 37, hilt: 15, magic: 36 } },
     zeno: { species: 'umano', hair: 'cresta', beard: 'lunga', head: 'niente', torso: 'nudo', shoulders: 'a punte', cloak: 'nessuno', weapon: 'ascia', offhand: 'niente', colors: { ...C, skin: 10, hair: 19, eyes: 0, cloth: 36, armor: 14, trim: 11, pants: 37, boots: 14, gloves: 14, belt: 15, blade: 4, hilt: 15 } },
     selce: { species: 'umano', hair: 'corti', beard: 'nessuna', head: 'cappuccio', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'bastone', offhand: 'tomo', colors: { ...C, skin: 12, hair: 0, eyes: 21, cloth: 28, armor: 1, trim: 21, pants: 1, boots: 13, gloves: 12, belt: 21, hilt: 15, magic: 21 } },
+    ghisa: { species: 'umano', hair: 'coda', beard: 'nessuna', head: 'niente', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'lungo', weapon: 'nessuna', offhand: 'niente', colors: { ...C, skin: 9, hair: 4, eyes: 32, cloth: 25, armor: 14, trim: 5, pants: 1, boots: 13, gloves: 9, belt: 14, cloak: 30, lining: 28 } },
+    pio: { species: 'goblin', hair: 'corti', beard: 'nessuna', head: 'niente', torso: 'tunica', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'nessuna', offhand: 'niente', colors: { ...C, skin: 10, hair: 13, eyes: 0, cloth: 45, armor: 14, trim: 22, pants: 33, boots: 14, gloves: 10, belt: 15 } },
+    ildegarda: { species: 'nano', hair: 'cresta', beard: 'nessuna', head: 'niente', torso: 'cuoio', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'mazza', offhand: 'niente', colors: { ...C, skin: 12, hair: 22, eyes: 0, cloth: 5, armor: 14, trim: 19, pants: 1, boots: 13, gloves: 13, belt: 13, blade: 3, hilt: 15 } },
+    conta: { species: 'elfo', hair: 'corti', beard: 'corta', head: 'niente', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'nessuna', offhand: 'tomo', colors: { ...C, skin: 8, hair: 2, eyes: 32, cloth: 32, armor: 1, trim: 4, pants: 1, boots: 1, gloves: 8, belt: 4, magic: 5 } },
     corvino: { species: 'umano', hair: 'lunghi', beard: 'corta', head: 'corona', torso: 'piastre', shoulders: 'a punte', cloak: 'lungo', weapon: 'spadone', offhand: 'niente', colors: { ...C, skin: 8, hair: 0, eyes: 23, cloth: 25, armor: 1, trim: 17, pants: 13, boots: 1, gloves: 1, belt: 17, cloak: 24, lining: 0, blade: 6, hilt: 17 } },
     campanaro: { species: 'scheletro', hair: 'nessuno', beard: 'lunga', head: 'cappuccio', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'strappato', weapon: 'falce', offhand: 'niente', colors: { ...C, skin: 7, hair: 4, eyes: 36, cloth: 2, armor: 2, trim: 36, pants: 1, boots: 1, gloves: 7, belt: 11, cloak: 47, lining: 1, blade: 35, hilt: 13, magic: 36 } },
   };
   const semeDi = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   // Codice della Forgia per un'unità o un personaggio.
+  // Chi è promosso guadagna spallacci o mantello: si vede a colpo d'occhio.
   function codice(u, S, R) {
+    const c = codiceBase(u, S, R); if (!R.CLASSI[u.classe] || !R.CLASSI[u.classe].da || !u.sprite) return c;
+    const h = S.decode(c);
+    if (h.cloak === 'nessuno') { h.cloak = 'lungo'; h.colors.cloak = h.colors.cloth; h.colors.lining = h.colors.trim; } else if (h.shoulders === 'nessuno') h.shoulders = 'tondi';
+    return S.encode(h);
+  }
+  function codiceBase(u, S, R) {
     if (u.sprite && u.sprite[0] === '@' && SPECIALI[u.sprite.slice(1)]) return S.encode(Object.assign(S.random(1), SPECIALI[u.sprite.slice(1)], { colors: Object.assign({}, S.random(1).colors, SPECIALI[u.sprite.slice(1)].colors) }));
     if (u.sprite && u.sprite[0] !== '@') { try { S.decode(u.sprite); return u.sprite; } catch (e) { /* codice rovinato: aspetto di classe */ } }
     const look = R.CLASSI[u.classe].look, w = u.armi && R.ARMI[u.armi[0]], arma = {};
     if (u.classe === 'spettro' && w) arma.weapon = { magia: 'falce', spada: 'spada', lancia: 'lancia' }[w.tipo];
-    if (u.classe === 'corazziere' && w && w.tipo === 'ascia') arma.weapon = 'ascia';
+    if (['corazziere', 'bastione', 'ariete'].includes(u.classe) && w && w.tipo === 'ascia') arma.weapon = 'ascia';
     const tema = u.classe === 'lupo' || u.classe === 'spettro' ? 'Culto abissale' : 'Luna rossa';
     return S.encode(S.random(semeDi(u.classe + (u.id || u.nome || '')), Object.assign({}, look, arma), tema));
   }

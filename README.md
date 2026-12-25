@@ -104,7 +104,10 @@ Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia
 
 - **Battaglia**: movimento a caselle, previsione dello scontro, triangolo spada/ascia/lancia, terreno, livelli, rinforzi, nemici da convincere parlando, clessidra per tornare indietro.
 - **Storia**: usa `engine.js`, lo stesso formato del lettore. Una scena con il nome di una mappa comincia con quella battaglia. Dopo, nelle condizioni ci sono `turni`, `caduti`, `caduto_<nome>`, `<nome>_con_noi`.
+- **Città**: una scena il cui nome comincia con `citta` apre la città (promozioni, armi, cene, abitanti, pattuglie, ampliamenti) finché il giocatore non riparte. Il denaro è la parola `rintocchi`.
+- **Promozioni**: dal livello 3, due classi avanzate per ogni classe di partenza, ciascuna con un talento.
+- **Legami**: tre dialoghi per coppia. Il grado raggiunto è nella storia come `legame_<a>_<b>`, con i nomi in ordine alfabetico. Un nemico con `se` compare solo se la storia ricorda quella parola.
 - **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
-- **Editor**: mappe, squadra, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
-- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `editor.js`, `disegni.js`.
+- **Editor**: mappe, squadra, città e legami, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
+- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `disegni.js`.
 - **Test**: `node tattica/tests/regole.test.js` (con `--bilancio` stampa quanto spesso il computer vince ogni battaglia).

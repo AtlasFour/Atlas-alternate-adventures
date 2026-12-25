@@ -4,6 +4,8 @@ let camp = null, storia = null, corsa = null; // corsa = la partita in corso, sa
 // Una scena con lo stesso nome di una mappa comincia con quella battaglia.
 function leggiStoria(c) {
   const r = E.parse(c.storia);
+  // Una scena il cui nome comincia con "citta" si apre in città, finché il giocatore non riparte.
+  for (const id of r.story.order) if (/^citta/.test(id) && !c.mappe[id]) r.story.scenes[id].items.unshift({ type: 'text', citta: id, text: '', line: r.story.scenes[id].line });
   for (const id in c.mappe) if (r.story.scenes[id]) r.story.scenes[id].items.unshift({ type: 'text', battaglia: id, text: '', line: r.story.scenes[id].line });
   return r;
 }
@@ -28,30 +30,37 @@ function scegliCampagna() {
 }
 function nuova() {
   const via = clemente => () => {
-    chiudi(); corsa = { stato: E.newState(storia), eroi: {}, persi: [], clemente, battaglia: null, palco: null, seme: Math.random() * 1e9 | 0 }; salvaCorsa(); avanti();
+    chiudi(); corsa = { stato: E.newState(storia), eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], visita: null, seme: Math.random() * 1e9 | 0 }; salvaCorsa(); avanti();
   };
   foglio('Se un compagno cade', el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('È perso per tutta la storia', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. Hai tre clessidre a battaglia per tornare indietro di una mossa.'));
 }
-function riprendi() { if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
+function riprendi() { corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
 
 function avanti() {
   const p = E.step(storia, corsa.stato); salvaCorsa();
   if (p.kind === 'text' && p.item.battaglia) return prepara(p.item.battaglia);
+  if (p.kind === 'text' && p.item.citta) return Citta(p.item.citta);
   if (p.kind === 'end') return finale(p.item);
   scena(p);
 }
 function eroiDisponibili() {
   return camp.eroi.filter(e => (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
 }
-const perNome = n => camp.eroi.find(e => e.nome.toLowerCase() === n.toLowerCase()) || Object.values(camp.mappe).flatMap(m => m.nemici).filter(x => x.nome).find(x => x.nome.toLowerCase().split(/\s+/).includes(n.toLowerCase()) || x.nome.toLowerCase() === n.toLowerCase());
+const perNome = n => Object.values((corsa && corsa.eroi) || {}).find(e => e.nome.toLowerCase() === n.toLowerCase()) || camp.eroi.find(e => e.nome.toLowerCase() === n.toLowerCase()) || ((camp.citta || {}).gente || []).find(e => e.nome.toLowerCase() === n.toLowerCase()) || Object.values(camp.mappe).flatMap(m => m.nemici).filter(x => x.nome).find(x => x.nome.toLowerCase().split(/\s+/).includes(n.toLowerCase()) || x.nome.toLowerCase() === n.toLowerCase());
 
+// Un dialogo a sé (legami, abitanti): stesse righe della storia, poi si torna dov'eravamo.
+function dialogo(testo, sfondo, poi) {
+  const story = E.parse('=== d\n' + testo).story, voci = story.scenes.d.items.filter(i => i.type === 'text'); let i = 0, palco = null; const prima = [corsa.palco, corsa.sfondo];
+  const passo = () => { const it = voci[i++]; if (!it) { [corsa.palco, corsa.sfondo] = prima; return poi(); } palco = E.nextStage(palco, it, storia.meta.protagonista); corsa.palco = palco; scena({ kind: 'text', item: it, sfondo, procedi: passo, fermo: true }); };
+  passo();
+}
 function scena(p) {
-  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = sc.background || corsa.sfondo || 'torre'; corsa.sfondo = nome;
-  if (p.kind === 'text') corsa.palco = E.nextStage(corsa.palco, it, storia.meta.protagonista);
+  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; corsa.sfondo = nome;
+  if (p.kind === 'text' && !p.fermo) corsa.palco = E.nextStage(corsa.palco, it, storia.meta.protagonista);
   const bg = D.sfondo(nome), c = D.tela(bg.width, bg.height); c.getContext('2d').drawImage(bg, 0, 0); c.className = 'fondale';
   const volti = ['left', 'right'].map((l, i) => { const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi); if (!u) return null; const v = Sprite.volto(u, i === 1); v.className = `volto ${i ? 'dx' : 'sx'}${it.speaker === chi ? '' : ' zitto'}`; return v; });
-  const procedi = () => { corsa.stato.index++; avanti(); };
-  const barra = el('div', { className: 'barra' }, btn('Titolo', () => titolo()), btn('Squadra', squadra));
+  const procedi = p.procedi || (() => { corsa.stato.index++; avanti(); });
+  const barra = el('div', { className: 'barra' }, btn('Titolo', () => titolo()), p.fermo ? '' : btn('Squadra', squadra));
   let sotto;
   if (p.kind === 'choices') sotto = el('div', { className: 'scelte' }, p.choices.map(s => btn(s.text, () => { E.choose(corsa.stato, s); avanti(); })));
   else if (!it.heading) sotto = el('div', { className: 'carta testo', role: 'button', tabIndex: 0, 'aria-live': 'polite', onclick: procedi, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); procedi(); } } }, it.speaker && el('div', { className: 'chi px' }, it.speaker), el('div', {}, it.text));
@@ -61,21 +70,26 @@ function scena(p) {
 function schedaEroe(e, extra) {
   return el('div', { className: 'voce', style: 'border:2px solid var(--riga);border-radius:4px' }, Sprite.copia(e), el('span', {}, el('b', {}, e.nome), el('div', { className: 'tenue' }, `${R.CLASSI[e.classe].nome}, livello ${e.liv} · vita ${e.stat.pv}`), el('div', { className: 'tenue' }, e.armi.map(a => R.ARMI[a].nome).join(', '))), extra || '');
 }
-function squadra() { foglio('Squadra', el('div', { className: 'elenco' }, eroiDisponibili().map(e => schedaEroe(e))), btn('Chiudi', chiudi, 'si')); }
+function squadra() { foglio('Squadra', el('div', { className: 'elenco' }, eroiDisponibili().map(e => schedaEroe(e))), btn('Legami', () => Citta.legami(() => avanti())), btn('Chiudi', chiudi, 'si')); }
+// L'eroe com'è in questa partita, pronto per essere modificato e salvato.
+function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(camp.eroi.find(e => e.id === id))); }
+const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
+const mappaDi = id => id === '~pattuglia' ? R.pattuglia(eroiDisponibili(), corsa.visita.seme) : camp.mappe[id];
 
 function prepara(id, prova) {
-  const m = camp.mappe[id], tutti = eroiDisponibili(), max = m.partenze.length, scelti = new Set(tutti.sort((a, b) => b.capo - a.capo).slice(0, max).map(e => e.id));
-  const via = btn('Comincia', () => { const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)), { seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
+  const m = mappaDi(id), tutti = eroiDisponibili(), max = m.partenze.length, scelti = new Set(tutti.sort((a, b) => b.capo - a.capo).slice(0, max).map(e => e.id));
+  const via = btn('Comincia', () => { const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
   const conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.style.cssText = 'width:112px;border:3px solid #7d6a41;border-radius:4px;align-self:start';
   App.mostra(el('section', { className: 'piena scorri', style: 'background:var(--carta);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));align-content:start;gap:12px' },
-    el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`))),
-    conto, el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova)));
+    el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && (!n.se || corsa.stato.vars[n.se])).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`))),
+    conto, el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti())));
 }
 function combattimento(st, prova) {
   Battaglia(camp, st, (fine, come) => {
     if (come === 'esci') return prova ? prova() : titolo();
     if (come === 'riprova') { const id = st.mappa; corsa.battaglia = null; if (!prova) salvaCorsa(); return prepara(id, prova); }
+    if (come === 'ritirata') { corsa.battaglia = null; return avanti(); }
     if (prova) return prova();
     dopoBattaglia(fine, come === 'sconfitta');
   }, s => { if (!prova) { corsa.battaglia = s; salvaCorsa(); } }, !!prova);
@@ -84,15 +98,18 @@ function dopoBattaglia(st, persa) {
   const vars = corsa.stato.vars; Object.assign(vars, st.vars, { turni: st.turno, caduti: st.caduti.length });
   for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = { id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }; }
   for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = camp.eroi.find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
+  for (const k in st.punti || {}) if (Citta.coppia(k)) { const l = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; l.punti += st.punti[k]; }
   corsa.battaglia = null;
-  const m = camp.mappe[st.mappa];
+  const m = mappaDi(st.mappa) || {}; if (!persa) vars.rintocchi = (vars.rintocchi || 0) + (m.premio || 0);
+  if (st.mappa === '~pattuglia') { corsa.visita.pattuglia = true; return avanti(); }
   if (persa && storia.scenes[m.sconfitta]) { corsa.stato.scene = m.sconfitta; corsa.stato.index = 0; } else corsa.stato.index++;
   avanti();
 }
 function finale(it) {
+  const amici = (camp.legami || []).filter(l => l.epilogo && (corsa.legami[R.chiave(l.a, l.b)] || {}).visti >= 3 && !corsa.persi.includes(l.a) && !corsa.persi.includes(l.b));
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); } Mem.togli('corsa-' + camp.id);
   const bg = D.sfondo(corsa.sfondo), c = D.tela(bg.width, bg.height); c.getContext('2d').drawImage(bg, 0, 0); c.className = 'fondale';
-  App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, c, el('div', { className: 'carta pila', style: 'position:relative' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Finale'), el('h2', { style: 'font-size:34px' }, it.title), el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : '???'))), btn('Torna al titolo', () => titolo(), 'si'))));
+  App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, c, el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Finale'), el('h2', { style: 'font-size:34px' }, it.title), ...amici.map(l => el('p', { style: 'margin:0' }, l.epilogo)), el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : '???'))), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

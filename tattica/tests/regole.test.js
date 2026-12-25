@@ -63,9 +63,40 @@ prova('aspetti: ogni personaggio e classe produce un codice della Forgia', () =>
   for (const c in R.CLASSI) S.decode(A.codice({ classe: c, lato: 'loro', id: 'n1' }, S, R));
 });
 
+prova('promozioni: due strade per classe, valori e doni applicati, una volta sola', () => {
+  for (const c of Object.keys(R.CLASSI).filter(k => !R.CLASSI[k].da && !['lupo', 'spettro'].includes(k))) assert.equal(R.promozioni(c).length, 2, c);
+  const u = eroe({ stat: R.statDi('campanara', 1) }), v = u.stat.vel; assert.ok(!R.promuovi(u, 'bronzo')); u.liv = R.COSTANTI.promozione; assert.ok(!R.promuovi(u, 'falco'));
+  assert.ok(R.promuovi(u, 'bronzo')); assert.equal(u.stat.vel, v + 1); assert.ok(u.armi.includes('rintocco')); assert.ok(!R.puoPromuovere(u));
+});
+prova('talenti: occhio lungo, passo sicuro, scudo vivo, contro la Bruma', () => {
+  const st = R.creaBattaglia(mini(['.t.....', '.......'], [{ classe: 'lupo', x: 3, y: 0 }]), 'm', [eroe({ classe: 'falco', armi: ['arco'] }), eroe({ id: 'b', capo: false })]), [a, b, d] = st.unita;
+  assert.ok(R.minaccia(st, a, true).has('3,0')); a.classe = 'arciere'; assert.ok(!R.minaccia(st, a, true).has('3,0'));
+  a.classe = 'errante'; assert.equal(R.raggiungibili(st, a)['1,0'].c, 1);
+  a.classe = 'campanara'; a.armi = ['lama']; a.x = 2; d.stat.for = 30; const prima = R.previsione(st, d, a).a.danno; b.x = 2; b.y = 1; b.classe = 'bastione'; assert.equal(R.previsione(st, d, a).a.danno, prima - 2);
+  const n = R.previsione(st, a, d).a; a.classe = 'lanternaio'; assert.ok(R.previsione(st, a, d).a.eff && !n.eff);
+});
+prova('legami: punti a fine turno, bonus entro due caselle', () => {
+  const st = R.creaBattaglia(mini(['.....', '.....'], [{ classe: 'predone', x: 1, y: 0 }]), 'm', [eroe(), eroe({ id: 'b', capo: false })]), [a, b, d] = st.unita;
+  const m = R.previsione(st, d, a).a.mira; st.gradi = { a_b: 3 }; assert.equal(R.previsione(st, d, a).a.mira, Math.max(0, m - 15)); assert.equal(R.previsione(st, a, d).a.legame, 3);
+  R.passa(st); assert.deepEqual(st.punti, { a_b: 1 });
+});
+prova('nemici legati alla storia: compaiono solo se la storia li ricorda', () => {
+  const chi = v => R.creaBattaglia(CAMP, 'assedio', [eroe()], { vars: v }).unita.filter(u => u.lato === 'loro' && u.eroe).map(u => u.eroe).join();
+  assert.equal(chi({ villaggio_salvo: 1 }), 'selce'); assert.equal(chi({ campana_presa: 1 }), 'zeno'); assert.equal(chi({ campana_presa: 1, zeno_con_noi: 1 }), '');
+});
+prova('pattuglie: 300 mappe a caso, tutte valide e collegate', () => {
+  for (let s = 0; s < 300; s++) { const sq = CAMP.eroi.map(R.creaEroe), m = R.pattuglia(sq, s * 77), c = { eroi: CAMP.eroi, mappe: { m } }; assert.deepEqual(R.verifica(c), []); const st = R.creaBattaglia(c, 'm', sq, { mappa: m }), r = R.cammini(st, st.unita[0], 999, true); st.unita.forEach(u => assert.ok(r[u.x + ',' + u.y])); }
+});
+prova('allenamento: un livello, senza superare chi è più avanti', () => {
+  const a = eroe(), b = eroe({ liv: 5 }); assert.ok(R.puoAllenare(a, [a, b])); R.allena(a, 3); assert.equal(a.liv, 2); a.liv = 4; assert.ok(!R.puoAllenare(a, [a, b]));
+});
+prova('dialoghi dei legami: tre per coppia, parlano solo i due', () => {
+  for (const l of CAMP.legami) { assert.equal(l.testi.length, 3); const nomi = [l.a, l.b].map(i => CAMP.eroi.find(e => e.id === i).nome); for (const t of l.testi) for (const r of t.split('\n')) assert.ok(nomi.includes(r.split(':')[0]), r); }
+});
+
 // Il computer gioca da solo tutti i percorsi: nessun blocco, e le battaglie devono essere vincibili.
-function simula(id, squadra, seme) {
-  const st = R.creaBattaglia(CAMP, id, squadra, { seme });
+function simula(id, squadra, seme, vars) {
+  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars });
   for (let g = 0; g < 80 && !st.esito; g++) {
     for (const uid of st.unita.filter(u => u.lato === st.fase).map(u => u.id)) {
       const u = R.trova(st, uid); if (!u || st.esito || u.fatto) continue;
@@ -78,16 +109,17 @@ function simula(id, squadra, seme) {
 }
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
   const N = 150, tot = {};
-  for (const via of [['ponte', 'granaio', 'torre', 'bruma'], ['ponte', 'carro', 'torre', 'bruma']]) for (let s = 1; s <= N; s++) {
-    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe);
+  for (const via of [['ponte', 'granaio', 'assedio', 'torre', 'bruma'], ['ponte', 'carro', 'assedio', 'torre', 'bruma']]) for (let s = 1; s <= N; s++) {
+    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via[1] === 'granaio' ? 'villaggio_salvo' : 'campana_presa']: 1, guerra: 1 };
     for (const id of via) {
       let st, k = 0; const t = tot[id] = tot[id] || { v: 0, n: 0, turni: 0, caduti: 0 };
-      do { st = simula(id, sq, s * 1000 + k); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
+      do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
       if (st.esito !== 'vittoria') break;
       t.v++; t.turni += st.turno; t.caduti += st.caduti.length;
       const vivi = {}; st.unita.filter(u => u.lato === 'noi').forEach(u => { vivi[u.eroe] = u; });
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
+      Object.assign(vars, st.vars); if (id !== 'ponte') sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
     }
   }
   for (const id in tot) { const t = tot[id]; if (process.argv.includes('--bilancio')) console.log('   ', id, 'vinte', Math.round(100 * t.v / t.n) + '%', 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), 'stalli', t.stalli || 0); assert.ok((t.stalli || 0) / t.n < 0.05, id + ' si blocca spesso'); assert.ok(t.v / t.n > 0.15, id + ' troppo difficile'); }
