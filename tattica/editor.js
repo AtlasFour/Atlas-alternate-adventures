@@ -59,7 +59,7 @@ function Editor(orig, scheda) {
     const agg = (k, t, d) => { const b = voce(k, t, d); b.dataset.k = k; tav.append(b); };
     agg('nemico', 'Nemici', segno('N', '#b83a25')); agg('partenza', 'Partenze', segno('1', '#1f6b8a')); if (m.obiettivo.tipo === 'raggiungi') agg('traguardo', 'Traguardo', segno('T', '#a87a10'));
     if (strumento === 'traguardo' && m.obiettivo.tipo !== 'raggiungi') strumento = 't';
-    for (const k in R.TERRENI) { const d = D.tela(16, 16); d.getContext('2d').drawImage(D.casella(k, 1, 1), 0, 0); agg(k, R.TERRENI[k].nome, d); }
+    for (const k in R.TERRENI) { const d = D.tela(32, 32); d.getContext('2d').drawImage(D.casella(k, 1, 1), 0, 0); agg(k, R.TERRENI[k].nome, d); }
     [...tav.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === strumento));
     function schedaNemico() {
       const n = scelto && m.nemici.includes(scelto) && strumento === 'nemico' ? scelto : null; pezzo.replaceChildren();
@@ -73,7 +73,7 @@ function Editor(orig, scheda) {
     const scene = Object.assign({ '': 'Ricomincia e basta' }, Object.fromEntries(leggiStoria(c).story.order.map(s => [s, 'Vai alla scena ' + s])));
     corpo.append(el('div', { style: 'display:flex;gap:8px;align-items:end' }, el('div', { style: 'flex:1' }, scelta('Mappa', nomi(c.mappe), mid, v => { mid = v; scelto = null; vai(); })), btn('Nuova', nuovaMappa)),
       tav, tela, el('div', { className: 'bottoni' }, btn('Annulla', () => { const p = annulla.pop(); if (!p) return avviso('Niente da annullare'); if (c.mappe[p[0]]) { c.mappe[p[0]] = JSON.parse(p[1]); mid = p[0]; } scelto = null; salva(); vai(); }), btn('Prova la battaglia', () => { const e = R.verifica(c); if (e.length) return foglio('Prima sistema questo', el('ul', {}, e.map(t => el('li', {}, t))), btn('Chiudi', chiudi, 'si')); provaMappa(); }, 'si')), pezzo,
-      el('h3', {}, 'Regole della mappa'), campo('Nome', m.nome, v => { m.nome = v || 'Senza nome'; }), scelta('Obiettivo', R.OBIETTIVI, m.obiettivo.tipo, v => { m.obiettivo = v === 'resisti' ? { tipo: v, turni: 6 } : v === 'raggiungi' ? { tipo: v, x: 0, y: 0 } : { tipo: v }; if (v === 'raggiungi') strumento = 'traguardo'; vai(); }),
+      el('h3', {}, 'Regole della mappa'), campo('Nome', m.nome, v => { m.nome = v || 'Senza nome'; }), scelta('Luce', D.LUCI, m.luce || 'giorno', v => { m.luce = v; }), scelta('Obiettivo', R.OBIETTIVI, m.obiettivo.tipo, v => { m.obiettivo = v === 'resisti' ? { tipo: v, turni: 6 } : v === 'raggiungi' ? { tipo: v, x: 0, y: 0 } : { tipo: v }; if (v === 'raggiungi') strumento = 'traguardo'; vai(); }),
       m.obiettivo.tipo === 'resisti' ? campo('Turni da resistere', m.obiettivo.turni, v => { m.obiettivo.turni = Math.max(1, +v || 1); }, { type: 'number', min: 1, max: 40 }) : '',
       campo('Premio in rintocchi', m.premio || 0, v => { m.premio = Math.max(0, +v || 0); }, { type: 'number', min: 0, max: 999 }),
       scelta('Se la battaglia è persa', scene, m.sconfitta || '', v => { if (v) m.sconfitta = v; else delete m.sconfitta; }),

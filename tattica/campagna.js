@@ -24,7 +24,7 @@
       ],
     },
     granaio: {
-      nome: 'Il granaio in fiamme', premio: 120, partenze: [[3, 11], [4, 11], [2, 12], [5, 12], [3, 12]], obiettivo: { tipo: 'resisti', turni: 6 },
+      nome: 'Il granaio in fiamme', luce: 'tramonto', premio: 120, partenze: [[3, 11], [4, 11], [2, 12], [5, 12], [3, 12]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['tt.:..tt', 't..:...t', '...:.c..', 'c..:....', '...:..c.', '.c.::...', '....:.t.', 't..F:F..', '.t..:..t', '..c.:.c.', '....:...', '.t..:..t', 't...:..t'],
       nemici: [
         { classe: 'lupo', liv: 1, x: 1, y: 3 }, { classe: 'lupo', liv: 1, x: 6, y: 3 }, { classe: 'spettro', arma: 'lancia', liv: 1, x: 3, y: 2 },
@@ -44,7 +44,7 @@
       ],
     },
     assedio: {
-      nome: 'Notte ad Altacorda', premio: 140, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 9]], obiettivo: { tipo: 'resisti', turni: 5 },
+      nome: 'Notte ad Altacorda', luce: 'notte', premio: 140, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 9]], obiettivo: { tipo: 'resisti', turni: 5 },
       righe: ['##.::.##', 't..::..t', '.c.::.c.', '...::...', 'c..::..c', '..t::t..', '...FF...', '.c.::.c.', '...CC...', 'c..::..c', '...::...', '.c.::.c.'],
       nemici: [
         { classe: 'lanciere', liv: 2, x: 3, y: 2 }, { classe: 'predone', liv: 3, x: 4, y: 2 }, { classe: 'arciere', liv: 2, x: 2, y: 1, ia: 'attacca' },
@@ -53,7 +53,7 @@
       ],
     },
     torre: {
-      nome: 'La torre muta', premio: 100, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
+      nome: 'La torre muta', luce: 'interno', premio: 100, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '##_##_##', '#______#', '#_#__#_#', '#_F__F_#', '###__###', 't..::..t', '.t.::.t.', 'h..::..h', 't..::..t'],
       nemici: [
         { classe: 'lanciere', liv: 3, x: 3, y: 9 }, { classe: 'arciere', liv: 3, x: 2, y: 8, ia: 'guardia' }, { classe: 'spadaccino', liv: 3, x: 5, y: 8, ia: 'guardia' },
@@ -63,7 +63,7 @@
       ],
     },
     bruma: {
-      nome: 'Dentro la Bruma', partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'capo' },
+      nome: 'Dentro la Bruma', luce: 'bruma', partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['wtt~~ttw', 't.wCCw.t', '..w..w..', 't......t', '~~.hh.~~', '~~....~~', 'w..tt..w', '..w..w..', 't......t', '~.h..h.~', '~......~', 't......t', 'tt....tt'],
       nemici: [
         { classe: 'lupo', liv: 6, x: 1, y: 7 }, { classe: 'lupo', liv: 6, x: 6, y: 7 }, { classe: 'spettro', arma: 'lancia', liv: 6, x: 3, y: 5, ia: 'guardia' },

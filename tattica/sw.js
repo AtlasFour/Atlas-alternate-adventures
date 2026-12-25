@@ -1,6 +1,6 @@
 // Cache per giocare anche offline (stesso schema delle altre app del repo).
-const CACHE = 'tattica-v1';
-const FILES = ['./', 'index.html', 'style.css', '../engine.js', 'sprite-forge.js', 'regole.js', 'aspetti.js', 'campagna.js', 'disegni.js', 'comune.js', 'battaglia.js', 'citta.js', 'editor.js', 'gioco.js', 'manifest.webmanifest', 'icon.svg',
+const CACHE = 'tattica-v2';
+const FILES = ['./', 'index.html', 'style.css', '../engine.js', 'sprite-forge.js', 'regole.js', 'aspetti.js', 'campagna.js', 'disegni.js', 'comune.js', 'battaglia.js', 'citta.js', 'editor.js', 'gioco.js', 'manifest.webmanifest', 'icon.svg', 'mondo.png', 'fondali.png',
   'font/pixelify-sans-latin-700-normal.woff2', 'font/atkinson-hyperlegible-latin-400-normal.woff2', 'font/atkinson-hyperlegible-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)
   .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))

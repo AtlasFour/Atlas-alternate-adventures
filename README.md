@@ -109,5 +109,5 @@ Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia
 - **Legami**: tre dialoghi per coppia. Il grado raggiunto è nella storia come `legame_<a>_<b>`, con i nomi in ordine alfabetico. Un nemico con `se` compare solo se la storia ricorda quella parola.
 - **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
 - **Editor**: mappe, squadra, città e legami, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
-- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `disegni.js`.
+- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `disegni.js` (mondo a caselle da 32 px con bordi raccordati da soli). Le immagini sono in `mondo.png` e `fondali.png`: autori e licenze in `tattica/CREDITI.md`.
 - **Test**: `node tattica/tests/regole.test.js` (con `--bilancio` stampa quanto spesso il computer vince ogni battaglia).

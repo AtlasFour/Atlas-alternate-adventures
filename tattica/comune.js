@@ -54,7 +54,7 @@ const Sprite = {
 
 const App = {
   schermo: null,
-  mostra(nodo) { if (this.schermo && this.schermo.via) this.schermo.via(); this.schermo = nodo; $('app').replaceChildren(nodo); return nodo; },
+  mostra(nodo) { if (!this.schermo || this.schermo.id !== nodo.id) nodo.classList.add('entra'); if (this.schermo && this.schermo.via) this.schermo.via(); this.schermo = nodo; $('app').replaceChildren(nodo); return nodo; },
   campagne() { return [CAMPAGNA, ...Mem.leggi('campagne', [])]; },
   campagna(id) { return this.campagne().find(c => c.id === id); },
 };

@@ -1,47 +1,31 @@
 // La città: si apre nelle scene "citta…" e resta finché il giocatore non riparte.
 const CANTIERI = {
-  fucina: { nome: 'Fucina', costo: 120, testo: 'Sblocca le armi temprate.', px: [6, 118, 44, 40] },
-  erbe: { nome: 'Erbe', costo: 90, testo: 'Tre pozioni a testa in ogni battaglia, invece di due.', px: [112, 112, 42, 44] },
-  campanile: { nome: 'Campanile', costo: 150, testo: 'Una clessidra in più in ogni battaglia.', px: [58, 28, 44, 78] },
-  locanda: { nome: 'Locanda', costo: 90, testo: 'Le cene insieme valgono il doppio per i legami.', px: [104, 58, 50, 42] },
+  fucina: { nome: 'Fucina', costo: 120, testo: 'Sblocca le armi temprate.', px: [6, 116, 42, 38] },
+  erbe: { nome: 'Erbe', costo: 90, testo: 'Tre pozioni a testa in ogni battaglia, invece di due.', px: [114, 118, 36, 36] },
+  campanile: { nome: 'Campanile', costo: 150, testo: 'Una clessidra in più in ogni battaglia.', px: [61, 28, 38, 86] },
+  locanda: { nome: 'Locanda', costo: 90, testo: 'Le cene insieme valgono il doppio per i legami.', px: [108, 66, 48, 40] },
 };
+// Il quadro è largo 160×224 unità: ogni unità vale due pixel.
+const PIANTA = ['..........', '....::....', '..::::::..', '....::....', '....::...~', '.::::::::~', '..::::::.~', '..::::::..', '....::....', '....::....'];
 function disegnaCitta(fatti, difesa) {
-  const W = 160, H = 224, c = D.tela(W, H), g = c.getContext('2d'), p = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, Math.ceil(w), Math.ceil(h)); };
-  ['#3d4766', '#6e5273', '#b96a77', '#e58f78', '#f0b48a', '#f6d9a0'].forEach((k, i) => { p(k, 0, i * 13, W, 14); if (i) for (let x = 0; x < W; x += 4) p(k, x, i * 13 - 2, 2, 2); });
-  p('#fbf0cd', 20, 26, 12, 16); p('#fbf0cd', 18, 28, 16, 12);
-  for (let x = 0; x < W; x++) { const y = 60 - Math.sin(x / 19) * 7 - Math.sin(x / 7 + 1) * 3; p('#8b7f8c', x, y, 1, 60); const z = 76 - Math.sin(x / 26 + 2) * 6; p('#5f8a6d', x, z, 1, 40); }
-  p('#7fa653', 0, 98, W, 126); for (let i = 0; i < 190; i++) p(i % 3 ? '#769c4d' : '#8bb15d', (i * 53) % W, 99 + (i * 37) % 120, 3, 1);
-  // strade in pietra
-  const via = (x, y, w, h) => { p('#d9c198', x, y, w, h); for (let i = 0; i < w * h / 26; i++) p('#bb9f72', x + (i * 17) % Math.max(1, w - 3), y + (i * 11) % h, 3, 1); };
-  via(70, 100, 20, 124); via(26, 158, 110, 14); via(40, 102, 82, 9); via(48, 168, 64, 34);
-  const casa = (x, y, w, h, tetto, buio, luci) => {
-    p('rgba(28,47,54,.3)', x + 3, y + h, w, 3); p('#ead9b2', x, y, w, h); p('#c3ab7e', x + w - 7, y, 7, h); p('#5a3b26', x, y, 2, h); p('#5a3b26', x + w - 9, y, 2, h); p('#5a3b26', x, y + h - 2, w, 2);
-    const th = Math.min(18, w / 2.6 | 0); for (let k = 0; k < th; k++) p(k % 4 === 3 ? buio : tetto, x - 4 + k, y - k, w + 8 - k * 2, 1); p(buio, x - 4, y, w + 8, 2);
-    for (const [a, b] of luci) { p('#5a3b26', x + a - 1, y + b - 1, 8, 9); p('#ffd77a', x + a, y + b, 6, 7); p('#5a3b26', x + a + 3, y + b, 1, 7); }
-  };
-  const porta = (x, y) => { p('#5a3b26', x, y, 9, 13); p('#3b2618', x + 1, y + 1, 7, 12); p('#efcf7a', x + 6, y + 6, 1, 2); };
-  const ponteggio = (x, y, w, h) => { for (let i = 0; i <= w; i += w / 2) p('#8a6238', x + i, y, 2, h); for (let j = 4; j < h; j += 12) p('#b98a52', x - 2, y + j, w + 6, 2); };
-  // case di sfondo
-  casa(8, 88, 24, 16, '#8d6f86', '#6e5273', [[5, 4]]); casa(34, 92, 16, 12, '#b7654a', '#8d3527', [[4, 3]]);
-  // campanile
-  p('rgba(28,47,54,.3)', 66, 104, 34, 3); p('#8ba4a3', 66, 48, 28, 57); p('#5d7f86', 86, 48, 8, 57); p('#c2cfc6', 66, 48, 3, 57); for (let y = 54; y < 104; y += 8) for (let x = 0; x < 3; x++) p('#6f8d90', 70 + x * 8 + (y / 8 % 2 | 0) * 4 - 2, y, 5, 1);
-  p('#24414b', 62, 44, 36, 5); for (let k = 0; k < 18; k++) p(k % 4 === 3 ? '#7a2f27' : '#b7452f', 64 + k, 44 - k, 32 - k * 2 > 0 ? 32 - k * 2 : 1, 1); p('#efcf7a', 79, 20, 2, 7);
-  p('#24414b', 72, 54, 16, 18); p('#f0b48a', 73, 55, 14, 16); p('#5a3b26', 79, 55, 2, 5);
-  if (fatti.includes('campanile')) { p('#7d5a22', 74, 67, 12, 2); p('#c9983c', 76, 60, 8, 7); p('#efcf7a', 76, 60, 2, 6); p('#7d5a22', 79, 69, 2, 2); } else p('#8d8674', 78, 60, 4, 2);
-  porta(75, 92);
-  // locanda
-  casa(108, 72, 42, 28, '#c4532f', '#8d3527', [[4, 7], [26, 7]]); porta(124, 87); p('#5a3b26', 104, 78, 1, 8); p('#efcf7a', 100, 80, 6, 7);
-  if (fatti.includes('locanda')) { p('#c4532f', 112, 92, 9, 3); p('#fff6dc', 114, 92, 2, 3); p('#fff6dc', 118, 92, 2, 3); for (let i = 0; i < 6; i++) p(['#efcf7a', '#ff9a7d', '#8cd0c8'][i % 3], 110 + i * 7, 70 + (i % 2), 3, 3); } else ponteggio(138, 62, 14, 38);
-  // fucina
-  casa(10, 134, 36, 24, '#5d6f78', '#3b4d57', [[4, 5]]); p('#3b2618', 26, 142, 14, 16); p('#e2662f', 28, 148, 10, 10); p('#ffd77a', 31, 152, 5, 6); p('#5d6f78', 34, 106, 8, 18); p('#3b4d57', 40, 106, 2, 18);
-  if (fatti.includes('fucina')) for (let i = 0; i < 5; i++) p(`rgba(255,246,220,${.6 - i * .1})`, 35 + i * 2 + (i % 2) * 2, 100 - i * 6, 6 + i, 4); else ponteggio(8, 124, 14, 34); p('#1c2f36', 48, 152, 8, 3); p('#1c2f36', 50, 155, 4, 4);
-  // erboristeria
-  casa(116, 130, 32, 26, '#3f8a5e', '#2f6b4c', [[4, 6]]); porta(131, 143); for (let i = 0; i < 6; i++) { p('#4a3626', 112 + i * 7, 160, 6, 4); p(fatti.includes('erbe') ? '#4b8a55' : '#8d9a52', 113 + i * 7, 156, 4, 4); if (fatti.includes('erbe')) p(['#ff9a7d', '#fff6dc', '#c79be0'][i % 3], 114 + i * 7, 155, 2, 2); } if (!fatti.includes('erbe')) ponteggio(140, 118, 12, 38);
-  // piazza e mercato
-  for (const [x, a] of [[44, '#c4532f'], [98, '#3a8a94']]) { p('#5a3b26', x, 180, 2, 14); p('#5a3b26', x + 18, 180, 2, 14); for (let i = 0; i < 5; i++) p(i % 2 ? '#fff6dc' : a, x - 1 + i * 4.4, 174, 5, 7); p('#9a6b41', x, 188, 20, 6); for (let i = 0; i < 5; i++) p(['#d9694a', '#efcf7a', '#4b8a55'][i % 3], x + 1 + i * 4, 185, 3, 3); }
-  // mura
-  p('#5d7f86', 0, 206, W, 18); p('#8ba4a3', 0, 204, W, 4); for (let x = 0; x < W; x += 10) p('#8ba4a3', x, 199, 6, 6); for (let y = 211; y < 224; y += 5) for (let x = 0; x < W; x += 12) p('#48686f', x + (y % 2) * 6, y, 9, 1);
-  p('#24414b', 64, 196, 32, 28); p('#8ba4a3', 62, 194, 36, 4); p('#d9c198', 69, 203, 22, 21); if (difesa) { p('#c4432b', 56, 186, 1, 14); p('#c4432b', 57, 186, 8, 5); p('#c4432b', 102, 186, 1, 14); p('#c4432b', 103, 186, 8, 5); }
+  const c = D.tela(320, 448), g = c.getContext('2d'), p = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w, h); }, z = (nome, cx, base, gira) => { p('rgba(24,40,40,.28)', cx - D.PEZZI[nome][2] * .46 + 3, base - 3, D.PEZZI[nome][2] * .92, 5); D.piedi(g, nome, cx, base, gira); };
+  const ponteggio = (x, y, w, h) => { for (let i = 0; i <= 2; i++) { p('#4a2d28', x + i * w / 2 - 1, y - 1, 5, h + 1); p('#a8713f', x + i * w / 2, y, 3, h); } for (let j = 10; j < h - 4; j += 22) { p('#4a2d28', x - 5, y + j - 1, w + 13, 6); p('#d09a5e', x - 4, y + j, w + 11, 4); } };
+  p('#e2937a', 0, 0, 320, 170); D.cielo(g, 0, 0); g.drawImage(D.mappa(PIANTA, 0, true), 0, 128);
+  // il bordo del prato contro gli alberi lontani
+  for (let x = 0; x < 320; x += 2) p('#3f6b52', x, 126, 2, 6 + Math.round(3 * Math.sin(x / 11) + 2 * Math.sin(x / 4)));
+  for (const [n, x, y] of [['pinog', 20, 168], ['alb1g', 296, 152], ['alb0g', 250, 146], ['pino0', 102, 158], ['pino1', 214, 164]]) z(n, x, y);
+  z('casah', 84, 192); z('casag', 34, 206);
+  z(fatti.includes('campanile') ? 'torre1' : 'torre0', 160, 226); if (!fatti.includes('campanile')) ponteggio(172, 118, 26, 108);
+  z('locanda', 262, 210); if (fatti.includes('locanda')) { for (let i = 0; i < 9; i++) p(['#ffd65a', '#ff8a6a', '#7fd4c8'][i % 3], 218 + i * 10, 172 + Math.round(4 * Math.sin(i * Math.PI / 4.5)), 4, 5); z('barile', 222, 214); z('lampione', 304, 220); } else ponteggio(272, 138, 30, 72);
+  z('fucina', 52, 304); if (fatti.includes('fucina')) { [['#f3ead3', .75], ['#e6dccd', .55], ['#d9d3cb', .35], ['#d9d3cb', .2]].forEach(([k, a], i) => { g.globalAlpha = a; p(k, 82 + i * 5 + (i % 2) * 3, 222 - i * 12, 9 + i * 3, 8 + i); }); g.globalAlpha = 1; z('incudine', 104, 312); g.drawImage(D.atlante, D.PEZZI.falo[0], D.PEZZI.falo[1], 32, 32, 2, 286, 32, 32); } else ponteggio(14, 236, 28, 68);
+  z('erbe', 262, 304); if (fatti.includes('erbe')) for (let i = 0; i < 9; i++) z('fio' + i % 6, 224 + i * 9, 320 + (i % 2) * 6); else { ponteggio(268, 238, 24, 66); z('sas0', 232, 316); }
+  z('ces0', 14, 338); z('alb0g', 26, 398); z('alb1', 300, 392); z('aut0', 274, 398); z('fontana', 160, 340);
+  z('banco0', 100, 382); z('banco1', 220, 382, true); z('cassa', 66, 386); z('barile', 252, 388);
+  // mura e porta
+  p('rgba(24,40,40,.3)', 0, 396, 320, 6); for (let x = 0; x < 320; x += 64) D.pezzo(g, 'muroalto', x, 400); for (let x = 2; x < 320; x += 20) { p('#3c3046', x - 1, 391, 14, 10); p('#d9c8bd', x, 392, 12, 3); p('#a8978f', x, 395, 12, 6); }
+  p('rgba(30,18,44,.35)', 0, 436, 320, 12); p('#3c3046', 116, 382, 88, 66); for (const x of [118, 182]) { g.drawImage(D.atlante, D.PEZZI.muroalto[0], D.PEZZI.muroalto[1], 20, 64, x, 384, 20, 64); }
+  p('#d9c8bd', 114, 380, 92, 5); p('#8a7a86', 138, 385, 44, 9); p('#2a1d30', 138, 394, 44, 54); p('#c49a66', 140, 402, 40, 46); p('#a87f50', 140, 402, 40, 7); for (let x = 143; x < 180; x += 9) p('#3c3046', x, 394, 3, 9);
+  if (difesa) for (const x of [106, 210]) { p('#4a2d28', x, 352, 3, 40); p('#c4432b', x + 3, 353, 18, 12); p('#ffd65a', x + 9, 357, 5, 4); }
   return c;
 }
 
@@ -97,7 +81,7 @@ function Citta(idScena) {
   const quadro = el('div', { className: 'quadro' }, disegnaCitta(corsa.cantieri, vars.citta_difesa));
   const posto = (nome, [x, y, w, h], fn, novita) => quadro.append(el('button', { type: 'button', className: 'posto', style: `left:${x / 1.6}%;top:${y / 2.24}%;width:${w / 1.6}%;height:${h / 2.24}%`, 'aria-label': nome + (novita ? ', novità' : ''), onclick: fn }, el('span', { className: 'px' }, nome, novita ? el('i', {}, '!') : '')));
   for (const k in CANTIERI) posto(CANTIERI[k].nome, CANTIERI[k].px, apri[k], (k === 'locanda' && nuovi) || (k === 'campanile' && promo));
-  posto('Piazza', [44, 168, 74, 26], piazza); posto('Porta', [54, 197, 52, 27], porta);
+  posto('Piazza', [38, 158, 84, 32], piazza); posto('Porta', [56, 192, 48, 32], porta);
   App.mostra(el('section', { id: 'citta', className: 'piena' }, el('div', { className: 'testa' }, btn('Titolo', () => titolo()), el('div', { className: 'ob' }, el('b', {}, citta.nome), el('div', {}, `${soldi()} rintocchi`)), btn('Squadra', () => foglio('Squadra', el('div', { className: 'elenco' }, eroi().map(e => schedaEroe(e))), btn('Chiudi', chiudi, 'si')))), el('div', { className: 'attorno' }, quadro),
     el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : 'Tocca un edificio per entrare.'), btn('Riparti', porta, 'si'))));
 }

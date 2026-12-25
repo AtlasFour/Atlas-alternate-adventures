@@ -12,15 +12,25 @@ function leggiStoria(c) {
 const salvaCorsa = () => Mem.scrivi('corsa-' + camp.id, corsa) || avviso('Memoria del telefono piena: la partita non è salvata');
 const finali = id => Mem.leggi('finali-' + id, []);
 
+// Il panorama a tutto schermo, con le lucciole dove è buio.
+function fondale(nome) {
+  const c = D.sfondo(nome); c.className = 'fondale';
+  return FERMO || !['torre', 'bosco', 'sala', 'bruma', 'villaggio'].includes(nome) ? [c] : [c, el('div', { className: 'lucciole', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => el('i', { style: `left:${(i * 37 + 8) % 96}%;top:${34 + (i * 23) % 52}%;animation-delay:-${i * 1.3}s` })))];
+}
+function crediti() {
+  foglio('Crediti', el('p', { style: 'margin:0' }, el('b', {}, 'Personaggi, storia e regole: '), 'La nona campana.'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Terreni, alberi, case e oggetti: '), 'Liberated Pixel Cup, revisione di Eliza Wyatt (DeathsDarling) con opere di Lanea Zimmerman (Sharm), Hyptosis, Demetrius, BlueCarrot16, YuriNikolai e Richard Kettering (Jetrel). Licenza OGA-BY 3.0, con ritagli e modifiche. github.com/ElizaWy/LPC'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0, ricomposti con alberi e case della stessa raccolta.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Pixelify Sans e Atkinson Hyperlegible.'), btn('Chiudi', chiudi, 'si'));
+}
 function titolo(id) {
   camp = App.campagna(id || (camp && camp.id) || Mem.leggi('ultima', CAMPAGNA.id)) || CAMPAGNA; Mem.scrivi('ultima', camp.id);
   storia = leggiStoria(camp).story; const salvata = Mem.leggi('corsa-' + camp.id, null), f = finali(camp.id);
-  const bg = D.sfondo('torre'), c = D.tela(bg.width, bg.height); c.getContext('2d').drawImage(bg, 0, 0); c.className = 'fondale';
+  const c = fondale('torre');
   const carta = el('div', { className: 'carta pila', style: 'position:relative' }, el('p', {}, camp.descrizione || ''),
     salvata && btn('Continua', () => { corsa = salvata; riprendi(); }, 'si'),
     btn('Nuova partita', () => salvata ? conferma('Nuova partita?', 'La partita salvata di questa storia viene sostituita.', 'Ricomincia', nuova) : nuova(), salvata ? '' : 'si'),
     el('div', { className: 'due' }, btn('Editor', () => Editor(camp)), btn('Altre storie', scegliCampagna)),
-    storia.endings.length > 0 && el('div', { className: 'tenue' }, `Finali trovati: ${f.length} su ${storia.endings.length}`));
+    el('div', { style: 'display:flex;align-items:center;justify-content:space-between' }, el('span', { className: 'tenue' }, storia.endings.length ? `Finali trovati: ${f.length} su ${storia.endings.length}` : ''), btn('Crediti', crediti, 'no')));
   const nodo = App.mostra(el('section', { id: 'titolo', className: 'piena' }, c, el('h1', {}, camp.titolo), el('div', { className: 'fila', 'aria-hidden': 'true' }, camp.eroi.filter(e => !e.cond).slice(0, 5).map(e => Sprite.copia(e))), carta));
   nodo.style.setProperty('--su', carta.offsetHeight + 10 + 'px');
 }
@@ -57,7 +67,7 @@ function dialogo(testo, sfondo, poi) {
 function scena(p) {
   const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; corsa.sfondo = nome;
   if (p.kind === 'text' && !p.fermo) corsa.palco = E.nextStage(corsa.palco, it, storia.meta.protagonista);
-  const bg = D.sfondo(nome), c = D.tela(bg.width, bg.height); c.getContext('2d').drawImage(bg, 0, 0); c.className = 'fondale';
+  const c = fondale(nome);
   const volti = ['left', 'right'].map((l, i) => { const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi); if (!u) return null; const v = Sprite.volto(u, i === 1); v.className = `volto ${i ? 'dx' : 'sx'}${it.speaker === chi ? '' : ' zitto'}`; return v; });
   const procedi = p.procedi || (() => { corsa.stato.index++; avanti(); });
   const barra = el('div', { className: 'barra' }, btn('Titolo', () => titolo()), p.fermo ? '' : btn('Squadra', squadra));
@@ -80,7 +90,7 @@ function prepara(id, prova) {
   const m = mappaDi(id), tutti = eroiDisponibili(), max = m.partenze.length, scelti = new Set(tutti.sort((a, b) => b.capo - a.capo).slice(0, max).map(e => e.id));
   const via = btn('Comincia', () => { const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
   const conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
-  const o = m.obiettivo, mm = D.mappa(m.righe); mm.style.cssText = 'width:112px;border:3px solid #7d6a41;border-radius:4px;align-self:start';
+  const o = m.obiettivo, mm = D.mappa(m.righe); mm.style.cssText = 'width:112px;border:3px solid var(--legno);border-radius:4px;align-self:start';
   App.mostra(el('section', { className: 'piena scorri', style: 'background:var(--carta);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));align-content:start;gap:12px' },
     el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && (!n.se || corsa.stato.vars[n.se])).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`))),
     conto, el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti())));
@@ -108,10 +118,10 @@ function dopoBattaglia(st, persa) {
 function finale(it) {
   const amici = (camp.legami || []).filter(l => l.epilogo && (corsa.legami[R.chiave(l.a, l.b)] || {}).visti >= 3 && !corsa.persi.includes(l.a) && !corsa.persi.includes(l.b));
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); } Mem.togli('corsa-' + camp.id);
-  const bg = D.sfondo(corsa.sfondo), c = D.tela(bg.width, bg.height); c.getContext('2d').drawImage(bg, 0, 0); c.className = 'fondale';
+  const c = fondale(corsa.sfondo);
   App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, c, el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Finale'), el('h2', { style: 'font-size:34px' }, it.title), ...amici.map(l => el('p', { style: 'margin:0' }, l.epilogo)), el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : '???'))), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Aperto da Claude: se la pagina si aggiorna, la partita riparte dal salvataggio sul dispositivo.
-titolo();
+D.pronto.then(() => titolo());
