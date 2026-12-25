@@ -1,0 +1,11 @@
+{
+  "name": "Carcassonne in tavola",
+  "short_name": "Carcassonne",
+  "description": "Espansioni, regole della partita in corso e punti.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12356b",
+  "theme_color": "#12356b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

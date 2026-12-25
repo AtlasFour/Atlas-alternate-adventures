@@ -93,3 +93,7 @@ Da fare una volta sola, nelle impostazioni del repo:
 1. **Visibilità**: GitHub Pages su repo privati richiede un piano a pagamento (Pro/Team). Con il piano gratuito serve renderlo pubblico (*Settings → General → Danger Zone → Change visibility*).
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Rilancia il workflow. L'indirizzo sarà `https://<utente>.github.io/Atlas-alternate-adventures/`.
+
+## Carcassonne in tavola
+
+Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso e segnapunti. I dati delle espansioni stanno in `carcassonne/dati.js`; il campo `dubbi` segna le regole da ricontrollare sul manuale. Test: `node carcassonne/tests/logica.test.js`.

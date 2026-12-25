@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Carcassonne in tavola</title>
+<meta name="claude:search" content="Aiutante per il gioco da tavolo Carcassonne, in italiano. Si segnano le espansioni possedute, si scelgono quelle in gioco modulo per modulo, si vedono solo le regole della partita in corso, i pezzi da preparare e si tengono i punti. Companion app e segnapunti con testata illustrata a tessere.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12356b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Carcassonne in tavola</h1>
+  <p id="sotto"></p>
+  <svg class="scena" viewBox="0 0 600 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 62Q150 30 300 58T600 48V110H0Z" fill="#4f8a3c"/>
+    <path d="M0 84Q170 56 340 82T600 74V110H0Z" fill="#6fa644"/>
+    <g fill="#c98a4b"><path d="M218 44h164v36H218z"/><path d="M204 30h26v52h-26zM286 22h28v58h-28zM370 30h26v52h-26z"/></g>
+    <g fill="#a86d35"><path d="M220 30h10v52h-10zM303 22h11v58h-11zM386 30h10v52h-10zM230 72h140v8H230z"/></g>
+    <g fill="#b5301f"><path d="M200 31l17-23 17 23zM282 23l18-23 18 23zM366 31l17-23 17 23z"/><path d="M240 44l14-12 14 12zM332 44l14-12 14 12z"/></g>
+    <path d="M292 80V64a8 8 0 0 1 16 0v16z" fill="#4a2a14"/>
+    <path d="M293 80Q290 94 240 98T150 110h36Q200 104 250 102T308 80z" fill="#f3e7c8"/>
+    <g fill="#f3e7c8"><path d="M478 52h40v24h-40z"/><path d="M518 40h14v36h-14z"/></g><path d="M474 53l8-13h34l6 13zM515 41l10-18 10 18z" fill="#b5301f"/>
+    <g fill="#2f6430"><circle cx="70" cy="62" r="11"/><circle cx="86" cy="66" r="9"/><circle cx="130" cy="70" r="8"/><circle cx="446" cy="68" r="9"/><circle cx="566" cy="66" r="12"/></g>
+  </svg>
+</header>
+<main id="main"></main>
+<nav id="nav" aria-label="Sezioni"></nav>
+<script src="dati.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

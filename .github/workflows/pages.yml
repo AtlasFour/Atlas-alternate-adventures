@@ -21,7 +21,9 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Test del motore
-        run: node tests/engine.test.js
+        run: |
+          node tests/engine.test.js
+          node carcassonne/tests/logica.test.js
 
       - name: Prepara i file dell'app
         run: |
@@ -29,6 +31,9 @@ jobs:
           cp index.html style.css engine.js esempio.js app.js sw.js manifest.webmanifest icon.svg _site/
           # Nuova versione della cache a ogni pubblicazione, così il telefono si aggiorna.
           sed -i "s/const CACHE = 'aaa-v[0-9]*'/const CACHE = 'aaa-${GITHUB_SHA::7}'/" _site/sw.js
+          cp -r carcassonne _site/carcassonne
+          rm -r _site/carcassonne/tests
+          sed -i "s/const CACHE = 'carca-v[0-9]*'/const CACHE = 'carca-${GITHUB_SHA::7}'/" _site/carcassonne/sw.js
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
