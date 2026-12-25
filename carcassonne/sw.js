@@ -1,7 +1,7 @@
 // Cache per usare l'app anche offline.
 const CACHE = 'carca-v1';
 const FILES = ['./', 'index.html', 'style.css', 'dati.js', 'logica.js', 'disegni.js', 'tavolo.js', 'app.js', 'lib/peerjs.js', 'lib/qrcode.js', 'manifest.webmanifest', 'icon.svg', 'icona-192.png', 'icona-512.png',
-  ...['Almendra-700', 'AlegreyaSans-400', 'AlegreyaSans-500', 'AlegreyaSans-700', 'AlegreyaSans-800'].map(f => `font/${f}.woff2`)];
+  ...['Cinzel-700', 'EBGaramond-400', 'EBGaramond-500', 'EBGaramond-700'].map(f => `font/${f}.woff2`)];
 // "reload" e "no-cache": scavalcano la cache HTTP del browser (GitHub Pages la tiene 10 minuti),
 // così dopo un aggiornamento non si mescolano file vecchi e nuovi.
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)

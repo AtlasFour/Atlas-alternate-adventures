@@ -88,12 +88,28 @@
   const terra = id => { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 997; return TERRE[n % TERRE.length]; };
   const figura = id => S[id] || S[COME[id]] || S.extra;
   const linea = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // Paesaggio di tessere viste dall'alto, che si ripete dietro ai riquadri. Di notte le case sono accese.
+  function sfondo(notte) {
+    const c = notte ? { p: '#22361b', q: '#1d2f18', b: '#152410', s: '#8d7d58', o: '#4b3f28', m: '#5a3b1e', k: '#38230f', t: '#7d2b1d', f: '#1b2c4a' }
+      : { p: '#9dbb62', q: '#93b259', b: '#6f9243', s: '#f1e4bd', o: '#c4ad74', m: '#d2a567', k: '#8a5a2b', t: '#b5402b', f: '#6ba3cf' };
+    const via = d => l(d, c.o, 13) + l(d, c.s, 8), citta = d => `<path d="${d}" fill="${c.m}" stroke="${c.k}" stroke-width="5"/>`;
+    const casetta = (x, y) => (notte ? o(x, y + 4, 17, 'url(#g)') : '') + p(`M${x - 8} ${y}h16v13h-16z`, notte ? '#f0c465' : '#f6e9c9') + p(`M${x - 11} ${y}l11-11 11 11z`, c.t);
+    let s = ''; for (let i = 0; i < 9; i++) s += p(`M${i % 3 * 120} ${(i / 3 | 0) * 120}h120v120h-120z`, i % 2 ? c.p : c.q);
+    s += l('M240-5Q255 60 300 80T365 130M-5 130Q30 150 60 180', c.f, 13)
+      + via('M60 65V295M60 180H120Q180 180 180 240V300Q180 330 240 330H365M-5 330H60V365M60 330H110M60-5V20M300 240V330M300 240Q300 200 365 200M-5 200Q30 200 60 220')
+      + citta('M125-8Q130 50 180 52T235-8zM125 368Q130 312 180 310T235 368z') + citta('M126 90Q180 150 234 90 200 70 180 72 150 72 126 90z') + citta('M246 126Q250 176 300 178T354 126Q300 108 246 126z') + citta('M66 246Q110 252 112 292T66 316z')
+      + [[165, 14], [198, 20], [160, 100], [196, 98], [280, 146], [318, 144], [300, 128], [86, 272], [84, 296], [180, 340]].map(q => casetta(q[0], q[1])).join('')
+      + [[20, 40], [32, 60], [100, 130], [150, 210], [230, 200], [250, 280], [340, 280], [330, 40], [340, 58], [20, 270], [130, 300], [270, 30], [215, 262], [22, 100]].map(q => o(q[0], q[1], 10, c.b) + o(q[0] + 9, q[1] + 5, 7, c.b)).join('');
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360"><defs><radialGradient id="g"><stop stop-color="#ffcf6b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient></defs>${s}</svg>`)}")`;
+  }
   root.DISEGNI = {
+    sfondo,
     tessera: id => `<svg class="terra" viewBox="0 0 60 60" aria-hidden="true">${p('M0 0h60v60H0z', '#79ad48')}${p('M0 0h60L0 60z', '#8bbd57')}${terra(id)}<ellipse cx="31" cy="49" rx="17" ry="4" fill="#1b2a1033"/><g transform="translate(8 7) scale(.920)">${figura(id)}</g></svg>`,
     haFigura: id => !!(S[id] || S[COME[id]]),
     omino: (colore, cl = '') => `<svg class="omino ${cl}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${colore}" d="${OMINO}"/></svg>`,
     forma: OMINO,
     ico: {
+      aspetto: linea('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.300 3h3.400l.5 2.600 1.700 1 2.500-.9 1.700 3-2 1.700v2l2 1.700-1.700 3-2.500-.9-1.700 1-.5 2.600h-3.400l-.5-2.600-1.700-1-2.500.9-1.700-3 2-1.700v-2l-2-1.700 1.700-3 2.500.9 1.700-1z'),
       partita: linea('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.500 13.500v6M13.500 16.500h6'),
       regole: linea('M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14'),
       punti: linea('M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M2 20h20'),

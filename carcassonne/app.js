@@ -16,7 +16,21 @@ let S, rotto = leggi(K + '-rotto') || '', salvo = true;
 }
 let foto = null; try { foto = JSON.parse(leggi(KF)); } catch (e) { /* foto illeggibile: si ricarica */ }
 if (!foto || !/^data:image\/jpeg;base64,/.test(foto.img) || !Array.isArray(foto.p)) foto = null;
-const U = { sch: 'partita', cerca: '', fase: '', tutte: false, scat: '', vista: 'segna', aggiungi: false, finale: false, x: {}, incolla: '', codice: '', nuovo: '', tara: null, prec: null, fin: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
+const U = { sch: 'partita', cerca: '', fase: '', tutte: false, scat: '', vista: 'segna', aggiungi: false, opz: false, nomeg: '', finale: false, x: {}, incolla: '', codice: '', nuovo: '', tara: null, prec: null, fin: null, calc: { tipo: 'strada', n: 1, completa: true, g: [] } };
+// Aspetto: riguarda solo questo telefono, quindi sta fuori dai dati della partita.
+const KA = 'carca-aspetto', A = { tema: '', sfoc: true, anim: true }, temaPagina = document.documentElement.dataset.theme || '';
+try { const v = JSON.parse(leggi(KA)) || {}; if (['light', 'dark'].includes(v.tema)) A.tema = v.tema; A.sfoc = v.sfoc !== false; A.anim = v.anim !== false; } catch (e) { /* valori di partenza */ }
+const buio = matchMedia('(prefers-color-scheme:dark)');
+function vesti() {
+  const r = document.documentElement; if (A.tema || vesti.scelto) { r.dataset.theme = A.tema || temaPagina; if (!r.dataset.theme) delete r.dataset.theme; } vesti.scelto = !!A.tema;
+  const notte = r.dataset.theme ? r.dataset.theme === 'dark' : buio.matches, s = $('#sfondo');
+  s.className = A.sfoc ? 'sfoc' : ''; s.innerHTML = '<i></i>' + (A.anim ? '<b></b>'.repeat(9) : ''); s.firstChild.style.backgroundImage = D.sfondo(notte);
+}
+buio.addEventListener('change', vesti); vesti();
+function vistaOpzioni() {
+  const p = $('#opzioni'), b = $('#ingranaggio'); b.innerHTML = D.ico.aspetto; b.setAttribute('aria-expanded', !!U.opz); p.hidden = !U.opz;
+  p.innerHTML = `<h3>Tema</h3>${[['', 'Come il telefono'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([k, t]) => btn('tema', k, t, 'lar', A.tema === k)).join('')}<h3>Sfondo</h3>${ck('sfondo', 'sfoc', A.sfoc, 'Sfocato')}${ck('sfondo', 'anim', A.anim, 'Animato')}`;
+}
 let invito = null, annulla = null, tToast, db = null, diretta = null, spettatore = null;
 
 function salva() { if (ospite()) { scrivi(K, JSON.stringify(mio)); return; } tavolo?.aggiorna(); salvo = scrivi(K, JSON.stringify(S)); trasmetti(); }
@@ -97,11 +111,12 @@ const sr = x => `<span class="sr"> ${h(x)}</span>`;
 const passo = (k, v, t, attr = 'data-n') => `<div><span>${t}</span><div class="passo"><button data-a="meno" aria-label="${t}: meno">−</button><input id="p-${h(k)}" ${attr}="${h(k)}" type="number" inputmode="numeric" value="${v}" aria-label="${t}"><button data-a="piu" aria-label="${t}: più">+</button></div></div>`;
 const chiave = e => e.id === 'base' ? 0 : parseInt(e.nome, 10) || 50;
 const perNumero = (a, b) => chiave(a.esp) - chiave(b.esp); // base, le numerate, poi le mini
+const segnaposto = g => /^Giocatore \d$/.test(g.nome) && !S.partita.log.some(r => r.g.includes(g.id));
 const podio = r => `${r.filter(x => x.pos === 1).map(x => omino(x.col, 'g')).join('')}<h3>${r.filter(x => x.pos === 1).length > 1 ? 'Pari merito: ' : 'Vince '}${h(r.filter(x => x.pos === 1).map(x => x.nome).join(', '))}</h3>${r.map(x => `<div class="lista"><b>${x.pos}°</b>${omino(x.col)}<span>${h(x.nome)}</span><b>${x.p}</b></div>`).join('')}`;
 const vistaFine = p => { const v = [...p.gioc].sort((a, b) => b.p - a.p); return `<div class="box verde podio"><h2>Partita finita</h2>${podio(v.map(g => ({ ...g, pos: v.findIndex(x => x.p === g.p) + 1 })))}${btn('viafin', '', 'Chiudi')}</div>`; };
 const nT = n => n === 1 ? '1 tessera' : n + ' tessere';
 const TINTE = ['#9c4a24', '#80551c', '#a92c1a', '#4d5a6b', '#7a3d6a', '#1f4f94', '#5c6623', '#1c6c7a', '#3c7031', '#b04c12'];
-const tinta = e => TINTE[parseInt(e.nome, 10) - 1] || '#143a73';
+const tinta = e => TINTE[parseInt(e.nome, 10) - 1] || '#6b4318';
 const tessera = (a, m, si, sotto, dati = '') => `<button class="t" data-a="${a}" data-id="${h(m.id)}" ${dati} id="${a}-${h(m.id)}" aria-pressed="${!!si}">${D.tessera(m.id)}${si ? D.omino('#ffd45c', 'segno') : ''}<b>${h(m.nome)}</b><small>${sotto}</small></button>`;
 // Le espansioni di una parte sola stanno insieme in una griglia; le grandi hanno il loro riquadro.
 const sezioni = (lista, fai, testa) => {
@@ -178,11 +193,11 @@ const viste = {
     const mazzo = R.tess - R.fiume - R.iniziale;
     return `${rotto ? `<p class="avv">I dati salvati su questo telefono non si leggevano, quindi l'app è ripartita da zero. Ne ho tenuta una copia.</p><div class="riga">${btn('copiarotto', '', 'Copia i vecchi dati')}${btn('viarotto', '', 'Elimina la copia', 'no')}</div>` : ''}
     ${U.altroTavolo ? `<div class="box avv"><p>Vuoi lasciare il tuo tavolo ed entrare nel tavolo ${h(U.altroTavolo)}? Gli altri telefoni verranno scollegati.</p><div class="riga">${btn('cambiatavolo', '', 'Entra')}${btn('restatavolo', '', 'Resto qui')}</div></div>` : ''}
-    ${invito ? `<div class="box verde inst">${D.omino('#143a73', 'g')}<span><b>Tienila sul telefono</b><br>Si apre come un'app e funziona anche senza rete.</span>${btn('installa', '', 'Installa', 'pri')}</div>` : ''}
+    ${invito ? `<div class="box verde inst">${D.omino('#ad3527', 'g')}<span><b>Tienila sul telefono</b><br>Si apre come un'app e funziona anche senza rete.</span>${btn('installa', '', 'Installa', 'pri')}</div>` : ''}
     <h2>Chi gioca</h2>
     ${P.gioc.map((g, i) => `<div class="gioc" style="--c:${colore(g.col)}"><button data-a="colore" data-id="${h(g.id)}" aria-label="${h(g.nome)}, colore ${C.COLORI[g.col][0]}: tocca per cambiare">${omino(g.col)}</button>
       <input id="nome-${h(g.id)}" data-c="nome" data-id="${h(g.id)}" value="${h(g.nome)}" aria-label="Nome del giocatore ${i + 1}" maxlength="30">${btn('viagioc', g.id, 'Togli' + sr(g.nome), 'no')}</div>`).join('')}
-    ${n < 6 ? `<div class="riga">${btn('piugioc', '', 'Aggiungi giocatore')}${liberi.map(a => btn('abituale', a.nome, omino(a.col) + ' ' + h(a.nome))).join('')}</div>` : ''}
+    ${n < 6 || P.gioc.some(segnaposto) ? `<div class="box"><input id="nomeg" data-c="nomeg" value="${h(U.nomeg)}" placeholder="Nome, poi tocca un colore" aria-label="Nome del nuovo giocatore" maxlength="30" autocomplete="off"><div class="riga">${C.COLORI.map(([t], i) => P.gioc.some(g => g.col === i && !segnaposto(g)) ? '' : btn('piugioc', i, omino(i) + ' ' + t[0].toUpperCase() + t.slice(1))).join('')}</div>${liberi.length ? '<div class="riga"><span class="soft">Già con voi</span>' : ''}${liberi.map(a => btn('abituale', a.nome, omino(a.col) + ' ' + h(a.nome))).join('')}${liberi.length ? '</div>' : ''}</div>` : ''}
     ${vistaTavolo()}
     <h2>In gioco</h2>
     <p><b>${R.tess}</b> tessere, circa <b>${R.aTesta}</b> turni a testa.</p>
@@ -303,7 +318,7 @@ const sotto = {
     } else {
       const xy = c => c < 12 ? [c, 0] : c < 26 ? [11, c - 11] : c < 37 ? [36 - c, 14] : [0, 50 - c];
       vista = `<svg class="tab" viewBox="-2 -2 244 304" role="img" aria-label="Segnapunti: ${h(figure.map(([g, n, m]) => g.nome + (m ? ' messaggera ' : ' ') + n).join(', '))}"><rect x="-2" y="-2" width="244" height="304" rx="8" fill="#8a5628"/><rect x="20" y="20" width="200" height="260" fill="#79ad48"/>
-      ${Array.from({ length: 50 }, (_, c) => { const [x, y] = xy(c), s = c % 5 === 0; return `<rect x="${x * 20 + .7}" y="${y * 20 + .7}" width="18.600" height="18.600" rx="2" fill="${s ? '#143a73' : '#f6e9c9'}"/><text x="${x * 20 + 10}" y="${y * 20 + 13}" text-anchor="middle" font-size="8" font-weight="700" fill="${s ? '#fff' : '#8d7a55'}">${c}</text>`; }).join('')}
+      ${Array.from({ length: 50 }, (_, c) => { const [x, y] = xy(c), s = c % 5 === 0; return `<rect x="${x * 20 + .7}" y="${y * 20 + .7}" width="18.600" height="18.600" rx="2" fill="${s ? '#7d1d16' : '#f6e9c9'}"/><text x="${x * 20 + 10}" y="${y * 20 + 13}" text-anchor="middle" font-size="8" font-weight="700" fill="${s ? '#fff' : '#8d7a55'}">${c}</text>`; }).join('')}
       ${figure.map(([g, n, m], i) => `<path transform="translate(38 ${40 + i * 19}) scale(.7)" d="${D.forma}" fill="${colore(g.col)}" stroke="#fff" stroke-width="${m ? 2.5 : 1}"/><text x="62" y="${53 + i * 19}" font-size="13" font-weight="700" fill="#14240c">${h(g.nome.slice(0, 13))}${m ? ' (mess.)' : ''}</text><text x="206" y="${53 + i * 19}" font-size="14" font-weight="800" text-anchor="end" fill="#14240c">${n}</text>`).join('')}
       ${posto.map(q => { const [x, y] = xy(q.c); return `<path transform="translate(${x * 20 + 1 + q.i * 3} ${y * 20 - q.i * 3}) scale(.76)" d="${D.forma}" fill="${colore(q.g.col)}" stroke="#fff" stroke-width="${q.m ? 2.5 : 1.2}"/>`; }).join('')}</svg>`;
     }
@@ -397,6 +412,7 @@ function disegna() {
   const aperti = Object.fromEntries($$('main details[data-k]').map(d => [d.dataset.k, d.open])), sx = $$('.scorri').map(e => e.scrollLeft);
   document.body.classList.toggle('gioco', U.sch !== 'partita' && !spettatore);
   $('#scena').style.display = U.sch === 'partita' && !ospite() && !S.partita.log.length ? '' : 'none';
+  vistaOpzioni();
   $('#striscia').innerHTML = L.ordine(S).map(x => `<span>${omino(x.g.col)}${sr(x.g.nome)} ${x.p}</span>`).join('');
   disegna.poi = false;
   $('#nav').innerHTML = SCHEDE.filter(x => !ospite() || ['partita', 'regole', 'punti'].includes(x[0])).map(([k, t]) => `<button data-a="vai" data-id="${k}" ${U.sch === k ? 'aria-current="page"' : ''}>${D.ico[k]}${k === 'partita' && ospite() ? 'Tavolo' : t}</button>`).join('');
@@ -425,16 +441,22 @@ function rimetti() { if (U.prec) U.calc = { ...U.prec, g: U.prec.g.filter(gioc) 
 function nuovaPartita() { U.finale = false; Object.assign(S.partita, { log: [], beni: {}, segni: {}, spunte: {} }); U.calc.g = miei(); }
 
 const azioni = {
+  opzioni() { U.opz = !U.opz; }, tema(id) { A.tema = id; azioni.vestito(); }, sfondo(id, el) { A[id] = el.checked; azioni.vestito(); },
+  vestito() { scrivi(KA, JSON.stringify(A)); vesti(); },
   vai: id => { U.sch = id; }, vista: id => { U.vista = id; U.tara = null; },
   annulla() { if (ospite()) { if (U.ultime) { manda({ t: 'togli', ids: U.ultime }); U.ultime = null; rimetti(); toast('Annullato'); } return; } if (annulla) { S = JSON.parse(annulla); annulla = null; U.fin = null; rimetti(); toast('Annullato'); } },
-  piugioc() {
-    const P = S.partita, usati = P.gioc.map(g => g.col), nomi = P.gioc.map(g => g.nome); let i = nomi.length + 1; while (nomi.includes('Giocatore ' + i)) i++;
-    P.gioc.push({ id: L.nuovoId(), nome: 'Giocatore ' + i, col: C.COLORI.findIndex((_, k) => !usati.includes(k)) });
+  piugioc(id) {
+    const P = S.partita, col = +id, nome = U.nomeg.trim(), suo = P.gioc.find(g => g.col === col), nomi = P.gioc.map(g => g.nome); let i = nomi.length + 1; while (nomi.includes('Giocatore ' + i)) i++;
+    if (!nome && suo) { $('#nomeg').focus(); toast(`Il ${C.COLORI[col][0]} è di ${suo.nome}: scrivi prima il nome`); return false; }
+    // Chi scrive il nome prende il posto di un "Giocatore N", meglio se di quel colore.
+    const g = nome && (suo || P.gioc.find(segnaposto));
+    if (g) { g.nome = nome; g.col = col; } else P.gioc.push({ id: L.nuovoId(), nome: nome || 'Giocatore ' + i, col });
+    U.nomeg = '';
   },
   abituale(nome) {
     const a = S.amici.find(x => x.nome === nome), usati = S.partita.gioc.map(g => g.col), P = S.partita;
     // Se è rimasto un segnaposto "Giocatore N" senza punti, prende il suo posto.
-    const vuoto = P.gioc.find(g => /^Giocatore \d$/.test(g.nome) && !P.log.some(r => r.g.includes(g.id)));
+    const vuoto = P.gioc.find(segnaposto);
     if (vuoto) { vuoto.nome = a.nome; if (!usati.includes(a.col)) vuoto.col = a.col; return; }
     P.gioc.push({ id: L.nuovoId(), nome: a.nome, col: usati.includes(a.col) ? C.COLORI.findIndex((_, k) => !usati.includes(k)) : a.col });
   },
@@ -608,10 +630,13 @@ function caricaFoto(file) {
   im.src = u;
 }
 
+const chiudiOpz = () => { U.opz = false; vistaOpzioni(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && U.opz) { chiudiOpz(); $('#ingranaggio').focus(); } });
 addEventListener('click', e => {
+  if (U.opz && !e.target.closest('#opzioni,#ingranaggio')) chiudiOpz();
   const b = e.target.closest('[data-a]'); if (!b || b.type === 'checkbox') return;
   const { a, id } = b.dataset;
-  if ($('#toast button') && !['annulla', 'vai', 'vista', 'chi', 'tipo', 'n', 'piu', 'meno', 'fase'].includes(a)) { $('#toast').remove(); annulla = null; }
+  if ($('#toast button') && !['annulla', 'vai', 'vista', 'chi', 'tipo', 'n', 'piu', 'meno', 'fase', 'opzioni', 'tema', 'sfondo'].includes(a)) { $('#toast').remove(); annulla = null; }
   if (azioni[a](id, b, e) !== false) { salva(); disegna(); }
 });
 addEventListener('change', e => {
@@ -631,6 +656,7 @@ addEventListener('input', e => {
   if (t.id === 'cerca') { U.cerca = t.value; $('#elenco').innerHTML = elenco(); }
   if (x) U.x[x] = t.value;
   if (c === 'incolla') U.incolla = t.value;
+  if (c === 'nomeg') U.nomeg = t.value;
   if (c === 'codice') U.codice = t.value;
   if (c === 'nuovonome') U.nuovo = t.value;
   if (n === 'motivo') U.calc.motivo = t.value;
