@@ -14,11 +14,23 @@ function Battaglia(camp, st, fine, salva, prova) {
   const cod = {}; const codice = u => cod[u.id + u.sprite + u.classe] || (cod[u.id + u.sprite + u.classe] = Sprite.codice(u));
 
   // ---------- disegno ----------
+  // Zoom: due dita, rotella o pulsanti. Il punto (px, py) dello schermo resta fermo. Il livello vale anche per le battaglie dopo.
+  let base = 48, minimo = 40, dprPrima = 1;
+  const MASSIMO = 120, limita = n => Math.max(minimo, Math.min(MASSIMO, n));
+  function ingrandisci(nuovo, px, py) {
+    const n = Math.floor(limita(nuovo) * dpr) / dpr, x = (cam.x + px) / lato, y = (cam.y + py) / lato; lato = n; cam.x = x * n - px; cam.y = y * n - py; ferma(); Opz.zoom = n / base;
+    bPiu.disabled = n >= MASSIMO - 1; bMeno.disabled = n <= minimo + .5;
+  }
+  const scatto = k => { const t = sel || (guarda && guarda.unita), W = tela.width / dpr, H = tela.height / dpr; if (t) centra(t.x, t.y, true); ingrandisci(lato * k, t ? (t.x + .5) * lato - cam.x : W / 2, t ? (t.y + .5) * lato - cam.y : H / 2); if (t) centra(t.x, t.y, true); Mem.scrivi('opzioni', Opz); };
+  const bPiu = el('button', { type: 'button', 'aria-label': 'Ingrandisci la mappa', onclick: () => scatto(1.3) }, '+'), bMeno = el('button', { type: 'button', 'aria-label': 'Rimpicciolisci la mappa', onclick: () => scatto(1 / 1.3) }, '−');
+  const zoom = el('div', { id: 'zoom' }, bPiu, bMeno);
   function misura() {
     const r = campo.getBoundingClientRect(); if (!r.width) return;
     dpr = Math.min(2, devicePixelRatio || 1); // oltre 2 non si vede la differenza e il telefono scalda
-    lato = Math.max(40, Math.min(72, r.width / st.w, Math.max(r.height / st.h, r.width / st.w * .8))); lato = Math.floor(lato * dpr) / dpr;
-    tela.width = r.width * dpr; tela.height = r.height * dpr; tela.style.width = r.width + 'px'; tela.style.height = r.height + 'px'; ferma();
+    base = Math.max(40, Math.min(72, r.width / st.w, Math.max(r.height / st.h, r.width / st.w * .8)));
+    minimo = Math.min(base, Math.max(18, Math.min(r.width / st.w, r.height / st.h))); const cx = (cam.x + tela.width / dprPrima / 2) / lato, cy = (cam.y + tela.height / dprPrima / 2) / lato; dprPrima = dpr;
+    lato = Math.floor(limita(base * (Opz.zoom || 1)) * dpr) / dpr; cam.x = cx * lato - r.width / 2; cam.y = cy * lato - r.height / 2;
+    tela.width = r.width * dpr; tela.height = r.height * dpr; tela.style.width = r.width + 'px'; tela.style.height = r.height + 'px'; ferma(); bPiu.disabled = lato >= MASSIMO - 1; bMeno.disabled = lato <= minimo + .5;
   }
   function ferma() { // la mappa non esce dallo schermo; se è più piccola resta al centro
     const W = tela.width / dpr, H = tela.height / dpr, mw = st.w * lato, mh = st.h * lato;
@@ -95,31 +107,46 @@ function Battaglia(camp, st, fine, salva, prova) {
   const lampo = (x, y, testo, col) => lampi.push({ x, y, testo: String(testo), col, t: 0 });
 
   // ---------- pannello ----------
-  function riga(u) {
-    const w = R.arma(u) || R.ARMI[u.armi[0]];
-    return el('button', { type: 'button', className: 'scheda ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => scheda(u) }, Sprite.volto(u, u.lato === 'loro'), el('div', {}, el('div', { className: 'n' }, el('span', {}, nome(u)), el('span', {}, 'Liv ' + u.liv)), vita(u.pv, u.stat.pv), el('div', { className: 'tenue' }, `Vita ${u.pv}/${u.stat.pv} · ${R.CLASSI[u.classe].nome} · ${w.nome}`)));
+  // Busto su un pezzo di panorama, nella cornice del suo colore.
+  function busto(u, w, h) {
+    const c = D.tela(w, h), x = c.getContext('2d'), loro = u.lato === 'loro', dove = D.dietro(st.righe, u.x, u.y) || { bruma: 'bruma', notte: 'torre', interno: 'sala' }[mappaCamp.luce] || 'bosco'; x.imageSmoothingEnabled = false;
+    x.drawImage(D.sfondo(dove), 40, 170, w, h, 0, 0, w, h); x.fillStyle = loro ? 'rgba(150,30,20,.34)' : 'rgba(24,84,170,.3)'; x.fillRect(0, 0, w, h);
+    x.drawImage(Sprite.di(codice(u), 'idle', 0, loro), Math.round(w / 2 - 32), h > 40 ? -3 : -8); return el('span', { className: 'busto ' + u.lato }, c);
   }
-  const stat = u => el('div', { className: 'stat', title: R.CLASSI[u.classe].talento ? R.TALENTI[R.CLASSI[u.classe].talento].testo : '' }, R.STAT.slice(1).map(k => el('span', {}, el('span', { className: 'tenue' }, { for: 'Forza', mag: 'Magia', abi: 'Abil.', vel: 'Vel.', fort: 'Fort.', dif: 'Difesa', res: 'Resist.' }[k]), el('b', {}, String(u.stat[k])))), el('span', {}, el('span', { className: 'tenue' }, 'Passi'), el('b', {}, String(R.CLASSI[u.classe].mov))));
+  // Barra della vita. Con "poi" mostra quanta ne resterebbe: la parte che si perde lampeggia.
+  const barra = (u, poi) => { const f = u.pv / u.stat.pv, p = poi === undefined ? f : poi / u.stat.pv; return el('div', { className: 'barra-vita' + (f <= .3 ? ' poca' : f <= .6 ? ' media' : '') }, el('i', { className: 'persa', style: `width:${Math.max(0, f * 100)}%` }), el('i', { style: `width:${Math.max(0, p * 100)}%` })); };
+  const dato = (icona, nome, val) => el('span', { className: 'dato' }, icona && D.icona(icona), nome && el('small', {}, nome), el('b', {}, String(val)));
+  const azione = (icona, testo, fn, classe) => el('button', { type: 'button', className: 'az ' + (classe || ''), onclick: fn }, icona && D.icona(icona), el('span', {}, testo));
+  function riga(u) {
+    const w = R.arma(u) || R.ARMI[u.armi[0]], magico = w.tipo === 'magia' || w.tipo === 'cura', loro = u.lato === 'loro';
+    return el('button', { type: 'button', className: 'unita ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => scheda(u) }, busto(u, 42, 42), el('span', { className: 'chi' },
+      el('span', { className: 'targa' }, el('b', { className: 'px' }, nome(u)), R.CLASSI[u.classe].nome !== nome(u) && el('span', {}, R.CLASSI[u.classe].nome), el('span', { className: 'liv' }, 'Liv ' + u.liv)),
+      el('span', { className: 'pv' }, barra(u), el('b', {}, `${u.pv}/${u.stat.pv}`)),
+      el('span', { className: 'dati' }, loro ? dato(w.tipo, '', w.nome) : [dato(magico ? 'magia' : 'spada', magico ? 'Mag.' : 'Forza', u.stat[magico ? 'mag' : 'for']), dato('scudo', 'Dif.', u.stat.dif)], !loro && dato('', 'Res.', u.stat.res), dato('piede', loro ? '' : 'Passi', R.CLASSI[u.classe].mov))));
+  }
+  const stat = u => el('div', { className: 'stat' }, R.STAT.slice(1).map(k => el('span', {}, { for: 'Forza', mag: 'Magia', abi: 'Abil.', vel: 'Vel.', fort: 'Fort.', dif: 'Difesa', res: 'Resist.' }[k], el('b', {}, String(u.stat[k])))), el('span', {}, 'Passi', el('b', {}, String(R.CLASSI[u.classe].mov))));
   // Scheda completa: tocco sul ritratto, o pressione lunga nella fila.
   function scheda(u) {
     const t = R.TALENTI[R.CLASSI[u.classe].talento];
-    foglio(nome(u), riga(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', {}, el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${w.pot}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
-    $('foglio').querySelector('.scheda').disabled = true;
+    foglio(nome(u), riga(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { style: 'display:grid;grid-template-columns:40px 1fr;gap:0 10px;align-items:center' }, Object.assign(D.icona(w.tipo), { style: 'width:32px;height:32px;grid-row:span 2' }), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${w.pot}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
+    $('foglio').querySelector('.unita').disabled = true;
   }
   const gittata = (u, a) => { const w = R.ARMI[a], p = w.tipo === 'cura' ? { min: 1, max: R.raggioCura(u) } : R.portata(u, w); return 'distanza ' + (p.min === p.max ? p.max : `${p.min}–${p.max}`); };
+  // La distanza a quadretti: pieni quelli a cui l'arma arriva.
+  const tacche = (u, a) => { const w = R.ARMI[a], p = w.tipo === 'cura' ? { min: 1, max: R.raggioCura(u) } : R.portata(u, w); return el('span', { className: 'tacche' }, Array.from({ length: Math.max(2, p.max) }, (_, i) => el('i', { className: i + 1 >= p.min && i + 1 <= p.max ? 'si' : '' }))); };
   // Le armi sempre a portata di dito: mentre si muove, prima di agire e nella previsione.
   function armi() {
     const lontano = i => fase === 'previsione' && !R.aTiro(sel, R.ARMI[sel.armi[i]], R.dist(sel, bers));
-    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, el('b', {}, w.nome), el('span', {}, (cura ? 'cura, ' : '') + gittata(sel, a))), { disabled: lontano(i) }); }));
+    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, D.icona(w.tipo), el('span', {}, el('b', {}, w.nome), el('small', {}, tacche(sel, a), cura ? `cura ${R.potereCura(sel)}` : `pot. ${w.pot}`))), { disabled: lontano(i) }); }));
   }
   // La squadra di lato: grigio chi ha già agito. Un tocco lo prende in mano, tenendo premuto si apre la scheda.
   function laterale() {
     const noi = st.unita.filter(u => u.lato === 'noi'), mio = st.fase === 'noi' && !occupato, pronti = noi.filter(u => !u.fatto);
     const poi = () => { const i = noi.indexOf(sel), dopo = [...noi.slice(i + 1), ...noi.slice(0, i + 1)].find(u => !u.fatto && u !== sel); if (dopo) prendi(dopo); };
-    const su = fila.scrollTop; fila.replaceChildren(el('div', {}, noi.map(u => {
+    const su = fila.firstChild ? fila.firstChild.scrollTop : 0; fila.replaceChildren(el('div', {}, noi.map(u => {
       const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#6fd07e' : f > .3 ? '#f2bd4b' : '#ff7a55'}` }), fatto && el('span', { 'aria-hidden': 'true' }, '✓'));
       let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; scheda(u); }, 450); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
-    })), Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, '▶'), { disabled: !mio || !pronti.some(u => u !== sel) })); fila.scrollTop = su;
+    })), zoom, Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, '▶'), { disabled: !mio || !pronti.some(u => u !== sel) })); fila.firstChild.scrollTop = su;
   }
   function prendi(u) {
     centra(u.x, u.y, true); if (occupato || st.fase !== 'noi' || st.esito || sel === u) return;
@@ -132,32 +159,34 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   function ui() {
     testa(); laterale();
-    const bot = (...b) => el('div', { className: 'bottoni' }, ...b);
-    if (occupato || st.fase !== 'noi') return pan.replaceChildren(...(attore ? [riga(attore), el('p', { className: 'tenue' }, attore.lato === 'loro' ? 'Turno nemico' : '')] : [el('p', { className: 'tenue' }, st.fase === 'loro' ? 'Muovono i nemici…' : '')]));
-    if (fase === 'scelto') return pan.replaceChildren(riga(sel), armi(), bot(btn('Agisci da qui', () => { apriAzione(); }), btn('Lascia', lascia, 'no')));
+    pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...b);
+    if (occupato || st.fase !== 'noi') return pan.replaceChildren(...(attore ? [riga(attore), el('p', { className: 'nota' }, 'Turno nemico')] : [el('p', { className: 'nota' }, st.fase === 'loro' ? 'Muovono i nemici…' : '')]));
+    if (fase === 'scelto') return pan.replaceChildren(riga(sel), armi(), bot(azione('spada', 'Agisci da qui', () => { apriAzione(); }, 'oro'), azione('indietro', 'Lascia', lascia)));
     if (fase === 'azione') {
       const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u));
-      if (bz.length) b.push(btn('Attacca', () => scegliBersaglio(bz[0]), 'si'));
-      if (amico) b.push(btn('Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'si'));
-      feriti.slice(0, 3).forEach(f => b.push(btn(`Cura ${nome(f)} (+${Math.min(R.potereCura(sel), f.stat.pv - f.pv)})`, () => agisci(() => R.cura(st, sel, f)), 'si')));
-      if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(btn(`Pozione (${sel.pozioni})`, () => agisci(() => R.bevi(st, sel))));
-      b.push(btn('Aspetta', () => agisci(() => R.attendi(st, sel))), btn('Indietro', annulla, 'no indietro'));
+      if (bz.length) b.push(azione(R.ARMI[sel.armi[R.attiva(sel)]].tipo, 'Attacca', () => scegliBersaglio(bz[0]), 'rosso'));
+      if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));
+      feriti.slice(0, 3).forEach(f => b.push(azione('cura', `${feriti.length > 1 ? '' : 'Cura '}${nome(f)} +${Math.min(R.potereCura(sel), f.stat.pv - f.pv)}`, () => agisci(() => R.cura(st, sel, f)), 'verde')));
+      if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(azione('pozione', `Pozione ${sel.pozioni}`, () => agisci(() => R.bevi(st, sel))));
+      b.push(azione('attesa', 'Aspetta', () => agisci(() => R.attendi(st, sel))), azione('indietro', 'Indietro', annulla, 'indietro'));
       return pan.replaceChildren(riga(sel), armi(), bot(...b));
     }
     if (fase === 'previsione') {
-      const p = R.previsione(st, sel, bers), c = (x, k) => x ? k === 'danno' ? x.danno + (x.volte > 1 ? ' ×2' : '') : x[k] + '%' : '–';
-      const nota = p.a.eff ? 'efficace!' : p.a.tri > 0 ? '▲ vantaggio' : p.a.tri < 0 ? '▼ svantaggio' : p.a.legame ? `legame +${p.a.legame * 5}` : 'vita';
-      return pan.replaceChildren(el('div', { className: 'prev' },
-        el('b', { className: 'noi' }, `${nome(sel)}, ${sel.pv}`), el('span', { className: 'c' }, nota), el('b', { className: 'loro' }, `${nome(bers)}, ${bers.pv}`),
-        el('b', {}, c(p.a, 'danno')), el('span', { className: 'c' }, 'danno'), el('b', {}, p.d ? c(p.d, 'danno') : p.armaD ? 'non risponde' : 'disarmato'),
-        el('b', {}, c(p.a, 'mira')), el('span', { className: 'c' }, 'colpisce'), el('b', {}, c(p.d, 'mira')),
-        el('b', {}, c(p.a, 'crit')), el('span', { className: 'c' }, 'critico'), el('b', {}, c(p.d, 'crit'))),
-      armi(), bot(btn('Attacca!', combatti, 'si'), btn('Indietro', () => { fase = 'azione'; bers = null; zonaBersagli(); ui(); }, 'no')));
+      const p = R.previsione(st, sel, bers), tolto = x => x ? x.danno * x.volte : 0, resta = Math.max(0, bers.pv - tolto(p.a)), mio = p.d && p.a.danno < bers.pv ? Math.max(0, sel.pv - tolto(p.d)) : sel.pv;
+      const nota = p.a.eff ? ['bene', 'Efficace!'] : p.a.tri > 0 ? ['bene', '▲ Vantaggio'] : p.a.tri < 0 ? ['male', '▼ Svantaggio'] : p.a.legame ? ['bene', `Legame +${p.a.legame * 5}`] : ['', 'contro'];
+      const parte = (u, x, poi, w) => el('div', { className: 'parte ' + u.lato }, el('div', { className: 'capo' }, busto(u, 34, 34), el('div', {}, el('b', { className: 'nome' }, nome(u)), barra(u, poi), el('div', { className: 'conto' }, String(u.pv), ' → ', el('b', { className: poi ? '' : 'zero' }, String(poi))))),
+        x ? el('div', { className: 'tre' }, [['Danno', x.danno + (x.volte > 1 ? '×2' : '')], ['Mira', x.mira + '%'], ['Critico', x.crit + '%']].map(([k, n]) => el('span', {}, el('small', {}, k), el('b', {}, n)))) : el('div', { className: 'tre muto' }, w ? 'Non risponde' : 'Disarmato'));
+      return pan.replaceChildren(el('div', { className: 'scontro' }, parte(sel, p.a, mio, p.armaA), parte(bers, p.d, resta, p.armaD), el('span', { className: 'esito ' + nota[0] }, nota[1])),
+        armi(), bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; bers = null; zonaBersagli(); ui(); })));
     }
     const pronti = st.unita.filter(u => u.lato === 'noi' && !u.fatto).length;
-    const info = guarda && guarda.unita ? el('div', {}, riga(guarda.unita), stat(guarda.unita)) : guarda ? (t => el('p', {}, el('b', {}, t.nome), t.costo > 90 ? ': non si passa.' : `: passi ${t.costo}, schivata +${t.schiva}, difesa +${t.dif}${t.cura ? ', cura ogni turno' : ''}.`))(R.terreno(st, guarda.x, guarda.y)) : el('div', {}, el('p', {}, pronti ? `Tocca un compagno per muoverlo. ${pronti === 1 ? 'Ne resta uno' : 'Ne restano ' + pronti}.` : 'Hanno agito tutti.'), el('div', { className: 'legenda' }, el('span', { className: 'a' }, 'dove arrivi'), el('span', { className: 'b' }, 'chi colpisci'), el('span', { className: 'c' }, 'chi curi'), el('span', { className: 'd' }, 'pericoli')));
-    pan.replaceChildren(info, bot(btn('Fine turno', () => pronti ? conferma('Finire il turno?', `${pronti === 1 ? 'Un compagno può' : pronti + ' compagni possono'} ancora agire.`, 'Fine turno', turnoNemico) : turnoNemico(), pronti ? '' : 'si'), btn(`Clessidra (${st.clessidre})`, riavvolgi)));
-    pan.querySelectorAll('button')[1].disabled = !foto.length || !st.clessidre;
+    const nemici = st.unita.filter(u => u.lato === 'loro').length, t = guarda && !guarda.unita && R.terreno(st, guarda.x, guarda.y);
+    const info = guarda && guarda.unita ? el('div', { className: 'pila' }, riga(guarda.unita), stat(guarda.unita))
+      : t ? el('div', { className: 'unita luogo' }, el('span', { className: 'busto' }, (() => { const c = D.tela(32, 32); c.getContext('2d').drawImage(D.casella(st.righe[guarda.y][guarda.x], guarda.x, guarda.y), 0, 0); return c; })()), el('span', { className: 'chi' }, el('span', { className: 'targa' }, el('b', { className: 'px' }, t.nome)), el('span', { className: 'dati' }, t.costo > 90 ? el('span', { className: 'dato' }, 'Non si passa') : [dato('piede', 'Costo', t.costo), dato('', 'Schivata', '+' + t.schiva), dato('scudo', 'Difesa', '+' + t.dif), t.cura ? dato('cura', '', 'Cura ogni turno') : null])))
+      : el('div', { className: 'pila' }, el('div', { className: 'conti' }, el('span', { className: 'noi' }, el('b', {}, String(pronti)), pronti === 1 ? 'pronto ad agire' : 'pronti ad agire'), el('span', { className: 'loro' }, el('b', {}, String(nemici)), nemici === 1 ? 'nemico in campo' : 'nemici in campo')),
+        el('p', { className: 'nota' }, pronti ? 'Tocca un compagno, sulla mappa o di lato.' : 'Hanno agito tutti.'), el('div', { className: 'legenda' }, el('span', { className: 'a' }, 'dove arrivi'), el('span', { className: 'b' }, 'chi colpisci'), el('span', { className: 'c' }, 'chi curi'), el('span', { className: 'd' }, 'pericoli')));
+    const oro = azione('attesa', `Clessidra (${st.clessidre})`, riavvolgi); oro.disabled = !foto.length || !st.clessidre;
+    pan.replaceChildren(info, bot(azione('scudo', 'Fine turno', () => pronti ? conferma('Finire il turno?', `${pronti === 1 ? 'Un compagno può' : pronti + ' compagni possono'} ancora agire.`, 'Fine turno', turnoNemico) : turnoNemico(), pronti ? '' : 'oro'), oro));
   }
   const bersagli = u => st.unita.filter(o => o.lato !== u.lato && u.armi.some(a => R.aTiro(u, R.ARMI[a], R.dist(u, o)))).sort((a, b) => a.pv - b.pv);
   const curabili = u => R.potereCura(u) ? st.unita.filter(o => o.lato === u.lato && o.id !== u.id && o.pv < o.stat.pv && R.dist(o, u) <= R.raggioCura(u)).sort((a, b) => a.pv / a.stat.pv - b.pv / b.stat.pv) : [];
@@ -315,11 +344,26 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (u && u.lato === 'noi' && !u.fatto) return scegli(u);
     guarda = { x, y, unita: u }; zone = { muovi: new Set(), colpi: u && u.lato === 'loro' ? visibili(R.minaccia(st, u, u.ia === 'fermo')) : new Set(), cure: new Set() }; ui();
   }
-  let giu = null;
-  tela.onpointerdown = e => { giu = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId }; tela.setPointerCapture(e.pointerId); };
-  tela.onpointermove = e => { if (!giu || giu.id !== e.pointerId) return; const dx = e.clientX - giu.x, dy = e.clientY - giu.y; if (giu.tira || Math.hypot(dx, dy) > 9) { giu.tira = true; cam.x = giu.cx - dx; cam.y = giu.cy - dy; ferma(); } };
-  tela.onpointerup = e => { if (!giu) return; const t = giu; giu = null; if (t.tira) return; const r = tela.getBoundingClientRect(); tocca(Math.floor((e.clientX - r.left + cam.x) / lato), Math.floor((e.clientY - r.top + cam.y) / lato)); };
-  tela.onpointercancel = () => { giu = null; };
+  // Un dito trascina o tocca, due dita ingrandiscono.
+  let giu = null, pizzico = null; const dita = new Map(), qui = e => { const r = tela.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const coppia = () => { const [a, b] = [...dita.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const presa = (p, id, tira) => { giu = { x: p.x, y: p.y, cx: cam.x, cy: cam.y, id, tira }; };
+  tela.onpointerdown = e => {
+    const p = qui(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* dito già alzato */ } dita.set(e.pointerId, p);
+    if (dita.size === 2) { giu = null; pizzico = Object.assign(coppia(), { lato }); } else if (dita.size === 1) presa(p, e.pointerId, false);
+  };
+  tela.onpointermove = e => {
+    if (!dita.has(e.pointerId)) return; const p = qui(e); dita.set(e.pointerId, p);
+    if (pizzico && dita.size === 2) { const c = coppia(); cam.x -= c.x - pizzico.x; cam.y -= c.y - pizzico.y; pizzico.x = c.x; pizzico.y = c.y; return ingrandisci(pizzico.lato * c.d / pizzico.d, c.x, c.y); }
+    if (!giu || giu.id !== e.pointerId) return; const dx = p.x - giu.x, dy = p.y - giu.y; if (giu.tira || Math.hypot(dx, dy) > 9) { giu.tira = true; cam.x = giu.cx - dx; cam.y = giu.cy - dy; ferma(); }
+  };
+  const alza = (e, valido) => {
+    if (!dita.delete(e.pointerId)) return; const t = giu;
+    if (pizzico) { if (dita.size < 2) { pizzico = null; Mem.scrivi('opzioni', Opz); } if (dita.size === 1) { const [id, p] = [...dita][0]; presa(p, id, true); } return; } // il dito rimasto trascina, non tocca
+    if (!t || t.id !== e.pointerId) return; giu = null; if (t.tira || !valido) return; const p = qui(e); tocca(Math.floor((p.x + cam.x) / lato), Math.floor((p.y + cam.y) / lato));
+  };
+  tela.onpointerup = e => alza(e, true); tela.onpointercancel = e => alza(e, false);
+  tela.addEventListener('wheel', e => { e.preventDefault(); const p = qui(e); ingrandisci(lato * Math.exp(-e.deltaY * .0015), p.x, p.y); }, { passive: false });
 
   const ro = new ResizeObserver(misura); ro.observe(campo);
   nodo.via = () => { vivo = false; ro.disconnect(); };

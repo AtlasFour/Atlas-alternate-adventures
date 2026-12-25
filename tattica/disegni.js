@@ -120,5 +120,29 @@
   // Quale panorama sta dietro a uno scontro.
   const dietro = (righe, x, y) => { const c = (righe[y] || '')[x]; return suolo(righe, x, y) === 'sasso' ? 'sala' : c === 'M' || c === 'h' ? 'monte' : c === 'c' || c === 'F' || c === 'C' ? 'villaggio' : c === 'w' ? 'bruma' : c === 't' ? 'bosco' : null; };
 
-  root.Disegni = { T, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, cielo, SFONDI, LS, HS, tela, atlante: mondo };
+  // Icone 14×14 con contorno automatico. Colori: s S acciaio, w W legno, g G oro, r R rosso, b B blu, v V verde, p P carta.
+  const TINTA = { s: '#eef3f0', S: '#9fb0b8', w: '#b9793f', W: '#7a4a28', g: '#ffd76a', G: '#c78a2c', r: '#ff7a50', R: '#c4432b', b: '#8fd0ff', B: '#3f7fd0', v: '#8df0b4', V: '#2f9a63', p: '#fff6dc', P: '#d8c49a' };
+  const SEGNI = {
+    spada: '............ss|...........ssS|..........ssS.|.........ssS..|........ssS...|.......ssS....|......ssS.....|.gg..ssS......|..ggssS.......|...ggS........|..wwgg........|.ww..gg.......|ww....g.......|w.............',
+    ascia: '....sss.......|..sssSSww.....|.sssSSSwwss...|.ssSSSSwwSSs..|.ssSSSSwwSSs..|.sssSSSwwss...|..sssSSww.....|....ssSww.....|.......ww.....|.......ww.....|.......wW.....|.......wW.....|.......wW.....|.......WW.....',
+    lancia: '............ss|..........ssss|........sssss.|.......ssssS..|.......sssSS..|.......ssSS...|......wwS.....|.....ww.......|....ww........|...ww.........|..ww..........|.ww...........|ww............|w.............',
+    arco: '....www.......|..wwP.ww......|.....P..ww....|......P..ww...|.......P..w...|........P.ww..|ssg......P.w..|sswwwwwwwwwwsS|ssg......P.w..|........P.ww..|.......P..w...|......P..ww...|.....P..ww....|..wwwwww......',
+    magia: '......r.......|.....rr.......|.....rrr..r...|..r..rrrr.r...|..rr.rrrrrr...|..rrrrggrrr...|.rrrrggggrrr..|.rrrggggggrr..|.rrggppggrrr..|.rrggppppgrr..|.Rrggppppgrr..|..Rrgppppgr...|...Rrgppgr....|....RRrrR.....',
+    cura: '......gg......|.....gppg.....|.....gggG.....|....ggggGG....|...gpgggGGG...|...gpgggGGG...|...gpgggGGG...|...gpgggGGG...|..ggpggggGGG..|.gggggggggGGG.|.GGGGGGGGGGGG.|......gG......|.....gggG.....|......GG......',
+    artigli: '..s...s....s..|..ss..ss...ss.|..ss..ss...ss.|..sss.sss..ss.|...ss..ss..ss.|...ss..ss..ss.|...sS..sS..sS.|...sS..sS.ss..|..ssS.ssS.sS..|..sS..sS..sS..|..sS..sS.sS...|.sS..sS..s....|.s...s........|..............',
+    attesa: '.gggggggggggg.|..GppppppppG..|..GppppppppG..|...GrrrrrrG...|....GrrrrG....|.....GrrG.....|......gg......|.....GrpG.....|....GpprpG....|...GppprppG...|..GppprrrppG..|..GprrrrrrpG..|..GrrrrrrrrG..|.gggggggggggg.',
+    indietro: '..............|....pp........|...ppp........|..ppp.........|.pppppppppp...|pppppppppppp..|.pppppppppppp.|..ppp......pp.|...ppp.....ppp|....pp.....ppp|...........pp.|......pppppp..|......ppppp...|..............',
+    pozione: '.....wwww.....|.....WwwW.....|......pp......|......pp......|.....p..p.....|....p....p....|...prrrrrrp...|..prrrrrrrrp..|..prprrrrrrp..|..prprrrrrRp..|..prrrrrrrRp..|..prrrrrrRRp..|...pRRRRRRp...|....pppppp....',
+    parla: '..............|..pppppppppp..|.pppppppppppp.|.pppppppppppp.|.ppBBppBBppBB.|.ppBBppBBppBB.|.pppppppppppp.|.pppppppppppp.|..pppppppppp..|....ppp.......|....pp........|...pp.........|...p..........|..............',
+    piede: '..............|..ww....WW....|..www...WW....|..wwww..WW....|..wwwwwwWW....|..wwwwwwWW....|..wwwwwwWW....|..wwwwwwWWW...|..wwwwwwwWWW..|..wwwwwwwwwWWW|..gggggggggggg|..WWWWWWWWWWWW|..............|..............',
+    scudo: '..............|.BBBBBBBBBBBB.|.BbbbbbBBBBBB.|.BbbbggGGBBBB.|.BbbbggGGBBBB.|.BbggggGGGGBB.|.BbggggGGGGBB.|.BbbbggGGBBBB.|..BbbggGGBBB..|..BbbggGGBBB..|...BbbbBBBB...|....BbbBBB....|.....BbBB.....|......BB......',
+  };
+  const fatte = {};
+  function icona(nome) {
+    const c = tela(16, 16), g = c.getContext('2d'); if (!SEGNI[nome]) return c;
+    if (!fatte[nome]) { const m = fatte[nome] = tela(16, 16), h = m.getContext('2d'), punti = []; SEGNI[nome].split('|').forEach((r, y) => [...r].forEach((k, x) => { if (TINTA[k]) punti.push([x + 1, y + 1, TINTA[k]]); })); h.fillStyle = '#20131a'; for (const [x, y] of punti) { h.fillRect(x - 1, y, 3, 1); h.fillRect(x, y - 1, 1, 3); } for (const [x, y, k] of punti) { h.fillStyle = k; h.fillRect(x, y, 1, 1); } }
+    g.drawImage(fatte[nome], 0, 0); c.className = 'icona'; c.setAttribute('aria-hidden', 'true'); return c;
+  }
+
+  root.Disegni = { T, icona, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, cielo, SFONDI, LS, HS, tela, atlante: mondo };
 })(typeof self !== 'undefined' ? self : this);
