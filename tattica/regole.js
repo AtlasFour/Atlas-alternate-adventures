@@ -190,7 +190,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -374,6 +374,10 @@
   const campanaMuta = st => st.suonata ? Math.max(0, st.suonata + COSTANTI.rintocco.riposo - st.turno) : 0;
   function suona(st, u) {
     const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u) || campanaMuta(st)) return []; st.suonata = st.turno;
+    if (st.bussa) { // campana senza batacchio: tre colpi con le nocche. La Bruma nemica si ferma ad ascoltare, quella amica si riprende
+      for (const o of udita(st, u)) { if (o.lato !== u.lato) { o.ascolta = st.turno; ev.push({ tipo: 'ascolta', id: o.id }); } else { const q = Math.min(COSTANTI.rintocco.danno, o.stat.pv - o.pv); o.pv += q; if (q) ev.push({ tipo: 'cura', da: u.id, a: o.id, quanto: q }); } }
+      st.vars.bussate = (st.vars.bussate || 0) + 1; u.fatto = true; controlla(st); return ev;
+    }
     for (const o of udita(st, u)) { const d = Math.min(o.pv, COSTANTI.rintocco.danno); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }
     st.vars.suonate = (st.vars.suonate || 0) + 1; u.fatto = true; controlla(st); return ev;
   }
@@ -436,6 +440,7 @@
   // ---------- mosse del computer ----------
   // Ritorna { x, y, bersaglio, arma, cura }. Vale per entrambi i lati (serve alle prove automatiche).
   function decidi(st, u) {
+    if (u.lato === 'loro' && u.ascolta === st.turno) return { x: u.x, y: u.y }; // sta ascoltando i tre colpi
     const r = u.ia === 'fermo' ? { q: { x: u.x, y: u.y, libera: true, c: 0 } } : raggiungibili(st, u);
     const posti = Object.values(r).filter(p => p.libera);
     let best = null;
@@ -455,7 +460,7 @@
         prova(att + uccide - sub * rischio + (d.capo ? 3 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i });
       });
     }
-    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? -2 : 1), 0); if (n > 0) prova(n * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
+    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? (st.bussa ? 0 : -2) : 1), 0); if (n > 0) prova(n * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
     if (best && (best.cura || best.v > -5)) return best;
     if (u.ia === 'attacca' || !u.ia) { // nessuno a tiro: verso il più vicino, evitando gli ostacoli
       const tutto = cammini(st, u, 999, true);

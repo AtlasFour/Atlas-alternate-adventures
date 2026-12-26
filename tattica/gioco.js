@@ -29,7 +29,7 @@ function crediti() {
 }
 function titolo(id) {
   camp = App.campagna(id || (camp && camp.id) || Mem.leggi('ultima', CAMPAGNA.id)) || CAMPAGNA; Mem.scrivi('ultima', camp.id);
-  storia = leggiStoria(camp).story; const salvata = Mem.leggi('corsa-' + camp.id, null), f = finali(camp.id);
+  storia = leggiStoria(camp).story; const salvata = Mem.leggi('corsa-' + camp.id, null), f = finali(camp.id).filter(x => storia.endings.some(e => e.id === x));
   const c = fondale('torre');
   const carta = el('div', { className: 'carta pila', style: 'position:relative' }, el('p', {}, camp.descrizione || ''),
     salvata && btn('Continua', () => { corsa = salvata; riprendi(); }, 'si'),
@@ -142,7 +142,7 @@ function finale(it) {
 // La storia non è finita: la partita resta salvata, e si può tornare all'ultima scelta.
 function primaParte(it) {
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); }
-  App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, fondale(corsa.sfondo), el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Fine della prima parte'), el('h2', { style: 'font-size:34px' }, it.title), el('p', { style: 'margin:0' }, 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
+  App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, fondale(corsa.sfondo), el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Per ora la storia si ferma qui'), el('h2', { style: 'font-size:34px' }, it.title), el('p', { style: 'margin:0' }, (camp.continua || {})[it.title] || 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
     el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : 'Una strada non ancora presa'))), btn('Torna all’ultima scelta', () => { corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; avanti(); }), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 

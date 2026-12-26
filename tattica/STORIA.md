@@ -57,6 +57,47 @@ Ogni luogo mostra un pezzo del conto.
 
 **Ommu o Skarth:** se ne unisce uno solo, secondo come hai trattato la Bruma. L'altro lo incontri dall'altra parte.
 
+### I nomi
+Tutti inventati, senza suono italiano. Restano parole comuni soltanto i termini che nel mondo hanno un significato: Bruma, Rovi, Quieti, Spina, lo Scrivano.
+
+| Prima | Adesso |
+|---|---|
+| Dalia | Maerin |
+| Bruno | Haldrek |
+| Tea | Sirrel |
+| Orso | Ulmgar |
+| Zeno | Drusk |
+| Selce | Kessrin |
+| Nespolo | Tibbolt |
+| Agata | Wenlow |
+| Gerbo | Grubbok |
+| Lino | Nevrin |
+| Amalia | Ardreth |
+| Tanti | Ommu |
+| Rovo | Skarth |
+| Mora | Ghesk |
+| Corvino | Caldrecht |
+| Vanni | Bodrik |
+| Bilancia | Pellwick |
+| Opale | Orlisk |
+| Ferrante | Strannoc |
+| Nilde | Nyssel |
+| Berto | Jorrin |
+| Ghisa | Yrsel |
+| Pìo | Pikkin |
+| Ildegarda | Angrith |
+| Fedele | Emmerel |
+| Nives | Elowis |
+| Elio | Ollin |
+| Tullio | Morwick |
+| Rocco | Durrag |
+| Altacorda | Aldervane |
+| Granaio | Brannoth |
+| Mulino Vecchio | Dunmarrow |
+| Bosco Vecchio | Bosco di Ellwen |
+| Prato Tondo | Suilen |
+| Il Conta | Lo Scrivano |
+
 ## Come il gioco ti giudica
 
 Non lo dice mai. Tiene un conto nascosto di quanto ascolti la Bruma e di quanto difendi il benessere della valle. Lo capisci da fuori: i compagni cambiano tono, le luci si avvicinano o fuggono, in città ti salutano di più o di meno.
@@ -154,12 +195,23 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 - *Cap. 8:* la strada della torre, il cortile, le scale, la sala, la nona campana
 
 ### Strada I. Le radici: dalla parte della Bruma (buona)
-5. Maerin sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre.
+5. Maerin sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre. **Scritto e giocabile**, sotto i dettagli.
 6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice.
 7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Drusk le chiede dove andare, e lei non ha una risposta.
 8. L'assalto alla torre. La nona viene spezzata.
 **Perdi:** Drusk e Ardreth di sicuro. Haldrek resta solo se il legame è forte.
 **Finale, «I prati tornano»:** le luci riempiono la valle. È giusto, e fa male. Famiglie innocenti se ne vanno con i carri. Maerin le guarda dal ponte: nemmeno per lei c'è più un posto lì.
+
+#### Capitolo 5, strada I: I prati alti
+**Incontri:** il passo · il paese dei minatori · *sosta all'ovile* · la campana senza batacchio · le reti di vetro · *sosta ai prati* · Suilen
+**L'orologio:** notte, il ponte di nebbia · alba, il passo · mezzogiorno, i minatori · notte, l'ovile · mattina, la campana · tramonto, i prati e le reti · notte, la tomba · alba, Ghesk.
+**La domanda del capitolo:** come si comincia, dopo aver fatto una cosa così? Maerin non viene perdonata né punita: le danno da mangiare.
+**La regola nuova:** sulle campane senza batacchio (`muta: true` nella mappa) si bussa. La Bruma nemica nel raggio salta il turno, quella amica recupera 9 di vita. Non conta come suonare.
+**Anuun** ◆, la più vecchia dei Quieti, ha imparato a parlare da Elowis: usa la sua voce e le sue frasi. Porta il suo cappello di paglia.
+**La tomba** ◆ è a Suilen, il prato del muro sotto il campanile. Il palo che tiene su il nido è il batacchio della nona.
+**Chi se ne va:** Ardreth, di notte, dall'ovile. Torna in valle a guardare le porte (`ardreth_in_valle`). Con il legame alto si siede vicino a Maerin, prima di partire.
+**Scelte:** bussare al paese o passare in fretta (`minatori_avvisati`, `minatori_svegli`) · che cosa fa Maerin domani (`promessa_mai`, `promessa_vetro`, `promessa_dubbio`) · che cosa ne è del batacchio (`batacchio_rotto`, `batacchio_nido` con `ghesk_tace`, `batacchio_mio`).
+**In sospeso per il capitolo 6:** la cantina delle vetrerie è ancora piena · in valle la vedranno arrivare con la Bruma · Thessik e Drusk aspettano una risposta · Ulmgar siede fuori dal cerchio, ma Maerin gli ha parlato · che cosa farà Ghesk.
 
 ### Strada II. Il guado: il patto (neutrale)
 5. Maerin propone l'impossibile: restituire metà della valle.
@@ -226,6 +278,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 21.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 26.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
