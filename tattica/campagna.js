@@ -419,9 +419,9 @@ Berto: Proprio così. Perché, Orso, lo conosci?
 Orso: No. Fammi vedere quella testa.
 Dalia: Da che parte è andato il carro?
 Berto: Verso il ponte. Ma con quel peso va piano: non ci arriva prima dell'alba.
-Dalia: Allora all'alba ci siamo anche noi. Dovevo esserci io, stasera. La riporto indietro io.
+Dalia: Allora all'alba ci siamo anche noi. Quella campana l'hanno affidata a me, e l'unica sera in cui non c'ero se la sono presa. La riporto indietro io.
 Bruno: La riportiamo.
-Orso: Tre, allora. Se vi fate male da soli, poi tocca comunque a me.
+Orso: Tre, allora. A voi serve qualcuno che sappia ricucire, e io voglio capire che cosa ci fanno con un batacchio di ferro.
 ~ orso_con_noi = si
 ~ rintocchi + 40
 
@@ -436,10 +436,15 @@ Tea: Una settimana. Li ho contati, gli alberi. Ho smesso a trecento.
 Orso: Dalia, questa è Tea. Mi porta le radici per le medicine. In quel bosco ci vive.
 Tea: Ci vivevo.
 Dalia: Allora cerchiamo le stesse persone. Conosci una via più corta per il ponte?
-Tea: Sì. Ma se vi porto, dopo venite con me a fermare chi taglia.
+Tea: Sì, ma in cambio voglio una promessa: dopo il ponte venite con me a fermare chi taglia. Io ci ho provato da sola, e si sono messi a ridere.
 Dalia: D'accordo. Prima il ponte, poi il tuo bosco.
 Tea: Seguitemi. E non pestate le foglie: vi sentono da qui.
 ~ tea_con_noi = si
+Al ponte, intanto, il carro è appena passato. Gerbo il Gabelliere guarda la strada da cui è venuto.
+Soldato: Gerbo, arriva gente da Altacorda. Sono in quattro, e hanno fretta.
+Gerbo: Di già? Mi hanno ordinato di tenere chiuso il ponte finché il carro non è nel bosco. Mi basta un'ora.
+Soldato: E se non si fermano?
+Gerbo: Prima gli facciamo la multa. Poi li fermiamo.
 
 === ponte
 sfondo: monte
@@ -448,7 +453,7 @@ Dalia: Dove portano la mia campana?
 Gerbo: Alla torre del Reggente. Gli serve il bronzo.
 Orso: Per farne che cosa?
 Gerbo: Non me l'hanno detto. Dicono solo che, quando sarà pronta, la Bruma non tornerà più.
-Dalia: Ma se ci toglie le campane, la Bruma torna subito! È già tornata stanotte!
+Dalia: Ma se ci toglie le campane, la Bruma torna subito! Stanotte ho trovato i lupi nei campi, a mezz'ora da casa. Quanti ne arriveranno domani?
 Gerbo: Gliel'ho detto anch'io. Mi hanno risposto che è un sacrificio temporaneo.
 Bruno: Da qui alla torre ci sono due giorni di strada. Con quel peso, tre.
 Tea: Non sulla strada nuova. Quella taglia dritto in mezzo al mio bosco.
@@ -482,7 +487,7 @@ Tea: Questo era il mio bosco.
 Dalia: Tutto? In una settimana?
 Tea: Prima tagliano gli alberi grandi. Quelli piccoli, senza ombra, si seccano da soli.
 Bruno: La valle ha bisogno di legna, Tea. L'inverno scorso a Granaio hanno bruciato le porte.
-Tea: Lo so. Ma guarda: i tronchi li hanno lasciati qui. Non volevano la legna. Volevano la strada.
+Tea: Lo so, e per quello non ho mai fermato nessuno. Ma guarda: i tronchi li hanno lasciati qui a marcire. Non volevano la legna, volevano la strada.
 Orso: Zitti un momento. Sentite?
 Più avanti battono le scuri. E in cima alla salita, tra gli uomini, c'è un carro fermo.
 Dalia: Eccolo! Ha una ruota rotta. È la nostra occasione.
@@ -550,6 +555,11 @@ Orso: Dalia, guarda. Alla cappella c'è luce.
 Tea: E gente che scava. Ne conto cinque, sono soldati.
 Bruno: Del Reggente. Il carro è lì dietro, però è vuoto.
 Dalia: Allora la campana è già ripartita. Ma loro sanno dove. Entriamo.
+Dentro la cappella, un soldato pianta la pala e si asciuga la fronte.
+Soldato: Sergente, qui sotto c'è solo terra.
+Mora: Scava lo stesso. Il Reggente è sicuro che lei l'abbia sepolto quassù, dove veniva di notte.
+Soldato: Lei chi?
+Mora: Una che è morta. Meno sai e meglio dormi. Scava.
 
 === cappella
 sfondo: sala
@@ -562,7 +572,7 @@ Bruno: Quale campana nuova?
 Mora: Tu lo sai meglio di me, Bruno. Alla torre c'eri anche tu.
 Mora raduna i soldati e se ne va giù per il sentiero. Dalia aspetta che i passi siano lontani.
 Dalia: Bruno. Che cosa voleva dire?
-Bruno: Che ho fatto la guardia a una porta. Dietro la porta c'era una forgia. Nessuno mi ha mai spiegato per che cosa.
+Bruno: Che per sei anni ho fatto la guardia a una porta. Dietro c'era una forgia sempre accesa. Ho chiesto una volta a che cosa serviva, e mi hanno spostato al cancello.
 Dalia: E non me l'hai mai raccontato?
 Bruno: Te lo sto raccontando adesso.
 Tea: Scusate. Qui sul muro c'è qualcosa. Era dietro l'altare.
