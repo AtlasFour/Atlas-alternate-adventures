@@ -152,7 +152,7 @@
   const aTiro = (u, w, d) => { const p = portata(u, w); return w.tipo !== 'cura' && d >= p.min && d <= p.max; };
   const raggioCura = u => talento(u, 'mani') ? 2 : 1;
 
-  // Legami: chiave con i due nomi in ordine alfabetico, "bruno_dalia".
+  // Legami: chiave con i due nomi in ordine alfabetico, "haldrek_maerin".
   const chiave = (a, b) => [a, b].sort().join('_');
   const grado = punti => COSTANTI.legami.filter(s => punti >= s).length;
 
@@ -386,7 +386,7 @@
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
   const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', vittoria: 'Alla vittoria' };
-  // "Gerbo" indica anche «Gerbo il Gabelliere», "Corvino" anche «Il Reggente Corvino».
+  // "Grubbok" indica anche «Grubbok il Gabelliere», "Caldrecht" anche «Il Reggente Caldrecht».
   const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
   const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
   // Il dialogo da mostrare ora, una volta sola a battaglia. ev: { quando, turno?, chi: [unità] }. Vince il più preciso.

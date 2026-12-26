@@ -45,11 +45,12 @@ function scegliCampagna() {
 }
 function nuova() {
   const via = clemente => () => {
-    chiudi(); corsa = { v: 2, stato: E.newState(storia), eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], visita: null, seme: Math.random() * 1e9 | 0 }; salvaCorsa(); avanti();
+    chiudi(); corsa = { v: 2, nomi: 2, stato: E.newState(storia), eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], visita: null, seme: Math.random() * 1e9 | 0 }; salvaCorsa(); avanti();
   };
   foglio('Se un compagno cade', el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('Resta ferito e non combatte più', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. Hai tre clessidre a battaglia per tornare indietro di una mossa.'));
 }
 function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) corsa.stato.vars[id + '_con_noi'] = 1;
+  if (camp.id === CAMPAGNA.id && !corsa.nomi) corsa = Aspetti.rinomina(corsa); // partita cominciata con i nomi vecchi
   if ((corsa.v || 0) < 2) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])]) if (e.stat) { e.stat.pv += 4; if (e.pv) e.pv += 4; } // con le armi più leggere tutti hanno più vita
   corsa.v = 2; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if ((camp.traslochi || {})[corsa.stato.scene]) { corsa.stato.scene = camp.traslochi[corsa.stato.scene]; corsa.stato.index = 0; corsa.battaglia = null; } if (corsa.battaglia && corsa.battaglia.mappa !== '~pattuglia' && !camp.mappe[corsa.battaglia.mappa]) corsa.battaglia = null;
   if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }

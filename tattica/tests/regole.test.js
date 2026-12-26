@@ -27,8 +27,8 @@ prova('segni: scudo > lama > incanto > scudo, qualunque sia l’arma', () => {
   for (const c in R.CLASSI) assert.ok(R.SEGNI[R.CLASSI[c].segno], c + ' senza segno');
 });
 prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {
-  const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Gerbo il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
-  c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Gerbo', testo: 'a' }, { quando: 'scontro', chi: 'Gerbo', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];
+  const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Grubbok il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
+  c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Grubbok', testo: 'a' }, { quando: 'scontro', chi: 'Grubbok', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];
   const st = R.creaBattaglia(c, 'm', [eroe()], { vars: { pace: 1 } }), ch = st.unita, t = ev => (R.battuta(st, c, ev) || {}).testo;
   assert.equal(t({ quando: 'scontro', chi: ch }), 'b'); assert.equal(t({ quando: 'scontro', chi: ch }), 'a'); assert.equal(t({ quando: 'scontro', chi: ch }), undefined);
   assert.equal(t({ quando: 'turno', turno: 2 }), undefined); assert.equal(t({ quando: 'turno', turno: 3 }), 'd'); assert.equal(t({ quando: 'cade', chi: ch }), 'x');
@@ -70,9 +70,9 @@ prova('obiettivi: resisti, raggiungi, capo squadra caduto', () => {
   assert.equal(st.esito, 'sconfitta'); assert.deepEqual(st.caduti, ['a']);
 });
 prova('parlare porta un nemico dalla nostra parte', () => {
-  const st = R.creaBattaglia(CAMP, 'granaio', [R.creaEroe(CAMP.eroi[0])]), d = st.unita[0], z = st.unita.find(u => u.eroe === 'zeno');
+  const st = R.creaBattaglia(CAMP, 'granaio', [R.creaEroe(CAMP.eroi[0])]), d = st.unita[0], z = st.unita.find(u => u.eroe === 'drusk');
   assert.ok(!R.convincibile(st, d, z)); d.x = z.x; d.y = z.y + 1; assert.ok(R.convincibile(st, d, z));
-  R.parla(st, d, z); assert.equal(z.lato, 'noi'); assert.equal(st.vars.zeno_con_noi, 1);
+  R.parla(st, d, z); assert.equal(z.lato, 'noi'); assert.equal(st.vars.drusk_con_noi, 1);
 });
 prova('100 punti esperienza = un livello, con almeno una crescita', () => {
   const st = R.creaBattaglia(mini(['...', '...'], [{ classe: 'predone', x: 1, y: 0 }]), 'm', [eroe()]), [a, d] = st.unita;
@@ -121,19 +121,25 @@ prova('soste: ogni scena esiste, e ognuno ha qualcosa da dire', () => {
   const { story } = E.parse(CAMP.storia); for (const [id, c] of Object.entries(CAMP.citta.campi)) { assert.ok(/^citta/.test(id) && story.scenes[id], id); for (const n of c.gente) { assert.ok(n.id ? CAMP.eroi.some(e => e.id === n.id) : n.nome); assert.ok(n.scena || n.dice[0][0] === ''); } }
 });
 prova('sciame: la campana ferisce anche gli amici fatti di Bruma', () => {
-  const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }]), 'm', [eroe(), R.creaEroe(CAMP.eroi.find(e => e.id === 'tanti'))]), t = st.unita[1], pv = t.pv;
+  const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }]), 'm', [eroe(), R.creaEroe(CAMP.eroi.find(e => e.id === 'ommu'))]), t = st.unita[1], pv = t.pv;
   R.suona(st, st.unita[0]); assert.equal(t.pv, pv - 9);
 });
-prova('chi si unisce tardi raggiunge il livello chiesto', () => { const u = R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === 'nespolo')), 9, 3); assert.equal(u.liv, 9); assert.ok(u.stat.pv > 31); });
+prova('chi si unisce tardi raggiunge il livello chiesto', () => { const u = R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === 'tibbolt')), 9, 3); assert.equal(u.liv, 9); assert.ok(u.stat.pv > 31); });
 prova('mappe con più versioni: in ognuna ci sono nemici, un capo se serve, e nessuno sopra un altro', () => {
   for (const [id, casi] of Object.entries({ processo: ['luce_difesa', 'luce_lasciata'], miniera: ['guerra', 'tregua'], cortile: ['guerra', 'tregua'] })) for (const v of casi) {
     const st = R.creaBattaglia(CAMP, id, CAMP.eroi.slice(0, 5).map(R.creaEroe), { vars: { [v]: 1, allarme_torre: 1 } }), l = st.unita.filter(u => u.lato === 'loro'); assert.ok(l.length >= 5, id + v); assert.equal(new Set(st.unita.map(u => u.x + ',' + u.y)).size, st.unita.length, id + v);
     if (st.obiettivo.tipo === 'capo') assert.ok(l.some(u => u.capo)); const d = R.battuta(st, CAMP, { quando: 'inizio' }); assert.ok(d, id + v);
   }
 });
+prova('partite con i nomi vecchi: compagni, ricordi e legami passano ai nomi nuovi', () => {
+  const A = require('../aspetti.js'), n = A.rinomina({ stato: { scene: 'tanti_arriva', vars: { legame_bruno_dalia: 2, tanti_con_noi: 1, rovi_in_citta: 1 } }, eroi: { bruno: { id: 'bruno', nome: 'Bruno', sprite: '@bruno' } }, persi: ['orso'], legami: { bruno_dalia: { punti: 7 }, orso_tea: { punti: 3 } }, battaglia: { mappa: 'granaio', unita: [{ nome: 'Capomastro Vanni' }] } });
+  assert.deepEqual(n.eroi, { haldrek: { id: 'haldrek', nome: 'Haldrek', sprite: '@haldrek' } }); assert.deepEqual(n.persi, ['ulmgar']); assert.equal(n.battaglia.mappa, 'granaio'); assert.equal(n.battaglia.unita[0].nome, 'Capomastro Bodrik');
+  assert.deepEqual(n.stato, { scene: 'ommu_arriva', vars: { ommu_con_noi: 1, rovi_in_citta: 1, legame_haldrek_maerin: 2 } }); assert.deepEqual(Object.keys(n.legami).sort(), ['haldrek_maerin', 'sirrel_ulmgar']);
+  for (const e of CAMP.eroi) assert.ok(A.SPECIALI[e.sprite.slice(1)], e.id); assert.deepEqual(A.SPECIALI.bruno, A.SPECIALI.haldrek);
+});
 prova('nemici legati alla storia: compaiono solo se la storia li ricorda', () => {
   const chi = v => R.creaBattaglia(CAMP, 'assedio', [eroe()], { vars: v }).unita.filter(u => u.lato === 'loro' && u.eroe).map(u => u.eroe).join();
-  assert.equal(chi({ villaggio_salvo: 1 }), 'selce'); assert.equal(chi({ campana_presa: 1 }), 'zeno'); assert.equal(chi({ campana_presa: 1, zeno_con_noi: 1 }), '');
+  assert.equal(chi({ villaggio_salvo: 1 }), 'kessrin'); assert.equal(chi({ campana_presa: 1 }), 'drusk'); assert.equal(chi({ campana_presa: 1, drusk_con_noi: 1 }), '');
 });
 prova('pattuglie: 300 mappe a caso, tutte valide e collegate', () => {
   for (let s = 0; s < 300; s++) { const sq = CAMP.eroi.map(R.creaEroe), m = R.pattuglia(sq, s * 77), c = { eroi: CAMP.eroi, mappe: { m } }; assert.deepEqual(R.verifica(c), []); const st = R.creaBattaglia(c, 'm', sq, { mappa: m }), r = R.cammini(st, st.unita[0], 999, true); st.unita.forEach(u => assert.ok(r[u.x + ',' + u.y])); }
@@ -160,12 +166,12 @@ function simula(id, squadra, seme, vars) {
 }
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
   const N = 80, tot = {};
-  const NUOVI = { segheria: ['nespolo'], assedio: ['agata'], rovi: ['amalia'], miniera: ['tanti'] };
+  const NUOVI = { segheria: ['tibbolt'], assedio: ['wenlow'], rovi: ['ardreth'], miniera: ['ommu'] };
   const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
   for (const via of [[...CAP1, 'granaio', ...DOPO], [...CAP1, 'carro', ...DOPO]]) for (let s = 1; s <= N; s++) {
-    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'gerbo_nemico' : 'gerbo_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
+    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'grubbok_nemico' : 'grubbok_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
     for (const id of via) {
-      if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Orso e Tea arrivano dopo i campi
+      if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Ulmgar e Sirrel arrivano dopo i campi
       const media = () => sq.reduce((a, e) => a + e.liv, 0) / sq.length; for (const n of NUOVI[id] || []) { const l = Math.round(media()) - 1; sq.push(R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === n)), l, s)); } sq.sort((a, b) => (b.capo ? 99 : b.liv) - (a.capo ? 99 : a.liv)); // in campo vanno i più forti
       let st, k = 0; const nota = id + ({ segheria: ' ' + BOSCO[s % 3], processo: vars.luce_difesa ? ' difesa' : ' lasciata', miniera: vars.guerra ? ' guerra' : ' tregua', cortile: vars.guerra ? ' guerra' : ' tregua' }[id] || ''), t = tot[nota] = tot[nota] || { v: 0, n: 0, turni: 0, caduti: 0 };
       do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
