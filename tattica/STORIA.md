@@ -76,7 +76,9 @@ Ogni capitolo ha cinque incontri, con la città in mezzo. In [quadre] quelli gi�
 
 ### 1. Sette rintocchi
 Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprenderla.
-**Incontri:** i lupi nei campi · [il ponte] · la strada dei carri · la cappella vuota · la prima notte di Bruma
+**Scritto e giocabile.**
+**Incontri:** i lupi nei campi · il ponte · il bosco tagliato · la cappella vuota · la prima notte di Bruma
+**Il gesto che pesa:** in battaglia Dalia può salire su una campana e suonarla contro la Bruma. È comodo, e il gioco conta ogni volta (`suonate`).
 **Scelta:** l'ultima notte una luce ferita si posa sulla mano di Dalia. La schiaccia, la scaccia o la nasconde.
 *Tono:* avventura classica. Il giocatore deve credere alla favola.
 
@@ -97,7 +99,7 @@ Il Reggente invita Dalia: la vuole come campanara della nona.
 **Bivio:** [tregua] o [guerra], cioè entrare da ospite o da nemica.
 **Incontri:** la miniera · le vetrerie · le scale · la sala del consiglio · la fuga, o la scorta d'onore
 **Il crollo:** Orso confessa. Le campane sono armi. Nives non l'ha uccisa la Bruma.
-Dalia capisce quante volte ha suonato: ogni sera, per dieci anni. **Il gioco mostra quel numero.**
+Dalia capisce quante volte ha suonato: ogni sera, per nove anni. **Il gioco mostra quel numero.**
 **Da qui si aprono le quattro strade**, secondo il conto nascosto e un'ultima risposta di Dalia a Corvino.
 
 ## Capitoli 5–8: le quattro strade
@@ -183,8 +185,8 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 6.
-- **Da rifare:** la crescita. Oggi la promozione arriva al livello 3, troppo presto per 40 battaglie.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 10.
+- **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
 
 ## Che cosa cambia nel gioco attuale

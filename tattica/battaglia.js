@@ -6,6 +6,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   const foto = [], viste = {}; // foto: stati precedenti per la clessidra; viste: posizione disegnata di ogni unità
   const mappaCamp = camp.mappe[st.mappa] || {}, acqua = /~/.test(st.righe.join('')), fondi = [D.mappa(st.righe, 0, true), acqua && !FERMO ? D.mappa(st.righe, 1, true) : null], cose = D.oggetti(st.righe), velo = D.luce(st.righe, mappaCamp.luce);
   let parlante = null, prosegui = null; // chi parla ora sulla mappa; cosa fa il prossimo tocco durante un dialogo
+  const onde = []; // cerchi che si allargano dalla campana
   const lampi = [], ombre = []; // numeri e scintille sulla mappa; chi è appena caduto
   const tela = el('canvas', { 'aria-label': 'Mappa della battaglia' }), campo = el('div', { id: 'campo' }, tela), pan = el('div', { id: 'pannello' }), fila = el('div', { id: 'fila', role: 'group', 'aria-label': 'La tua squadra' }), mezzo = el('div', { id: 'mezzo' }, fila, campo);
   const obT = el('div', { className: 'ob' }), bMin = el('button', { type: 'button', title: 'Zone pericolose', 'aria-label': 'Mostra le caselle che i nemici possono colpire', 'aria-pressed': 'false', onclick: () => { mostraMinacce = !mostraMinacce; bMin.setAttribute('aria-pressed', mostraMinacce); ricalcola(); } }, 'Pericoli');
@@ -93,6 +94,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (rosso || verde) mirino(ox + q.x * L, oy + q.y * L, L, verde ? '#8dffc0' : bers === u ? '#fff' : '#ffd0c2', onda * 3 * dpr);
       if (attore === u) mirino(ox + q.x * L, oy + q.y * L, L, '#ffe08a', onda * 3 * dpr);
     }
+    for (let i = onde.length - 1; i >= 0; i--) { const o = onde[i]; o.t += dt; if (o.t > 1100) { onde.splice(i, 1); continue; } g.lineWidth = 4 * dpr; for (const r of [0, 180, 360]) { const p = (o.t - r) / 740; if (p <= 0 || p > 1) continue; g.strokeStyle = `rgba(255,224,130,${.9 * (1 - p)})`; g.beginPath(); g.arc(ox + (o.x + .5) * L, oy + (o.y + .5) * L, p * L * (R.COSTANTI.rintocco.raggio + .5), 0, 7); g.stroke(); } }
     if (parlante) { // il resto della mappa si abbassa, chi parla resta in luce
       const q = v(parlante), X = ox + (q.x + .5) * L, Y = oy + (q.y + .35) * L, f = g.createRadialGradient(X, Y, L * .75, X, Y, L * 2.6); f.addColorStop(0, 'rgba(16,10,26,0)'); f.addColorStop(1, 'rgba(16,10,26,.58)'); g.fillStyle = f; g.fillRect(0, 0, tela.width, tela.height);
       const w = L * .5, h = L * .3, a = X + L * .16, b = Y - L * 1.02 - onda * 2 * dpr; g.fillStyle = '#1c1420'; g.fillRect(a - 2 * dpr, b - 2 * dpr, w + 4 * dpr, h + 4 * dpr); g.fillStyle = '#fff6dc'; g.fillRect(a, b, w, h); g.fillRect(a + w * .16, b + h, w * .2, L * .09); g.fillStyle = '#1c2f36'; for (const i of [0, 1, 2]) if (FERMO || ora / 260 % 4 > i) g.fillRect(a + w * (.18 + i * .25), b + h * .4, w * .14, w * .14);
@@ -180,6 +182,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (fase === 'azione') {
       const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u));
       if (bz.length) b.push(azione(R.ARMI[sel.armi[R.attiva(sel)]].tipo, 'Attacca', () => scegliBersaglio(bz[0]), 'rosso'));
+      if (R.allaCampana(st, sel) && R.udita(st, sel).length) b.push(azione('cura', 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'));
       if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));
       feriti.slice(0, 3).forEach(f => b.push(azione('cura', `${feriti.length > 1 ? '' : 'Cura '}${nome(f)} +${Math.min(R.potereCura(sel), f.stat.pv - f.pv)}`, () => agisci(() => R.cura(st, sel, f)), 'verde')));
       if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(azione('pozione', `Pozione ${sel.pozioni}`, () => agisci(() => R.bevi(st, sel))));
@@ -272,12 +275,15 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
 
   async function racconta(ev) {
+    if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
     if (ev.duello) {
       const [a, d] = ev.duello; await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev);
       for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
       for (const x of [a, d]) { const u = R.trova(st, x.id); if (u && u.pv <= u.stat.pv / 2) await parlano({ quando: 'ferito', chi: [u] }); }
     }
     for (const e of ev) {
+      if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
+      if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       const u = R.trova(st, e.id || e.a);
       if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); ui(); await attesa(Opz.veloce ? 250 : 600); }
       if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} si unisce a te!`); await attesa(900); }
@@ -361,7 +367,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   function menu() {
     if (occupato) return;
     const interr = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; Mem.scrivi('opzioni', Opz); } }), t);
-    foglio('Menu', interr('Mostra gli scontri in grande', 'duelli'), interr('Animazioni veloci', 'veloce'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
+    foglio('Menu', interr('Mostra gli scontri in grande', 'duelli'), interr('Animazioni veloci', 'veloce'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonare e ferire la Bruma vicina. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
       el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); }), btn('Chiudi', chiudi, 'no')));
   }
 

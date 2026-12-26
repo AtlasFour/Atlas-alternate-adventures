@@ -15,9 +15,10 @@
     intesa: 10,         // mira e schivata in più accanto a un compagno
     clessidre: 3,
     livelloMax: 20,
-    promozione: 3,      // livello minimo per cambiare classe
+    promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3,
+    rintocco: { danno: 9, raggio: 3 }, // la campana suonata in battaglia, contro la Bruma
   };
 
   const STAT = ['pv', 'for', 'mag', 'abi', 'vel', 'fort', 'dif', 'res'];
@@ -28,6 +29,7 @@
     '.': { nome: 'Prato', costo: 1, schiva: 0, dif: 0 },
     ':': { nome: 'Strada', costo: 1, schiva: 0, dif: 0 },
     't': { nome: 'Bosco', costo: 2, schiva: 20, dif: 1, aspro: 1 },
+    'k': { nome: 'Ceppi', costo: 1, schiva: 10, dif: 0 },
     'h': { nome: 'Collina', costo: 3, schiva: 25, dif: 1, aspro: 1 },
     'w': { nome: 'Palude', costo: 3, schiva: 0, dif: 0, aspro: 1 },
     '=': { nome: 'Ponte', costo: 1, schiva: 0, dif: 0 },
@@ -174,7 +176,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: {}, caduti: [], detti: [], sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -189,6 +191,7 @@
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
       const u = eroe ? creaEroe(eroe) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
       Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo });
+      if (n.debole) { u.stat.pv = Math.ceil(u.stat.pv * .5); for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 3); u.pv = u.stat.pv; } // per le prime battaglie
       if (n.capo && !eroe) { u.stat.pv += 6; u.stat.dif += 1; u.stat.res += 1; u.pv = u.stat.pv; }
       if (n.turno > 1) st.rinforzi.push(Object.assign(u, { turno: n.turno })); else st.unita.push(u);
     });
@@ -322,7 +325,7 @@
     for (const [x, y] of [[a, d], [d, a]]) {
       if (x.lato !== 'noi' || x.pv <= 0) continue;
       const diff = y.liv - x.liv;
-      const e = y.pv <= 0 ? 32 + diff * 4 + (y.capo ? 30 : 0) : danni[x.id] ? 10 + diff : 1;
+      const e = y.pv <= 0 ? 24 + diff * 4 + (y.capo ? 24 : 0) : danni[x.id] ? 8 + diff : 1;
       const g = guadagna(st, x, e); if (g) ev.push(g);
     }
     for (const u of [a, d]) if (u.pv <= 0) { ev.push({ tipo: 'cade', id: u.id }); togli(st, u); }
@@ -343,12 +346,20 @@
   const potereCura = u => { const w = u.armi.map(a => ARMI[a]).filter(a => a.tipo === 'cura').sort((a, b) => b.pot - a.pot)[0]; return w ? w.pot + Math.floor(u.stat.mag / 2) : 0; };
   function cura(st, a, d) {
     const q = Math.min(potereCura(a), d.stat.pv - d.pv); d.pv += q; a.fatto = true;
-    const ev = [{ tipo: 'cura', da: a.id, a: d.id, quanto: q }], g = guadagna(st, a, 15); if (g) ev.push(g); avvicina(st, a, d, 2);
+    const ev = [{ tipo: 'cura', da: a.id, a: d.id, quanto: q }], g = guadagna(st, a, 12); if (g) ev.push(g); avvicina(st, a, d, 2);
     controlla(st); return ev;
   }
   function bevi(st, u) {
     const q = Math.min(10, u.stat.pv - u.pv); u.pv += q; u.pozioni--; u.fatto = true; controlla(st);
     return [{ tipo: 'cura', da: u.id, a: u.id, quanto: q }];
+  }
+  // La campana: chi comanda, in piedi su una campana, ferisce tutta la Bruma vicina. Non insegna niente (nessuna esperienza) e la storia tiene il conto.
+  const allaCampana = (st, u) => !!u.capo && u.lato === 'noi' && (st.righe[u.y] || '')[u.x] === 'C';
+  const udita = (st, u) => st.unita.filter(o => o.lato !== u.lato && (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
+  function suona(st, u) {
+    const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u)) return [];
+    for (const o of udita(st, u)) { const d = Math.min(o.pv, COSTANTI.rintocco.danno); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }
+    st.vars.suonate = (st.vars.suonate || 0) + 1; u.fatto = true; controlla(st); return ev;
   }
   // Un nemico che è anche un eroe della campagna si può convincere: solo il capo squadra può parlargli.
   const convincibile = (st, a, d) => a.capo && a.lato === 'noi' && d.lato === 'loro' && !!d.eroe && dist(a, d) === 1;
@@ -358,7 +369,7 @@
   }
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
-  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', vittoria: 'Alla vittoria' };
+  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', vittoria: 'Alla vittoria' };
   // "Gerbo" indica anche «Gerbo il Gabelliere», "Corvino" anche «Il Reggente Corvino».
   const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
   const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
@@ -500,5 +511,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

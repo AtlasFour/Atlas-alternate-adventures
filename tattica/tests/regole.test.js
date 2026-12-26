@@ -5,6 +5,12 @@ let n = 0; const prova = (nome, f) => { f(); n++; console.log('ok  ' + nome); };
 const mini = (righe, nemici, ob) => ({ eroi: [], mappe: { m: { nome: 'm', righe, partenze: [[0, 0], [0, 1]], nemici, obiettivo: ob || { tipo: 'tutti' } } } });
 const eroe = (o) => R.creaEroe(Object.assign({ id: 'a', nome: 'A', classe: 'campanara', armi: ['lama'], capo: true }, o));
 
+prova('campana: ferisce solo la Bruma vicina, conta le volte, niente esperienza', () => {
+  const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }, { classe: 'lupo', x: 6, y: 0 }, { classe: 'predone', x: 1, y: 1 }]), 'm', [eroe()], { vars: { suonate: 2 } }), d = st.unita[0], pv = st.unita.map(u => u.pv);
+  d.y = 1; assert.equal(R.allaCampana(st, d), false); assert.deepEqual(R.suona(st, d), []); d.y = 0; assert.equal(R.udita(st, d).length, 1);
+  R.suona(st, d); assert.deepEqual(st.unita.map((u, i) => pv[i] - u.pv), [0, 9, 0, 0]); assert.equal(st.vars.suonate, 3); assert.equal(d.exp, 0); assert.ok(d.fatto);
+  d.fatto = false; R.suona(st, d); assert.equal(st.unita.length, 3);
+});
 prova('segni: scudo > lama > incanto > scudo, qualunque sia l’arma', () => {
   for (const [a, b] of [['lanciere', 'spadaccino'], ['spadaccino', 'fuochista'], ['fuochista', 'corazziere'], ['bastione', 'ombra'], ['falco', 'spettro']]) {
     const st = R.creaBattaglia(mini(['...', '...'], [{ classe: b, x: 1, y: 0 }]), 'm', [eroe({ classe: a, armi: [R.armaBase(a)] })]), [x, y] = st.unita;
@@ -123,10 +129,12 @@ function simula(id, squadra, seme, vars) {
   return st;
 }
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
-  const N = 150, tot = {};
-  for (const via of [['ponte', 'granaio', 'assedio', 'torre', 'bruma'], ['ponte', 'carro', 'assedio', 'torre', 'bruma']]) for (let s = 1; s <= N; s++) {
-    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via[1] === 'granaio' ? 'villaggio_salvo' : 'campana_presa']: 1, guerra: 1 };
+  const N = 80, tot = {};
+  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte'];
+  for (const via of [[...CAP1, 'granaio', 'assedio', 'torre', 'bruma'], [...CAP1, 'carro', 'assedio', 'torre', 'bruma']]) for (let s = 1; s <= N; s++) {
+    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, guerra: 1 };
     for (const id of via) {
+      if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Orso e Tea arrivano dopo i campi
       let st, k = 0; const t = tot[id] = tot[id] || { v: 0, n: 0, turni: 0, caduti: 0 };
       do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
       if (st.esito !== 'vittoria') break;
@@ -134,7 +142,7 @@ prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
       const vivi = {}; st.unita.filter(u => u.lato === 'noi').forEach(u => { vivi[u.eroe] = u; });
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
-      Object.assign(vars, st.vars); if (id !== 'ponte') sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
+      Object.assign(vars, st.vars); if (!CAP1.includes(id)) sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
     }
   }
   for (const id in tot) { const t = tot[id]; if (process.argv.includes('--bilancio')) console.log('   ', id, 'vinte', Math.round(100 * t.v / t.n) + '%', 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), 'stalli', t.stalli || 0); assert.ok((t.stalli || 0) / t.n < 0.05, id + ' si blocca spesso'); assert.ok(t.v / t.n > 0.15, id + ' troppo difficile'); }

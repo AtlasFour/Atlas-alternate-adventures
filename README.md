@@ -106,8 +106,9 @@ Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia
 - **Dialoghi in battaglia**: `dialoghi` in una mappa (o nella campagna, per tutte le battaglie) è una lista di `{ quando, turno, chi, con, se, testo }`; i momenti sono in `MOMENTI` di `regole.js`. Ognuno si sente una volta a battaglia; se chi lo apre non è in campo non parte.
 - **Storia**: usa `engine.js`, lo stesso formato del lettore. Una scena con il nome di una mappa comincia con quella battaglia. Dopo, nelle condizioni ci sono `turni`, `caduti`, `caduto_<nome>`, `<nome>_con_noi`.
 - **Città**: una scena il cui nome comincia con `citta` apre la città (promozioni, armi, cene, abitanti, pattuglie, ampliamenti) finché il giocatore non riparte. Il denaro è la parola `rintocchi`.
-- **Promozioni**: dal livello 3, due classi avanzate per ogni classe di partenza, ciascuna con un talento.
-- **Legami**: tre dialoghi per coppia. Il grado raggiunto è nella storia come `legame_<a>_<b>`, con i nomi in ordine alfabetico. Un nemico con `se` compare solo se la storia ricorda quella parola.
+- **Campana**: il capo squadra, in piedi su una campana (`C`), può suonarla e ferire la Bruma vicina. Non dà esperienza; la storia tiene il conto in `suonate`.
+- **Promozioni**: dal livello 5, due classi avanzate per ogni classe di partenza, ciascuna con un talento.
+- **Legami**: tre dialoghi per coppia. Il grado raggiunto è nella storia come `legame_<a>_<b>`, con i nomi in ordine alfabetico. Un nemico con `se` compare solo se la storia ricorda quella parola; con `debole` parte con metà vita.
 - **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
 - **Editor**: mappe, squadra, città e legami, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
 - **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `disegni.js` (mondo a caselle da 32 px con bordi raccordati da soli). Le immagini sono in `mondo.png` e `fondali.png`: autori e licenze in `tattica/CREDITI.md`.
