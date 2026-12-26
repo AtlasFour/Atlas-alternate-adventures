@@ -9,6 +9,11 @@ function leggiStoria(c) {
   for (const id in c.mappe) if (r.story.scenes[id]) r.story.scenes[id].items.unshift({ type: 'text', battaglia: id, text: '', line: r.story.scenes[id].line });
   return r;
 }
+// Le scene che si aprono parlando con qualcuno contano come raggiungibili.
+function incontri(c, story) {
+  const l = [...((c.citta || {}).gente || []), ...Object.values((c.citta || {}).campi || {}).flatMap(k => k.gente || [])].filter(n => n.scena && story.scenes[n.scena]), da = story.order[0];
+  return l.length ? Object.assign({}, story, { scenes: Object.assign({}, story.scenes, { [da]: Object.assign({}, story.scenes[da], { items: [...l.map(n => ({ type: 'goto', cond: {}, target: n.scena, line: 0 })), ...story.scenes[da].items] }) }) }) : story;
+}
 const salvaCorsa = () => Mem.scrivi('corsa-' + camp.id, corsa) || avviso('Memoria del telefono piena: la partita non è salvata');
 const finali = id => Mem.leggi('finali-' + id, []);
 
@@ -42,18 +47,26 @@ function nuova() {
   const via = clemente => () => {
     chiudi(); corsa = { v: 2, stato: E.newState(storia), eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], visita: null, seme: Math.random() * 1e9 | 0 }; salvaCorsa(); avanti();
   };
-  foglio('Se un compagno cade', el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('È perso per tutta la storia', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. Hai tre clessidre a battaglia per tornare indietro di una mossa.'));
+  foglio('Se un compagno cade', el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('Resta ferito e non combatte più', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. Hai tre clessidre a battaglia per tornare indietro di una mossa.'));
 }
 function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) corsa.stato.vars[id + '_con_noi'] = 1;
   if ((corsa.v || 0) < 2) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])]) if (e.stat) { e.stat.pv += 4; if (e.pv) e.pv += 4; } // con le armi più leggere tutti hanno più vita
-  corsa.v = 2; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
+  corsa.v = 2; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if ((camp.traslochi || {})[corsa.stato.scene]) { corsa.stato.scene = camp.traslochi[corsa.stato.scene]; corsa.stato.index = 0; corsa.battaglia = null; } if (corsa.battaglia && corsa.battaglia.mappa !== '~pattuglia' && !camp.mappe[corsa.battaglia.mappa]) corsa.battaglia = null;
+  if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
 
 function avanti() {
-  const p = E.step(storia, corsa.stato); salvaCorsa();
+  const p = E.step(storia, corsa.stato); arrivi(); salvaCorsa();
   if (p.kind === 'text' && p.item.battaglia) return prepara(p.item.battaglia);
+  if (p.kind === 'text' && p.item.citta === 'citta_torna') { corsa.stato.scene = corsa.ritorno; corsa.stato.index = 0; return avanti(); } // fine di un incontro cominciato in città o in una sosta
   if (p.kind === 'text' && p.item.citta) return Citta(p.item.citta);
   if (p.kind === 'end') return finale(p.item);
   scena(p);
+}
+// Chi si è appena unito parte vicino al livello degli altri, e il gioco lo annuncia.
+function arrivi() {
+  const ora = eroiDisponibili(), noti = corsa.noti || ora.map(e => e.id), nuovi = ora.filter(e => !noti.includes(e.id)), vecchi = ora.filter(e => noti.includes(e.id));
+  for (const e of nuovi) { if (!corsa.eroi[e.id]) corsa.eroi[e.id] = R.cresciuto(e, Math.round(vecchi.reduce((a, x) => a + x.liv, 0) / Math.max(1, vecchi.length)) - 1, corsa.seme); avviso(`${e.nome} si unisce alla squadra`); }
+  corsa.noti = ora.map(e => e.id);
 }
 function eroiDisponibili() {
   return camp.eroi.filter(e => (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
@@ -89,13 +102,13 @@ const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(
 const mappaDi = id => id === '~pattuglia' ? R.pattuglia(eroiDisponibili(), corsa.visita.seme) : camp.mappe[id];
 
 function prepara(id, prova) {
-  const m = mappaDi(id), tutti = eroiDisponibili(), max = m.partenze.length, scelti = new Set(tutti.sort((a, b) => b.capo - a.capo).slice(0, max).map(e => e.id));
-  const via = btn('Comincia', () => { const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
+  const m = mappaDi(id), tutti = eroiDisponibili(), max = m.partenze.length, prima = corsa.schiera || [], scelti = new Set(tutti.sort((a, b) => b.capo - a.capo || prima.includes(b.id) - prima.includes(a.id)).slice(0, max).map(e => e.id)); // si riparte da chi era in campo l'ultima volta
+  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
   const conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.style.cssText = 'width:112px;border:3px solid var(--legno);border-radius:4px;align-self:start';
   App.mostra(el('section', { className: 'piena scorri', style: 'background:var(--carta);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));align-content:start;gap:12px' },
     el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && (!n.se || corsa.stato.vars[n.se])).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => (!n.se || corsa.stato.vars[n.se]) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
-    conto, el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti())));
+    conto, tutti.length > max && el('p', { className: 'tenue', style: 'margin:0' }, 'Tocca la casella per scegliere chi viene.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti())));
 }
 function combattimento(st, prova) {
   Battaglia(camp, st, (fine, come) => {
@@ -118,10 +131,18 @@ function dopoBattaglia(st, persa) {
   avanti();
 }
 function finale(it) {
+  if (camp.prosegue) return primaParte(it);
   const amici = (camp.legami || []).filter(l => l.epilogo && (corsa.legami[R.chiave(l.a, l.b)] || {}).visti >= 3 && !corsa.persi.includes(l.a) && !corsa.persi.includes(l.b));
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); } Mem.togli('corsa-' + camp.id);
   const c = fondale(corsa.sfondo);
   App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, c, el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Finale'), el('h2', { style: 'font-size:34px' }, it.title), ...amici.map(l => el('p', { style: 'margin:0' }, l.epilogo)), el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : '???'))), btn('Torna al titolo', () => titolo(), 'si'))));
+}
+
+// La storia non è finita: la partita resta salvata, e si può tornare all'ultima scelta.
+function primaParte(it) {
+  const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); }
+  App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, fondale(corsa.sfondo), el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Fine della prima parte'), el('h2', { style: 'font-size:34px' }, it.title), el('p', { style: 'margin:0' }, 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
+    el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : 'Una strada non ancora presa'))), btn('Torna all’ultima scelta', () => { corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; avanti(); }), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

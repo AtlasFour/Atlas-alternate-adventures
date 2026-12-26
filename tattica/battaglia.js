@@ -184,7 +184,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Le campane che il capo squadra può usare in questa battaglia.
   const bruma = u => (R.CLASSI[u.classe].tag || []).includes('bruma'), capo = () => st.unita.find(u => u.capo && u.lato === 'noi');
   const campane = capo() && [...st.unita, ...st.rinforzi].some(u => u.lato === 'loro' && bruma(u)) ? st.righe.flatMap((r, y) => [...r].flatMap((c, x) => c === 'C' ? [{ x, y }] : [])) : [];
-  const vicina = () => sel && sel.capo && !R.campanaMuta(st) && campane.filter(c => reach && reach[chiave(c.x, c.y)] && reach[chiave(c.x, c.y)].libera).map(c => ({ c, n: R.udita(st, Object.assign({}, sel, c)).length })).sort((a, b) => b.n - a.n)[0];
+  const vicina = () => sel && sel.capo && !R.campanaMuta(st) && campane.filter(c => reach && reach[chiave(c.x, c.y)] && reach[chiave(c.x, c.y)].libera).map(c => ({ c, n: R.udita(st, Object.assign({}, sel, c)).filter(o => o.lato !== sel.lato).length })).sort((a, b) => b.n - a.n)[0];
   function ui() {
     testa(); laterale();
     pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => { b = b.filter(Boolean); return el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...b); };
@@ -197,7 +197,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u)), qui = campane.length && R.allaCampana(st, sel); let nota = null;
       if (bz.length) b.push(azione(R.ARMI[sel.armi[R.attiva(sel)]].tipo, 'Attacca', () => scegliBersaglio(bz[0]), 'rosso'));
       if (qui) {
-        const n = R.udita(st, sel).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione('cura', 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
+        const n = R.udita(st, sel).filter(o => o.lato !== sel.lato).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione('cura', 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
         nota = el('p', { className: 'suggerimento' }, muta ? `La campana vibra ancora: si potrà suonare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Suona: toglie ${k.danno} di vita alla Bruma nel cerchio d’oro (${n === 1 ? 'un nemico' : n + ' nemici'}).` : `Nessuna creatura di Bruma entro ${k.raggio} caselle. Aspetta qui che si avvicinino.`);
       }
       if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));

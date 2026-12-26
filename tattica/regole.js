@@ -14,7 +14,7 @@
     triMira: 15, triDanno: 2, triMeno: 1, // vantaggio di segno: mira e danno in più; chi è in svantaggio perde la stessa mira e triMeno di danno
     intesa: 10,         // mira e schivata in più accanto a un compagno
     clessidre: 3,
-    livelloMax: 20,
+    livelloMax: 40,
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3,
@@ -31,6 +31,7 @@
     't': { nome: 'Bosco', costo: 2, schiva: 20, dif: 1, aspro: 1 },
     'b': { nome: 'Terra bruciata', costo: 1, schiva: 0, dif: 0 },
     'k': { nome: 'Ceppi', costo: 1, schiva: 10, dif: 0 },
+    'x': { nome: 'Casse', costo: 99, schiva: 0, dif: 0 },
     'h': { nome: 'Collina', costo: 3, schiva: 25, dif: 1, aspro: 1 },
     'w': { nome: 'Palude', costo: 3, schiva: 0, dif: 0, aspro: 1 },
     '=': { nome: 'Ponte', costo: 1, schiva: 0, dif: 0 },
@@ -71,6 +72,9 @@
     arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 7, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 100, fucina: 1 },
     vampa: { nome: 'Vampa', tipo: 'magia', pot: 7, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 110, fucina: 1 },
     carillon: { nome: 'Carillon', tipo: 'cura', pot: 18, mira: 100, crit: 0, peso: 3, min: 1, max: 1, prezzo: 90, fucina: 1 },
+    sussurro: { nome: 'Sussurro', tipo: 'cura', pot: 11, mira: 100, crit: 0, peso: 0, min: 1, max: 1 },
+    chiarore: { nome: 'Chiarore', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 2, min: 1, max: 2 },
+    vetro: { nome: 'Lama di vetro', tipo: 'spada', pot: 6, mira: 90, crit: 10, peso: 4, min: 1, max: 1 },
     zanne: { nome: 'Zanne', tipo: 'artigli', pot: 5, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
   };
 
@@ -88,6 +92,9 @@
     lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [25, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
     spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [22, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
+
+  // Lo sciame è fatto di Bruma: le campane feriscono anche lui.
+  CLASSI.sciame = { nome: 'Sciame di luci', segno: 'incanto', tag: ['bruma'], mov: 6, cos: 3, armi: ['cura', 'magia'], base: [21, 1, 6, 6, 7, 6, 1, 6], cres: [50, 5, 50, 45, 50, 50, 10, 50], look: { weapon: 'nessuna', torso: 'veste lunga', head: 'cappuccio', offhand: 'sfera' } };
 
   // Talenti delle classi avanzate: una regola in più per ciascuna.
   const TALENTI = {
@@ -123,6 +130,10 @@
     ['fuochista', 'lanternaio', 'Portalanterna', 'luce', V(4, 0, 2, 1, 1, 2, 2, 3), { armi: ['magia', 'cura'], dono: 'rintocco' }],
     ['curatrice', 'maestrerbe', 'Mano d’oro', 'mani', V(4, 0, 3, 1, 1, 2, 1, 3), {}],
     ['curatrice', 'esorcista', 'Esorcista', 'luce', V(3, 0, 4, 3, 1, 1, 1, 2), {}],
+    ['sciame', 'costellazione', 'Costellazione', 'eco', V(4, 0, 2, 1, 1, 2, 2, 3), {}],
+    ['sciame', 'bufera', 'Bufera di luci', 'agile', V(3, 0, 3, 2, 2, 1, 1, 1), {}],
+    ['spettro', 'roveto', 'Roveto', 'furia', V(4, 3, 3, 1, 1, 0, 2, 1), {}],
+    ['spettro', 'spina', 'Spina', 'solitario', V(3, 2, 2, 3, 3, 0, 1, 1), { mov: 5 }],
   ].forEach(([da, id, nome, talento, bonus, x]) => {
     const c = CLASSI[da];
     CLASSI[id] = { nome, segno: c.segno, da, talento, bonus, dono: x.dono, mov: x.mov || c.mov, cos: c.cos + 1, armi: x.armi || c.armi, tag: c.tag, base: c.base.map((v, i) => v + bonus[i]), cres: c.cres, look: Object.assign({}, c.look, { shoulders: 'tondi', cloak: 'lungo' }) };
@@ -169,6 +180,8 @@
     const s = def.stat || statDi(def.classe, def.liv || 1);
     return { id: def.id, eroe: def.id, nome: def.nome, classe: def.classe, liv: def.liv || 1, exp: 0, stat: copia(s), armi: def.armi.slice(), arma: 0, pozioni: 2, sprite: def.sprite || '', capo: !!def.capo };
   }
+  // Chi si unisce tardi non resta indietro: sale fino al livello chiesto.
+  function cresciuto(u, liv, seme) { for (let k = 0; u.liv < Math.min(liv || 1, COSTANTI.livelloMax); k++) allena(u, (seme || 0) * 97 + k * 13 + 5); return u; }
   const arma = u => ARMI[u.armi[u.arma]];
   const attiva = u => { const i = u.armi.findIndex(a => ARMI[a].tipo !== 'cura'); return arma(u) && arma(u).tipo !== 'cura' ? u.arma : i; };
 
@@ -190,7 +203,7 @@
       if (n.se && !vs[n.se]) return;
       if (n.eroe && (vs[n.eroe + '_con_noi'] || vs['caduto_' + n.eroe])) return;
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
-      const u = eroe ? creaEroe(eroe) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
+      const u = eroe ? cresciuto(creaEroe(eroe), n.liv, i) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
       Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo });
       if (n.debole) for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 2); // colpisce piano ma regge come gli altri: per le prime battaglie
       if (n.capo && !eroe) { u.stat.pv += 6; u.stat.dif += 1; u.stat.res += 1; u.pv = u.stat.pv; }
@@ -356,7 +369,7 @@
   }
   // La campana: chi comanda, in piedi su una campana, ferisce tutta la Bruma vicina. Non insegna niente (nessuna esperienza) e la storia tiene il conto.
   const allaCampana = (st, u) => !!u.capo && u.lato === 'noi' && (st.righe[u.y] || '')[u.x] === 'C';
-  const udita = (st, u) => st.unita.filter(o => o.lato !== u.lato && (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
+  const udita = (st, u) => st.unita.filter(o => (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
   // Dopo un rintocco il bronzo vibra ancora: si può risuonare due turni dopo. Ritorna i turni d'attesa.
   const campanaMuta = st => st.suonata ? Math.max(0, st.suonata + COSTANTI.rintocco.riposo - st.turno) : 0;
   function suona(st, u) {
@@ -442,7 +455,7 @@
         prova(att + uccide - sub * rischio + (d.capo ? 3 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i });
       });
     }
-    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })); if (n.length) prova(n.length * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
+    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? -2 : 1), 0); if (n > 0) prova(n * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
     if (best && (best.cura || best.v > -5)) return best;
     if (u.ia === 'attacca' || !u.ia) { // nessuno a tiro: verso il più vicino, evitando gli ostacoli
       const tutto = cammini(st, u, 999, true);
@@ -515,5 +528,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

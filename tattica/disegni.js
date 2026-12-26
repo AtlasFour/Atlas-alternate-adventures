@@ -24,9 +24,11 @@
   function suolo(righe, x, y) {
     const c = (righe[y] || '')[x]; if (c === undefined) return null;
     if (c === '~' || c === '=') return 'acqua'; if (c === ':') return 'terra'; if (c === '_' || c === '#') return 'sasso';
-    if (c === 'F' || c === 'C') { const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (righe[y + b] || '')[x + a]); if (v.some(k => k === '_' || k === '#')) return 'sasso'; }
+    if (c === 'F' || c === 'C' || c === 'x') { const v = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (righe[y + b] || '')[x + a]); if (v.some(k => k === '_' || k === '#')) return 'sasso'; }
     return 'erba';
   }
+  // Acqua chiusa tra pavimenti e muri.
+  function vasca(righe, x, y) { const visti = new Set(), coda = [[x, y]]; let sasso = 0, altro = 0; while (coda.length) { const [a, b] = coda.pop(), k = a + ',' + b; if (visti.has(k)) continue; visti.add(k); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const s = suolo(righe, a + i, b + j); if (s === 'acqua') coda.push([a + i, b + j]); else if (s === 'sasso') sasso++; else altro++; } } return sasso > altro; }
   // Un quarto di casella scelto guardando i tre vicini da quella parte. (bx, by) è il blocco 3×3, (ix, iy) quello 2×2 degli angoli interni.
   function quarto(g, px, py, qx, qy, o, v, d, bx, by, ix, iy) {
     let cx, cy;
@@ -49,6 +51,11 @@
     }
     if (m === 'acqua') {
       const f = passo ? 3 : 0; cella(g, 12 + x % 2, 16 + y % 2, px, py); g.fillStyle = '#5fb8c4'; for (let i = 0; i < 2; i++) { const k = caso(x * 3 + i, y * 5 + i, 500), l = 4 + k % 5; g.fillRect(px + 3 + k % 18 + (passo ? 2 : 0), py + 6 + (k >> 3) % 20, l, 1); g.fillRect(px + 5 + k % 18 - (passo ? 1 : 0), py + 7 + (k >> 3) % 20, l - 2, 1); }
+      if (vasca(righe, x, y)) { // acqua dentro un edificio: bordo di pietra, niente erba
+        const v = (a, b) => suolo(righe, x + a, y + b) !== 'acqua'; g.fillStyle = 'rgba(16,14,40,.45)'; g.fillRect(px, py, T, T);
+        for (const [si, a, b, w, h] of [[v(0, -1), 0, 0, T, 7], [v(0, 1), 0, T - 4, T, 4], [v(-1, 0), 0, 0, 4, T], [v(1, 0), T - 4, 0, 4, T]]) if (si) { g.fillStyle = '#8a7a86'; g.fillRect(px + a, py + b, w, h); }
+        if (v(0, -1)) { g.fillStyle = '#3c3046'; g.fillRect(px + (v(-1, 0) ? 4 : 0), py + 7, T - (v(-1, 0) ? 4 : 0) - (v(1, 0) ? 4 : 0), 5); } return;
+      }
       const riva = (dx, dy) => { const k = vic(dx, dy); return k !== 'acqua' && k; };
       for (const qx of [0, 1]) for (const qy of [0, 1]) { const sx = qx * 2 - 1, sy = qy * 2 - 1, o = riva(sx, 0), v = riva(0, sy), d = riva(sx, sy), t = (o || v || d) === 'terra' ? 6 : 0; quarto(g, px, py, qx, qy, o, v, d, t + f, 10, t + f, 13); }
       if (qui === '~' && n % 11 === 0 && !riva(0, 1) && !riva(1, 0) && !riva(-1, 0)) pezzo(g, 'nin' + n % 2, px + 4, py + 9);
@@ -96,6 +103,7 @@
     righe.forEach((r, y) => [...r].forEach((c, x) => {
       const n = caso(x, y, 97);
       if (c === 't') agg(alberi[n % 4], x, y, 0, 0, true);
+      else if (c === 'x') agg('cassa', x, y, 0, -4);
       else if (c === 'k') agg('ceppo', x, y, n % 5 - 2, -5);
       else if (c === 'M') agg('roc' + n % 3, x, y, 0, 0); else if (c === 'h') { agg('col0', x, y, 0, -1); if (n % 2) agg('sas1', x, y, 9, 0); }
       else if (c === 'c') agg('casa' + n % 3, x, y); else if (c === 'F') agg('forte', x, y); else if (c === 'C') agg('campana', x, y, 0, -1);

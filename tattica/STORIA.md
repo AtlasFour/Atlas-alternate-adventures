@@ -72,7 +72,7 @@ Non lo dice mai. Tiene un conto nascosto di quanto ascolti la Bruma e di quanto 
 
 ## Capitoli 1–4: la strada comune
 
-Ogni capitolo ha cinque incontri, con la città in mezzo. In [quadre] quelli già nel gioco.
+Ogni capitolo ha cinque incontri, con la città in mezzo.
 
 ### 1. Sette rintocchi
 Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprenderla.
@@ -98,18 +98,50 @@ Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprende
 **Primo indizio:** i lupi di Bruma non attaccano le case. Attaccano le campane.
 
 ### 3. Altacorda
-Si torna a casa. Festa, legami, abitanti.
-**Incontri:** la pattuglia · [l'assedio] · le fogne del campanile · i Rovi in città · il processo in piazza
-**Scelta:** i Rovi uccidono degli innocenti. Viene catturata una luce che non c'entra. La folla vuole spegnerla. Qui si unisce **Tanti** (se la salvi) oppure più avanti **Rovo** (se la lasci morire).
-**Amalia** torna, stavolta per difendere la città, ed entra nel gruppo.
+**Scritto e giocabile.**
+Si torna a casa. Doveva essere un giorno di riposo.
+**Incontri:** il carro dei lampioni (`casse`) · l'assedio di notte · le fogne del campanile · i Rovi in città · il processo in piazza
+**L'orologio:** mattina, l'ispettore · pomeriggio, il carro · notte, assedio · mattina, Amalia e le fogne · sera, i lampioni accesi · notte, i Rovi · alba, tre lenzuola e il processo · pomeriggio, il messo · sera, zero campane.
+**Il filo:** ogni sera la valle conta le campane, e ogni sera sono meno: cinque, quattro, zero.
+**Che cosa si scopre:** nei lampioni ci sono luci rubate · sotto il campanile c'è una mappa della valle senza case, con i nomi grattati via e uno riscritto da Nives (`muro_visto`) · i Rovi non sono tutta la Bruma.
+**Chi muore** ◆: Il Conta. È uscito di notte a cercare Berto. Si chiamava Fedele, e nessuno glielo aveva mai chiesto. Dalia tiene il suo registro (`registro`): è lì che nel capitolo 4 legge il numero.
+**Scelta:** la folla vuole schiacciare la luce amica di Pìo. Dalia si mette in mezzo, chiede chi l'ha vista fare del male, mostra la sua (se l'ha tenuta) oppure tace. Salvata (`luce_difesa`): arriva **Tanti**. Uccisa (`luce_lasciata`): Pìo non la perdona, la piazza diventa muta, e alla miniera arriva **Rovo**.
+**Amalia** torna per i suoi feriti e combatte accanto a Dalia da `rovi` in poi.
+**Alla fine:** tregua (120 rintocchi, si entra da ospiti) o guerra. Con un legame forte Bruno racconta della nona che bussa (`sa_tutto`).
 
-### 4. La torre
-Il Reggente invita Dalia: la vuole come campanara della nona.
-**Bivio:** [tregua] o [guerra], cioè entrare da ospite o da nemica.
-**Incontri:** la miniera · le vetrerie · le scale · la sala del consiglio · la fuga, o la scorta d'onore
-**Il crollo:** Orso confessa. Le campane sono armi. Nives non l'ha uccisa la Bruma.
-Dalia capisce quante volte ha suonato: ogni sera, per nove anni. **Il gioco mostra quel numero.**
-**Da qui si aprono le quattro strade**, secondo il conto nascosto e un'ultima risposta di Dalia a Corvino.
+### 4. La torre muta
+**Scritto e giocabile, fino alla scelta della strada.**
+**Incontri:** la miniera · *sosta* · le vetrerie · il cortile · le scale · la sala del consiglio
+**L'orologio:** mattina, partenza · giorno, miniera · notte, sosta · mattina, vetrerie · tramonto, cortile · notte, scale e sala.
+**Che cosa si scopre:** i due uomini di Vanni sono vivi, presi dai soldati · la miniera era il posto dove le luci passavano l'inverno · le medicine della valle si cuociono con il calore delle luci.
+**Scelta alle vetrerie:** aprire i vasi, salvare prima le medicine (`allarme_torre`: più nemici sulle scale) o lasciare tutto com'è.
+**Il crollo:** Corvino costringe Orso a parlare. Ogni rintocco spegne le luci più vicine, e spente vuol dire morte. Nives lo sapeva: fu interrogata alla torre e uccisa. ◆ Il foglio che dà la colpa alla Bruma l'ha scritto Orso, che ha anche portato lo scialle alla cappella.
+Dalia apre il registro di Fedele e conta. **Il gioco mostra il numero: 3287.** Restano fuori quelle suonate in battaglia e, se l'ha schiacciata, la prima luce.
+**Le quattro strade**, risposta a Corvino:
+
+| Strada | Quando si può scegliere |
+|---|---|
+| Le radici | `ascolto` almeno 3 |
+| Il guado | sempre |
+| La rivolta | sempre |
+| La nona campana | `ascolto` al massimo 6 |
+
+**In sospeso per il capitolo 5:** il batacchio della nona è ancora nascosto, e Mora lo cerca · chi bussa dentro la nona · il vecchio con la luce nel bicchiere è il Primo Campanaro ◆ · Dalia non ha perdonato Orso · la campana di Granaio da riportare a piedi (`agata_con_noi`, strada del carro) · le medicine per l'inverno (`medicine`) · la copia del foglio firmato (strada III).
+
+### Chi si unisce, e dove
+
+| Chi | Dove | Come |
+|---|---|---|
+| Zeno / Selce | cap. 2 | uno in battaglia, secondo la strada |
+| Nespolo ◆ | sosta al fiume, poi in città | parlandogli |
+| Agata ◆ | fiume (chi ha salvato Granaio), poi in città | parlandole; chi ha seguito il carro deve promettere di restituire la campana |
+| Lino ◆ | Altacorda | parlandogli dietro la fucina |
+| Gerbo ◆ | Altacorda, se era stato lasciato andare | 100 rintocchi, o gratis con `pieta` almeno 2 |
+| Selce / Zeno, l'altro | assedio | parlandogli in battaglia; se cade, si può riprovare in città |
+| Amalia | cap. 3 | da sola |
+| Tanti / Rovo | cap. 3 / cap. 4 | secondo il processo; Rovo si può rifiutare |
+
+Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si può richiamare fino alla partenza per la torre.
 
 ## Capitoli 5–8: le quattro strade
 
@@ -194,15 +226,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 14.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 21.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
-
-## Che cosa cambia nel gioco attuale
-
-- Il Primo Campanaro non è più un guardiano stanco da liberare: è chi ha cominciato tutto.
-- «Dentro la Bruma» diventa la salita ai prati alti.
-- La tregua e la guerra restano, ma decidono come si entra nella torre.
-- I tre colpi restano: è il segnale che Nives aveva insegnato alla Bruma per dire «sono io, non suono».
-- I cinque finali di oggi vengono sostituiti dai sei qui sopra.
-- I legami già scritti restano quasi tutti. Va corretto quando Bruno e Orso parlano di Nives e della torre.

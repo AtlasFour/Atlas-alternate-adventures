@@ -9,6 +9,8 @@ function el(tag, prop, ...figli) {
   e.append(...figli.flat().filter(f => f !== null && f !== undefined && f !== false));
   return e;
 }
+// "a e !b": la storia ricorda a, e non ricorda b.
+const ricorda = (c, vars) => !c || c.split(' e ').every(p => (p = p.trim(), p[0] === '!' ? !vars[p.slice(1)] : !!vars[p]));
 const btn = (testo, fn, classe) => el('button', { type: 'button', className: classe || '', onclick: fn }, testo);
 const attesa = ms => new Promise(r => setTimeout(r, ms));
 const FERMO = matchMedia('(prefers-reduced-motion:reduce)').matches;
