@@ -157,11 +157,11 @@ const vistaTavolo = () => {
     <p>${{ apro: 'Apro il tavolo…', aperto: pres.length ? (pres.length === 1 ? '1 telefono collegato' : pres.length + ' telefoni collegati') + (pres.some(gioc) ? ': ' + h([...new Set(pres)].map(x => gioc(x)?.nome).filter(Boolean).join(', ')) : '') : 'In attesa degli altri', fuori: 'Senza rete: nessuno può entrare. Riprovo da solo.' }[tavolo.stato]}</p>
     <div class="riga"><span>Io sono</span>${S.partita.gioc.map(g => btn('sono', g.id, omino(g.col) + ' ' + h(g.nome), '', tavolo.io === g.id)).join('')}</div>
     <div class="riga">${btn('invita', '', 'Manda il link', 'pri')}${btn('escitavolo', '', 'Chiudi il tavolo', 'no')}</div>
-    <p class="soft">Tieni l'app aperta su questo telefono: la partita è qui. Se si chiude, le mosse degli altri aspettano e arrivano quando la riapri.</p></div>`;
+    <p class="soft">Tieni l'app aperta su questo telefono: la partita è qui. Se si chiude, le mosse degli altri aspettano e arrivano quando la riapri. Se i telefoni non riescono a parlarsi direttamente, le mosse passano cifrate da un servizio pubblico.</p></div>`;
 };
 const statoOspite = () => tavolo.stato === 'aperto' ? (tavolo.coda.length ? 'Invio le tue mosse…' : 'Collegato') : { cerco: 'Mi collego…', chiuso: 'Non trovo il tavolo. Controlla che chi ospita abbia l\'app aperta. Riprovo.', fuori: 'Collegamento perso. Riprovo da solo; puoi continuare a segnare.' }[tavolo.stato];
 function vistaOspite() {
-  if (!tavolo.pronto) return `<h2>Tavolo ${h(tavolo.cod)}</h2><div class="box podio">${omino(1, 'g')}<p>${h(tavolo.stato === 'fuori' ? 'Non riesco a collegarmi. Riprovo.' : statoOspite())}</p>${btn('escitavolo', '', 'Lascia stare', 'no')}</div>`;
+  if (!tavolo.pronto) return `<h2>Tavolo ${h(tavolo.cod)}</h2><div class="box podio">${omino(1, 'g')}<p>${h(tavolo.stato === 'fuori' ? 'Non riesco a collegarmi. Riprovo.' : statoOspite())}</p>${tavolo.stato === 'fuori' ? '<p class="soft">Controlla che i due telefoni abbiano internet. Se usi una VPN, prova a spegnerla.</p>' : ''}${btn('escitavolo', '', 'Lascia stare', 'no')}</div>`;
   const P = S.partita, R = L.riepilogo(S);
   return `${U.fin ? vistaFine(U.fin) : ''}<h2>Tavolo ${h(tavolo.cod)}</h2><p>${h(statoOspite())}</p>
     <h2>${io() ? 'Tu sei' : 'Chi sei?'}</h2><div class="pg">${P.gioc.map(g => `<button data-a="sono" data-id="${h(g.id)}" aria-pressed="${tavolo.io === g.id}" style="--c:${colore(g.col)};--s:${[3, 5].includes(g.col) ? '#241a00' : '#fff'}">${omino(g.col, 'g')}<b class="nomeg">${h(g.nome)}</b>${altri.includes(g.id) && tavolo.io !== g.id ? '<span class="n">su un altro telefono</span>' : ''}</button>`).join('')}</div>
