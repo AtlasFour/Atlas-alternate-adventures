@@ -159,7 +159,7 @@ Orso: Se ne vanno. Uno ha anche chiuso il cancello.` },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Corvino: Vi ho lasciato la porta aperta. Era una cortesia. Il resto non lo sarà.
-Bruno: Conosco queste scale. Dodici anni di guardia. Il quarto gradino scricchiola.
+Bruno: Conosco queste scale. Sei anni di guardia. Il quarto gradino scricchiola.
 Tea: Utile, contro gli arcieri.
 Bruno: Utile per tornare tardi.
 Dalia: Lui è lassù, con la nona. Saliamo.` },
