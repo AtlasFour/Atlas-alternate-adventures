@@ -45,6 +45,15 @@ const Sprite = {
     if (!this.mem.has(k)) { if (this.mem.size > 1500) this.mem.clear(); this.mem.set(k, S.toCanvas(codice, { anim, frame: f, flip: !!gira })); }
     return this.mem.get(k);
   },
+  // Lo stesso disegno con un filo di colore attorno: rosso i nemici, azzurro i nostri.
+  bordato(codice, anim, f, gira, lato) {
+    const k = codice + anim + f + (gira ? '<' : '') + lato;
+    if (!this.mem.has(k)) {
+      const o = this.di(codice, anim, f, gira), c = D.tela(66, 66), g = c.getContext('2d'); for (const [x, y] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(o, x, y);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = lato === 'loro' ? '#ff4a34' : '#a6dcff'; g.fillRect(0, 0, 66, 66); g.globalCompositeOperation = 'source-over'; g.drawImage(o, 1, 1); this.mem.set(k, c);
+    }
+    return this.mem.get(k);
+  },
   codice(u) { return u._codice || Aspetti.codice(u, S, R); },
   copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
   // Primo piano: testa e spalle.

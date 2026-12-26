@@ -5,11 +5,26 @@ let n = 0; const prova = (nome, f) => { f(); n++; console.log('ok  ' + nome); };
 const mini = (righe, nemici, ob) => ({ eroi: [], mappe: { m: { nome: 'm', righe, partenze: [[0, 0], [0, 1]], nemici, obiettivo: ob || { tipo: 'tutti' } } } });
 const eroe = (o) => R.creaEroe(Object.assign({ id: 'a', nome: 'A', classe: 'campanara', armi: ['lama'], capo: true }, o));
 
-prova('triangolo: spada > ascia > lancia > spada', () => {
-  for (const [a, b] of [['lama', 'scure'], ['scure', 'lancia'], ['lancia', 'lama']]) {
-    const st = R.creaBattaglia(mini(['...', '...'], [{ classe: 'corazziere', x: 1, y: 0 }]), 'm', [eroe({ armi: [a] })]);
-    st.unita[1].armi = [b]; const p = R.previsione(st, st.unita[0], st.unita[1]);
-    assert.equal(p.a.tri, 1); assert.equal(p.d.tri, -1);
+prova('segni: scudo > lama > incanto > scudo, qualunque sia l’arma', () => {
+  for (const [a, b] of [['lanciere', 'spadaccino'], ['spadaccino', 'fuochista'], ['fuochista', 'corazziere'], ['bastione', 'ombra'], ['falco', 'spettro']]) {
+    const st = R.creaBattaglia(mini(['...', '...'], [{ classe: b, x: 1, y: 0 }]), 'm', [eroe({ classe: a, armi: [R.armaBase(a)] })]), [x, y] = st.unita;
+    assert.equal(R.vantaggio(x, y), 1); assert.equal(R.vantaggio(y, x), -1); assert.equal(R.previsione(st, x, y).a.tri, 1);
+    const pari = R.copia(y); pari.classe = a; assert.equal(R.vantaggio(x, pari), 0);
+  }
+  for (const c in R.CLASSI) assert.ok(R.SEGNI[R.CLASSI[c].segno], c + ' senza segno');
+});
+prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {
+  const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Gerbo il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
+  c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Gerbo', testo: 'a' }, { quando: 'scontro', chi: 'Gerbo', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];
+  const st = R.creaBattaglia(c, 'm', [eroe()], { vars: { pace: 1 } }), ch = st.unita, t = ev => (R.battuta(st, c, ev) || {}).testo;
+  assert.equal(t({ quando: 'scontro', chi: ch }), 'b'); assert.equal(t({ quando: 'scontro', chi: ch }), 'a'); assert.equal(t({ quando: 'scontro', chi: ch }), undefined);
+  assert.equal(t({ quando: 'turno', turno: 2 }), undefined); assert.equal(t({ quando: 'turno', turno: 3 }), 'd'); assert.equal(t({ quando: 'cade', chi: ch }), 'x');
+  delete st.detti; delete st.sa; assert.equal(t({ quando: 'turno', turno: 2 }), 'c'); // partite salvate prima dei dialoghi
+});
+prova('dialoghi della campagna: leggibili, con voci che esistono', () => {
+  for (const [id, m] of [...Object.entries(CAMP.mappe), ['ovunque', CAMP]]) for (const d of m.dialoghi) {
+    const { story, errors } = E.parse('=== d\n' + d.testo), l = story.scenes.d.items; assert.deepEqual(errors.filter(e => !/finale|FINE/i.test(e.msg)), [], id); assert.equal(l.length, d.testo.split('\n').length, id + ': ' + d.testo);
+    for (const i of l) { assert.ok(i.speaker, id + ': ' + i.text); assert.ok(i.text.length <= 150, i.text); assert.ok([...CAMP.eroi, ...Object.values(CAMP.mappe).flatMap(x => x.nemici)].some(u => u.nome && R.chiamato(Object.assign({ eroe: u.id }, u), i.speaker)), i.speaker); }
   }
 });
 prova('doppio attacco da 4 di velocità, il peso rallenta', () => {

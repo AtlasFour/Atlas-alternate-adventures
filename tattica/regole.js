@@ -11,7 +11,7 @@
     doppio: 4,          // differenza di velocità che dà il secondo attacco
     critico: 3,         // moltiplicatore del colpo critico
     efficace: 2,        // moltiplicatore della potenza contro il bersaglio giusto
-    triMira: 15, triDanno: 1,
+    triMira: 15, triDanno: 2, // vantaggio di segno: mira e danno in più (o in meno)
     intesa: 10,         // mira e schivata in più accanto a un compagno
     clessidre: 3,
     livelloMax: 20,
@@ -40,7 +40,12 @@
     'c': { nome: 'Casa', costo: 99, schiva: 0, dif: 0 },
   };
 
-  const VINCE = { spada: 'ascia', ascia: 'lancia', lancia: 'spada' };
+  // Sasso, carta, forbici: ogni classe porta un segno, e il segno decide il vantaggio (l'arma no).
+  const SEGNI = {
+    scudo: { nome: 'Scudo', batte: 'lama', testo: 'Lo scudo ferma la lama' },
+    lama: { nome: 'Lama', batte: 'incanto', testo: 'La lama spezza l’incanto' },
+    incanto: { nome: 'Incanto', batte: 'scudo', testo: 'L’incanto trapassa lo scudo' },
+  };
   const TIPI = { spada: 'Spada', ascia: 'Ascia', lancia: 'Lancia', arco: 'Arco', magia: 'Magia', cura: 'Cura', artigli: 'Artigli' };
   const ARMI = {
     lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 5, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40 },
@@ -68,17 +73,17 @@
 
   // base: valori al livello 1 per i nemici; cres: crescita percentuale per livello.
   const CLASSI = {
-    campanara: { nome: 'Campanara', mov: 5, cos: 6, armi: ['spada'], base: [18, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio' } },
-    spadaccino: { nome: 'Spadaccino', mov: 5, cos: 7, armi: ['spada'], base: [17, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano' } },
-    lanciere: { nome: 'Lanciere', mov: 5, cos: 9, armi: ['lancia'], base: [19, 5, 0, 5, 5, 2, 5, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
-    predone: { nome: 'Predone', mov: 5, cos: 11, armi: ['ascia'], base: [20, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
-    corazziere: { nome: 'Corazziere', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [21, 7, 0, 4, 2, 1, 9, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
-    arciere: { nome: 'Arciere', mov: 5, cos: 7, armi: ['arco'], base: [17, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente' } },
-    ombra: { nome: 'Ombra', mov: 6, cos: 6, armi: ['spada'], base: [16, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
-    fuochista: { nome: 'Fuochista', mov: 5, cos: 5, armi: ['magia'], base: [16, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
-    curatrice: { nome: 'Erborista', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [16, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
-    lupo: { nome: 'Lupo della Bruma', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [18, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
-    spettro: { nome: 'Spettro', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [17, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
+    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [18, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio' } },
+    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [17, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano' } },
+    lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 5, cos: 9, armi: ['lancia'], base: [19, 5, 0, 5, 5, 2, 5, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
+    predone: { nome: 'Predone', segno: 'scudo', mov: 5, cos: 11, armi: ['ascia'], base: [20, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
+    corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [21, 7, 0, 4, 2, 1, 9, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
+    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [17, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente' } },
+    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [16, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
+    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [16, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
+    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [16, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
+    lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [18, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
+    spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [17, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
 
   // Talenti delle classi avanzate: una regola in più per ciascuna.
@@ -117,7 +122,7 @@
     ['curatrice', 'esorcista', 'Esorcista', 'luce', V(3, 0, 4, 3, 1, 1, 1, 2), {}],
   ].forEach(([da, id, nome, talento, bonus, x]) => {
     const c = CLASSI[da];
-    CLASSI[id] = { nome, da, talento, bonus, dono: x.dono, mov: x.mov || c.mov, cos: c.cos + 1, armi: x.armi || c.armi, tag: c.tag, base: c.base.map((v, i) => v + bonus[i]), cres: c.cres, look: Object.assign({}, c.look, { shoulders: 'tondi', cloak: 'lungo' }) };
+    CLASSI[id] = { nome, segno: c.segno, da, talento, bonus, dono: x.dono, mov: x.mov || c.mov, cos: c.cos + 1, armi: x.armi || c.armi, tag: c.tag, base: c.base.map((v, i) => v + bonus[i]), cres: c.cres, look: Object.assign({}, c.look, { shoulders: 'tondi', cloak: 'lungo' }) };
   });
   const promozioni = cl => Object.keys(CLASSI).filter(k => CLASSI[k].da === cl);
   const puoPromuovere = u => u.liv >= COSTANTI.promozione && promozioni(u.classe).length > 0;
@@ -169,7 +174,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: {}, caduti: [],
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: {}, caduti: [], detti: [], sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -242,7 +247,8 @@
     return out;
   }
 
-  const triangolo = (a, b) => VINCE[a.tipo] === b.tipo ? 1 : VINCE[b.tipo] === a.tipo ? -1 : 0;
+  const segno = u => CLASSI[u.classe].segno;
+  const vantaggio = (a, b) => SEGNI[segno(a)].batte === segno(b) ? 1 : SEGNI[segno(b)].batte === segno(a) ? -1 : 0;
   const velocita = (u, w) => u.stat.vel - Math.max(0, (w ? w.peso : 0) - CLASSI[u.classe].cos);
   const accanto = (st, u, t) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1 && (!t || talento(o, t)));
   // Somma dei gradi di legame con i compagni entro due caselle (al massimo 4).
@@ -250,10 +256,10 @@
   const intesa = (st, u) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1) ? COSTANTI.intesa : 0;
 
   function colpoDi(st, a, d, wa, wd) {
-    const t = terreno(st, d.x, d.y), tri = wd ? triangolo(wa, wd) : 0, magia = wa.tipo === 'magia';
+    const t = terreno(st, d.x, d.y), tri = vantaggio(a, d), magia = wa.tipo === 'magia';
     const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
     const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
-    const forza = (magia ? a.stat.mag : a.stat.for) + (wa.pot + tri * COSTANTI.triDanno) * (eff ? COSTANTI.efficace : 1)
+    const forza = (magia ? a.stat.mag : a.stat.for) + wa.pot * (eff ? COSTANTI.efficace : 1) + tri * COSTANTI.triDanno
       + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0);
     const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0);
     const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo;
@@ -349,6 +355,20 @@
   function parla(st, a, d) {
     Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false }); st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true; controlla(st);
     return [{ tipo: 'unito', id: d.id }];
+  }
+  // ---------- dialoghi in battaglia ----------
+  // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
+  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', vittoria: 'Alla vittoria' };
+  // "Gerbo" indica anche «Gerbo il Gabelliere», "Corvino" anche «Il Reggente Corvino».
+  const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
+  const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
+  // Il dialogo da mostrare ora, una volta sola a battaglia. ev: { quando, turno?, chi: [unità] }. Vince il più preciso.
+  function battuta(st, camp, ev, valido) {
+    const detti = st.detti || (st.detti = []), sa = st.sa || {}, chi = ev.chi || [], preciso = d => !!d.chi + !!d.con;
+    const ok = ([k, d]) => d.quando === ev.quando && !detti.includes(k) && (!d.turno || d.turno === ev.turno) && (!d.se || (d.se[0] === '!' ? !sa[d.se.slice(1)] : !!sa[d.se]))
+      && ['chi', 'con'].every(c => !d[c] || chi.some(u => chiamato(u, d[c]))) && (!valido || valido(d));
+    const r = dialoghiDi(st, camp).filter(ok).sort((a, b) => preciso(b[1]) - preciso(a[1]))[0];
+    if (!r) return null; detti.push(r[0]); return r[1];
   }
   function attendi(st, u) { u.fatto = true; controlla(st); return []; }
 
@@ -463,6 +483,10 @@
         if (n.eroe && !camp.eroi.some(e => e.id === n.eroe)) err.push(dove + 'il personaggio ' + n.eroe + ' non esiste');
         if (!n.eroe && n.arma && !CLASSI[n.classe].armi.includes(ARMI[n.arma].tipo)) err.push(dove + `${chi} non sa usare ${ARMI[n.arma].nome}`);
       });
+      (m.dialoghi || []).forEach((d, i) => {
+        const q = dove + `dialogo ${i + 1}: `; if (!MOMENTI[d.quando]) err.push(q + 'momento sconosciuto'); if (!String(d.testo || '').trim()) err.push(q + 'manca il testo');
+        for (const c of ['chi', 'con']) if (d[c] && ![...camp.eroi.map(e => ({ nome: e.nome, eroe: e.id })), ...m.nemici.filter(n => n.nome)].some(u => chiamato(u, d[c]))) err.push(q + `«${d[c]}» non esiste`);
+      });
       if (!m.nemici.length) err.push(dove + 'non ci sono nemici');
       if (m.obiettivo.tipo === 'capo' && !m.nemici.some(n => n.capo)) err.push(dove + 'l’obiettivo è il comandante, ma nessun nemico lo è');
       if (m.obiettivo.tipo === 'raggiungi') {
@@ -476,5 +500,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, VINCE, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, convincibile, parla, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

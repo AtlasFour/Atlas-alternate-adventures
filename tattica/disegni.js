@@ -144,5 +144,14 @@
     g.drawImage(fatte[nome], 0, 0); c.className = 'icona'; c.setAttribute('aria-hidden', 'true'); return c;
   }
 
-  root.Disegni = { T, icona, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, cielo, SFONDI, LS, HS, tela, atlante: mondo };
+  // Il segno di una classe: scudo, lama o incanto. Il fondo dice quale, il bordo da che parte sta.
+  const FONDO = { scudo: ['#e9ae3a', '#b97a1c'], lama: ['#2f9c86', '#1c6a62'], incanto: ['#8d55d6', '#5c2f9c'] }, DISEGNO = { scudo: 'scudo', lama: 'spada', incanto: 'magia' }, fatti = {};
+  function segno(nome, lato) {
+    const k = nome + (lato || ''); if (!fatti[k]) { const c = fatti[k] = tela(20, 20), g = c.getContext('2d'), r = (col, i) => { g.fillStyle = col; g.fillRect(i + 1, i, 18 - 2 * i, 20 - 2 * i); g.fillRect(i, i + 1, 20 - 2 * i, 18 - 2 * i); }; r('#1c1420', 0); r(lato === 'loro' ? '#ff6a4c' : lato === 'noi' ? '#8fd0ff' : '#e6b655', 1); const f = g.createLinearGradient(0, 2, 0, 18); f.addColorStop(0, FONDO[nome][0]); f.addColorStop(1, FONDO[nome][1]); g.fillStyle = f; g.fillRect(2, 2, 16, 16); g.drawImage(icona(DISEGNO[nome]), 2, 2); }
+    return fatti[k];
+  }
+  // Copia da mettere nella pagina.
+  function bollo(nome, lato, testo) { const c = tela(20, 20); c.getContext('2d').drawImage(segno(nome, lato), 0, 0); c.className = 'bollo'; if (testo) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', testo); } else c.setAttribute('aria-hidden', 'true'); return c; }
+
+  root.Disegni = { T, icona, segno, bollo, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, cielo, SFONDI, LS, HS, tela, atlante: mondo };
 })(typeof self !== 'undefined' ? self : this);

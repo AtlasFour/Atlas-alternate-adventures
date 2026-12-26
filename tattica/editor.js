@@ -69,6 +69,19 @@ function Editor(orig, scheda) {
       if (!n.eroe) pezzo.append(el('div', { className: 'due' }, scelta('Classe', nomiClassi(), n.classe, v => { n.classe = v; n.arma = R.armaBase(v); dopo(); }), scelta('Arma', armiDi(n.classe), n.arma || R.armaBase(n.classe), v => { n.arma = v; dopo(); }), campo('Livello', n.liv || 1, v => { n.liv = Math.max(1, Math.min(20, +v || 1)); dopo(); }, { type: 'number', min: 1, max: 20 }), campo('Nome (facoltativo)', n.nome || '', v => { if (v.trim()) n.nome = v.trim(); else delete n.nome; })));
       pezzo.append(el('div', { className: 'due' }, scelta('Comportamento', R.IA, n.ia || 'attacca', v => { n.ia = v; }), campo('Arriva al turno', n.turno || 1, v => { if (+v > 1) n.turno = +v; else delete n.turno; dopo(); }, { type: 'number', min: 1, max: 30 }), campo('Solo se la storia ricorda', n.se || '', v => { v = v.trim().toLowerCase(); if (v) n.se = v; else delete n.se; }, { placeholder: 'nome_ricordo' })), el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: !!n.capo, onchange: e => { n.capo = e.target.checked; salva(); } }), 'È il comandante'), btn('Togli questo nemico', () => { ricorda(); m.nemici.splice(m.nemici.indexOf(n), 1); scelto = null; salva(); dopo(); }));
     }
+    // Dialoghi che si aprono sulla mappa: quando, tra chi, e le battute nel formato della storia.
+    const parole = el('div', { className: 'pila' }), titoloDi = d => R.MOMENTI[d.quando] + (d.turno ? ` (turno ${d.turno})` : '') + (d.chi || d.con ? ': ' + [d.chi, d.con].filter(Boolean).map(k => (c.eroi.find(e => e.id === k) || {}).nome || k).join(' e ') : '');
+    let aperto = -1;
+    function dialoghi() {
+      const l = m.dialoghi || [], persone = Object.assign({ '': 'Chiunque' }, Object.fromEntries(c.eroi.map(e => [e.id, e.nome])), Object.fromEntries(m.nemici.filter(n => n.nome).map(n => [n.nome, n.nome])));
+      const metti = (d, k, v) => { if (v) d[k] = v; else delete d[k]; dialoghi(); }, chi = (d, k, t) => scelta(t, d[k] && !persone[d[k]] ? Object.assign({ [d[k]]: d[k] }, persone) : persone, d[k] || '', v => metti(d, k, v));
+      parole.replaceChildren(l.length ? '' : el('p', { className: 'tenue' }, 'Nessuno. Qui puoi far parlare i personaggi durante la battaglia.'), ...l.map((d, i) => {
+        const t = el('button', { type: 'button', 'aria-expanded': aperto === i, style: 'text-align:left', onclick: () => { aperto = aperto === i ? -1 : i; dialoghi(); } }, (aperto === i ? '▾ ' : '▸ ') + titoloDi(d)); if (aperto !== i) return t;
+        return el('div', { className: 'pila' }, t, scelta('Quando', R.MOMENTI, d.quando, v => { d.quando = v; if (!['turno', 'rinforzi'].includes(v)) delete d.turno; if (['inizio', 'turno', 'vittoria'].includes(v)) delete d.chi; if (v !== 'scontro') delete d.con; if (v === 'turno') d.turno = d.turno || 2; dialoghi(); }),
+          el('div', { className: 'due' }, ['turno', 'rinforzi'].includes(d.quando) && campo('Turno', d.turno || '', v => metti(d, 'turno', Math.max(0, Math.min(40, +v || 0))), { type: 'number', min: 1, max: 40 }), ['rinforzi', 'scontro', 'ferito', 'cade', 'parla'].includes(d.quando) && chi(d, 'chi', d.quando === 'scontro' ? 'Uno dei due' : 'Chi'), d.quando === 'scontro' && chi(d, 'con', 'L’altro'), campo('Solo se la storia ricorda', d.se || '', v => metti(d, 'se', v.trim().toLowerCase()), { placeholder: 'nome_ricordo' })),
+          el('label', {}, 'Battute, una per riga', el('textarea', { value: d.testo, rows: 5, style: 'width:100%', onchange: e => { d.testo = e.target.value; salva(); } })), btn('Togli questo dialogo', () => { l.splice(i, 1); if (!l.length) delete m.dialoghi; aperto = -1; salva(); dialoghi(); }, 'no'));
+      }), btn('Aggiungi dialogo', () => { (m.dialoghi = m.dialoghi || []).push({ quando: 'inizio', testo: (c.eroi[0] ? c.eroi[0].nome : 'Voce') + ': Eccoci.' }); aperto = m.dialoghi.length - 1; salva(); dialoghi(); }), el('p', { className: 'tenue' }, 'Scrivi «Nome: battuta». Senza nome è il narratore. Se chi parla per primo non è in campo, il dialogo non parte.'));
+    }
     const misura = (w, h) => { ricorda(); w = Math.max(6, Math.min(16, w)); h = Math.max(6, Math.min(24, h)); m.righe = Array.from({ length: h }, (_, y) => ((m.righe[y] || '') + '.'.repeat(w)).slice(0, w)); m.partenze = m.partenze.filter(p => p[0] < w && p[1] < h); m.nemici = m.nemici.filter(n => n.x < w && n.y < h); if (m.obiettivo.tipo === 'raggiungi') { m.obiettivo.x = Math.min(m.obiettivo.x, w - 1); m.obiettivo.y = Math.min(m.obiettivo.y, h - 1); } vai(); };
     const scene = Object.assign({ '': 'Ricomincia e basta' }, Object.fromEntries(leggiStoria(c).story.order.map(s => [s, 'Vai alla scena ' + s])));
     corpo.append(el('div', { style: 'display:flex;gap:8px;align-items:end' }, el('div', { style: 'flex:1' }, scelta('Mappa', nomi(c.mappe), mid, v => { mid = v; scelto = null; vai(); })), btn('Nuova', nuovaMappa)),
@@ -78,9 +91,10 @@ function Editor(orig, scheda) {
       campo('Premio in rintocchi', m.premio || 0, v => { m.premio = Math.max(0, +v || 0); }, { type: 'number', min: 0, max: 999 }),
       scelta('Se la battaglia è persa', scene, m.sconfitta || '', v => { if (v) m.sconfitta = v; else delete m.sconfitta; }),
       el('div', { className: 'due' }, campo('Larghezza', W(), v => misura(+v || W(), H()), { type: 'number', min: 6, max: 16 }), campo('Altezza', H(), v => misura(W(), +v || H()), { type: 'number', min: 6, max: 24 })),
+      el('h3', {}, 'Dialoghi in battaglia'), parole,
       el('p', { className: 'tenue' }, `Per giocarla scrivi nella storia una scena che si chiama «=== ${mid}»: comincia con questa battaglia e prosegue dopo la vittoria.`),
       btn('Elimina la mappa', () => conferma('Eliminare la mappa?', `«${m.nome}» verrà tolta dalla storia.`, 'Elimina', () => { delete c.mappe[mid]; mid = Object.keys(c.mappe)[0]; salva(); vai(); }), 'no'));
-    disegna(); schedaNemico();
+    disegna(); schedaNemico(); dialoghi();
   }
   function nuovaMappa() {
     const n = el('input', { value: 'Nuova battaglia', id: 'nome-mappa' });

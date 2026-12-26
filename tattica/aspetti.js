@@ -19,6 +19,16 @@
     corvino: { species: 'umano', hair: 'lunghi', beard: 'corta', head: 'corona', torso: 'piastre', shoulders: 'a punte', cloak: 'lungo', weapon: 'spadone', offhand: 'niente', colors: { ...C, skin: 8, hair: 0, eyes: 23, cloth: 25, armor: 1, trim: 17, pants: 13, boots: 1, gloves: 1, belt: 17, cloak: 24, lining: 0, blade: 6, hilt: 17 } },
     campanaro: { species: 'scheletro', hair: 'nessuno', beard: 'lunga', head: 'cappuccio', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'strappato', weapon: 'falce', offhand: 'niente', colors: { ...C, skin: 7, hair: 4, eyes: 36, cloth: 2, armor: 2, trim: 36, pants: 1, boots: 1, gloves: 7, belt: 11, cloak: 47, lining: 1, blade: 35, hilt: 13, magic: 36 } },
   };
+  // Divise dei nemici: chiare e diverse per classe, così si riconoscono da lontano anche sul verde.
+  const ROSSI = { pants: 'Vino', boots: 'Ebano', gloves: 'Cuoio', belt: 'Oro', hilt: 'Oro', blade: 'Bianco', trim: 'Oro' };
+  const TINTE = {
+    spadaccino: { ...ROSSI, cloth: 'Scarlatto', armor: 'Corallo' }, ombra: { ...ROSSI, cloth: 'Magenta', armor: 'Rosa', cloak: 'Magenta' }, arciere: { ...ROSSI, cloth: 'Arancio', armor: 'Sabbia', pants: 'Ruggine' },
+    predone: { ...ROSSI, cloth: 'Rame', armor: 'Avorio', pants: 'Scarlatto' }, lanciere: { ...ROSSI, cloth: 'Scarlatto', armor: 'Avorio', pants: 'Ruggine' }, corazziere: { ...ROSSI, cloth: 'Scarlatto', armor: 'Argento', pants: 'Acciaio', boots: 'Acciaio', shield: 'Scarlatto' },
+    fuochista: { ...ROSSI, cloth: 'Corallo', armor: 'Giallo', magic: 'Giallo' }, curatrice: { ...ROSSI, cloth: 'Rosa', armor: 'Avorio', magic: 'Lime' }, campanara: { ...ROSSI, cloth: 'Scarlatto', armor: 'Sabbia' },
+    lupo: { skin: 'Ghiaccio', hair: 'Bianco', cloth: 'Ghiaccio', eyes: 'Scarlatto' }, spettro: { cloth: 'Lavanda', cloak: 'Lavanda', lining: 'Viola', armor: 'Argento', trim: 'Bianco', pants: 'Viola', belt: 'Bianco', eyes: 'Scarlatto', blade: 'Ghiaccio', magic: 'Ghiaccio', boots: 'Viola', gloves: 'Avorio', bone: 'Bianco' },
+  };
+  // Un copricapo per classe: la corona resta ai comandanti con un aspetto loro.
+  const TESTE = { spadaccino: 'niente', lanciere: 'elmo cornuto', predone: 'niente', arciere: 'cappuccio', fuochista: 'cappello a punta', curatrice: 'niente', campanara: 'niente' };
   const semeDi = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   // Codice della Forgia per un'unità o un personaggio.
   // Chi è promosso guadagna spallacci o mantello: si vede a colpo d'occhio.
@@ -34,8 +44,9 @@
     const look = R.CLASSI[u.classe].look, w = u.armi && R.ARMI[u.armi[0]], arma = {};
     if (u.classe === 'spettro' && w) arma.weapon = { magia: 'falce', spada: 'spada', lancia: 'lancia' }[w.tipo];
     if (['corazziere', 'bastione', 'ariete'].includes(u.classe) && w && w.tipo === 'ascia') arma.weapon = 'ascia';
-    const tema = u.classe === 'lupo' || u.classe === 'spettro' ? 'Culto abissale' : 'Luna rossa';
-    return S.encode(S.random(semeDi(u.classe + (u.id || u.nome || '')), Object.assign({}, look, arma), tema));
+    const capo = TESTE[u.classe] || TESTE[R.CLASSI[u.classe].da], h = S.random(semeDi(u.classe + (u.id || u.nome || '')), Object.assign({}, capo && { head: capo }, look, arma), 'Luna rossa'), t = TINTE[u.classe] || TINTE[R.CLASSI[u.classe].da] || {};
+    for (const k in t) { const i = S.COLORS.findIndex(c => (c.name || c[0]) === t[k]); if (i >= 0) h.colors[k] = i; }
+    return S.encode(h);
   }
   return { SPECIALI, codice };
 });

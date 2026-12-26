@@ -18,9 +18,31 @@
       nome: 'Il ponte di Altacorda', premio: 100, partenze: [[3, 10], [4, 10], [2, 11], [5, 11]], obiettivo: { tipo: 'tutti' },
       righe: ['MMt..:.t', 'Mt...:..', 't..h.:.t', '....::..', '..t.:..t', '~~~==~~~', '~~~==~~~', 't...:..t', '..t.:...', '....:.h.', 't...::..', 'tt...:.t'],
       nemici: [
-        { classe: 'predone', liv: 1, x: 4, y: 7, ia: 'attacca' }, { classe: 'predone', liv: 1, x: 2, y: 4, ia: 'attacca' },
+        { classe: 'predone', liv: 1, x: 4, y: 7, ia: 'attacca' }, { classe: 'fuochista', liv: 1, x: 2, y: 4, ia: 'attacca' },
         { classe: 'spadaccino', liv: 1, x: 5, y: 3, ia: 'attacca' }, { classe: 'arciere', liv: 1, x: 3, y: 2, ia: 'guardia' },
         { classe: 'predone', nome: 'Gerbo il Gabelliere', liv: 2, x: 5, y: 1, capo: true, ia: 'fermo' },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Gerbo: Il ponte è chiuso. Ordine del Reggente. C'è una multa anche per chi si lamenta.
+Dalia: Quella campana non è vostra.
+Gerbo: Nemmeno vostra. Chi l'ha fusa è morto da tre secoli e non ha lasciato la ricevuta.
+Bruno: Cinque di loro, quattro di noi. Ricordate l'addestramento: lo scudo ferma la lama, la lama spezza l'incanto, l'incanto trapassa lo scudo.
+Tea: E Orso?
+Orso: Io rimetto in piedi chi si è confuso.` },
+        { quando: 'turno', turno: 2, testo: `Tea: Dal carro non scende nessuno. Stanno prendendo tempo.
+Dalia: Allora non regaliamoglielo.` },
+        { quando: 'scontro', chi: 'Gerbo', con: 'dalia', testo: `Gerbo: Una campanara. Mi mandano contro una campanara.
+Dalia: Ti ho sentito russare, a messa. Ti ho svegliato io per dieci anni.
+Gerbo: Eri tu? Adesso è una questione personale.` },
+        { quando: 'scontro', chi: 'Gerbo', con: 'bruno', testo: `Gerbo: Bruno? Tu portavi la nostra divisa!
+Bruno: Stringeva sul collo.` },
+        { quando: 'scontro', chi: 'Gerbo', testo: `Gerbo: Vi avverto, ho il registro delle multe e so usarlo.` },
+        { quando: 'ferito', chi: 'Gerbo', testo: `Gerbo: Piano! Sono un funzionario!` },
+        { quando: 'cade', chi: 'Gerbo', testo: `Gerbo: Basta, basta! Il ponte è aperto. Aperto!` },
+        { quando: 'vittoria', testo: `Bruno: Tutti interi?
+Orso: Quasi. Tea ha perso il cappello.
+Tea: Io non avevo un cappello.
+Orso: Allora tutti interi.` },
       ],
     },
     granaio: {
@@ -29,18 +51,64 @@
       nemici: [
         { classe: 'lupo', liv: 1, x: 1, y: 3 }, { classe: 'lupo', liv: 1, x: 6, y: 3 }, { classe: 'spettro', arma: 'lancia', liv: 1, x: 3, y: 2 },
         { eroe: 'zeno', x: 4, y: 6, ia: 'guardia' },
-        { classe: 'lupo', liv: 2, x: 2, y: 0, turno: 3 }, { classe: 'spettro', arma: 'brace', liv: 2, x: 4, y: 0, turno: 3 },
-        { classe: 'lupo', liv: 2, x: 7, y: 6, turno: 4 }, { classe: 'spettro', arma: 'lama', liv: 2, x: 0, y: 6, turno: 5 },
+        { classe: 'lupo', liv: 1, x: 2, y: 0, turno: 3 }, { classe: 'spettro', arma: 'lama', liv: 1, x: 4, y: 0, turno: 3 },
+        { classe: 'lupo', liv: 1, x: 7, y: 6, turno: 4 }, { classe: 'spettro', arma: 'lama', liv: 1, x: 0, y: 6, turno: 5 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Orso: Quelli non sono lupi. Guardategli attraverso.
+Tea: Appunto. Preferivo i lupi.
+Dalia: Resistiamo fino all'alba. La Bruma non sopporta il sole.
+Zeno: Fuori dal mio granaio! Tutti! Quelli con quattro zampe e quelli con due!
+Dalia: Quello con la scure lasciatelo a me. Devo solo arrivargli accanto.` },
+        { quando: 'scontro', chi: 'zeno', con: 'dalia', testo: `Zeno: Venite sempre dopo. A cose bruciate, venite.
+Dalia: Hai ragione. Abbassa quella scure e aiutami a non farle bruciare.` },
+        { quando: 'scontro', chi: 'zeno', testo: `Zeno: Un'altra divisa, un altro bugiardo.` },
+        { quando: 'parla', chi: 'zeno', testo: `Dalia: Zeno, vero? Guarda dove punto la spada. Guarda da che parte sto.
+Zeno: Dalla parte del mio granaio.
+Dalia: Ci stai anche tu?
+Zeno: Ci sono nato. Spostati, ne arriva un altro.` },
+        { quando: 'turno', turno: 2, testo: `Tea: Là in fondo c'è gente alle finestre. Ci guardano.
+Bruno: Bene. Vuol dire che sono ancora in casa.` },
+        { quando: 'rinforzi', turno: 3, testo: `Orso: Ne arrivano ancora. La Bruma ha fame, stanotte.
+Bruno: Spalla contro spalla. Chi resta da solo diventa la cena.` },
+        { quando: 'rinforzi', turno: 5, testo: `Tea: Un altro spettro, a ovest. Ha una spada. Perché un morto ha bisogno di una spada?
+Orso: Per l'abitudine.` },
+        { quando: 'turno', turno: 6, testo: `Dalia: Il cielo si schiarisce. Ancora un poco!` },
+        { quando: 'vittoria', testo: `Dalia: Il sole. Guardatelo. Non è mai stato così in ritardo.
+Orso: È puntualissimo. Eravamo noi ad avere fretta.` },
       ],
     },
     carro: {
       nome: 'Il carro di bronzo', premio: 150, partenze: [[1, 11], [2, 11], [1, 12], [2, 12], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 6, y: 0 },
       righe: ['MMMMh.:.', 'MMht..:.', 'Mt...::t', 't.ww.:..', '.www.:.h', '.ww..:.t', 't...::..', '..t.:..M', '.h..:.MM', '...::.tM', 't.::...t', '..:...ht', '.::..ttt'],
       nemici: [
-        { classe: 'lanciere', liv: 2, x: 4, y: 8 }, { classe: 'arciere', liv: 2, x: 2, y: 7, ia: 'guardia' }, { classe: 'spadaccino', liv: 2, x: 5, y: 6 },
+        { classe: 'spadaccino', liv: 1, x: 4, y: 8 }, { classe: 'arciere', liv: 1, x: 2, y: 7, ia: 'guardia' }, { classe: 'lanciere', liv: 1, x: 5, y: 6 },
         { eroe: 'selce', x: 3, y: 5, ia: 'guardia' },
-        { classe: 'corazziere', nome: 'Capocarro', liv: 2, x: 6, y: 1, ia: 'guardia', capo: true }, { classe: 'arciere', liv: 2, x: 5, y: 1, ia: 'guardia' },
-        { classe: 'spadaccino', liv: 2, x: 7, y: 5, turno: 4 },
+        { classe: 'corazziere', nome: 'Capocarro', liv: 2, x: 6, y: 1, ia: 'guardia', capo: true }, { classe: 'fuochista', liv: 1, x: 5, y: 1, ia: 'guardia' },
+        { classe: 'spadaccino', liv: 1, x: 7, y: 5, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Capocarro: Chiudete il passo! Se quella campana non arriva alla torre, finiamo noi nello stampo!
+Bruno: Il carro è in cima. Basta che Dalia ci metta sopra le mani.
+Tea: E Selce è in mezzo. Vi prego, piano con lei.
+Dalia: Le parlo io. Voi tenetemi libera la strada.` },
+        { quando: 'scontro', chi: 'selce', con: 'tea', testo: `Tea: Selce! Ti ricordi di me?
+Selce: Mi ricordo che dicevi di non giocare con il fuoco.
+Tea: E avevo ragione!` },
+        { quando: 'scontro', chi: 'selce', con: 'dalia', testo: `Selce: Non venire più vicino. Non lo tengo sempre, quando ho paura.
+Dalia: Allora siamo in due. Fammi arrivare lo stesso.` },
+        { quando: 'scontro', chi: 'selce', testo: `Selce: Mi dispiace. Davvero. Spostatevi, per favore.` },
+        { quando: 'parla', chi: 'selce', testo: `Dalia: Selce. Tea dice che non sei lì perché ti piace.
+Selce: Tea parla troppo.
+Dalia: Tea ha detto anche che fai un pane buonissimo.
+Selce: Questo è vero. Va bene. Da che parte brucio?` },
+        { quando: 'rinforzi', turno: 4, testo: `Tea: Uno a est, tra le rocce! Corre!
+Bruno: Lascialo correre. Arriverà stanco.` },
+        { quando: 'scontro', chi: 'Capocarro', testo: `Capocarro: Sapete quanto pesa? Quattordici quintali! L'ho spinta io, fin quassù!` },
+        { quando: 'cade', chi: 'Capocarro', testo: `Capocarro: Prendetevela. Ma la discesa la fate voi.` },
+        { quando: 'vittoria', testo: `Dalia: Ecco. Ti ho presa.
+Bruno: Stai parlando con una campana.
+Dalia: Lei ascolta. È già più di quanto facciano certi reggenti.` },
       ],
     },
     assedio: {
@@ -50,6 +118,34 @@
         { classe: 'lanciere', liv: 2, x: 3, y: 2 }, { classe: 'predone', liv: 3, x: 4, y: 2 }, { classe: 'arciere', liv: 2, x: 2, y: 1, ia: 'attacca' },
         { eroe: 'selce', x: 5, y: 3, ia: 'guardia', se: 'villaggio_salvo' }, { eroe: 'zeno', x: 2, y: 3, ia: 'guardia', se: 'campana_presa' },
         { classe: 'spadaccino', liv: 3, x: 3, y: 0, turno: 3 }, { classe: 'corazziere', liv: 2, x: 4, y: 0, turno: 3 }, { classe: 'predone', liv: 3, x: 0, y: 5, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Bruno: Chiudete le case. Chi non combatte porti acqua.
+Orso: E chi ha paura?
+Bruno: Porti acqua più in fretta.
+Dalia: Cinque turni di guardia, e poi è mattina. Ne ho fatti di più lunghi, su un campanile, con la febbre.` },
+        { quando: 'turno', turno: 2, se: 'villaggio_salvo', testo: `Tea: Vedo Selce, laggiù. Ha la torcia spenta. Fa finta di non riuscire ad accenderla.
+Dalia: Buon segno. Vado a chiederle se vuole una mano.` },
+        { quando: 'turno', turno: 2, se: 'campana_presa', testo: `Zeno: Altacorda! Dov'eravate, quando bruciava Granaio?
+Dalia: Ce l'ha con me. E ha ragione. Fatemi passare.` },
+        { quando: 'scontro', chi: 'selce', con: 'tea', testo: `Selce: Tea? Vattene. Se mi vedono parlare con te, danno a me la colpa di tutto.
+Tea: Lo facevano anche a scuola. Sei ancora viva.` },
+        { quando: 'scontro', chi: 'selce', testo: `Selce: Mi hanno detto che era un magazzino vuoto. Ci sono le luci accese!` },
+        { quando: 'scontro', chi: 'zeno', con: 'dalia', testo: `Zeno: Avevate una scelta sola da fare. Una!
+Dalia: Lo so. La rifaccio ogni notte.` },
+        { quando: 'scontro', chi: 'zeno', testo: `Zeno: Non ce l'ho con te. Ma sei in mezzo.` },
+        { quando: 'parla', chi: 'selce', testo: `Dalia: Dentro quelle case ci sono dei bambini.
+Selce: Lo so. È un'ora che sbaglio mira.
+Dalia: Vieni a sbagliare mira dalla nostra parte.` },
+        { quando: 'parla', chi: 'zeno', testo: `Dalia: Non ti chiedo di perdonarmi. Ti chiedo di non farlo a loro.
+Zeno: Non sono venuto per le case. Sono venuto per te.
+Dalia: Sono qui.
+Zeno: Lo vedo. Accidenti. Speravo che scappassi.` },
+        { quando: 'rinforzi', turno: 3, testo: `Tea: Altri dalla porta nord! Uno è un corazziere!
+Orso: L'incanto trapassa lo scudo. Fatemi posto, per una volta.` },
+        { quando: 'turno', turno: 5, testo: `Bruno: Tenete ancora! Si guardano alle spalle. Chi si guarda alle spalle sta già tornando a casa.` },
+        { quando: 'vittoria', testo: `Dalia: Se ne vanno. Orso, dimmi che se ne vanno.
+Orso: Se ne vanno. Uno ha anche chiuso il cancello.` },
       ],
     },
     torre: {
@@ -61,6 +157,27 @@
         { classe: 'lanciere', liv: 4, x: 3, y: 6, ia: 'guardia', se: 'guerra' }, { classe: 'arciere', liv: 4, x: 4, y: 3, ia: 'guardia', se: 'guerra' },
         { classe: 'spadaccino', nome: 'Il Reggente Corvino', arma: 'spadone', liv: 5, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@corvino' },
       ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Corvino: Vi ho lasciato la porta aperta. Era una cortesia. Il resto non lo sarà.
+Bruno: Conosco queste scale. Dodici anni di guardia. Il quarto gradino scricchiola.
+Tea: Utile, contro gli arcieri.
+Bruno: Utile per tornare tardi.
+Dalia: Lui è lassù, con la nona. Saliamo.` },
+        { quando: 'turno', turno: 2, se: 'guerra', testo: `Corvino: Avevate una tregua sul tavolo. Pensateci, a ogni gradino.` },
+        { quando: 'turno', turno: 2, se: 'tregua', testo: `Corvino: Avete preso il mio denaro. Mi aspettavo almeno che bussaste.
+Dalia: Ho bussato. Non hai sentito, con tutto questo silenzio.` },
+        { quando: 'turno', turno: 4, testo: `Orso: C'è qualcosa sotto quel drappo. Lo sentite, nei denti?
+Tea: Credevo fosse la paura.
+Orso: Anche.` },
+        { quando: 'scontro', chi: 'Corvino', con: 'dalia', testo: `Corvino: Sai che cosa hai in mano, campanara? Una ninna nanna. Io cerco un'arma.
+Dalia: La valle ci dorme da trecento anni, con quella ninna nanna.
+Corvino: Appunto. È ora che si svegli.` },
+        { quando: 'scontro', chi: 'Corvino', con: 'bruno', testo: `Corvino: Il mio uomo migliore. Avrei dato a te le chiavi.
+Bruno: Le ho ancora. Non sono mai venuto a renderle.` },
+        { quando: 'scontro', chi: 'Corvino', testo: `Corvino: Un passo indietro. Non ve lo chiederò con questo tono una seconda volta.` },
+        { quando: 'ferito', chi: 'Corvino', testo: `Corvino: Non capite. Se mi fermate voi, dopo di me arriva lui.` },
+        { quando: 'cade', chi: 'Corvino', testo: `Corvino: Basta così. Fermi. Ascoltatemi, almeno.` },
+      ],
     },
     bruma: {
       nome: 'Dentro la Bruma', luce: 'bruma', partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'capo' },
@@ -71,6 +188,27 @@
         { classe: 'spettro', nome: 'Il Primo Campanaro', arma: 'fulmine', liv: 13, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@campanaro' },
         { classe: 'corazziere', nome: 'Guardia di bruma', liv: 7, x: 3, y: 2, ia: 'guardia' }, { classe: 'spettro', arma: 'brace', liv: 6, x: 4, y: 2, ia: 'guardia' },
         { classe: 'lupo', liv: 7, x: 0, y: 8, turno: 3 }, { classe: 'lupo', liv: 7, x: 7, y: 8, turno: 3 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Dalia: State vicini. Contatevi ad alta voce.
+Bruno: Uno.
+Orso: Due. Tre. No, quello non era dei nostri.
+Il Primo Campanaro: È già l'ora del cambio?
+Tea: Ha parlato. Ditemi che lo avete sentito anche voi.` },
+        { quando: 'rinforzi', turno: 3, testo: `Tea: Lupi, da tutte e due le parti!
+Bruno: Contro i lupi, scudi avanti. E nessuno resti indietro.` },
+        { quando: 'turno', turno: 2, testo: `Il Primo Campanaro: Ho suonato tutta la notte. Poi un'altra notte. Nessuno è salito a dirmi di smettere.` },
+        { quando: 'turno', turno: 4, testo: `Dalia: Sta contando i rintocchi. Lo faccio anch'io, quando non riesco a dormire.
+Orso: Dalia, non affezionarti a quello che ci sta uccidendo.
+Dalia: Troppo tardi.` },
+        { quando: 'scontro', chi: 'Campanaro', con: 'dalia', testo: `Il Primo Campanaro: Hai i calli della corda. Sulle due mani.
+Dalia: Sono venuta a darti il cambio.
+Il Primo Campanaro: Lo dicevano anche i lupi.` },
+        { quando: 'scontro', chi: 'Campanaro', con: 'bruno', testo: `Il Primo Campanaro: Tu. Tu una volta mi hai risposto.
+Bruno: Avrei dovuto aprire. Scusa il ritardo.` },
+        { quando: 'scontro', chi: 'Campanaro', testo: `Il Primo Campanaro: Più piano. Così li svegliate.` },
+        { quando: 'ferito', chi: 'Campanaro', testo: `Il Primo Campanaro: È tardi. Com'è diventato tardi.` },
+        { quando: 'cade', chi: 'Campanaro', testo: `Il Primo Campanaro: Senti? Non suona più niente. Che bel silenzio.` },
       ],
     },
   },
@@ -95,6 +233,19 @@
     { a: 'dalia', b: 'zeno', testi: ['Zeno: Comandi come una che chiede scusa.\nDalia: Mi dispiace.\nZeno: Ecco.\nDalia: Come dovrei comandare?\nZeno: Uguale. Ma senza scusarti con me: io ti seguo già.', 'Dalia: Ti pesa stare qui, invece che al villaggio?\nZeno: Al villaggio taglio legna. Qui taglio la strada a chi lo brucia. È lo stesso albero.\nDalia: Mi insegni quel colpo dall’alto?\nZeno: Prima mangia. Pesi come il manico.', 'Zeno: Mia sorella ha chiamato la capra come te.\nDalia: Come… come me?\nZeno: È testarda e suona a ogni passo. È un onore. Quella capra decide per tutti.'], epilogo: 'A Granaio la capra Dalia guidò il gregge per undici anni. Dalia, quella vera, andava a trovarla ogni primavera.' },
     { a: 'orso', b: 'zeno', testi: ['Zeno: Non mi servono erbe. Ho la barba.\nOrso: La barba non ferma il sangue.\nZeno: La tua sì. Ci si perde dentro.\nOrso: Siediti, spiritoso.', 'Orso: Chi ti ha insegnato a fasciare così?\nZeno: Le capre. Si agitano meno dei soldati.\nOrso: È una buona fasciatura.\nZeno: Lo dirò alla capra.', 'Zeno: Mio padre aveva una barba come la tua. L’hanno portato via con la prima campana.\nOrso: Non posso essere lui.\nZeno: No. Ma puoi restare seduto qui finché il fuoco si spegne.\nOrso: Metti un altro ceppo, allora.'], epilogo: 'Ogni inverno Zeno portava a Orso un carro di legna, e si fermava finché non era finita.' },
     { a: 'bruno', b: 'selce', testi: ['Bruno: Tu eri alla fonderia. Io alla porta.\nSelce: Allora ci siamo già incontrati.\nBruno: Salutavi sempre. Nessuno salutava le guardie.\nSelce: Avevi l’aria di uno che voleva andarsene.', 'Selce: Come si fa a smettere di sentirsi in colpa?\nBruno: Non lo so. Io intanto porto pesi. Quando arrivo a sera, la colpa è stanca anche lei.\nSelce: E la mattina?\nBruno: La mattina c’è chi ha bisogno di una mano. Di solito basta.', 'Selce: Ho rifuso il tuo vecchio stemma. Quello della torre.\nBruno: L’avevo buttato.\nSelce: L’avevo raccolto. Adesso è una fibbia. Tiene su qualcosa, invece di pesare.\nBruno: Mi sta larga.\nSelce: Allora mangia di più.'], epilogo: 'Con il bronzo dei cannoni mai finiti Selce e Bruno fusero cento campanelli, uno per ogni porta della valle.' },
+  ],
+  // Valgono in ogni battaglia, se la mappa non ne ha uno più preciso.
+  dialoghi: [
+    { quando: 'ferito', chi: 'dalia', testo: `Dalia: Sto bene. È quasi tutto sangue mio, ma sto bene.` },
+    { quando: 'ferito', chi: 'bruno', testo: `Bruno: Lo scudo ha visto giorni migliori. Anch'io.` },
+    { quando: 'ferito', chi: 'tea', testo: `Tea: Ahi! Orso! Quando hai un momento!` },
+    { quando: 'ferito', chi: 'orso', testo: `Orso: Il guaritore ferito. Se ridete, vi lascio così.` },
+    { quando: 'cade', chi: 'dalia', testo: `Dalia: Continuate a contare. Non fermatevi a sette.` },
+    { quando: 'cade', chi: 'bruno', testo: `Bruno: Dalia, io mi fermo qui. Tu no.` },
+    { quando: 'cade', chi: 'tea', testo: `Tea: Scusate. Non l'ho visto arrivare. Io, che vedo tutto.` },
+    { quando: 'cade', chi: 'orso', testo: `Orso: Le bende sono nella borsa. Quella a sinistra. L'altra è la merenda.` },
+    { quando: 'cade', chi: 'zeno', testo: `Zeno: Dite a mia sorella che ne ho buttati giù tre. Anche se erano due.` },
+    { quando: 'cade', chi: 'selce', testo: `Selce: Non lasciate spegnere il forno.` },
   ],
   storia: `titolo: La nona campana
 descrizione: Otto campane tengono lontana la Bruma. La nona tace.

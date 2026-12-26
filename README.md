@@ -102,7 +102,8 @@ Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche 
 
 Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia a bivi ed editor. Mondo, personaggi, mappe e grafica sono originali.
 
-- **Battaglia**: movimento a caselle, previsione dello scontro, triangolo spada/ascia/lancia, terreno, livelli, rinforzi, nemici da convincere parlando, clessidra per tornare indietro.
+- **Battaglia**: movimento a caselle, previsione dello scontro, segni di classe come sasso, carta e forbici (scudo batte lama, lama batte incanto, incanto batte scudo), terreno, livelli, rinforzi, nemici da convincere parlando, clessidra per tornare indietro.
+- **Dialoghi in battaglia**: `dialoghi` in una mappa (o nella campagna, per tutte le battaglie) è una lista di `{ quando, turno, chi, con, se, testo }`; i momenti sono in `MOMENTI` di `regole.js`. Ognuno si sente una volta a battaglia; se chi lo apre non è in campo non parte.
 - **Storia**: usa `engine.js`, lo stesso formato del lettore. Una scena con il nome di una mappa comincia con quella battaglia. Dopo, nelle condizioni ci sono `turni`, `caduti`, `caduto_<nome>`, `<nome>_con_noi`.
 - **Città**: una scena il cui nome comincia con `citta` apre la città (promozioni, armi, cene, abitanti, pattuglie, ampliamenti) finché il giocatore non riparte. Il denaro è la parola `rintocchi`.
 - **Promozioni**: dal livello 3, due classi avanzate per ogni classe di partenza, ciascuna con un talento.
