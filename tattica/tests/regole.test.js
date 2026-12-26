@@ -126,7 +126,7 @@ prova('sciame: la campana ferisce anche gli amici fatti di Bruma', () => {
 });
 prova('chi si unisce tardi raggiunge il livello chiesto', () => { const u = R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === 'tibbolt')), 9, 3); assert.equal(u.liv, 9); assert.ok(u.stat.pv > 31); });
 prova('mappe con più versioni: in ognuna ci sono nemici, un capo se serve, e nessuno sopra un altro', () => {
-  for (const [id, casi] of Object.entries({ processo: ['luce_difesa', 'luce_lasciata'], miniera: ['guerra', 'tregua'], cortile: ['guerra', 'tregua'], minatori: ['minatori_avvisati', 'minatori_svegli'] })) for (const v of casi) {
+  for (const [id, casi] of Object.entries({ processo: ['luce_difesa', 'luce_lasciata'], miniera: ['guerra', 'tregua'], cortile: ['guerra', 'tregua'], minatori: ['minatori_avvisati', 'minatori_svegli'], piazza: ['bruma_in_citta', 'bruma_al_ponte'] })) for (const v of casi) {
     const st = R.creaBattaglia(CAMP, id, CAMP.eroi.slice(0, 5).map(R.creaEroe), { vars: { [v]: 1, allarme_torre: 1 } }), l = st.unita.filter(u => u.lato === 'loro'); assert.ok(l.length >= 5, id + v); assert.equal(new Set(st.unita.map(u => u.x + ',' + u.y)).size, st.unita.length, id + v);
     if (st.obiettivo.tipo === 'capo') assert.ok(l.some(u => u.capo)); const d = R.battuta(st, CAMP, { quando: 'inizio' }); assert.ok(d, id + v);
   }
@@ -136,6 +136,17 @@ prova('campana senza batacchio: bussare ferma la Bruma nemica, cura quella amica
   const st = R.creaBattaglia(c, 'm', [eroe(), R.creaEroe(CAMP.eroi.find(e => e.id === 'ommu'))]), [u, t, l, s] = st.unita; t.pv -= 5; const pv = l.pv;
   const ev = R.suona(st, u); assert.equal(t.pv, t.stat.pv); assert.equal(l.pv, pv); assert.equal(st.vars.suonate, 0); assert.equal(st.vars.bussate, 1); assert.equal(ev.filter(e => e.tipo === 'ascolta').length, 1);
   assert.deepEqual(R.decidi(st, l), { x: 2, y: 0 }); assert.ok(R.decidi(st, s).bersaglio || R.decidi(st, s).x !== 3); st.turno++; assert.ok(R.decidi(st, l).bersaglio);
+});
+prova('campana nemica: suona ogni tre turni, ferisce solo la Bruma con noi e non la abbatte', () => {
+  const c = mini(['.......', '.......'], [{ classe: 'lupo', x: 6, y: 0 }]); c.mappe.m.suonaOgni = 3;
+  const st = R.creaBattaglia(c, 'm', [eroe(), R.creaEroe(CAMP.eroi.find(e => e.id === 'ommu'))]), [u, t, l] = st.unita, giro = () => { R.passa(st); return R.passa(st); };
+  assert.equal(R.toccaTra(st), 0); assert.ok(!giro().some(e => e.tipo === 'tocco')); assert.equal(R.toccaTra(st), 2); giro(); assert.equal(R.toccaTra(st), 1); const pv = [u.pv, t.pv, l.pv];
+  assert.ok(giro().some(e => e.tipo === 'tocco')); assert.equal(st.turno, 4); assert.deepEqual([u.pv, t.pv, l.pv], [pv[0], pv[1] - 9, pv[2]]); assert.equal(st.vars.tocchi, 1); assert.equal(st.vars.suonate, 0);
+  t.pv = 3; giro(); giro(); giro(); assert.equal(t.pv, 1);
+});
+prova('nemici che la storia conta: solo se cadono', () => {
+  const c = mini(['...', '...'], [{ classe: 'predone', x: 1, y: 0, conta: 'vicini_feriti' }, { classe: 'predone', x: 2, y: 1 }]), st = R.creaBattaglia(c, 'm', [eroe({ stat: Object.assign(R.statDi('campanara', 20), { abi: 90 }) })]), [a, v] = st.unita;
+  assert.ok(!st.vars.vicini_feriti); v.pv = 1; R.attacca(st, a, v); assert.equal(st.vars.vicini_feriti, 1); assert.equal(R.creaBattaglia(c, 'm', [eroe()]).vars.vicini_feriti, undefined);
 });
 prova('partite con i nomi vecchi: compagni, ricordi e legami passano ai nomi nuovi', () => {
   const A = require('../aspetti.js'), n = A.rinomina({ stato: { scene: 'tanti_arriva', vars: { legame_bruno_dalia: 2, tanti_con_noi: 1, rovi_in_citta: 1 } }, eroi: { bruno: { id: 'bruno', nome: 'Bruno', sprite: '@bruno' } }, persi: ['orso'], legami: { bruno_dalia: { punti: 7 }, orso_tea: { punti: 3 } }, battaglia: { mappa: 'granaio', unita: [{ nome: 'Capomastro Vanni' }] } });
@@ -173,14 +184,15 @@ function simula(id, squadra, seme, vars) {
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
   const N = 80, tot = {};
   const NUOVI = { segheria: ['tibbolt'], assedio: ['wenlow'], rovi: ['ardreth'], miniera: ['ommu'] };
-  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala', 'passo', 'minatori', 'nido', 'raccoglitori', 'suilen'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
+  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala', 'passo', 'minatori', 'nido', 'raccoglitori', 'suilen', 'covoni', 'cantina', 'seghe', 'riva', 'piazza'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
   for (const via of [[...CAP1, 'granaio', ...DOPO], [...CAP1, 'carro', ...DOPO]]) for (let s = 1; s <= N; s++) {
     let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'grubbok_nemico' : 'grubbok_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
     for (const id of via) {
       if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Ulmgar e Sirrel arrivano dopo i campi
       const media = () => sq.reduce((a, e) => a + e.liv, 0) / sq.length; for (const n of NUOVI[id] || []) { const l = Math.round(media()) - 1; sq.push(R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === n)), l, s)); } sq.sort((a, b) => (b.capo ? 99 : b.liv) - (a.capo ? 99 : a.liv)); // in campo vanno i più forti
       if (id === 'nido') sq = sq.filter(e => e.id !== 'ardreth'); if (id === 'minatori') vars[s % 2 ? 'minatori_avvisati' : 'minatori_svegli'] = 1;
-      let st, k = 0; const nota = id + ({ segheria: ' ' + BOSCO[s % 3], processo: vars.luce_difesa ? ' difesa' : ' lasciata', miniera: vars.guerra ? ' guerra' : ' tregua', cortile: vars.guerra ? ' guerra' : ' tregua', minatori: vars.minatori_svegli ? ' svegli' : ' avvisati' }[id] || ''), t = tot[nota] = tot[nota] || { v: 0, n: 0, turni: 0, caduti: 0 };
+      if (id === 'piazza') vars[s % 4 < 2 ? 'bruma_in_citta' : 'bruma_al_ponte'] = 1;
+      let st, k = 0; const nota = id + ({ segheria: ' ' + BOSCO[s % 3], processo: vars.luce_difesa ? ' difesa' : ' lasciata', miniera: vars.guerra ? ' guerra' : ' tregua', cortile: vars.guerra ? ' guerra' : ' tregua', minatori: vars.minatori_svegli ? ' svegli' : ' avvisati', piazza: vars.bruma_in_citta ? ' insieme' : ' da soli' }[id] || ''), t = tot[nota] = tot[nota] || { v: 0, n: 0, turni: 0, caduti: 0 }; vars.tocchi = vars.vicini_feriti = 0;
       do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
       if (st.esito !== 'vittoria') break;
       t.v++; t.turni += st.turno; t.caduti += st.caduti.length;

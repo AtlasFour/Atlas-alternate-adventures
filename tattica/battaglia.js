@@ -177,7 +177,8 @@ function Battaglia(camp, st, fine, salva, prova) {
   const ruota = () => el('button', { type: 'button', className: 'ruota', 'aria-label': 'Chi batte chi: scudo batte lama, lama batte incanto, incanto batte scudo', onclick: () => foglio('Chi batte chi', ...['scudo', 'lama', 'incanto'].map(s => el('p', { style: 'margin:0' }, D.bollo(s), ` ${R.SEGNI[s].testo}.`)), el('p', { className: 'tenue' }, 'Chi è in vantaggio colpisce più spesso e più forte. Il segno è accanto alla vita di ciascuno.'), btn('Chiudi', chiudi, 'si')) }, ...['scudo', 'lama', 'incanto', 'scudo'].flatMap((s, i) => [i ? el('span', {}, '▸') : '', D.bollo(s)]));
   function testa() {
     const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo];
-    obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, t));
+    const tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0;
+    obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t));
   }
   // In basso c'è solo una barra sottile. I particolari stanno in un riquadro sopra la barra, e solo quando servono.
   const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); ferma(); if (sel) centra(sel.x, sel.y, true); if (bers) centra(bers.x, bers.y, true); };
@@ -302,6 +303,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     }
     for (const e of ev) {
       if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
+      if (e.tipo === 'tocco') { const o = st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       const u = R.trova(st, e.id || e.a);

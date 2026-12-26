@@ -190,7 +190,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -204,7 +204,7 @@
       if (n.eroe && (vs[n.eroe + '_con_noi'] || vs['caduto_' + n.eroe])) return;
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
       const u = eroe ? cresciuto(creaEroe(eroe), n.liv, i) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
-      Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo });
+      Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo }, n.conta ? { conta: n.conta } : {});
       if (n.debole) for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 2); // colpisce piano ma regge come gli altri: per le prime battaglie
       if (n.capo && !eroe) { u.stat.pv += 6; u.stat.dif += 1; u.stat.res += 1; u.pv = u.stat.pv; }
       if (n.turno > 1) st.rinforzi.push(Object.assign(u, { turno: n.turno })); else st.unita.push(u);
@@ -349,7 +349,7 @@
   }
   function togli(st, u) {
     st.unita = st.unita.filter(o => o.id !== u.id);
-    if (u.lato === 'noi') st.caduti.push(u.eroe);
+    if (u.lato === 'noi') st.caduti.push(u.eroe); else if (u.conta) st.vars[u.conta] = (st.vars[u.conta] || 0) + 1; // la storia ricorda quanti ne abbiamo abbattuti
     if (u.capo) st[u.lato === 'noi' ? 'capoPerso' : 'capoVinto'] = true;
   }
   // Chi combatte vicino impara a conoscersi: punti legame raccolti durante la battaglia.
@@ -389,7 +389,7 @@
   }
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
-  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', vittoria: 'Alla vittoria' };
+  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', tocco: 'Quando una campana suona contro di noi', vittoria: 'Alla vittoria' };
   // "Grubbok" indica anche «Grubbok il Gabelliere», "Caldrecht" anche «Il Reggente Caldrecht».
   const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
   const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
@@ -413,6 +413,8 @@
     return null;
   }
 
+  // Turni che mancano al prossimo tocco della campana nemica (0 = suona adesso).
+  const toccaTra = st => st.suonaOgni ? (st.suonaOgni - (st.turno - 1) % st.suonaOgni) % st.suonaOgni : 0;
   // Passa la mano. Ritorna gli eventi d'inizio fase (cure del terreno, rinforzi).
   function passa(st) {
     const ev = [];
@@ -429,6 +431,10 @@
     } else {
       st.fase = 'noi'; st.turno++;
       if (st.obiettivo.tipo === 'resisti' && st.turno > st.obiettivo.turni) { st.esito = st.esito || 'vittoria'; return ev; }
+      if (st.suonaOgni && !toccaTra(st)) { // qualcuno suona contro di noi: soffre solo la Bruma che ci accompagna, e non ne muore qui
+        st.vars.tocchi = (st.vars.tocchi || 0) + 1; ev.push({ tipo: 'tocco' });
+        for (const o of st.unita) if (o.lato === 'noi' && (CLASSI[o.classe].tag || []).includes('bruma')) { const d = Math.min(o.pv - 1, COSTANTI.rintocco.danno); o.pv -= d; if (d) ev.push({ tipo: 'spento', chi: o, danno: d, cade: false }); }
+      }
     }
     st.unita.filter(u => u.lato === st.fase).forEach(u => {
       const t = terreno(st, u.x, u.y), q = Math.min((t.cura ? Math.ceil(u.stat.pv * t.cura) : 0) + (accanto(st, u, 'eco') ? 3 : 0), u.stat.pv - u.pv);
@@ -533,5 +539,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

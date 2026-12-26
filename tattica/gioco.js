@@ -56,6 +56,7 @@ function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) cors
   if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
 
 function avanti() {
+  if (camp.prosegue && corsa.stato.scene === camp.prosegue && !corsa.stato.index) corsa.bivio = R.copia(corsa.stato.vars); // chi torna qui da un finale riparte con i ricordi di allora
   const p = E.step(storia, corsa.stato); arrivi(); salvaCorsa();
   if (p.kind === 'text' && p.item.battaglia) return prepara(p.item.battaglia);
   if (p.kind === 'text' && p.item.citta === 'citta_torna') { corsa.stato.scene = corsa.ritorno; corsa.stato.index = 0; return avanti(); } // fine di un incontro cominciato in città o in una sosta
@@ -143,7 +144,7 @@ function finale(it) {
 function primaParte(it) {
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); }
   App.mostra(el('section', { className: 'piena', style: 'align-content:end;padding:16px' }, fondale(corsa.sfondo), el('div', { className: 'carta pila scorri', style: 'position:relative;max-height:88dvh' }, el('p', { className: 'tenue', style: 'margin:0' }, 'Per ora la storia si ferma qui'), el('h2', { style: 'font-size:34px' }, it.title), el('p', { style: 'margin:0' }, (camp.continua || {})[it.title] || 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
-    el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : 'Una strada non ancora presa'))), btn('Torna all’ultima scelta', () => { corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; avanti(); }), btn('Torna al titolo', () => titolo(), 'si'))));
+    el('ul', { style: 'margin:0;padding-left:20px' }, storia.endings.map(e => el('li', {}, f.includes(e.id) ? e.title : 'Una strada non ancora presa'))), btn('Torna all’ultima scelta', () => { const v = corsa.stato.vars; if (corsa.bivio) corsa.stato.vars = Object.assign(R.copia(corsa.bivio), Object.fromEntries(Object.entries(v).filter(([k]) => k === 'rintocchi' || k.startsWith('legame_')))); corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; avanti(); }), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});

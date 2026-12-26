@@ -196,7 +196,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 
 ### Strada I. Le radici: dalla parte della Bruma (buona)
 5. Maerin sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre. **Scritto e giocabile**, sotto i dettagli.
-6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice.
+6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice. **Scritto e giocabile**, sotto i dettagli.
 7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Drusk le chiede dove andare, e lei non ha una risposta.
 8. L'assalto alla torre. La nona viene spezzata.
 **Perdi:** Drusk e Ardreth di sicuro. Haldrek resta solo se il legame è forte.
@@ -212,6 +212,18 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **Chi se ne va:** Ardreth, di notte, dall'ovile. Torna in valle a guardare le porte (`ardreth_in_valle`). Con il legame alto si siede vicino a Maerin, prima di partire.
 **Scelte:** bussare al paese o passare in fretta (`minatori_avvisati`, `minatori_svegli`) · che cosa fa Maerin domani (`promessa_mai`, `promessa_vetro`, `promessa_dubbio`) · che cosa ne è del batacchio (`batacchio_rotto`, `batacchio_nido` con `ghesk_tace`, `batacchio_mio`).
 **In sospeso per il capitolo 6:** la cantina delle vetrerie è ancora piena · in valle la vedranno arrivare con la Bruma · Thessik e Drusk aspettano una risposta · Ulmgar siede fuori dal cerchio, ma Maerin gli ha parlato · che cosa farà Ghesk.
+
+#### Capitolo 6, strada I: L'altra riva
+**Incontri:** i covoni di Brannoth · la cantina delle vetrerie · *sosta nel cortile* · la segheria · il ponte di Aldervane · la piazza
+**L'orologio:** mattina, la discesa · mezzogiorno, i covoni · notte, la cantina · alba, la segheria · tramonto, il ponte · sera, il campanile · notte, i carri.
+**La domanda del capitolo:** che cosa costa fare la cosa giusta, e chi la paga? Le luci liberate non sono tutte buone. Chi difendi non ti ringrazia.
+**La regola nuova:** la campana nemica (`suonaOgni: 3` nella mappa). Ogni tre turni qualcuno la suona contro di noi: soffre soltanto la Bruma in squadra. La storia conta i tocchi (`tocchi`) e i vicini abbattuti (`vicini_feriti`, dal campo `conta` del nemico). Si vince arrivando alla porta: i vicini si possono evitare.
+**Lo specchio:** Jorrin suona l'ottava campana, come le aveva chiesto Maerin nel capitolo 4. Maerin deve dirgli che cosa ha fatto, e Ulmgar la guarda mentre decide.
+**Hessur** ◆ viene dalla cantina: undici anni nel vetro, ed esce già Rovo. Maerin libera lui, e poi difende i boscaioli da lui.
+**Ardreth** ◆ ferma la Bruma sul ponte perché lì la campana non arriva. Dice che lo fa per Jorrin.
+**Il Primo Campanaro, secondo indizio** ◆: «Uso interno. Consigliere anziano. Una al giorno», da prima che cominciasse il registro.
+**Scelte:** spiegare o prendere i secchi (`detto_a_brannoth`, `grano_salvo`) · chiedere aiuto alle luci per le medicine o lasciarle andare (`medicine_chieste`, `medicine_aspettano`) · fermare la sega o far votare gli operai (`seghe_rotte`, `seghe_votate`) · lasciare la Bruma al ponte o entrare insieme (`bruma_al_ponte`, `bruma_in_citta`) · la verità a Jorrin (`jorrin_sa`, `jorrin_crede`).
+**In sospeso per il capitolo 7:** nove giorni alla nona, con un batacchio nuovo ◆ · partono i primi carri: quello delle rape, Bodrik e i suoi · Drusk aspetta ancora la risposta · Jorrin sa, oppure no · le undici luci nel forno · il batacchio dell'ottava è nella tasca di Maerin · Pikkin l'ha segnata tra quelli che mancano.
 
 ### Strada II. Il guado: il patto (neutrale)
 5. Maerin propone l'impossibile: restituire metà della valle.
@@ -278,6 +290,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 26.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 31.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
