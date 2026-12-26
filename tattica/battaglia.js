@@ -312,6 +312,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (e.tipo === 'salvo') { lampo(e.chi.x, e.chi.y, 'Salvo', '#8dffc0'); avviso(`${nome(e.chi)} è al sicuro`); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'salvo', chi: [e.chi] }, [e.chi]); continue; }
       if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
       if (e.tipo === 'tocco') { const o = mappaCamp.campana || st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
+      if (e.tipo === 'apre') { avviso('Si fanno da parte'); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'apre' }, e.chi); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       const u = R.trova(st, e.id || e.a);

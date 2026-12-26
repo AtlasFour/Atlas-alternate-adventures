@@ -156,7 +156,7 @@
   const chiave = (a, b) => [a, b].sort().join('_');
   const grado = punti => COSTANTI.legami.filter(s => punti >= s).length;
 
-  const IA = { attacca: 'Avanza sempre', guardia: 'Attacca chi si avvicina', fermo: 'Non si muove' };
+  const IA = { attacca: 'Avanza sempre', guardia: 'Attacca chi si avvicina', fermo: 'Non si muove', quieto: 'Non combatte' };
   const OBIETTIVI = { tutti: 'Sconfiggi tutti i nemici', capo: 'Sconfiggi il comandante', resisti: 'Resisti', raggiungi: 'Porta il capo squadra al traguardo', scorta: 'Porta i carri al traguardo' };
 
   const copia = o => JSON.parse(JSON.stringify(o));
@@ -186,11 +186,13 @@
   const attiva = u => { const i = u.armi.findIndex(a => ARMI[a].tipo !== 'cura'); return arma(u) && arma(u).tipo !== 'cura' ? u.arma : i; };
 
   // ---------- battaglia ----------
+  // Un nemico con "se" c'è solo se la storia ricorda quella cosa; con "!" davanti, solo se non la ricorda.
+  const presente = (n, vs) => !n.se || (n.se[0] === '!' ? !(vs || {})[n.se.slice(1)] : !!(vs || {})[n.se]);
   function creaBattaglia(camp, idMappa, squadra, opz) {
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -204,7 +206,7 @@
     }
     m.nemici.forEach((n, i) => {
       // "se" fa comparire il nemico solo se la storia ricorda quella cosa; chi è già con noi (o è caduto) non torna.
-      if (n.se && !vs[n.se]) return;
+      if (!presente(n, vs)) return;
       if (n.eroe && (vs[n.eroe + '_con_noi'] || vs['caduto_' + n.eroe])) return;
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
       const u = eroe ? cresciuto(creaEroe(eroe), n.liv, i) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
@@ -257,6 +259,7 @@
   }
   // Caselle che l'unità può colpire muovendosi (o da ferma se `fermo`).
   function minaccia(st, u, fermo) {
+    if (u.ia === 'quieto') return new Set();
     const out = new Set(), r = fermo ? { a: { x: u.x, y: u.y, libera: true } } : raggiungibili(st, u);
     const ws = u.armi.map(a => ARMI[a]).filter(a => a.tipo !== 'cura');
     for (const w of ws) { const { min, max } = portata(u, w);
@@ -299,7 +302,7 @@
     const st2 = pos ? Object.assign({}, st, { unita: st.unita.map(u => u.id === a.id ? a : u) }) : st;
     const wa = ARMI[a.armi[indice === undefined ? attiva(a) : indice]];
     const id = attiva(d), wd = id >= 0 ? ARMI[d.armi[id]] : null, r = dist(a, d);
-    const risponde = !!wd && aTiro(d, wd, r);
+    const risponde = !!wd && d.ia !== 'quieto' && aTiro(d, wd, r);
     return { a: colpoDi(st2, a, d, wa, wd), d: risponde ? colpoDi(st2, d, a, wd, wa) : null, armaA: wa, armaD: wd };
   }
 
@@ -352,6 +355,7 @@
     return ev;
   }
   function togli(st, u) {
+    if (u.ia === 'quieto') st.toccati = true;
     st.unita = st.unita.filter(o => o.id !== u.id);
     if (u.guida) st.vars[(st.chi || 'carri') + '_persi'] = (st.vars[(st.chi || 'carri') + '_persi'] || 0) + 1; else if (u.lato === 'noi') st.caduti.push(u.eroe);
     if (u.conta && (u.guida || u.lato !== 'noi')) st.vars[u.conta] = (st.vars[u.conta] || 0) + 1; // la storia ricorda quanti ne abbiamo abbattuti
@@ -394,7 +398,7 @@
   }
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
-  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', tocco: 'Quando una campana suona contro di noi', salvo: 'Quando un carro è al sicuro', vittoria: 'Alla vittoria' };
+  const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', tocco: 'Quando la campana della mappa suona', apre: 'Quando chi non combatte si sposta', salvo: 'Quando un carro è al sicuro', vittoria: 'Alla vittoria' };
   // "Grubbok" indica anche «Grubbok il Gabelliere», "Caldrecht" anche «Il Reggente Caldrecht».
   const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
   const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
@@ -455,7 +459,13 @@
       st.fase = 'noi'; st.turno++;
       if (st.entro && st.turno > st.entro) { st.scaduto = true; st.esito = st.esito || 'sconfitta'; return ev; } // il tempo è finito
       if (st.obiettivo.tipo === 'resisti' && st.turno > st.obiettivo.turni) { st.esito = st.esito || 'vittoria'; return ev; }
-      if (st.suonaOgni && !toccaTra(st)) { // qualcuno suona contro di noi: soffre solo la Bruma che ci accompagna, e non ne muore qui
+      const quieti = st.aprono && st.turno >= st.aprono ? st.unita.filter(u => u.ia === 'quieto') : [];
+      if (quieti.length && !st.toccati && quieti.every(u => u.pv >= u.stat.pv)) { st.unita = st.unita.filter(u => u.ia !== 'quieto'); ev.push({ tipo: 'apre', chi: quieti }); } // chi non viene toccato, alla fine si sposta da solo
+      if (st.nostra && !toccaTra(st)) { // la campana suona per noi: ogni rintocco spegne la Bruma, ovunque sia. La storia tiene il conto
+        ev.push({ tipo: 'tocco' });
+        for (const o of st.unita.filter(o => o.lato === 'loro' && (CLASSI[o.classe].tag || []).includes('bruma'))) { const d = Math.min(o.pv, COSTANTI.rintocco.danno); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) { st.vars.spente = (st.vars.spente || 0) + 1; togli(st, o); } }
+        controlla(st); if (st.esito) return ev;
+      } else if (st.suonaOgni && !st.nostra && !toccaTra(st)) { // qualcuno suona contro di noi: soffre solo la Bruma che ci accompagna, e non ne muore qui
         st.vars.tocchi = (st.vars.tocchi || 0) + 1; ev.push({ tipo: 'tocco' });
         for (const o of st.unita) if (o.lato === 'noi' && (CLASSI[o.classe].tag || []).includes('bruma')) { const d = Math.min(o.pv - 1, COSTANTI.rintocco.danno); o.pv -= d; if (d) ev.push({ tipo: 'spento', chi: o, danno: d, cade: false }); }
       }
@@ -470,6 +480,7 @@
   // ---------- mosse del computer ----------
   // Ritorna { x, y, bersaglio, arma, cura }. Vale per entrambi i lati (serve alle prove automatiche).
   function decidi(st, u) {
+    if (u.ia === 'quieto') return { x: u.x, y: u.y }; // non combatte: sta in mezzo
     if (u.lato === 'loro' && u.ascolta === st.turno) return { x: u.x, y: u.y }; // sta ascoltando i tre colpi
     const r = u.ia === 'fermo' ? { q: { x: u.x, y: u.y, libera: true, c: 0 } } : raggiungibili(st, u);
     const posti = Object.values(r).filter(p => p.libera);
@@ -567,5 +578,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

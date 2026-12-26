@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, {
   id: 'nona-campana', titolo: 'La nona campana',
   descrizione: 'Otto campane tengono lontana la Bruma. La nona non ha mai suonato. Una sera ne manca una, ed era il turno di Maerin.',
-  continua: {}, // che cosa si legge ai finali provvisori
+  continua: { 'La nona campana': 'Il capitolo 5 finisce qui. Il capitolo 6 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.' }, // che cosa si legge ai finali provvisori
   compiuti: { 'I prati tornano': 'La strada delle radici è finita. Le altre tre partono dalla stessa sala, con una scelta diversa.' }, // finali veri: la partita resta salvata, e si può provare un'altra strada
   epiloghi: { 'I prati tornano': { // che fine fanno i legami arrivati al terzo grado, al posto dell'epilogo comune
     'haldrek-maerin': 'Haldrek aprì una locanda oltre il passo. Sull’insegna c’è una campana storta. L’aveva disegnata Maerin, e lui non disse mai che era storta.',
@@ -1352,9 +1352,132 @@ Skarth: Adesso ti tieni quello che hai fatto. È più lungo.` },
         { quando: 'cade', chi: 'Caldrecht', testo: `Caldrecht: Basta. Lasciate stare le guardie. Non sono stati loro.` },
       ],
     },
+    vetrata: {
+      nome: 'La notte dei vetri', luce: 'interno', premio: 130, suonaOgni: 2, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
+      righe: ['###__###', '#______#', '#x____x#', '#______#', '#______#', '##_##_##', '#______#', '#x____x#', '#__xx__#', '#______#', '#______#', '#______#', '###CC###'],
+      nemici: [
+        { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 21, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 18, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 18, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 18, x: 4, y: 3, ia: 'guardia' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 18, x: 3, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 4, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Vhorr: Rompete i vetri! Tutti! Prima quelli in basso, che ci sono i piccoli!
+Ardreth: Stanno facendo a pezzi le casse. Ci sono i miei, là sotto!
+Maerin: Tenete la porta. La campana farà il resto.` },
+        { quando: 'tocco', testo: `Maerin: Suonano. State indietro, e lasciatela lavorare.
+Haldrek: Non abbiamo fatto niente. E loro cadono lo stesso.` },
+        { quando: 'rinforzi', turno: 3, testo: `Haldrek: Altri, dallo scarico! Con le mani piene di vetro!` },
+        { quando: 'scontro', chi: 'Vhorr', con: 'maerin', testo: `Vhorr: Ti conosciamo. Tutte le sere, alla stessa ora.
+Maerin: Ancora per poco.
+Vhorr: Sì. È quello che abbiamo sentito.` },
+        { quando: 'scontro', chi: 'Vhorr', con: 'ardreth', testo: `Ardreth: Hanno vent'anni, quei due sulle scale!
+Vhorr: I nostri quanti ne hanno? Li vedi, nel vetro? Contali.` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Fuori! Escono tutti! Fuori!` },
+        { quando: 'cade', chi: 'Vhorr', testo: `Vhorr: Ne mancavano tre. Tre vasi soltanto.` },
+      ],
+    },
+    lampade: {
+      nome: 'Le finestre inchiodate', luce: 'notte', premio: 130, partenze: [[3, 6], [4, 6], [2, 7], [5, 7], [3, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
+      righe: ['MM.::.MM', 'Mt.::.tM', '...::...', 't..::..h', '.x.::.x.', 'c..::..c', 'c..FF..c', '...::...', 'c..::..c', '..x::x..', 'c..::..c', 'MM.::.MM'],
+      nemici: [
+        { classe: 'spettro', nome: 'Spina', arma: 'fulmine', liv: 20, x: 3, y: 1 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 5, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 4, y: 0 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 3, y: 11 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 4, y: 11, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 4, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 3, y: 0, turno: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 3, y: 11, turno: 5 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Maerin: Dentro tutti! Chiudete le porte!
+Haldrek: Qui non c'è una campana. Si fa alla vecchia maniera.
+Ardreth: Schiena contro schiena, in mezzo alla strada. Fino all'alba.` },
+        { quando: 'turno', turno: 2, testo: `Sirrel: Una casa ha la porta aperta! Quella con la gallina!
+Maerin: Ci penso dopo, alla gallina!` },
+        { quando: 'turno', turno: 3, testo: `Drusk: Una campana sola. Se avessero avuto una campana sola, qui dormivano.
+Haldrek: Colpisci, Drusk. Poi ne parliamo.` },
+        { quando: 'rinforzi', turno: 4, testo: `Sirrel: Dall'alto! Un lupo, e sta puntando le case!` },
+        { quando: 'turno', turno: 5, testo: `Maerin: Da dietro quella finestra ci guarda una bambina.
+Haldrek: Allora facciamole vedere che stiamo in piedi.` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Questi buchi erano nostri! Il freddo, adesso, tocca a voi!` },
+        { quando: 'vittoria', testo: `Haldrek: Il sole. Se ne vanno. Aprite, è finita.` },
+      ],
+    },
+    gancio: {
+      nome: 'Il settimo batacchio', luce: 'bruma', premio: 140, muta: true, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 2 },
+      righe: ['h.t..t.h', '..:::...', 't.:C:..h', '..:::.t.', 'h..:...h', '.t.:.t..', '...::...', 't..h:..t', '...::...', '.t.:..h.', 'h..::...', '...::..t', 't..::.t.'],
+      nemici: [
+        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 21, x: 4, y: 3, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 2, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 5, y: 4, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 1, y: 4 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 7, y: 8, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: È quella, in cima. Che cosa bisogna fare?
+Maerin: Arrivarci sotto, e girare una vite. La giro io. Voi apritemi la strada.
+Haldrek: Dove vai tu, vado io.` },
+        { quando: 'suona', testo: `Ulmgar: Hai bussato. Si sono fermati ad ascoltare. Credono che sia lei.
+Maerin: Lo so. Passiamo, adesso, finché ci credono.` },
+        { quando: 'turno', turno: 3, testo: `Sirrel: Non ci inseguono. Stanno tutti davanti alla campana.
+Maerin: Sanno che cos'ho nella sacca.` },
+        { quando: 'rinforzi', turno: 4, testo: `Thessik: Ne salgono altri, dal lato della frana!` },
+        { quando: 'scontro', chi: 'Spina vecchia', con: 'maerin', testo: `Spina vecchia: Una come te veniva qui a toglierli. Tu che cosa porti?
+Maerin: Quello che mancava.` },
+        { quando: 'scontro', chi: 'Spina', con: 'thessik', testo: `Thessik: Dodici anni fuori dalla mia porta! Dodici!
+Spina: Era la nostra, la porta.` },
+        { quando: 'cade', chi: 'Spina vecchia', testo: `Spina vecchia: Sotto ci sono quelli che dormono. Fate piano, almeno.` },
+      ],
+    },
+    cerchio: {
+      nome: 'Quelli che non si spostano', luce: 'bruma', premio: 0, aprono: 5, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 3 },
+      righe: ['h..t.t.h', '..h..h..', '........', '........', '........', '........', 't......t', '.h....h.', '........', 't..t...t', '........', '........', 'h......h'],
+      nemici: [
+        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 14, x: 2, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Anuun', sprite: '@anuun', liv: 22, x: 3, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 14, x: 4, y: 2, ia: 'quieto', conta: 'quieti_spenti' },
+        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 14, x: 2, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 14, x: 4, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 14, x: 3, y: 4, ia: 'quieto', conta: 'quieti_spenti', se: '!ommu_andato' }, { classe: 'sciame', nome: 'Ommu', sprite: '@luce', liv: 16, x: 3, y: 4, ia: 'quieto', conta: 'ommu_spento', se: 'ommu_andato' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 21, x: 1, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 6, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 0, y: 4, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 7, y: 5, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 21, x: 7, y: 9, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Anuun: Mettetevi vicini, piccoli. Così sentite meno freddo.
+Haldrek: Non hanno armi. Non fanno niente. Stanno lì.
+Maerin: Il ferro è in mezzo a loro. Attenti ai Rovi, arrivano dai lati.` },
+        { quando: 'turno', turno: 3, testo: `Haldrek: Le luci mi guardano. Non si sono ancora mosse.` },
+        { quando: 'apre', testo: `Anuun: Avanti, fatele posto. Ha fretta, poverina.
+Haldrek: Si spostano. Maerin, si spostano da sole.` },
+        { quando: 'scontro', chi: 'Quieto', testo: `Quieto: Scusa. Siamo in mezzo?` },
+        { quando: 'scontro', chi: 'Ommu', testo: `Ommu: Scusa. Siamo in mezzo. Non sappiamo dove metterci.` },
+        { quando: 'cade', chi: 'Ommu', testo: `Ommu: Adesso siamo di meno.` },
+        { quando: 'scontro', chi: 'Anuun', testo: `Anuun: Hai le mani fredde. Te l'avevo detto, di coprirti.` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Loro non si difendono! Lo facciamo noi, per loro!` },
+        { quando: 'cade', chi: 'Quieto', testo: `Haldrek: Non ha fatto rumore. Maerin, non ha fatto nemmeno rumore.` },
+        { quando: 'cade', chi: 'Anuun', testo: `Anuun: Non è niente. Non è niente. Finisci pure.` },
+      ],
+    },
+    sassi: {
+      nome: 'Le mani occupate', luce: 'tramonto', premio: 150, suonaOgni: 2, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
+      righe: ['MMM.::MM', 'MMh.:.MM', 'Mt..::hM', 'M..::..M', 'Mh.:...M', 'M..::.tM', 'MM.::..M', 'M..:h..M', 'Mt.::..M', 'M...::.M', 'Mh..::hM', 'M..::..M', 'MM.::.MM'],
+      nemici: [
+        { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: '!skarth_andato' }, { classe: 'spettro', nome: 'Skarth', sprite: '@skarth', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: 'skarth_andato' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 3, y: 3, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 5, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 2, y: 5 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 3, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 7 },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 6, y: 9, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 4, y: 1, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 1, y: 9, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', se: '!skarth_andato', testo: `Sorrhun: Rimettetelo dov'era.
+Maerin: Fateci passare. Tra poco non sentirete più niente.
+Sorrhun: Sì. È proprio quello.` },
+        { quando: 'inizio', se: 'skarth_andato', testo: `Skarth: Te l'avevamo detto. Se suoni, ti fermiamo.
+Maerin: Skarth, togliti. Non voglio.
+Skarth: Nemmeno noi. Eppure eccoci qua, tutti e due.` },
+        { quando: 'tocco', testo: `Maerin: Eccola. La sentite? Ci apre la strada.
+Haldrek: La sento. La sentono tutti.` },
+        { quando: 'turno', turno: 3, testo: `Haldrek: Con questo coso in spalla non posso alzare lo scudo come si deve.
+Maerin: Stammi dietro. Per una volta.` },
+        { quando: 'scontro', chi: 'Sorrhun', con: 'maerin', testo: `Sorrhun: Quel ferro stava sopra una dei tuoi. L'hai tolto anche a lei.` },
+        { quando: 'scontro', chi: 'Sorrhun', con: 'ardreth', testo: `Ardreth: Questa voce io la conosco.
+Sorrhun: Anche noi conosciamo la tua.
+Ardreth: Bene. Allora sai perché.` },
+        { quando: 'scontro', chi: 'Skarth', con: 'maerin', testo: `Skarth: La giacca che ci hai dato. L'abbiamo tenuta.
+Maerin: Non parlarmi. Ti prego.` },
+        { quando: 'scontro', chi: 'Skarth', con: 'ardreth', testo: `Ardreth: Ho camminato dietro di te per giorni. Aspettavo questo.
+Skarth: Lo sappiamo. Ti sentivamo contare.` },
+        { quando: 'cade', chi: 'Sorrhun', testo: `Sorrhun: Eravamo tanti. Adesso si dice «sono».` },
+        { quando: 'cade', chi: 'Skarth', testo: `Skarth: Avevi promesso di chiedercelo più di una volta. Di smettere.` },
+      ],
+    },
   },
   // Volti di chi parla soltanto nella storia.
-  comparse: [{ nome: 'Dunnel', classe: 'lanciere', sprite: '@lattaio' }, { nome: 'Donna', classe: 'lanciere', sprite: '@donna' }, { nome: 'Luce', classe: 'sciame', sprite: '@luce' }, { nome: 'Ottwin', classe: 'lanciere', sprite: '@ottwin' }, { nome: 'Griselka', classe: 'lanciere', sprite: '@griselka' }, { nome: 'Vecchio', classe: 'lanciere', sprite: '@hobrik' }, { nome: 'Tarrob', classe: 'lanciere', sprite: '@tarrob' }, { nome: 'Hanneth', classe: 'lanciere', sprite: '@hanneth' }, { nome: 'Nyssel', classe: 'spadaccino', sprite: '@nyssel' }, { nome: 'Morwick', classe: 'spadaccino', sprite: '@morwick' }, { nome: 'Soldato', classe: 'spadaccino' }, { nome: 'Durrag', classe: 'predone', sprite: '@durrag' }, { nome: 'Messo', classe: 'spadaccino', sprite: '@messo' }, { nome: 'Wenlow', classe: 'curatrice', sprite: '@wenlow' }, { nome: 'Anuun', classe: 'sciame', sprite: '@anuun' }],
+  comparse: [{ nome: 'Consigliere anziano', classe: 'spettro', sprite: '@campanaro' }, { nome: 'Dunnel', classe: 'lanciere', sprite: '@lattaio' }, { nome: 'Donna', classe: 'lanciere', sprite: '@donna' }, { nome: 'Luce', classe: 'sciame', sprite: '@luce' }, { nome: 'Ottwin', classe: 'lanciere', sprite: '@ottwin' }, { nome: 'Griselka', classe: 'lanciere', sprite: '@griselka' }, { nome: 'Vecchio', classe: 'lanciere', sprite: '@hobrik' }, { nome: 'Tarrob', classe: 'lanciere', sprite: '@tarrob' }, { nome: 'Hanneth', classe: 'lanciere', sprite: '@hanneth' }, { nome: 'Nyssel', classe: 'spadaccino', sprite: '@nyssel' }, { nome: 'Morwick', classe: 'spadaccino', sprite: '@morwick' }, { nome: 'Soldato', classe: 'spadaccino' }, { nome: 'Durrag', classe: 'predone', sprite: '@durrag' }, { nome: 'Messo', classe: 'spadaccino', sprite: '@messo' }, { nome: 'Wenlow', classe: 'curatrice', sprite: '@wenlow' }, { nome: 'Anuun', classe: 'sciame', sprite: '@anuun' }],
   citta: {
     nome: 'Aldervane',
     // Soste all'aperto: la scena con questo nome apre un accampamento invece della città. "id" è un compagno, "se" decide chi c'è.
@@ -1465,6 +1588,22 @@ Skarth: Adesso ti tieni quello che hai fatto. È più lungo.` },
         { id: 'skarth', dice: [['', 'Skarth: Se stasera suona, noi siamo i primi. Siamo i più vicini.\nMaerin: Puoi restare qui sotto.\nSkarth: No. La vogliamo guardare.']] },
         { id: 'thessik', dice: [['', 'Thessik: Il bronzo di quella campana pesa quanto tutto il paese, case comprese. Ho fatto il conto scendendo.\nMaerin: E tornando su?\nThessik: Tornando su non ho più contato. Respiravo e basta.']] },
         { id: 'ghesk', dice: [['', 'Ghesk: Là dietro c’è un fosso. È dove l’hanno lasciata. Io sono tornata a dormire, quella notte.\nMaerin: Hai dormito?\nGhesk: No. Ma sono rimasta a letto. È peggio.\nMaerin: Stasera sei qui.\nGhesk: Stasera sì.']] },
+      ] },
+      citta_lampade: { nome: 'Il paese dei minatori', sfondo: 'monte', gente: [
+        { nome: 'Bambina', sprite: '@pikkin', dice: [['', 'Bambina: Il mio papà è sotto. Con la lampada.\nMaerin: Lo so. Mi dispiace.\nBambina: Adesso che la nebbia non viene più, lui può salire?']] },
+        { nome: 'Minatore', sprite: '@vicino', dice: [['', 'Minatore: Ho dormito. Otto ore. Mia moglie mi ha svegliato perché credeva che fossi morto.\nMaerin: E adesso?\nMinatore: Adesso torno a letto.']] },
+        { nome: 'Ghesk', sprite: '@ghesk', dice: [['', 'Ghesk: Mi hanno offerto il letto buono. A me. Di solito, quando arrivo io, nascondono le galline.\nMaerin: È una bella cosa.\nGhesk: Sì. Non so dove guardare.']] },
+        { id: 'thessik', dice: [['', 'Thessik: Ho aperto tutte le finestre. Entra polvere, entra freddo, è entrata una gallina.\nMaerin: Vuoi richiuderle?\nThessik: Non dirlo neanche per scherzo.'], ['campana_data', 'Thessik: Mia figlia tira quella corda dei panni da due ore. Ha già le vesciche.\nMaerin: Passano. Poi viene il callo.\nThessik: Lo dici come se fosse una bella notizia.']] },
+        { id: 'haldrek', dice: [['', 'Haldrek: La gente ti saluta. Anche a me, adesso, fanno il saluto.\nMaerin: Ti dà fastidio?\nHaldrek: Ho grattato via uno stemma per non riceverlo più.'], ['campana_data', 'Haldrek: Otto anni, ha.\nMaerin: Io ne avevo dodici. Si impara.\nHaldrek: Alla torre hai detto: nessuna bambina, mai più. Ero dietro di te. Ho sentito bene.\nMaerin: È solo finché non suona la nona.']] },
+        { id: 'sirrel', dice: [['', 'Sirrel: Stanotte ho colpito un lupo di spine. Sotto le spine c’era una luce piccola così.\nMaerin: Stava entrando in una casa.\nSirrel: Lo so che cosa stava facendo. Ti ho detto che cosa c’era sotto.']] },
+        { id: 'ulmgar', dice: [['', 'Ulmgar: Tua madre passava di qui, la notte. Loro la sentivano e chiudevano le imposte.\nMaerin: Avevano paura.\nUlmgar: Sì. Di lei. Stasera, invece, a te hanno aperto.']] },
+        { id: 'drusk', dice: [['', 'Drusk: Brava gente. Testarda. Mi ci trovo.\nMaerin: Domani dormiranno anche a Brannoth.\nDrusk: Se continui così, chiamo un’altra capra con il tuo nome.']] },
+        { id: 'kessrin', dice: [['', 'Kessrin: Quei lampioni sai che cosa sono. Lo so anch’io.\nMaerin: È solo per questo inverno.\nKessrin: Anche i cannoni erano solo per quell’inverno. Ho ancora le mani nere.']] },
+        { id: 'ardreth', dice: [['', 'Ardreth: Diciannove case, diciannove porte chiuse bene. Le ho provate tutte.\nMaerin: Dovresti dormire.\nArdreth: Stanotte sì. Finalmente qualcuno ha deciso qualcosa.']] },
+        { id: 'tibbolt', dice: [['', 'Tibbolt: Un minatore mi ha chiesto se siamo quelli buoni.\nMaerin: E tu?\nTibbolt: Ho detto di sì in fretta. Poi ci ho pensato piano.']] },
+        { id: 'wenlow', dice: [['', 'Wenlow: Ventitré gole, stamattina. Con le medicine nuove guariscono in due giorni.\nMaerin: È una bella notizia.\nWenlow: È bellissima. Quando bolle la pentola, però, io esco dalla stanza.']] },
+        { id: 'grubbok', dice: [['', 'Grubbok: Con il tuo timbro ho comprato quaranta coperte a metà prezzo. Non ho nemmeno trattato.\nMaerin: E ti lamenti?\nGrubbok: Mi annoio. E quello del negozio tremava.']] },
+        { id: 'nevrin', dice: [['', 'Nevrin: Quattrocento luci in più. Sono cinquanta vasi al giorno. Lo so perché ne soffiavo trenta.\nMaerin: Servono a chi sta male.\nNevrin: Sì. È quello che dicevano a me. Ed era vero anche allora.']] },
       ] },
     },
     // Ogni frase vale se la storia ricorda quella parola ("!parola" = non la ricorda, "a e b" = tutte e due). Vince l'ultima valida.
@@ -4870,6 +5009,409 @@ Caldrecht: Benvenuta. Ci manca soltanto il batacchio.
 In fondo al tavolo il vecchio magrissimo apre gli occhi. La luce nel suo bicchiere si spegne. Lui, per la prima volta, sorride.
 Caldrecht: Tua madre non ci ha mai detto dov'era. Ma tu sai dove andava, di notte. Vero?
 Da dentro la nona bussano tre volte. Maerin mette una mano sul bronzo, e il rumore smette.
+-> seggio
+
+=== seggio
+sfondo: sala
+# Capitolo 5: Il posto a tavola
+Notte. Caldrecht fa portare una sedia, e la mette alla sua destra. È bella, di faggio chiaro, e non ci si è mai seduto nessuno.
+Caldrecht: L'avevamo fatta fare per tua madre. Non ha voluto nemmeno provarla.
+Maerin: L'avete uccisa.
+Caldrecht: Sì. Avrebbe finito lei, nove anni fa. Tu avevi dodici anni, e una cena da mangiare. Ci penso più spesso di quanto credi.
+Maerin non si siede. Appoggia una mano sullo schienale.
+* «Una volta sola. Poi basta per sempre. Lo giuri.» -> seggio_giuro
+* «Prima voglio leggere tutto. Anche quello che non mi piacerà.» -> seggio_registri
+
+=== seggio_giuro
+~ giuramento = si
+~ pieta + 1
+Caldrecht: Lo giuro sulla valle.
+Maerin: Su qualcosa di suo.
+Caldrecht ci pensa davvero. È la prima volta che lo vedono cercare una parola.
+Caldrecht: Sul mio sonno, allora. È l'unica cosa che ho speso per tutto questo.
+Maerin: Va bene. Una volta sola.
+-> seggio_siede
+
+=== seggio_registri
+~ registri_letti = si
+Le portano undici registri. Maerin li legge in piedi, vicino alla lampada. Nella colonna di sinistra ci sono le luci spese.
+In quella di destra ci sono i bambini. «Febbri d'inverno: novantuno morti.» L'anno dopo, con le medicine: quattro. L'anno dopo: tre.
+Maerin: È vero?
+Ulmgar: Sì. Quella colonna è vera. Li ho contati io.
+Verso il fondo Maerin trova il suo nome. «Ottava campana. Rendimento eccellente.» Una riga al mese, per nove anni. Chiude il registro.
+-> seggio_siede
+
+=== seggio_siede
+Maerin si siede. La sedia è comoda. È proprio della sua misura.
+Haldrek: E io, dove mi metto?
+Caldrecht: La tua branda è ancora libera.
+Haldrek: Non torno al servizio. Resto in piedi. Dietro di lei.
+Caldrecht: È quello che fa chi è in servizio.
+-> (drusk_con_noi) seggio_drusk
+-> seggio_ulmgar
+
+=== seggio_drusk
+Drusk: Io una cosa la dico. In quattro sere nessuno mi aveva ancora risposto. Dove vado, con la mia gente? Lei ha risposto: da nessuna parte. A casa.
+Si toglie il cappello. Non lo aveva tolto nemmeno a Caldrecht.
+-> seggio_ulmgar
+
+=== seggio_ulmgar
+Ulmgar: Maerin. Tua madre, su quella sedia…
+Maerin: Mia madre lo sapeva, e non me l'ha detto. Tu lo sapevi, e non me l'hai detto. Lui me l'ha detto.
+Ulmgar guarda la borsa. Poi guarda la sedia. Non dice più niente.
+-> (ommu_con_noi) finestra_ommu
+-> (skarth_con_noi) finestra_skarth
+-> notte_vetri
+
+=== finestra_ommu
+Ommu è seduto sul davanzale, con le gambe che non arrivano a terra. Le luci, sotto il mantello, sono tutte ferme.
+Ommu: Una volta sola.
+Maerin: Una sola. Poi nessuno vi farà più del male.
+Ommu: In una volta sola, quanti siamo?
+Maerin apre la bocca. Caldrecht, piano, le versa da bere.
+Ommu: Ah.
+Si slaccia il mantello di Jorrin. Lo piega male, in quattro, e lo lascia sul davanzale.
+Ommu: Questo è vostro. Fa freddo, dove andate.
+Dalla finestra escono le luci, una alla volta. L'ultima si ferma un momento, come chi ha dimenticato qualcosa. Poi va.
+~ ommu_con_noi = 0
+~ ommu_andato = si
+-> notte_vetri
+
+=== finestra_skarth
+Skarth è già sul davanzale. Ha tutte le spine dritte, e non attacca.
+Skarth: Tu almeno lo dici. Gli altri dicevano: è per la nebbia.
+Maerin: È una volta sola, Skarth. Dopo non ci sarà più nessuna guerra.
+Skarth: È vero. Per farla bisogna essere in due.
+Maerin: Mi avevi detto che, se suonavo, mi fermavate voi.
+Skarth: Ce lo ricordiamo.
+Ardreth fa un passo avanti con la lancia. Quando arriva alla finestra, fuori c'è solo il muro, e qualche spina piantata tra le pietre.
+~ skarth_con_noi = 0
+~ skarth_andato = si
+-> notte_vetri
+
+=== notte_vetri
+~ ardreth_con_noi = si
+Più tardi, dal magazzino in fondo alle scale, si sente rompere il vetro. Un lampione. Poi una cassa intera.
+Ghesk: Rovi! Sono entrati dallo scarico! Vogliono le casse dei lampioni!
+Caldrecht: In cortile ci sono otto campane. Basta alzarne una. Ma non la ordino io, Maerin. Non più.
+Sulle scale qualcuno grida. È una voce giovane.
+Maerin: Una volta sola era per la nona. Questa è un'altra cosa.
+Haldrek: Maerin.
+Maerin: Suonatela.
+-> vetrata
+
+=== vetrata
+sfondo: sala
+Sul pavimento ci sono vetri, spine e due soldati. Il più vecchio avrà vent'anni. Ardreth gli chiude gli occhi, e gli allaccia la giacca.
+Ardreth: Se non suonavi, erano dodici.
+In mezzo ai vetri c'è una luce sola, piccola, che trema. È quello che resta di Vhorr.
+Vhorr: Eravamo venuti a riprendere i nostri. Dicevamo sempre: domani basta.
+Dal fondo della sala arriva il vecchio magrissimo. Si china, con molta fatica. Prende la luce con due dita, e la mette nel suo bicchiere.
+Consigliere anziano: Non si butta via niente.
+Se ne va com'è venuto. Maerin guarda Caldrecht. Caldrecht guarda il pavimento.
+Caldrecht: Ha la sua età.
+-> colazione
+
+=== colazione
+Mattina. Caldrecht ha cucinato le uova. Sulla sedia di Maerin c'è un mantello nuovo, pesante, con una campana d'argento ricamata sul bordo.
+Caldrecht: Prima regola di questo tavolo: ogni mattina si chiede una cosa. Una vera. Avanti.
+Maerin: E lei la fa?
+Caldrecht: La fai tu. Io ti passo la penna.
+* «Medicine per tutti. Gratis, da oggi.» -> dono_medicine
+* «Alla miniera nessuno lavora più scalzo. E chi vuole va a casa.» -> dono_miniera
+
+=== dono_medicine
+~ medicine_gratis = si
+~ pieta + 1
+Caldrecht scrive tre righe, e gira il foglio verso di lei. È tutto lì. Non c'è nessun trucco.
+Maerin: Così? Basta una firma?
+Caldrecht: Da trent'anni aspetto che qualcuno me lo chieda. Orlisk dovrà cuocerne il doppio. Gli servono quattrocento luci in più.
+La penna si ferma un momento. Poi Maerin pensa a un inverno di quando aveva sei anni, e firma.
+A mezzogiorno il primo carro è già in strada. Una donna gli corre dietro per ringraziare, e non sa chi.
+-> colazione_mappa
+
+=== dono_miniera
+~ miniera_libera = si
+~ pieta + 1
+Caldrecht scrive tre righe, e gira il foglio verso di lei. È tutto lì. Non c'è nessun trucco.
+Maerin: Così? Basta una firma?
+Caldrecht: Per loro sì. Il bronzo che manca lo compreremo oltre il confine. Lo pagheremo in lampioni: trenta al mese.
+La penna si ferma un momento. Poi Maerin pensa a due uomini scalzi sulla ghiaia, e firma.
+A mezzogiorno, dalla miniera, scendono in quaranta. Hanno tutti le scarpe. Uno balla.
+-> colazione_mappa
+
+=== colazione_mappa
+Caldrecht sparecchia lui. Poi apre sul tavolo una mappa vecchia, piena di nomi grattati via.
+Caldrecht: Tocca a me chiedere. Il batacchio.
+Maerin: Sotto casa mia c'è una mappa come questa. Mia madre ci aveva riscritto un nome solo. Suilen.
+Caldrecht mette il dito su un punto in alto, oltre il paese dei minatori. È lì da anni, quel nome: un graffio in mezzo ad altri graffi.
+Ghesk: Nove anni di buche. E bastava chiedere a una ragazza.
+Haldrek: Bastava non ammazzare la madre.
+Nessuno risponde. Caldrecht piega la mappa, e la mette nella tasca del mantello nuovo.
+-> strada_lampade
+
+=== strada_lampade
+sfondo: monte
+Due giorni di strada, in salita. Per la prima volta viaggiano in carrozza. Ai ponti le guardie fanno il saluto, e nei villaggi c'è sempre pronta la minestra.
+-> (medicine_gratis) strada_grazie
+-> strada_sera
+
+=== strada_grazie
+In un cortile una bambina porta a Maerin un disegno. C'è una signora con una campana, e tutti ridono, anche il cane.
+Maerin lo tiene in mano per tutta la strada.
+-> strada_sera
+
+=== strada_sera
+Verso sera, al paese dei minatori, tutte le finestre sono inchiodate. I campanelli alle porte tremano, uno dopo l'altro.
+Thessik: Se siete della torre, siete in ritardo di dodici anni!
+Maerin: Quanti ne arrivano?
+Thessik: Tutte le notti, da quando tacciono le campane. Stanotte sono di più. Hai anche una lancia, o solo quel bel mantello?
+Dalla conca sale la nebbia. Qui non è lenta. Qui corre.
+-> lampade
+
+=== lampade
+sfondo: monte
+All'alba la conca è vuota. Dalle porte, uno alla volta, escono i minatori. Si contano. Poi si contano di nuovo, perché non ci credono.
+Thessik: Ci siamo tutti. Non succedeva da marzo.
+Una bambina esce di casa con un cucchiaio in mano. Va dritta da Maerin, e le abbraccia un ginocchio.
+Thessik: È mia figlia. Di solito non parla con nessuno.
+Maerin non sa dove mettere le mani. Alla fine gliene posa una sulla testa.
+Thessik: Domani voi ripartite, e noi restiamo qui. Che cosa ci lasciate?
+* «Dieci lampioni. Arrivano domani.» -> lampade_vetro
+* «Una campana. La suonerete voi.» -> lampade_bronzo
+
+=== lampade_vetro
+~ lampade_date = si
+Thessik: E quanto durano?
+Maerin: Una stagione. Poi si cambiano.
+Thessik: Si cambia che cosa?
+Maerin: La luce.
+Lo dice con il tono di uno che ha già risposto a questa domanda molte volte. Sirrel si volta a guardarla.
+-> lampade_guida
+
+=== lampade_bronzo
+~ campana_data = si
+Thessik: Qui lavoriamo tutti sotto terra fino a buio. Chi la suona?
+La bambina alza il cucchiaio.
+Thessik: Lei? Ha otto anni.
+Maerin: È facile. Si tira con le gambe, non con le braccia.
+Glielo fa vedere, con una corda per i panni. La bambina impara subito. Uno, tira. Due, lascia. Tre, aspetta che torni.
+Haldrek guarda la corda. Poi esce, a controllare i cavalli.
+-> lampade_guida
+
+=== lampade_guida
+~ thessik_con_noi = si
+Thessik: Ai prati alti vi porto io. Il sentiero è mezzo franato, e quel mantello è troppo lungo per saltare.
+Maerin: Non ti ho chiesto niente in cambio.
+Thessik: Lo so. È la prima volta. Per questo vengo.
+Per la prima volta in dodici anni, qualcuno schioda una finestra.
+-> citta_lampade
+
+=== citta_lampade
+sfondo: monte
+Sera del quarto giorno. In cima al sentiero, tra due pietre, c'è una campana vecchia. Il vento la muove, e lei non suona.
+Ghesk: Le mancano i denti. Sei batacchi ci abbiamo messo, e sei ne sono spariti.
+Ulmgar: Li toglieva Elowis. Uno al mese.
+Maerin prende dal carro il settimo. È nuovo, unto, avvolto in un panno.
+Maerin: E perché li toglieva?
+Ulmgar: Perché ai prati potessero dormire.
+La nebbia, davanti a loro, è piena di spine. Maerin soppesa il ferro.
+Maerin: Al paese dormono da ieri. Prima no.
+-> gancio
+
+=== gancio
+sfondo: bruma
+Maerin infila il batacchio nell'anello, e gira la vite. Sul bronzo ci sono tre tacche, piccole, una accanto all'altra. Le copre con la mano.
+Maerin: Ghesk. Lasci qui qualcuno, e gli dica di suonare a ogni quarto d'ora. Finché non torniamo.
+Ghesk: E se toglie il batacchio un'altra volta?
+Maerin: Non può.
+Il primo rintocco scende lungo il pendio. In fondo, dove cominciano i prati, qualcosa che brillava smette di brillare.
+Sirrel: Che cos'era?
+Maerin: La strada libera.
+-> prati_voce
+
+=== prati_voce
+sfondo: monte
+Notte. Poi la nebbia finisce, e ci sono i prati. L'erba arriva alla vita. Le luci sono tutte in fondo, strette in un angolo.
+Davanti a loro ce n'è una sola, alta, fatta di fili. In testa ha un cappello di paglia, da donna.
+Anuun: Togliti le scarpe, che bagni tutto.
+Maerin smette di camminare. Haldrek le va quasi addosso.
+Ulmgar: È Elowis. È la sua voce.
+Anuun: Ce l'ha prestata. Non è più venuta a riprenderla. Tu sei la figlia. Hai mangiato?
+Le luci hanno portato un vaso di miele, con il bordo scheggiato. Lo posano nell'erba, davanti a Maerin.
+-> (ommu_andato) prati_ommu
+-> prati_miele
+
+=== prati_ommu
+Dietro Anuun c'è una luce che si muove male, senza mantello, come chi ha perso le tasche. Quando vede Maerin, si mette dietro un'altra.
+-> prati_miele
+
+=== prati_miele
+Maerin: Non sono venuta per mangiare. Mia madre vi ha lasciato un ferro, lungo un braccio.
+Anuun: Tiene il nido fuori dal vento. È un bel palo.
+Maerin: Mi serve.
+Anuun: Lo sappiamo. Si sente anche da qui, quella che bussa. Prima mangia.
+* Siediti, e assaggia il miele. -> miele_si
+* «No. Mi dia il ferro.» -> miele_no
+
+=== miele_si
+~ miele_mangiato = si
+Maerin si siede. Il miele sa di timo, e di un cortile di quando era piccola. Ne mangia fino a metà del vaso.
+Anuun: Brava. Ha le tue mani, chi l'ha raccolto. Adesso puoi andare a casa.
+Maerin: Non posso.
+Anuun: Lo sappiamo. Ma si dice così.
+Maerin si pulisce le dita nell'erba. Poi si alza, e fa un cenno agli altri.
+-> prati_sirrel
+
+=== miele_no
+~ miele_rifiutato = si
+Anuun: Si fredda.
+Maerin: È miele. Non si fredda.
+Anuun: Lo diceva anche lei. Rideva piano, quando lo diceva.
+Maerin guarda il vaso, il bordo scheggiato. È del servizio di casa. Ne mancava uno, e lei pensava di averlo rotto da bambina.
+Maerin: Il ferro.
+-> prati_sirrel
+
+=== prati_sirrel
+Sirrel ha posato l'arco per terra, di traverso sul sentiero.
+Sirrel: Io qui non tiro.
+Maerin: Non ti ho chiesto di tirare.
+Sirrel: Fra poco me lo chiedi.
+Maerin: Aspettaci qui, allora.
+Sirrel si siede accanto all'arco. Sotto l'erba, dove ha messo la mano, qualcosa si sposta per farle posto.
+~ sirrel_con_noi = 0
+-> cerchio
+
+=== cerchio
+~ sirrel_con_noi = si
+sfondo: bruma
+In mezzo ai sassi bianchi c'è una gobba d'erba, lunga e stretta. Il palo è piantato in fondo, storto, con un nido in cima.
+-> (ommu_spento) cerchio_ommu
+-> (quieti_spenti) cerchio_polvere
+Le luci si sono fatte da parte da sole, senza dire niente. Hanno lasciato un passaggio largo come una persona.
+Anuun: Così non inciampi.
+-> cerchio_tomba
+
+=== cerchio_ommu
+Haldrek è in ginocchio nell'erba. Ha raccolto qualcosa, ma sul guanto c'è soltanto polvere.
+Haldrek: Era Ommu. Non aveva il mantello, e non l'ho riconosciuto.
+Maerin: Nemmeno io.
+Haldrek: Mi ha chiesto scusa. Era in mezzo, e mi ha chiesto scusa.
+-> cerchio_polvere
+
+=== cerchio_polvere
+Tra l'erba c'è polvere grigia. Non hanno alzato una mano, e nemmeno la voce. Si sono messe in mezzo, e basta.
+Haldrek: Bastava aspettare. Si stavano spostando.
+Maerin: Non potevo saperlo.
+Haldrek pulisce la punta della lancia, e ci mette molto più del necessario.
+-> cerchio_tomba
+
+=== cerchio_tomba
+Maerin mette le mani sul palo. Poi vede quanto è lunga la gobba. È lunga come una persona.
+Maerin: Chi c'è, qui?
+Nessuno risponde. Ulmgar si è tolto il cappello.
+Anuun: L'avevano lasciata nel fosso, dietro la torre. Siamo scesi a prenderla. Pesava pochissimo.
+Maerin non toglie le mani dal ferro. Le nocche sono diventate bianche.
+Maerin: Mamma. Me lo devi prestare. Poi non serve più a nessuno.
+-> cerchio_ferro
+
+=== cerchio_ferro
+Il palo esce piano, con un rumore di radici. Il nido si apre, e le luci cadono nell'erba come semi. Sono piccole. Non sanno ancora volare.
+Qualche sasso bianco è rotolato via. Il cerchio, da quella parte, è rotto.
+* Rimetti a posto i sassi, uno per uno. -> cerchio_sassi
+* «Andiamo. Prima che faccia giorno.» -> cerchio_andiamo
+
+=== cerchio_sassi
+~ sassi_a_posto = si
+~ pieta + 1
+Ci vuole più di quanto sembri: sono tutti uguali, e nessuno sta fermo. Haldrek regge il ferro, e non dice niente.
+L'ultimo non torna da nessuna parte. Maerin lo gira, lo prova di qua e di là. Alla fine se lo mette in tasca.
+-> cerchio_saluto
+
+=== cerchio_andiamo
+~ sassi_lasciati = si
+Haldrek: Maerin, i sassi.
+Maerin: Dopo. Quando è finito tutto, torno e li sistemo.
+Ulmgar si inginocchia lo stesso, e ne rimette a posto uno. Uno solo, poi lo chiamano.
+-> cerchio_saluto
+
+=== cerchio_saluto
+Anuun raccoglie i piccoli dall'erba, nel cappello di paglia. Li conta a mezza voce. È la voce con cui a Maerin contavano i gradini.
+Anuun: Copriti, che laggiù c'è vento. E torna per cena.
+Maerin si copre. Lo fa prima di accorgersene.
+Dal passo, puntuale, arriva un rintocco. Nel cappello, qualche luce si spegne.
+-> discesa_ferro
+
+=== discesa_ferro
+sfondo: monte
+Haldrek si è caricato il ferro sulla spalla. Cammina storto, per il peso.
+Sirrel: Avevi detto una volta sola.
+Maerin: Quella grande.
+Sirrel: Ah.
+Dai rovi, sui due lati del sentiero, si alzano le spine. Non corrono. Hanno aspettato che avessero le mani occupate.
+-> sassi
+
+=== sassi
+sfondo: monte
+I due sassi bianchi sono alle loro spalle. La campana, lassù, suona ancora. Nessuno le ha detto che può smettere.
+-> (spente) sassi_conto
+-> sassi_haldrek
+
+=== sassi_conto
+Ghesk ha contato quelli che cadevano a ogni rintocco. Lo scrive sul foglio, sotto le buche.
+Ghesk: Con la campana si fa molto prima. Non si suda nemmeno.
+Non lo dice contenta. Lo dice come si legge un termometro.
+-> sassi_haldrek
+
+=== sassi_haldrek
+Haldrek posa il ferro sull'erba, e si massaggia la spalla.
+Haldrek: Lo sai che cosa mi ha fatto paura, lassù? Non le spine.
+Maerin: Che cosa?
+Haldrek: Che andava tutto bene. Tu dicevi una cosa, e succedeva.
+Maerin: È così che si aiuta la gente, Haldrek. Finalmente.
+Haldrek riprende il ferro. Si mette dietro di lei, come aveva detto.
+-> casa_festa
+
+=== casa_festa
+sfondo: villaggio
+Aldervane, due giorni dopo. Tramonto. In piazza ci sono tutti. Hanno appeso le lanterne di carta, quelle della festa del grano.
+Dal carro scende l'ottava campana. Quattro uomini la rimettono al suo gancio. Mastra Angrith stringe l'ultima vite, e poi la accarezza.
+Mastra Angrith: Otto giorni al tavolo del Reggente, e ce la riporta a casa. Otto giorni! E io che la sgridavo per gli stivali sporchi.
+Nonna Yrsel: Ti ho lasciato la zuppa. E ti ho fatto il letto. Quello grande.
+Pikkin: È vero che adesso sei tu che comandi?
+Maerin: Un pochino.
+Pikkin: Allora di' che domani non c'è scuola.
+Maerin: Domani non c'è scuola.
+La piazza grida. Pikkin la guarda come si guarda una che ha spostato una montagna.
+-> casa_jorrin
+
+=== casa_jorrin
+Jorrin l'aspetta sotto il campanile. Ha pulito le scale, una per una, e le porge la corda.
+Jorrin: Stasera tocca a te. Io l'ho solo tenuta calda.
+Maerin: Jorrin, senti. Le campane…
+Jorrin: Che cosa?
+Giù in piazza hanno smesso di gridare. Stanno zitti tutti, con la faccia in su. Alcuni si tengono per mano.
+Maerin: Niente. Domani te lo dico.
+Ulmgar, dall'ultimo gradino, chiude gli occhi.
+-> casa_messo
+
+=== casa_messo
+Sotto l'arco c'è un messo della torre, con il cappello in mano. Aspetta che lei lo veda.
+Messo: Con i complimenti del Reggente. Il batacchio è perfetto. La nona, però, è leggera: le manca del bronzo.
+Maerin: Quanto?
+Messo: Sette campane. Forse otto. Dice di non pensarci stasera.
+Maerin guarda in su, verso la sua.
+-> casa_suona
+
+=== casa_suona
+sfondo: torre
+Sale. Prende la corda. È tutto come prima: il legno, l'odore, il graffio di quando aveva dodici anni.
+Da lassù si vedono i monti. In alto, dove cominciano i prati, c'è una riga di luci. Sono scese fino al bordo, tutte insieme, e guardano.
+Maerin gira la corda attorno al polso. Tira con le gambe.
+Al primo rintocco la riga ha un buco nel mezzo. Al secondo sono due righe. Al terzo Maerin guarda la corda.
+Giù in piazza cominciano a cantare.
+Più tardi apre il registro di Emmerel, e scrive la data. «Maerin, ottava campana. Suonata.»
+Le sere in cui ha suonato: 3288.
 FINE: La nona campana
 
 === citta_torna

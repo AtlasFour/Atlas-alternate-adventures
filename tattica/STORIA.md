@@ -268,12 +268,23 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **Finale B, «Un altro nome»** (hai taciuto): festa in piazza, un nuovo Reggente, la stessa bugia. La campana suona ancora.
 
 ### Strada IV. La nona campana: il Reggente (malvagia)
-5. Caldrecht le offre la verità intera e un posto accanto a lui. Maerin accetta «per proteggere la gente».
+5. Caldrecht le offre la verità intera e un posto accanto a lui. Maerin accetta «per proteggere la gente». **Scritto e giocabile**, sotto i dettagli.
 6. Recupera le campane e fa bruciare un nido. Ogni passo ha una buona ragione.
 7. Sirrel, Kessrin e Ulmgar si ribellano: li affronti uno dopo l'altro. Caldrecht cade, e il seggio è suo.
 8. La nona è pronta. Davanti alla corda c'è **Haldrek**.
 **Perdi:** quasi tutti. Restano Drusk, che ha paura, e Ardreth, che ci crede.
 **Finale, «Che bel silenzio»:** cieli limpidi, raccolti ricchi, discorsi. L'anno dopo nei campi non nasce niente. Maerin, Reggente, spiega al popolo che è colpa di qualcuno.
+
+#### Capitolo 5, strada IV: Il posto a tavola
+**Incontri:** la notte dei vetri · le finestre inchiodate · *sosta al paese dei minatori* · il settimo batacchio · quelli che non si spostano · le mani occupate
+**L'orologio:** notte, il seggio e i Rovi · mattina, la prima firma · secondo giorno, i minatori · quarto, la campana e i prati · due giorni dopo, tramonto, Aldervane.
+**La domanda del capitolo:** quanto è comodo avere ragione? Ogni passo aiuta qualcuno davvero. È lo specchio del capitolo 5 delle Radici: stessi luoghi, dall'altra parte.
+**Le regole nuove:** la campana che suona per noi (`nostra: true` con `suonaOgni`): ogni due turni toglie vita a tutta la Bruma, da sola. La storia conta le luci (`spente`). · Chi non combatte (`ia: 'quieto'`): non attacca e non risponde. Se nessuno lo tocca, al turno `aprono` si sposta da solo. Il gioco non lo dice prima: lo fa capire Haldrek.
+**La sedia** ◆ era stata fatta per Elowis. · **Il batacchio** si prende dalla sua tomba, rompendo il nido. · **Il conto:** «una volta sola», e alla fine del capitolo le sere sono 3288.
+**Chi se ne va:** Ommu o Skarth, la prima notte (`ommu_andato`, `skarth_andato`). Ommu è tra i Quieti attorno alla tomba, Skarth guida i Rovi in discesa. Sirrel non combatte ai prati, ma resta.
+**Chi arriva:** Thessik. Ardreth resta, e dorme.
+**Scelte:** `giuramento`, `registri_letti` · la prima firma (`medicine_gratis`, `miniera_libera`) · che cosa lasciare ai minatori (`lampade_date`, `campana_data`: la suona la figlia di Thessik, otto anni) · il miele (`miele_mangiato`, `miele_rifiutato`) · i sassi (`sassi_a_posto`, `sassi_lasciati`). In più, `quieti_spenti` e `ommu_spento`.
+**In sospeso per il capitolo 6:** alla nona manca il bronzo di sette campane, forse otto, compresa quella appena riportata a casa · Maerin ha detto «domani» a Jorrin · la campana al passo suona ancora ogni quarto d'ora · Sirrel, Kessrin e Ulmgar guardano · il vecchio ha preso Vhorr nel bicchiere.
 
 ## La scena di Haldrek: il punto di non ritorno
 
@@ -315,6 +326,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 41.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 46.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
