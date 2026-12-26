@@ -45,7 +45,7 @@
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) if (terra(a, b)) intero = false;
       if (intero) cella(g, n % 5 ? 4 : 3 + n % 3, n % 5 ? 1 : 1 + n % 2, px, py);
       else { cella(g, 1, 1, px, py); g.fillStyle = '#000'; for (const qx of [0, 1]) for (const qy of [0, 1]) { const sx = qx * 2 - 1, sy = qy * 2 - 1, o = terra(sx, 0), v = terra(0, sy), d = terra(sx, sy); if (o || v || d) { g.drawImage(mondo, 4 * T + qx * Q, 3 * T + qy * Q, Q, Q, px + qx * Q, py + qy * Q, Q, Q); quarto(g, px, py, qx, qy, o, v, d, 0, 0, 0, 6); } } }
-      if (qui === 'w') palude(g, px, py, n);
+      if (qui === 'w') palude(g, px, py, n); if (arso(righe, x, y)) cenere(g, righe, x, y, px, py, n);
     }
     if (m === 'acqua') {
       const f = passo ? 3 : 0; cella(g, 12 + x % 2, 16 + y % 2, px, py); g.fillStyle = '#5fb8c4'; for (let i = 0; i < 2; i++) { const k = caso(x * 3 + i, y * 5 + i, 500), l = 4 + k % 5; g.fillRect(px + 3 + k % 18 + (passo ? 2 : 0), py + 6 + (k >> 3) % 20, l, 1); g.fillRect(px + 5 + k % 18 - (passo ? 1 : 0), py + 7 + (k >> 3) % 20, l - 2, 1); }
@@ -59,6 +59,17 @@
       g.fillStyle = 'rgba(28,20,44,.38)'; if ((righe[y - 1] || '')[x] === '#') g.fillRect(px, py, T, 7); if ((righe[y] || '')[x - 1] === '#') g.fillRect(px, py, 5, T);
       g.fillStyle = '#4a3d52'; if (vic(0, 1) !== 'sasso') { g.fillRect(px, py + T - 5, T, 5); g.fillStyle = '#b3a29c'; g.fillRect(px, py + T - 6, T, 1); }
     }
+  }
+  // Anche ceppi, case e campane in mezzo al bruciato hanno la cenere sotto.
+  const arso = (righe, x, y) => { const c = (a, b) => (righe[y + b] || '')[x + a]; return c(0, 0) === 'b' || 'kcC'.includes(c(0, 0)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => c(a, b) === 'b').length > 1; };
+  function cenere(g, righe, x, y, px, py, n) { // erba bruciata: bordi irregolari verso il verde, qualche brace ancora accesa
+    const b = (a, c) => { const k = (righe[y + c] || '')[x + a]; return k === undefined || arso(righe, x + a, y + c); }, su = b(0, -1), giu = b(0, 1), sx = b(-1, 0), dx = b(1, 0);
+    for (let j = 0; j < T; j += 2) for (let i = 0; i < T; i += 2) {
+      const r = caso(px + i, py + j, 9), o = Math.min(sx ? 99 : i, dx ? 99 : T - 2 - i, su ? 99 : j, giu ? 99 : T - 2 - j); if (o < 2 + r) continue;
+      g.fillStyle = r < 2 ? '#574a4c' : r < 7 ? '#40363c' : '#332b33'; g.fillRect(px + i, py + j, 2, 2);
+    }
+    for (let i = 0; i < 3; i++) { const k = caso(x * 5 + i, y * 7 + i, 800), a = px + 5 + k % 20, c = py + 6 + (k >> 4) % 18; g.fillStyle = '#8b8084'; g.fillRect(a, c, 4, 1); g.fillRect(a + 1, c - 1, 2, 1); }
+    if (n % 4 === 0) { g.fillStyle = '#c4432b'; g.fillRect(px + 9 + n % 12, py + 12 + n % 9, 2, 2); g.fillStyle = '#ffb04a'; g.fillRect(px + 9 + n % 12, py + 12 + n % 9, 1, 1); }
   }
   function palude(g, px, py, n) {
     const macchia = (cx, cy, a, b) => { for (const [col, k] of [['#37663c', 2], ['#3f7d78', 0], ['#559a92', -3]]) { g.fillStyle = col; for (let y = -b - k; y <= b + k; y++) { const w = (a + k) * Math.sqrt(1 - (y / (b + k + .5)) ** 2) | 0; g.fillRect(px + cx - w, py + cy + y, w * 2, 1); } } };
@@ -80,7 +91,7 @@
   // Le cose alte (alberi, case, rocce) stanno a parte: chi ci passa dietro resta coperto. base = riga dei piedi, in caselle.
   function oggetti(righe) {
     const conta = c => righe.join('').split(c).length - 1, bruma = conta('w') >= 9, monte = conta('M') >= 6, paese = conta('c') >= 6, fuori = [];
-    const alberi = bruma ? ['nudo', 'pino1', 'nudo', 'pino0'] : monte ? ['pino0', 'pino1', 'alb1', 'pino0'] : paese ? ['alb0', 'alb1', 'aut0', 'alb0'] : ['alb0', 'alb1', 'alb0', 'pino1'];
+    const alberi = conta('b') >= 9 || bruma ? ['nudo', 'pino1', 'nudo', 'pino0'] : monte ? ['pino0', 'pino1', 'alb1', 'pino0'] : paese ? ['alb0', 'alb1', 'aut0', 'alb0'] : ['alb0', 'alb1', 'alb0', 'pino1'];
     const agg = (nome, x, y, dx, dy, vivo) => { const p = PEZZI[nome]; fuori.push({ nome, x: x * T + 16 + (dx || 0) - Math.floor(p[2] / 2), y: y * T + 31 + (dy || 0) - p[3], w: p[2], h: p[3], base: y + .4, gira: nome[0] !== 'c' && nome !== 'forte' && caso(x, y, 2) === 1, vivo }); };
     righe.forEach((r, y) => [...r].forEach((c, x) => {
       const n = caso(x, y, 97);

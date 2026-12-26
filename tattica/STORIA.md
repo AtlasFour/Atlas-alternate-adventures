@@ -86,16 +86,22 @@ Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprende
 *Tono:* avventura classica. Il giocatore deve credere alla favola. Nel capitolo 1 nessuno dubita della Bruma: niente pietà, niente «stanchi», niente «che cosa vogliono», niente tre colpi dalle luci. I misteri riguardano solo il Reggente e Nives. La diceria di Berto (nelle luci c'è la gente portata via) spiega perché Dalia potrebbe tenere la luce senza dubitare della favola.
 
 ### 2. Due fumi
-**Bivio:** [difendere Granaio] o [inseguire il carro]. Come oggi, entra Zeno oppure Selce.
-**Incontri:** il bivio nel bosco · Granaio o il carro · la segheria · i campi bruciati · il ritorno
-**Scelta:** nella segheria gli operai chiedono di abbattere l'ultimo bosco «prima che ci arrivi la Bruma». Dalia aiuta, rifiuta o chiede perché.
+**Scritto e giocabile.**
+**Bivio:** difendere Granaio (entra Zeno) o inseguire il carro (entra Selce). Chi insegue il carro ci trova la campana di Granaio, non la sua.
+**Incontri:** la torretta sul crinale · Granaio o il carro · *sosta al fiume* · la segheria · i campi bruciati · il ponte delle lanterne
+**L'orologio:** mattina, crinale · mezzogiorno, i due fumi · notte, Granaio o la discesa · mattina, fiume · mezzogiorno, segheria · tramonto, sei campane · notte, il ponte e casa.
+**Che cosa torna dal capitolo 1:** Gerbo libero avvisa Dalia, legato è sul ponte con Amalia (`gerbo_a_casa`, `gerbo_nemico`) · Vanni è grato o no, secondo la paga · la luce schiacciata attira i lupi, quella nascosta li ferma.
+**Che cosa pensano i personaggi alla fine:** che la Bruma e il Reggente siano d'accordo, perché tutti e due tolgono le campane. È falso, ed è la teoria da smontare nel capitolo 3.
+**Amalia** ◆ entra già qui, da avversaria onesta. Suo figlio Elio, sette anni, ha sentito bussare e ha aperto. Dà torto a chi pensa che la Bruma non tocchi le case.
+**In sospeso per il capitolo 3:** Orso ha promesso a Dalia la verità sulla luce (`luce_detta`) · la data sul contratto (`data_contratto`) · i dieci lampioni nuovi · i due uomini di Vanni · la campana di Granaio.
+**Scelta:** nella segheria gli operai chiedono di abbattere l'ultimo bosco «prima che ci arrivi la Bruma». Dalia aiuta, rifiuta o chiede perché. La battaglia cambia: nebbia, boscaioli o soldati.
 **Primo indizio:** i lupi di Bruma non attaccano le case. Attaccano le campane.
 
 ### 3. Altacorda
 Si torna a casa. Festa, legami, abitanti.
 **Incontri:** la pattuglia · [l'assedio] · le fogne del campanile · i Rovi in città · il processo in piazza
 **Scelta:** i Rovi uccidono degli innocenti. Viene catturata una luce che non c'entra. La folla vuole spegnerla. Qui si unisce **Tanti** (se la salvi) oppure più avanti **Rovo** (se la lasci morire).
-**Amalia** arriva per difendere la città ed entra nel gruppo.
+**Amalia** torna, stavolta per difendere la città, ed entra nel gruppo.
 
 ### 4. La torre
 Il Reggente invita Dalia: la vuole come campanara della nona.
@@ -188,7 +194,7 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 10.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 14.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
 

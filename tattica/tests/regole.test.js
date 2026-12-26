@@ -108,6 +108,14 @@ prova('legami: punti a fine turno, bonus entro due caselle', () => {
   const m = R.previsione(st, d, a).a.mira; st.gradi = { a_b: 3 }; assert.equal(R.previsione(st, d, a).a.mira, Math.max(0, m - 15)); assert.equal(R.previsione(st, a, d).a.legame, 3);
   R.passa(st); assert.deepEqual(st.punti, { a_b: 1 });
 });
+prova('segheria: ogni scelta porta nemici diversi, e chi parla per primo è in campo', () => {
+  const noi = CAMP.eroi.slice(0, 4).map(R.creaEroe), visti = new Set();
+  for (const v of ['taglio', 'difesa_bosco', 'domanda']) { const st = R.creaBattaglia(CAMP, 'segheria', noi, { vars: { [v]: 1 } }), l = st.unita.filter(u => u.lato === 'loro'); assert.ok(l.length >= 4, v); visti.add(l.map(u => u.nome).join()); const d = R.battuta(st, CAMP, { quando: 'inizio' }); assert.ok(d && st.unita.some(u => R.chiamato(u, d.testo.split(':')[0])), v); }
+  assert.equal(visti.size, 3);
+});
+prova('soste: ogni scena esiste, e ognuno ha qualcosa da dire', () => {
+  const { story } = E.parse(CAMP.storia); for (const [id, c] of Object.entries(CAMP.citta.campi)) { assert.ok(/^citta/.test(id) && story.scenes[id], id); for (const n of c.gente) { assert.ok(n.id ? CAMP.eroi.some(e => e.id === n.id) : n.nome); assert.equal(n.dice[0][0], ''); } }
+});
 prova('nemici legati alla storia: compaiono solo se la storia li ricorda', () => {
   const chi = v => R.creaBattaglia(CAMP, 'assedio', [eroe()], { vars: v }).unita.filter(u => u.lato === 'loro' && u.eroe).map(u => u.eroe).join();
   assert.equal(chi({ villaggio_salvo: 1 }), 'selce'); assert.equal(chi({ campana_presa: 1 }), 'zeno'); assert.equal(chi({ campana_presa: 1, zeno_con_noi: 1 }), '');
@@ -137,12 +145,12 @@ function simula(id, squadra, seme, vars) {
 }
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
   const N = 80, tot = {};
-  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte'];
-  for (const via of [[...CAP1, 'granaio', 'assedio', 'torre', 'bruma'], [...CAP1, 'carro', 'assedio', 'torre', 'bruma']]) for (let s = 1; s <= N; s++) {
-    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, guerra: 1 };
+  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'assedio', 'torre', 'bruma'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
+  for (const via of [[...CAP1, 'granaio', ...DOPO], [...CAP1, 'carro', ...DOPO]]) for (let s = 1; s <= N; s++) {
+    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, guerra: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'gerbo_nemico' : 'gerbo_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
     for (const id of via) {
       if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Orso e Tea arrivano dopo i campi
-      let st, k = 0; const t = tot[id] = tot[id] || { v: 0, n: 0, turni: 0, caduti: 0 };
+      let st, k = 0; const nota = id === 'segheria' ? id + ' ' + BOSCO[s % 3] : id, t = tot[nota] = tot[nota] || { v: 0, n: 0, turni: 0, caduti: 0 };
       do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
       if (st.esito !== 'vittoria') break;
       t.v++; t.turni += st.turno; t.caduti += st.caduti.length;

@@ -58,7 +58,7 @@ function avanti() {
 function eroiDisponibili() {
   return camp.eroi.filter(e => (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
 }
-const perNome = n => Object.values((corsa && corsa.eroi) || {}).find(e => e.nome.toLowerCase() === n.toLowerCase()) || camp.eroi.find(e => e.nome.toLowerCase() === n.toLowerCase()) || ((camp.citta || {}).gente || []).find(e => e.nome.toLowerCase() === n.toLowerCase()) || Object.values(camp.mappe).flatMap(m => m.nemici).filter(x => x.nome).find(x => x.nome.toLowerCase().split(/\s+/).includes(n.toLowerCase()) || x.nome.toLowerCase() === n.toLowerCase());
+const perNome = n => Object.values((corsa && corsa.eroi) || {}).find(e => e.nome.toLowerCase() === n.toLowerCase()) || camp.eroi.find(e => e.nome.toLowerCase() === n.toLowerCase()) || [...((camp.citta || {}).gente || []), ...(camp.comparse || [])].find(e => e.nome.toLowerCase() === n.toLowerCase()) || Object.values(camp.mappe).flatMap(m => m.nemici).filter(x => x.nome).find(x => x.nome.toLowerCase().split(/\s+/).includes(n.toLowerCase()) || x.nome.toLowerCase() === n.toLowerCase());
 
 // Un dialogo a sé (legami, abitanti): stesse righe della storia, poi si torna dov'eravamo.
 function dialogo(testo, sfondo, poi) {
@@ -67,7 +67,7 @@ function dialogo(testo, sfondo, poi) {
   passo();
 }
 function scena(p) {
-  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; corsa.sfondo = nome;
+  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; if (!p.fermo && nome !== corsa.sfondo) corsa.palco = null; corsa.sfondo = nome; // luogo nuovo: chi c'era prima esce di scena
   if (p.kind === 'text' && !p.fermo) corsa.palco = E.nextStage(corsa.palco, it, storia.meta.protagonista);
   const c = fondale(nome);
   const volti = ['left', 'right'].map((l, i) => { const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi); if (!u) return null; const v = Sprite.volto(u, i === 1); v.className = `volto ${i ? 'dx' : 'sx'}${it.speaker === chi ? '' : ' zitto'}`; return v; });

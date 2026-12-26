@@ -29,6 +29,7 @@
     '.': { nome: 'Prato', costo: 1, schiva: 0, dif: 0 },
     ':': { nome: 'Strada', costo: 1, schiva: 0, dif: 0 },
     't': { nome: 'Bosco', costo: 2, schiva: 20, dif: 1, aspro: 1 },
+    'b': { nome: 'Terra bruciata', costo: 1, schiva: 0, dif: 0 },
     'k': { nome: 'Ceppi', costo: 1, schiva: 10, dif: 0 },
     'h': { nome: 'Collina', costo: 3, schiva: 25, dif: 1, aspro: 1 },
     'w': { nome: 'Palude', costo: 3, schiva: 0, dif: 0, aspro: 1 },
