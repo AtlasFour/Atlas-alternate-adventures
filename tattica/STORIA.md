@@ -1,123 +1,197 @@
-# La nona campana: trama completa
+# La nona campana: trama completa (seconda versione)
 
-Bozza da discutere. Dice che cosa succede, che cosa si sceglie e che cosa resta. Le battute si scrivono dopo, una strada alla volta.
+Scritta sulle risposte dell'intervista. Le battute si scrivono dopo, un capitolo alla volta.
 
 **Attenzione: contiene tutti i segreti e i finali.**
 
-Segni: **[c'è]** è già nel gioco, **[cambia]** c'è ma va riscritto, **[nuovo]** è da fare.
+Le parti segnate con ◆ sono proposte mie, non vengono dalle tue risposte: guardale per prime.
 
 ## In una frase
 
-Una campanara scopre che le campane non tengono lontano un mostro: coprono la voce di un uomo che da un secolo chiede il cambio.
+Una campanara scopre che il suono con cui ogni sera protegge la valle sta uccidendo chi in quella valle abitava prima.
 
-## Il tema
+## Che cosa racconta
 
-**I turni.** Chi porta un peso per tutti, per quanto tempo, e chi si accorge che è stanco. Ogni personaggio ha un turno lasciato a metà. Il gioco stesso è a turni.
+**Il cuore:** popoli cacciati e crisi ambientale. La valle è ricca perché occupa una terra non sua e la consuma. Chi c'era prima è stato spinto sui monti, e oggi lo si chiama «invasore» perché prova a tornare.
+
+**Il peso da condividere:** un torto così grande nessuno lo ripara da solo. Nella strada della Bruma Dalia prova a portarlo da sola, e si spezza. Nel patto ognuno ne porta un pezzo.
+
+Il gioco non nomina mai questi temi. Li fa vedere: un prato vuoto, una lampada che piange, una mappa con i nomi cancellati.
 
 ## La verità nascosta
 
-1. Tre secoli fa la Bruma scende sulla valle. Un campanaro ci entra e la trattiene suonando. Finché qualcuno, là dentro, è di turno, la valle vive.
-2. Fuori, otto campane danno il ritmo a chi è dentro. La **nona** serve a una cosa sola: annunciare il cambio. Quando suona, si apre il passaggio.
-3. Per due secoli, ogni generazione manda qualcuno. Poi, cent'anni fa, la valle non vuole più scegliere chi. Copre la nona, scrive un giuramento e racconta ai figli che quella campana è pericolosa.
-4. Il Primo Campanaro, tornato per l'ultimo cambio, resta dentro. Ogni notte batte **tre colpi**: nel gergo degli artigiani vuol dire «tocca a te».
-5. È stanco. Per questo la Bruma scende sempre più in basso. Rubare le campane peggiora le cose, ma non è la causa.
+1. **La Bruma** è un popolo di minuscole luci, simili a semi di soffione. Insieme diventano nebbia. Vivevano nella valle da sempre.
+2. Gli uomini arrivano, tagliano, scavano, arano. La Bruma si ritira. Quando le tolgono anche i pascoli alti, non ha più dove andare e comincia a tornare.
+3. **Le otto campane sono armi.** Ogni rintocco spegne le luci più vicine. Chi le suona crede di proteggere la valle.
+4. **Il consiglio** lo sa. Reggente dopo Reggente si tramanda la verità e una favola per il popolo: la Bruma è malvagia.
+5. **La nona campana** è l'arma finale: un solo rintocco spegne tutta la Bruma. ◆ Non ha mai suonato perché non è finita. Corvino fa togliere il bronzo alle altre per completarla.
+6. ◆ **Nives**, la madre di Dalia, capì tutto nove anni fa. Rubò il batacchio della nona e lo nascose. Il consiglio la fece uccidere e diede la colpa alla Bruma.
+7. **La Bruma è divisa.** ◆ I **Quieti** vogliono un posto dove vivere. I **Rovi** vogliono vendetta, e hanno ucciso davvero. Quei morti sono veri.
 
-## Chi sono, e che turno hanno saltato
+### Di che cosa vive la valle
+Ogni luogo mostra un pezzo del conto.
 
-| Personaggio | Che cosa vuole | Che cosa nasconde o teme |
+| Luogo | Che cosa produce | Che cosa costa alla Bruma |
 |---|---|---|
-| **Dalia**, campanara dell'ottava campana | Rimettere a posto i rintocchi | La sera del furto toccava a lei. Si era fatta sostituire |
-| **Bruno**, ex guardia della torre | Proteggere Dalia | Nove anni fa aprì la porta della nona a Nives, la madre di Dalia. Lei non tornò |
-| **Tea**, esploratrice | Non dipendere da nessuno | Sapeva che Selce stava per andarsene, e non l'ha fermata |
-| **Orso**, guaritore vecchissimo | Che nessuno soffra | Da bambino vide coprire la nona. Conosce la verità e l'ha sempre chiamata «leggenda» |
-| **Zeno**, taglialegna di Granaio | Difendere i suoi | Suo padre fu portato via con la prima campana. Lui rimase nascosto |
-| **Selce**, fuochista | Smettere di bruciare le cose degli altri | Ha disegnato lei gli stampi dei cannoni |
-| **Corvino**, il Reggente | Che nessuno debba più entrare nella Bruma | Suo fratello Anselmo ci è entrato, e non è tornato. Ha ragione sul problema e torto sulla soluzione |
-| **Nives**, la madre di Dalia | Dare il cambio | È rimasta di turno un mese. È per questo che i colpi si fermarono, quella volta |
+| Granaio | Grano | I prati dove nascevano le luci |
+| La segheria ◆ | Legno | Il bosco che le riparava dal sole |
+| La miniera ◆ | Bronzo | Le grotte dove passavano l'inverno |
+| Le vetrerie ◆ | Lampade e medicine | Le luci stesse, catturate e bruciate |
+| La torre | Ordine e feste | Il silenzio su tutto il resto |
 
-## Il percorso
+## I personaggi
 
-### Prologo: sette rintocchi [cambia]
-Dalia torna da una festa a valle e conta le campane: sette. Manca la sua. La sera del suo turno saltato è la sera del furto.
-*Resta nel giocatore:* è colpa sua? Lei pensa di sì.
-
-### Capitolo 1: il ponte [c'è]
-**Battaglia:** il ponte di Altacorda. Gerbo confessa che il bronzo va alla fonderia.
-**Bivio piccolo, Gerbo:** libero o legato. *Più avanti:* se è libero torna nel capitolo 4 e apre una porta. Se è legato, quella porta va aperta combattendo.
-
-### Capitolo 2: due fumi [c'è] · GRANDE BIVIO 1
-- **Difendi Granaio.** Battaglia del granaio. Entra Zeno, il villaggio si salva, il carro sparisce.
-- **Insegui il carro.** Battaglia del carro. Entra Selce, si riprende una campana, Granaio brucia.
-
-*Resta per tutta la storia:* chi ti deve la vita e chi ti accusa.
-
-### Capitolo 3: Altacorda [cambia]
-La città, i legami, i primi indizi. **Battaglia:** l'assedio notturno, con chi non hai incontrato prima (Selce o Zeno) dalla parte sbagliata. Lo si può convincere.
-
-**Primo colpo di scena [nuovo]:** quella notte, tra un attacco e l'altro, si sentono tre colpi dal gancio vuoto. Bruno impallidisce. Orso cambia discorso.
-
-### Il consiglio [cambia] · GRANDE BIVIO 2
-Il Reggente offre una tregua in cambio della nona.
-- **Tregua:** andate alla torre da ospiti.
-- **Guerra:** andate alla fonderia da nemici.
-
-### Capitolo 4, strada della tregua: la cena del Reggente [nuovo]
-Corvino vi riceve bene. È gentile, stanco e convincente. Mostra la lista di chi è entrato nella Bruma. L'ultimo nome è **Nives**.
-**Battaglia: la sala degli specchi.** Un suo capitano, contrario alla tregua, cerca di uccidervi durante la cena. Corvino combatte **al vostro fianco**.
-*Resta:* Corvino può diventare un alleato, ma la valle vi crede venduti.
-
-### Capitolo 4, strada della guerra: la fonderia [nuovo]
-Forni, bronzo fuso, prigionieri. **Battaglia: la fonderia**, con gli operai da portare fuori vivi. Tra loro c'è il **padre di Zeno**. Su un muro, incisi dai prigionieri, i nomi di chi è entrato nella Bruma. L'ultimo è **Nives**.
-*Resta:* la valle è con voi, ma Corvino non si fida più di nessuno.
-
-### Capitolo 5: la notte delle bugie [nuovo] · GRANDE BIVIO 3
-Le due strade si riuniscono al campo sotto la torre. Dalia chiede chi sapeva di sua madre. Bruno confessa. Poi, piano, anche Orso.
-- **Perdona Bruno:** resta al suo fianco.
-- **Mandalo via:** combatti la torre senza di lui. Torna solo se il vostro legame era forte.
-- **Chiedi tutta la verità a Orso** (serve il legame con lui, oppure due indizi su tre): scopri a che cosa serve la nona.
-
-**I tre indizi:** i colpi durante l'assedio, la lista dei nomi, Mastra Ildegarda che spiega i tre colpi.
-
-### Capitolo 6: la torre muta [cambia] · GRANDE BIVIO 4
-**Battaglia:** la torre. Dopo la tregua ci sono meno guardie. Corvino cade in ginocchio e racconta di Anselmo.
-- **Fondi la nona:** finale dei cannoni.
-- **Suonala senza sapere:** entri nella Bruma come un'arma.
-- **Suonala sapendo:** entri per dare il cambio.
-- **Porta Corvino con te** (dopo la tregua, oppure se sai la verità).
-
-### Capitolo 7: dentro la Bruma [cambia]
-**Battaglia nuova: la valle di ieri.** Altacorda com'era tre secoli fa, con le ombre di chi è entrato. Una combatte mezzo battito in ritardo. È Nives. Non la si sconfigge: Dalia deve arrivarle accanto e parlarle.
-**Battaglia finale:** il Primo Campanaro. Se conosci la verità, a metà scontro smette di combattere e chiede: «Chi viene, dopo di me?»
-
-## I sei finali
-
-| Finale | Come ci si arriva | Che cosa succede |
+| Chi | Il tema che porta | Che cosa non perdona |
 |---|---|---|
-| **L'alba senza campane** [cambia] | Verità, Nives raggiunta, la valle unita | Nessuno resta dentro. Tutta la valle suona a turno, un'ora per uno. La Bruma si scioglie perché il peso è diviso |
-| **La veglia di Dalia** [c'è] | Verità, ma la valle è divisa | Dalia prende il turno |
-| **La veglia di Bruno** [nuovo] | Come sopra, con Bruno perdonato e un legame forte | Bruno la spinge fuori e chiude la porta. Paga il suo debito |
-| **Il giuramento** [nuovo] | Corvino è con te | Corvino resta dentro, dove cercava suo fratello |
-| **Contare fino a nove** [c'è] | Vinci senza sapere | Il Campanaro muore e la Bruma sparisce. Un giorno, tre colpi |
-| **La valle dei cannoni** [c'è] | Fondi la nona | Silenzio. Nessuno ricorda più il suono della sera |
+| **Dalia**, campanara | La colpa ereditata: ha ucciso senza saperlo | Decide il giocatore |
+| **Bruno**, ex guardia | L'obbedienza: ha disertato, ma non ha mai detto perché | Uccidere chi non può difendersi |
+| **Tea**, esploratrice | La natura: conosce ogni albero che manca | Abbattere il bosco, bruciare un nido |
+| **Orso**, guaritore | Il silenzio: da giovane curava il consiglio. **Sapeva tutto** | Che si taccia ancora, dopo che lui ha parlato |
+| **Zeno**, taglialegna | «E io dove vado?» È nato su terra rubata e non ha rubato niente | Che si dia via Granaio senza chiederlo a chi ci vive |
+| **Selce**, fuochista | La tecnica al servizio della bugia | Usare le luci come combustibile |
+| **Amalia** ◆, capitana del Reggente | La propaganda: crede a tutto, in buona fede. Suo figlio è stato ucciso dai Rovi | Che si chiami innocente chi glielo ha ucciso |
+| **Tanti** ◆, sciame dei Quieti | La pace. Parla al plurale e impara le parole degli uomini | Che si suoni una campana |
+| **Rovo** ◆, sciame della vendetta | La rabbia di chi ha perso tutto | Che si tratti con il consiglio |
+| **Corvino**, il Reggente | Sa, mente, e vive bene. Gentile, colto, senza dubbi | |
+| **Il Primo Campanaro** ◆ | Fondatore del consiglio, vivo da tre secoli bruciando luci | |
 
-**La valle è unita** quando sono vere due cose su tre: Granaio è salvo oppure Zeno è con te; hai rifiutato la tregua oppure l'hai confessata in piazza; Altacorda ha resistito all'assedio.
+**Tanti o Rovo:** se ne unisce uno solo, secondo come hai trattato la Bruma. L'altro lo incontri dall'altra parte.
 
-## I bivi in breve
+## Come il gioco ti giudica
 
-| Quando | Scelta | Che cosa cambia dopo |
-|---|---|---|
-| Cap. 1 | Gerbo libero o legato | Una porta nel capitolo 4 |
-| Cap. 2 | Granaio o carro | Chi entra per primo, chi ti accusa, la valle unita |
-| Cap. 3 | Tregua o guerra | Tutto il capitolo 4, le guardie alla torre, Corvino |
-| Cap. 5 | Bruno perdonato o mandato via | La torre, il finale di Bruno |
-| Cap. 5 | Chiedere o no la verità | Quali finali sono aperti |
-| Cap. 6 | Fondere o suonare, e con chi | Il finale |
+Non lo dice mai. Tiene un conto nascosto di quanto ascolti la Bruma e di quanto difendi il benessere della valle. Lo capisci da fuori: i compagni cambiano tono, le luci si avvicinano o fuggono, in città ti salutano di più o di meno.
 
-Le strade si separano due volte (capitoli 2 e 4) e poi si ritrovano. Così ogni partita è diversa, ma non si scrive un gioco intero per ogni ramo. Le battaglie passano da 6 a 9: ogni partita ne gioca 7, oppure 5 con il finale dei cannoni.
+**La verità arriva prima o dopo.** Chi fa domande la scopre nel capitolo 2 o 3. Chi obbedisce la scopre nel capitolo 4, quando Orso non ce la fa più a tacere.
 
-## Da correggere nel testo attuale
+**Come si perde un compagno.** Le sue *idee* decidono se ti lascia. Il *legame* decide come:
+- legame forte: prova a fermarti con le parole, poi se ne va
+- legame debole: lo ritrovi in battaglia come nemico
+- dopo la rottura cambia anche la città: la sua sedia alla locanda resta vuota, e gli amici in comune smettono di parlarti
 
-- Bruno dice sei anni di guardia in un dialogo e dodici nella torre. Tengo **sei**: finiti nove anni fa, poco dopo la notte di Nives.
-- Altacorda nel capitolo 3 è presentata come una città nuova, ma Dalia ci suona la campana. Va scritta come un ritorno a casa.
-- La confessione di Bruno al consiglio si sposta nel capitolo 5. Al consiglio resta solo un sospetto.
-- Nel dialogo con Orso la madre di Dalia suonava la quinta campana. Resta così, e il suo mezzo battito di ritardo diventa il modo di riconoscerla nella Bruma.
+**In ogni strada si perde qualcuno.** Non esiste una partita in cui restano tutti.
+
+## Capitoli 1–4: la strada comune
+
+Ogni capitolo ha cinque incontri, con la città in mezzo. In [quadre] quelli già nel gioco.
+
+### 1. Sette rintocchi
+Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprenderla.
+**Incontri:** i lupi nei campi · [il ponte] · la strada dei carri · la cappella vuota · la prima notte di Bruma
+**Scelta:** l'ultima notte una luce ferita si posa sulla mano di Dalia. La schiaccia, la scaccia o la nasconde.
+*Tono:* avventura classica. Il giocatore deve credere alla favola.
+
+### 2. Due fumi
+**Bivio:** [difendere Granaio] o [inseguire il carro]. Come oggi, entra Zeno oppure Selce.
+**Incontri:** il bivio nel bosco · Granaio o il carro · la segheria · i campi bruciati · il ritorno
+**Scelta:** nella segheria gli operai chiedono di abbattere l'ultimo bosco «prima che ci arrivi la Bruma». Dalia aiuta, rifiuta o chiede perché.
+**Primo indizio:** i lupi di Bruma non attaccano le case. Attaccano le campane.
+
+### 3. Altacorda
+Si torna a casa. Festa, legami, abitanti.
+**Incontri:** la pattuglia · [l'assedio] · le fogne del campanile · i Rovi in città · il processo in piazza
+**Scelta:** i Rovi uccidono degli innocenti. Viene catturata una luce che non c'entra. La folla vuole spegnerla. Qui si unisce **Tanti** (se la salvi) oppure più avanti **Rovo** (se la lasci morire).
+**Amalia** arriva per difendere la città ed entra nel gruppo.
+
+### 4. La torre
+Il Reggente invita Dalia: la vuole come campanara della nona.
+**Bivio:** [tregua] o [guerra], cioè entrare da ospite o da nemica.
+**Incontri:** la miniera · le vetrerie · le scale · la sala del consiglio · la fuga, o la scorta d'onore
+**Il crollo:** Orso confessa. Le campane sono armi. Nives non l'ha uccisa la Bruma.
+Dalia capisce quante volte ha suonato: ogni sera, per dieci anni. **Il gioco mostra quel numero.**
+**Da qui si aprono le quattro strade**, secondo il conto nascosto e un'ultima risposta di Dalia a Corvino.
+
+## Capitoli 5–8: le quattro strade
+
+◆ **Stessi luoghi, lato diverso.** Le strade passano in gran parte dagli stessi venti luoghi, ma con alleati, nemici e obiettivi opposti. Il ponte che in una strada difendi, nell'altra lo attacchi. Chi rigioca vede la stessa battaglia dagli occhi dell'altro.
+
+**I luoghi:**
+- *Cap. 5:* i prati alti, il villaggio dei minatori, il passo, la tomba di Nives, il nido
+- *Cap. 6:* Granaio, la segheria, le vetrerie, il ponte di Altacorda, la piazza
+- *Cap. 7:* la miniera, il fiume, il campo dei profughi, le mura, la locanda di notte
+- *Cap. 8:* la strada della torre, il cortile, le scale, la sala, la nona campana
+
+### Strada I. Le radici: dalla parte della Bruma (buona)
+5. Dalia sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre.
+6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice.
+7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Zeno le chiede dove andare, e lei non ha una risposta.
+8. L'assalto alla torre. La nona viene spezzata.
+**Perdi:** Zeno e Amalia di sicuro. Bruno resta solo se il legame è forte.
+**Finale, «I prati tornano»:** le luci riempiono la valle. È giusto, e fa male. Famiglie innocenti se ne vanno con i carri. Dalia le guarda dal ponte: nemmeno per lei c'è più un posto lì.
+
+### Strada II. Il guado: il patto (neutrale)
+5. Dalia propone l'impossibile: restituire metà della valle.
+6. Convince un villaggio alla volta. Ognuno deve rinunciare a qualcosa di vero.
+7. I Rovi e il consiglio attaccano insieme, da due lati, chi vuole la pace.
+8. Il patto si firma sotto la nona, che viene interrata.
+**Perdi:** Rovo oppure Amalia, che non accettano di sedersi con l'assassino. E Zeno, se la metà ceduta comprende Granaio.
+**Finale, «Metà campo»:** cinquanta e cinquanta. Meno pane, meno luce, un confine di sassi bianchi. Nessuno è contento e nessuno muore. Un bambino e una luce si guardano dalle due parti del muro.
+
+### Strada III. La rivolta: chi la guida?
+5. Dalia dice alla piazza che il consiglio mente e ha ucciso sua madre.
+6. I villaggi insorgono. Selce arma gli operai.
+7. **Il bivio interno:** raccontare anche la verità sulla Bruma, e perdere metà dell'esercito, oppure tacerla e vincere più in fretta.
+8. La presa della torre.
+**Perdi:** Amalia sempre. Se taci sulla Bruma, anche Tanti e Orso. Se parli, Zeno e molti dei tuoi.
+**Finale A, «La terra resa»** (hai parlato): il popolo rovescia il consiglio e restituisce i prati alti. Parte della valle non lo perdonerà.
+**Finale B, «Un altro nome»** (hai taciuto): festa in piazza, un nuovo Reggente, la stessa bugia. La campana suona ancora.
+
+### Strada IV. La nona campana: il Reggente (malvagia)
+5. Corvino le offre la verità intera e un posto accanto a lui. Dalia accetta «per proteggere la gente».
+6. Recupera le campane e fa bruciare un nido. Ogni passo ha una buona ragione.
+7. Tea, Selce e Orso si ribellano: li affronti uno dopo l'altro. Corvino cade, e il seggio è suo.
+8. La nona è pronta. Davanti alla corda c'è **Bruno**.
+**Perdi:** quasi tutti. Restano Zeno, che ha paura, e Amalia, che ci crede.
+**Finale, «Che bel silenzio»:** cieli limpidi, raccolti ricchi, discorsi. L'anno dopo nei campi non nasce niente. Dalia, Reggente, spiega al popolo che è colpa di qualcuno.
+
+## La scena di Bruno: il punto di non ritorno
+
+Capitolo 8, strada IV. Un corridoio, la corda della nona, Bruno. Nessun altro.
+
+- Posa lo scudo a terra. Non attacca e non risponde ai colpi.
+- L'unico comando è «Attacca». «Fermati» compare solo se il giocatore cambia bersaglio o aspetta: nessuno gli suggerisce che può farlo.
+- La clessidra non funziona. La musica si ferma.
+- Dopo ogni colpo, Bruno parla.
+
+Traccia delle battute ◆:
+
+> *(prima)* **Bruno:** Non alzo lo scudo. L'ho scelto largo per te, ti ricordi?
+>
+> *(1)* **Bruno:** Fai ancora quella cosa con il polso. Te l'ho detto cento volte.
+>
+> *(2)* **Bruno:** Là fuori ci sono dei bambini, Dalia. Sono piccoli come semi.
+>
+> *(3)* **Bruno:** Anche a me avevano dato un ordine. Per anni ho detto che era solo un ordine.
+>
+> *(4)* **Bruno:** Se la suoni non torna più indietro. Nemmeno tu.
+>
+> *(5)* **Bruno:** Va bene. Sono qui. Non ti lascio sola a farlo.
+
+**Se si ferma**, a qualunque colpo: la redenzione. ◆ Bruno sopravvive, Dalia taglia la corda. **Finale, «La corda tagliata»:** la Bruma è salva a metà. Dalia finisce davanti a un tribunale fatto da tutti quelli che ha perso.
+**Se lo uccide:** Dalia suona. Non ci sono altre scelte fino ai titoli.
+
+## I finali
+
+| Finale | Strada | Bruma | Valle | Dalia |
+|---|---|---|---|---|
+| I prati tornano | I | Salva | In esilio | Senza patria |
+| Metà campo | II | Metà | Metà | In mezzo, stimata da pochi |
+| La terra resa | III, con la verità | In parte salva | Divisa | Odiata e ringraziata |
+| Un altro nome | III, tacendo | Muore piano | Libera, crede lei | Eroina di una bugia |
+| La corda tagliata | IV, redenta | Ferita | Smarrita | Sotto giudizio |
+| Che bel silenzio | IV, fino in fondo | Estinta | Ricca, poi sterile | Reggente, sola |
+
+## Quanto è grande
+
+- **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 6.
+- **Da rifare:** la crescita. Oggi la promozione arriva al livello 3, troppo presto per 40 battaglie.
+- **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
+
+## Che cosa cambia nel gioco attuale
+
+- Il Primo Campanaro non è più un guardiano stanco da liberare: è chi ha cominciato tutto.
+- «Dentro la Bruma» diventa la salita ai prati alti.
+- La tregua e la guerra restano, ma decidono come si entra nella torre.
+- I tre colpi restano: è il segnale che Nives aveva insegnato alla Bruma per dire «sono io, non suono».
+- I cinque finali di oggi vengono sostituiti dai sei qui sopra.
+- I legami già scritti restano quasi tutti. Va corretto quando Bruno e Orso parlano di Nives e della torre.
