@@ -197,7 +197,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 ### Strada I. Le radici: dalla parte della Bruma (buona)
 5. Maerin sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre. **Scritto e giocabile**, sotto i dettagli.
 6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice. **Scritto e giocabile**, sotto i dettagli.
-7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Drusk le chiede dove andare, e lei non ha una risposta.
+7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Drusk le chiede dove andare, e lei non ha una risposta. **Scritto e giocabile**, sotto i dettagli.
 8. L'assalto alla torre. La nona viene spezzata.
 **Perdi:** Drusk e Ardreth di sicuro. Haldrek resta solo se il legame è forte.
 **Finale, «I prati tornano»:** le luci riempiono la valle. È giusto, e fa male. Famiglie innocenti se ne vanno con i carri. Maerin le guarda dal ponte: nemmeno per lei c'è più un posto lì.
@@ -224,6 +224,19 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **Il Primo Campanaro, secondo indizio** ◆: «Uso interno. Consigliere anziano. Una al giorno», da prima che cominciasse il registro.
 **Scelte:** spiegare o prendere i secchi (`detto_a_brannoth`, `grano_salvo`) · chiedere aiuto alle luci per le medicine o lasciarle andare (`medicine_chieste`, `medicine_aspettano`) · fermare la sega o far votare gli operai (`seghe_rotte`, `seghe_votate`) · lasciare la Bruma al ponte o entrare insieme (`bruma_al_ponte`, `bruma_in_citta`) · la verità a Jorrin (`jorrin_sa`, `jorrin_crede`).
 **In sospeso per il capitolo 7:** nove giorni alla nona, con un batacchio nuovo ◆ · partono i primi carri: quello delle rape, Bodrik e i suoi · Drusk aspetta ancora la risposta · Jorrin sa, oppure no · le undici luci nel forno · il batacchio dell'ottava è nella tasca di Maerin · Pikkin l'ha segnata tra quelli che mancano.
+
+#### Capitolo 7, strada I: Nove giorni
+**Incontri:** il guado senza chiodi · la miniera · *sosta al campo sotto il passo* · la sbarra di Karrowen · il cancello che non c'è · la locanda di notte
+**L'orologio:** secondo giorno, il guado · terzo, la miniera · quinto, il campo e il confine · sesto, le mura di notte · settimo, l'ultimo carro · ottavo, la locanda · alba del nono: la nona suona al tramonto.
+**La domanda del capitolo:** dove va chi se ne deve andare? Al confine la gente della valle sente dirsi quello che ha detto alla Bruma per trecento anni.
+**La regola nuova:** la scorta (obiettivo `scorta`, elenco `scorta` nella mappa). I carri fanno due passi alla fine di ogni nostro turno; basta salvarne uno. La storia conta `carri_salvi` e `carri_persi`. Si perdono i carri, non le persone.
+**I carri del Reggente** ◆ portano alla miniera: nove giorni di lavoro, scritti sul retro. Serve gente per finire la nona.
+**La voce di Ollin** ◆: fu Sorrhun a bussare. La Bruma impara le voci, come Anuun con Elowis: se Maerin fa sedere Ardreth, la luce ripete la frase con la voce del bambino.
+**La nona ha bisogno di un campanaro** ◆: ne restano due, Maerin e Jorrin. Se nel capitolo 6 Maerin gli ha mentito, Jorrin ci va da solo.
+**Chi se ne va:** Drusk, oltre il confine (non diventa nemico: cambia solo il saluto) · Ardreth, con i carri («una porta la metti dove c'è qualcuno dentro») · Haldrek, se il legame con Maerin è sotto il grado 2 (`haldrek_via`).
+**Chi arriva** ◆: Thessik prima della miniera, Ghesk prima della locanda.
+**Scelte:** chi ha liberato i Rovi (`detto_dei_rovi`, `taciuto_rovi`) · la grotta calda (`cava_bruma`, `cava_insieme`) · la risposta a Drusk (`drusk_vero`, `drusk_promessa`) · che cosa scrivere nel registro (`batacchio_pagato`, `passo_forzato`) · Ardreth e la luce (`rovo_ascoltato`, `rovo_spento`).
+**In sospeso per il capitolo 8:** Jorrin viene con noi (`jorrin_viene`) o è già alla torre (`jorrin_alla_torre`) · Maelvorn · il Primo Campanaro e la sua luce al giorno · chi bussa dentro la nona · la zuppa per trenta · Maerin si è scritta tra quelli che ci sono · gli ultimi vecchi a piedi sulla strada.
 
 ### Strada II. Il guado: il patto (neutrale)
 5. Maerin propone l'impossibile: restituire metà della valle.
@@ -290,6 +303,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 31.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 36.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.

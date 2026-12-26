@@ -67,11 +67,12 @@ function avanti() {
 // Chi si è appena unito parte vicino al livello degli altri, e il gioco lo annuncia.
 function arrivi() {
   const ora = eroiDisponibili(), noti = corsa.noti || ora.map(e => e.id), nuovi = ora.filter(e => !noti.includes(e.id)), vecchi = ora.filter(e => noti.includes(e.id));
-  for (const e of nuovi) { if (!corsa.eroi[e.id]) corsa.eroi[e.id] = R.cresciuto(e, Math.round(vecchi.reduce((a, x) => a + x.liv, 0) / Math.max(1, vecchi.length)) - 1, corsa.seme); avviso(`${e.nome} si unisce alla squadra`); }
+  for (const e of nuovi) { corsa.eroi[e.id] = R.cresciuto(e, // chi torna dopo essere stato via recupera il livello perso
+     Math.round(vecchi.reduce((a, x) => a + x.liv, 0) / Math.max(1, vecchi.length)) - 1, corsa.seme); avviso(`${e.nome} si unisce alla squadra`); }
   corsa.noti = ora.map(e => e.id);
 }
 function eroiDisponibili() {
-  return camp.eroi.filter(e => (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
+  return camp.eroi.filter(e => !corsa.stato.vars[e.id + '_via'] && (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
 }
 const perNome = n => Object.values((corsa && corsa.eroi) || {}).find(e => e.nome.toLowerCase() === n.toLowerCase()) || camp.eroi.find(e => e.nome.toLowerCase() === n.toLowerCase()) || [...((camp.citta || {}).gente || []), ...(camp.comparse || [])].find(e => e.nome.toLowerCase() === n.toLowerCase()) || Object.values(camp.mappe).flatMap(m => m.nemici).filter(x => x.nome).find(x => x.nome.toLowerCase().split(/\s+/).includes(n.toLowerCase()) || x.nome.toLowerCase() === n.toLowerCase());
 
@@ -109,7 +110,7 @@ function prepara(id, prova) {
   const conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.style.cssText = 'width:112px;border:3px solid var(--legno);border-radius:4px;align-self:start';
   App.mostra(el('section', { className: 'piena scorri', style: 'background:var(--carta);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));align-content:start;gap:12px' },
-    el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && (!n.se || corsa.stato.vars[n.se])).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => (!n.se || corsa.stato.vars[n.se]) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
+    el('h2', { style: 'font-size:32px' }, m.nome), el('div', { style: 'display:flex;gap:14px' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `Fai passare i carri: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo]), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && (!n.se || corsa.stato.vars[n.se])).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => (!n.se || corsa.stato.vars[n.se]) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
     conto, tutti.length > max && el('p', { className: 'tenue', style: 'margin:0' }, 'Tocca la casella per scegliere chi viene.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, style: 'width:24px;height:24px;min-height:0', onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); })), via, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti())));
 }
 function combattimento(st, prova) {
