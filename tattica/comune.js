@@ -18,7 +18,8 @@ const Mem = {
   scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
 };
-const Opz = Object.assign({ duelli: true, veloce: false }, Mem.leggi('opzioni', {}));
+const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', passa: true, veloce: false }, Mem.leggi('opzioni', {}));
+if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchia scelta «scontri in grande»
 
 let tAvviso;
 function avviso(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 3200); }

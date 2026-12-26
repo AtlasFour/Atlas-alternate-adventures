@@ -9,7 +9,14 @@ prova('campana: ferisce solo la Bruma vicina, conta le volte, niente esperienza'
   const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }, { classe: 'lupo', x: 6, y: 0 }, { classe: 'predone', x: 1, y: 1 }]), 'm', [eroe()], { vars: { suonate: 2 } }), d = st.unita[0], pv = st.unita.map(u => u.pv);
   d.y = 1; assert.equal(R.allaCampana(st, d), false); assert.deepEqual(R.suona(st, d), []); d.y = 0; assert.equal(R.udita(st, d).length, 1);
   R.suona(st, d); assert.deepEqual(st.unita.map((u, i) => pv[i] - u.pv), [0, 9, 0, 0]); assert.equal(st.vars.suonate, 3); assert.equal(d.exp, 0); assert.ok(d.fatto);
-  d.fatto = false; R.suona(st, d); assert.equal(st.unita.length, 3);
+  d.fatto = false; assert.equal(R.campanaMuta(st), 2); assert.deepEqual(R.suona(st, d), []); st.turno += 2; assert.equal(R.campanaMuta(st), 0);
+  for (let i = 0; i < 2; i++) { R.suona(st, d); st.turno += 2; } assert.equal(st.unita.length, 3); // tre rintocchi per spegnere un lupo
+});
+prova('danni: al livello 1 un nemico comune regge almeno tre colpi, e mai un attacco doppio lo abbatte', () => {
+  for (const e of CAMP.eroi.filter(e => e.liv <= 2)) for (const c of ['lupo', 'predone', 'lanciere', 'spadaccino', 'arciere', 'fuochista', 'spettro', 'corazziere']) {
+    const a = Object.assign(R.creaEroe(e), { lato: 'noi', x: 0, y: 0, pv: 20 }), dove = e.armi.includes('arco') ? 2 : 1, d = { id: 'n', nome: c, classe: c, liv: 1, stat: R.statDi(c, 1), armi: ['lama'], arma: 0, lato: 'loro', x: dove, y: 0 }; d.pv = d.stat.pv;
+    const p = R.previsione({ righe: ['.....'], w: 5, h: 1, unita: [a, d], gradi: {} }, a, d).a, n = Math.ceil(d.pv / p.danno); assert.ok(n >= 3, `${e.nome} contro ${c}: ${n} colpi`); assert.ok(p.danno * p.volte < d.pv, `${e.nome} abbatte ${c} con un attacco`);
+  }
 });
 prova('segni: scudo > lama > incanto > scudo, qualunque sia l’arma', () => {
   for (const [a, b] of [['lanciere', 'spadaccino'], ['spadaccino', 'fuochista'], ['fuochista', 'corazziere'], ['bastione', 'ombra'], ['falco', 'spettro']]) {

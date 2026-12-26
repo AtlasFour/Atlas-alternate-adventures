@@ -79,6 +79,9 @@ Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprende
 **Scritto e giocabile.**
 **Incontri:** i lupi nei campi · il ponte · il bosco tagliato · la cappella vuota · la prima notte di Bruma
 **Il gesto che pesa:** in battaglia Dalia può salire su una campana e suonarla contro la Bruma. È comodo, e il gioco conta ogni volta (`suonate`).
+**L'orologio:** sera, festa · notte, campanile · alba, ponte · mattina, bosco · mezzogiorno, Altacorda · tramonto, cappella · notte, Bruma · alba, la luce.
+**Il filo:** il batacchio di ferro. Ne chiedono a Berto, i barattoli e le pale lo richiamano, Mora lo cerca alla cappella, e lì c'è il nome di Nives.
+**Come scrivere i dialoghi:** una domanda per scena; ogni battuta risponde alla precedente o ne riprende una parola; dopo una battaglia si commenta l'esito; la chiusura dice dove si va e perché.
 **Scelta:** l'ultima notte una luce ferita si posa sulla mano di Dalia. La schiaccia, la scaccia o la nasconde.
 *Tono:* avventura classica. Il giocatore deve credere alla favola.
 

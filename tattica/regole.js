@@ -9,16 +9,16 @@
   // Numeri da ritoccare per cambiare il ritmo del gioco.
   const COSTANTI = {
     doppio: 4,          // differenza di velocità che dà il secondo attacco
-    critico: 3,         // moltiplicatore del colpo critico
-    efficace: 2,        // moltiplicatore della potenza contro il bersaglio giusto
-    triMira: 15, triDanno: 2, // vantaggio di segno: mira e danno in più (o in meno)
+    critico: 2,         // moltiplicatore del colpo critico
+    efficace: 1.5,      // moltiplicatore della potenza contro il bersaglio giusto
+    triMira: 15, triDanno: 2, triMeno: 1, // vantaggio di segno: mira e danno in più; chi è in svantaggio perde la stessa mira e triMeno di danno
     intesa: 10,         // mira e schivata in più accanto a un compagno
     clessidre: 3,
     livelloMax: 20,
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3,
-    rintocco: { danno: 9, raggio: 3 }, // la campana suonata in battaglia, contro la Bruma
+    rintocco: { danno: 9, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
 
   const STAT = ['pv', 'for', 'mag', 'abi', 'vel', 'fort', 'dif', 'res'];
@@ -50,42 +50,42 @@
   };
   const TIPI = { spada: 'Spada', ascia: 'Ascia', lancia: 'Lancia', arco: 'Arco', magia: 'Magia', cura: 'Cura', artigli: 'Artigli' };
   const ARMI = {
-    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 5, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40 },
-    stocco: { nome: 'Stocco', tipo: 'spada', pot: 6, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
-    spadone: { nome: 'Spadone', tipo: 'spada', pot: 9, mira: 75, crit: 0, peso: 11, min: 1, max: 1, prezzo: 60 },
-    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 7, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 40 },
-    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 5, mira: 65, crit: 0, peso: 10, min: 1, max: 2, prezzo: 50 },
-    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 6, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia', prezzo: 60 },
-    scure: { nome: 'Scure', tipo: 'ascia', pot: 8, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 40 },
-    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 6, mira: 60, crit: 0, peso: 11, min: 1, max: 2, prezzo: 50 },
-    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 9, mira: 60, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
-    arco: { nome: 'Arco corto', tipo: 'arco', pot: 6, mira: 85, crit: 0, peso: 5, min: 2, max: 2, prezzo: 40 },
-    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 5, mira: 70, crit: 0, peso: 9, min: 2, max: 3, prezzo: 60 },
-    brace: { nome: 'Brace', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 4, min: 1, max: 2, prezzo: 40 },
-    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 8, mira: 75, crit: 5, peso: 7, min: 1, max: 2, prezzo: 80 },
+    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 4, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40 },
+    stocco: { nome: 'Stocco', tipo: 'spada', pot: 5, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
+    spadone: { nome: 'Spadone', tipo: 'spada', pot: 7, mira: 75, crit: 0, peso: 11, min: 1, max: 1, prezzo: 60 },
+    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 5, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 40 },
+    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 3, mira: 65, crit: 0, peso: 10, min: 1, max: 2, prezzo: 50 },
+    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 4, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia', prezzo: 60 },
+    scure: { nome: 'Scure', tipo: 'ascia', pot: 6, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 40 },
+    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 4, mira: 60, crit: 0, peso: 11, min: 1, max: 2, prezzo: 50 },
+    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 7, mira: 60, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
+    arco: { nome: 'Arco corto', tipo: 'arco', pot: 5, mira: 85, crit: 0, peso: 5, min: 2, max: 2, prezzo: 40 },
+    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 4, mira: 70, crit: 0, peso: 9, min: 2, max: 3, prezzo: 60 },
+    brace: { nome: 'Brace', tipo: 'magia', pot: 3, mira: 90, crit: 0, peso: 4, min: 1, max: 2, prezzo: 40 },
+    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 6, mira: 75, crit: 5, peso: 7, min: 1, max: 2, prezzo: 80 },
     rintocco: { nome: 'Rintocco', tipo: 'cura', pot: 10, mira: 100, crit: 0, peso: 2, min: 1, max: 1, prezzo: 40 },
-    acciaio: { nome: 'Lama temprata', tipo: 'spada', pot: 8, mira: 85, crit: 0, peso: 7, min: 1, max: 1, prezzo: 90, fucina: 1 },
-    alabarda: { nome: 'Alabarda', tipo: 'lancia', pot: 10, mira: 75, crit: 0, peso: 10, min: 1, max: 1, prezzo: 100, fucina: 1 },
-    bipenne: { nome: 'Bipenne', tipo: 'ascia', pot: 11, mira: 70, crit: 5, peso: 11, min: 1, max: 1, prezzo: 100, fucina: 1 },
-    arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 9, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 100, fucina: 1 },
-    vampa: { nome: 'Vampa', tipo: 'magia', pot: 9, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 110, fucina: 1 },
+    acciaio: { nome: 'Lama temprata', tipo: 'spada', pot: 6, mira: 85, crit: 0, peso: 7, min: 1, max: 1, prezzo: 90, fucina: 1 },
+    alabarda: { nome: 'Alabarda', tipo: 'lancia', pot: 8, mira: 75, crit: 0, peso: 10, min: 1, max: 1, prezzo: 100, fucina: 1 },
+    bipenne: { nome: 'Bipenne', tipo: 'ascia', pot: 9, mira: 70, crit: 5, peso: 11, min: 1, max: 1, prezzo: 100, fucina: 1 },
+    arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 7, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 100, fucina: 1 },
+    vampa: { nome: 'Vampa', tipo: 'magia', pot: 7, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 110, fucina: 1 },
     carillon: { nome: 'Carillon', tipo: 'cura', pot: 18, mira: 100, crit: 0, peso: 3, min: 1, max: 1, prezzo: 90, fucina: 1 },
-    zanne: { nome: 'Zanne', tipo: 'artigli', pot: 6, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
+    zanne: { nome: 'Zanne', tipo: 'artigli', pot: 5, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
   };
 
   // base: valori al livello 1 per i nemici; cres: crescita percentuale per livello.
   const CLASSI = {
-    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [18, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio' } },
-    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [17, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano' } },
-    lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 5, cos: 9, armi: ['lancia'], base: [19, 5, 0, 5, 5, 2, 5, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
-    predone: { nome: 'Predone', segno: 'scudo', mov: 5, cos: 11, armi: ['ascia'], base: [20, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
-    corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [21, 7, 0, 4, 2, 1, 9, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
-    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [17, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente' } },
-    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [16, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
-    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [16, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
-    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [16, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
-    lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [18, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
-    spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [17, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
+    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [23, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio' } },
+    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [24, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano' } },
+    lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 5, cos: 9, armi: ['lancia'], base: [24, 5, 0, 5, 5, 2, 4, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
+    predone: { nome: 'Predone', segno: 'scudo', mov: 5, cos: 11, armi: ['ascia'], base: [25, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
+    corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [26, 7, 0, 4, 2, 1, 8, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
+    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente' } },
+    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
+    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
+    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
+    lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [25, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
+    spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [22, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
 
   // Talenti delle classi avanzate: una regola in più per ciascuna.
@@ -191,7 +191,7 @@
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
       const u = eroe ? creaEroe(eroe) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
       Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo });
-      if (n.debole) { u.stat.pv = Math.ceil(u.stat.pv * .5); for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 3); u.pv = u.stat.pv; } // per le prime battaglie
+      if (n.debole) for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 2); // colpisce piano ma regge come gli altri: per le prime battaglie
       if (n.capo && !eroe) { u.stat.pv += 6; u.stat.dif += 1; u.stat.res += 1; u.pv = u.stat.pv; }
       if (n.turno > 1) st.rinforzi.push(Object.assign(u, { turno: n.turno })); else st.unita.push(u);
     });
@@ -262,13 +262,13 @@
     const t = terreno(st, d.x, d.y), tri = vantaggio(a, d), magia = wa.tipo === 'magia';
     const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
     const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
-    const forza = (magia ? a.stat.mag : a.stat.for) + wa.pot * (eff ? COSTANTI.efficace : 1) + tri * COSTANTI.triDanno
+    const forza = (magia ? a.stat.mag : a.stat.for) + Math.round(wa.pot * (eff ? COSTANTI.efficace : 1)) + (tri > 0 ? COSTANTI.triDanno : tri * COSTANTI.triMeno)
       + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0);
     const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0);
     const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo;
     const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d) + ld * 5 + (talento(d, 'agile') ? 15 : 0);
     return {
-      danno: Math.max(0, forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo),
+      danno: Math.max(1, forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo),
       mira: limita(mira - schiva, 0, 100),
       crit: limita(wa.crit + Math.floor(a.stat.abi / 2) + solo - d.stat.fort, 0, 100),
       tri, eff: !!eff, legame: la,
@@ -325,7 +325,7 @@
     for (const [x, y] of [[a, d], [d, a]]) {
       if (x.lato !== 'noi' || x.pv <= 0) continue;
       const diff = y.liv - x.liv;
-      const e = y.pv <= 0 ? 24 + diff * 4 + (y.capo ? 24 : 0) : danni[x.id] ? 8 + diff : 1;
+      const e = y.pv <= 0 ? 24 + diff * 4 + (y.capo ? 24 : 0) : danni[x.id] ? 5 + diff : 1;
       const g = guadagna(st, x, e); if (g) ev.push(g);
     }
     for (const u of [a, d]) if (u.pv <= 0) { ev.push({ tipo: 'cade', id: u.id }); togli(st, u); }
@@ -356,8 +356,10 @@
   // La campana: chi comanda, in piedi su una campana, ferisce tutta la Bruma vicina. Non insegna niente (nessuna esperienza) e la storia tiene il conto.
   const allaCampana = (st, u) => !!u.capo && u.lato === 'noi' && (st.righe[u.y] || '')[u.x] === 'C';
   const udita = (st, u) => st.unita.filter(o => o.lato !== u.lato && (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
+  // Dopo un rintocco il bronzo vibra ancora: si può risuonare due turni dopo. Ritorna i turni d'attesa.
+  const campanaMuta = st => st.suonata ? Math.max(0, st.suonata + COSTANTI.rintocco.riposo - st.turno) : 0;
   function suona(st, u) {
-    const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u)) return [];
+    const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u) || campanaMuta(st)) return []; st.suonata = st.turno;
     for (const o of udita(st, u)) { const d = Math.min(o.pv, COSTANTI.rintocco.danno); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }
     st.vars.suonate = (st.vars.suonate || 0) + 1; u.fatto = true; controlla(st); return ev;
   }
@@ -439,6 +441,7 @@
         prova(att + uccide - sub * rischio + (d.capo ? 3 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i });
       });
     }
+    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })); if (n.length) prova(n.length * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
     if (best && (best.cura || best.v > -5)) return best;
     if (u.ia === 'attacca' || !u.ia) { // nessuno a tiro: verso il più vicino, evitando gli ostacoli
       const tutto = cammini(st, u, 999, true);
@@ -454,7 +457,7 @@
     return { x: u.x, y: u.y };
   }
   function esegui(st, u, m) {
-    u.x = m.x; u.y = m.y;
+    u.x = m.x; u.y = m.y; if (m.suona) return suona(st, u);
     const d = m.bersaglio && trova(st, m.bersaglio);
     if (!d) return attendi(st, u);
     return m.cura ? cura(st, u, d) : attacca(st, u, d, m.arma);
@@ -511,5 +514,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });
