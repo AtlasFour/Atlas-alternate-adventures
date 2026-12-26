@@ -190,7 +190,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: { suonate: vs.suonate || 0 }, caduti: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, m.partenze.length).forEach((e, i) => {
       const u = copia(e);
@@ -199,8 +199,8 @@
       st.unita.push(u);
     });
     if (m.obiettivo.tipo === 'scorta') { // gente con un carro: cammina da sola a fine turno, si difende appena
-      st.salvi = 0; for (const k of ['carri_salvi', 'carri_persi']) st.vars[k] = vs[k] || 0;
-      (m.scorta || []).forEach((c, i) => { const stat = statDi('lanciere', c.liv || 1); stat.for = Math.max(1, stat.for - 6); stat.pv = Math.ceil(stat.pv * .65); st.unita.push({ id: 'c' + i, nome: c.nome, classe: 'lanciere', liv: c.liv || 1, exp: 0, stat, pv: stat.pv, armi: ['lancia'], arma: 0, pozioni: 0, sprite: c.sprite || '', lato: 'noi', x: c.x, y: c.y, guida: true, fatto: true }); });
+      st.salvi = 0; st.chi = (m.scortati || {}).id || 'carri'; for (const k of ['_salvi', '_persi']) st.vars[st.chi + k] = vs[st.chi + k] || 0; // "scortati": gente a piedi invece dei carri
+      (m.scorta || []).forEach((c, i) => { const stat = statDi('lanciere', c.liv || 1); stat.for = Math.max(1, stat.for - 6); stat.pv = Math.ceil(stat.pv * .65); st.unita.push({ id: 'c' + i, nome: c.nome, classe: 'lanciere', liv: c.liv || 1, exp: 0, stat, pv: stat.pv, armi: ['lancia'], arma: 0, pozioni: 0, sprite: c.sprite || '', lato: 'noi', x: c.x, y: c.y, guida: true, fatto: true, conta: c.conta }); });
     }
     m.nemici.forEach((n, i) => {
       // "se" fa comparire il nemico solo se la storia ricorda quella cosa; chi è già con noi (o è caduto) non torna.
@@ -353,7 +353,8 @@
   }
   function togli(st, u) {
     st.unita = st.unita.filter(o => o.id !== u.id);
-    if (u.guida) st.vars.carri_persi = (st.vars.carri_persi || 0) + 1; else if (u.lato === 'noi') st.caduti.push(u.eroe); else if (u.conta) st.vars[u.conta] = (st.vars[u.conta] || 0) + 1; // la storia ricorda quanti ne abbiamo abbattuti
+    if (u.guida) st.vars[(st.chi || 'carri') + '_persi'] = (st.vars[(st.chi || 'carri') + '_persi'] || 0) + 1; else if (u.lato === 'noi') st.caduti.push(u.eroe);
+    if (u.conta && (u.guida || u.lato !== 'noi')) st.vars[u.conta] = (st.vars[u.conta] || 0) + 1; // la storia ricorda quanti ne abbiamo abbattuti
     if (u.capo) st[u.lato === 'noi' ? 'capoPerso' : 'capoVinto'] = true;
   }
   // Chi combatte vicino impara a conoscersi: punti legame raccolti durante la battaglia.
@@ -413,7 +414,7 @@
     const noi = st.unita.filter(u => u.lato === 'noi' && !u.guida), loro = st.unita.filter(u => u.lato === 'loro'), o = st.obiettivo;
     if (o.tipo === 'scorta' && !st.capoPerso) { // strada libera, oppure ultimo carro passato: basta averne salvato uno
       const carri = st.unita.filter(u => u.guida);
-      if (carri.length && !loro.length && !st.rinforzi.length) { st.salvi += carri.length; st.vars.carri_salvi += carri.length; return st.esito = 'vittoria'; }
+      if (carri.length && !loro.length && !st.rinforzi.length) { st.salvi += carri.length; st.vars[(st.chi || 'carri') + '_salvi'] += carri.length; return st.esito = 'vittoria'; }
       if (!carri.length) return st.esito = st.salvi ? 'vittoria' : 'sconfitta';
     }
     if (st.capoPerso || !noi.length) return st.esito = 'sconfitta';
@@ -432,7 +433,7 @@
       const vicini = cammini(st, u, 2), passi = percorso(via(u), o.x, o.y); let meta = null;
       for (const [x, y] of passi) { const q = vicini[x + ',' + y]; if (q && q.libera) meta = q; }
       if (meta && (meta.x !== u.x || meta.y !== u.y)) { const strada = percorso(vicini, meta.x, meta.y); u.x = meta.x; u.y = meta.y; ev.push({ tipo: 'carro', id: u.id, strada }); }
-      if (u.x === o.x && u.y === o.y) { st.unita = st.unita.filter(w => w !== u); st.salvi++; st.vars.carri_salvi++; ev.push({ tipo: 'salvo', chi: u }); }
+      if (u.x === o.x && u.y === o.y) { st.unita = st.unita.filter(w => w !== u); st.salvi++; st.vars[(st.chi || 'carri') + '_salvi']++; ev.push({ tipo: 'salvo', chi: u }); }
     }
     controlla(st); return ev;
   }
@@ -452,6 +453,7 @@
       });
     } else {
       st.fase = 'noi'; st.turno++;
+      if (st.entro && st.turno > st.entro) { st.scaduto = true; st.esito = st.esito || 'sconfitta'; return ev; } // il tempo è finito
       if (st.obiettivo.tipo === 'resisti' && st.turno > st.obiettivo.turni) { st.esito = st.esito || 'vittoria'; return ev; }
       if (st.suonaOgni && !toccaTra(st)) { // qualcuno suona contro di noi: soffre solo la Bruma che ci accompagna, e non ne muore qui
         st.vars.tocchi = (st.vars.tocchi || 0) + 1; ev.push({ tipo: 'tocco' });

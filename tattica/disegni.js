@@ -13,9 +13,9 @@
   const pronto = Promise.all([mondo.pronta, fondali.pronta]);
   const caso = (x, y, n) => { let h = (x + 7) * 374761393 + (y + 3) * 668265263; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) % n; };
 
-  function pezzo(g, nome, x, y, gira) {
+  function pezzo(g, nome, x, y, gira, k) {
     const p = PEZZI[nome]; if (!p || !ok(mondo)) return;
-    if (!gira) return g.drawImage(mondo, p[0], p[1], p[2], p[3], x, y, p[2], p[3]);
+    if (!gira) return g.drawImage(mondo, p[0], p[1], p[2], p[3], x, y, p[2] * (k || 1), p[3] * (k || 1));
     g.save(); g.translate(x + p[2], y); g.scale(-1, 1); g.drawImage(mondo, p[0], p[1], p[2], p[3], 0, 0, p[2], p[3]); g.restore();
   }
   const piedi = (g, nome, cx, base, gira) => pezzo(g, nome, Math.round(cx - PEZZI[nome][2] / 2), base - PEZZI[nome][3], gira);
@@ -106,7 +106,10 @@
       else if (c === 'x') agg('cassa', x, y, 0, -4);
       else if (c === 'k') agg('ceppo', x, y, n % 5 - 2, -5);
       else if (c === 'M') agg('roc' + n % 3, x, y, 0, 0); else if (c === 'h') { agg('col0', x, y, 0, -1); if (n % 2) agg('sas1', x, y, 9, 0); }
-      else if (c === 'c') agg('casa' + n % 3, x, y); else if (c === 'F') agg('forte', x, y); else if (c === 'C') agg('campana', x, y, 0, -1);
+      else if (c === 'c') agg('casa' + n % 3, x, y); else if (c === 'F') agg('forte', x, y); else if (c === 'C') {
+        const alta = i => r[i] === 'C' && (righe[y - 1] || '')[i] === '#'; // due campane contro il muro sono una campana sola, enorme
+        if (alta(x) && alta(x + 1)) fuori.push({ nome: 'campana', x: x * T - 4, y: (y + 1) * T - 84, w: 72, h: 84, base: y + .4, k: 2 }); else if (!(alta(x) && alta(x - 1))) agg('campana', x, y, 0, -1);
+      }
       else if (c === '.' && suolo(righe, x, y) === 'erba') { if (n % 7 === 0) agg('fio' + (bruma ? 3 : n % 6), x, y, n % 13 - 6, -4 - n % 8); else if (n % 19 === 1) agg('erba0', x, y, n % 9 - 4, -3); else if (n % 23 === 2) agg('ces1', x, y, -5, -6); }
     }));
     return fuori;
@@ -116,7 +119,7 @@
   function mappa(righe, passo, senza) {
     const w = Math.max(...righe.map(r => r.length)), c = tela(w * T, righe.length * T), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     righe.forEach((r, y) => [...r].forEach((k, x) => pavimenta(g, righe, x, y, passo)));
-    const cose = oggetti(righe); cose.forEach(o => ombra(g, o)); if (!senza) cose.forEach(o => pezzo(g, o.nome, o.x, o.y, o.gira)); return c;
+    const cose = oggetti(righe); cose.forEach(o => ombra(g, o)); if (!senza) cose.forEach(o => pezzo(g, o.nome, o.x, o.y, o.gira, o.k)); return c;
   }
   const mem = {};
   function casella(ch, x, y) { // una casella da sola, per la tavolozza dell'editor

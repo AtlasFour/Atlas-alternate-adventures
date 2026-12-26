@@ -81,7 +81,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const cx = ox + (q.x + .5) * L + (q.colpito > 0 && !FERMO ? Math.sin(ora / 16) * 2.5 * dpr : 0), base = oy + (q.y + .93) * L, fermo = u.fatto && !u.guida && u.lato === st.fase;
       g.fillStyle = u.lato === 'noi' ? 'rgba(24,96,176,.72)' : 'rgba(206,34,20,.8)'; g.beginPath(); g.ellipse(cx, base - 2 * dpr, L * .43, L * .17, 0, 0, 7); g.fill(); g.strokeStyle = u.lato === 'noi' ? '#a9dcff' : '#ffb09c'; g.lineWidth = dpr; g.stroke();
       if (q.colpito > 260) g.filter = 'brightness(2.4)'; else if (fermo) g.filter = 'grayscale(1) brightness(.92)'; if (fermo) g.globalAlpha = .78;
-      if (u.guida) carretto(cx + L * .3, base - L * .06, Math.max(1, Math.round(L / 17)));
+      if (u.guida && !mappaCamp.scortati) carretto(cx + L * .3, base - L * .06, Math.max(1, Math.round(L / 17)));
       g.drawImage(Sprite.bordato(codice(u), q.anim, Sprite.fotogramma(q.anim, q.t), q.gira, u.lato), Math.round(cx - L2 / 2 - k), Math.round(base - 60 * k), Math.round(L2 + 2 * k), Math.round(L2 + 2 * k)); g.filter = 'none'; g.globalAlpha = 1;
     }
     if (velo) { g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(velo, ox, oy, L * st.w, L * st.h); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
@@ -115,9 +115,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Un albero davanti a qualcuno diventa trasparente.
   const copre = c => { const p = D.PEZZI[c.nome]; return st.unita.some(u => { const q = v(u), x = (q.x + .5) * D.T, y = (q.y + .5) * D.T; return q.y + .5 < c.base && x > c.x - 4 && x < c.x + p[2] + 4 && y > c.y - 8 && y < c.y + p[3]; }); };
   function cosa(c, ox, oy, P, ora) { // un pezzo del mondo; gli alberi ondeggiano appena in cima
-    const p = D.PEZZI[c.nome], a = D.atlante; if (!a.naturalWidth) return; const X = ox + c.x * P, Y = oy + c.y * P, W = p[2] * P, H = p[3] * P; if (X > tela.width || Y > tela.height || X + W < 0 || Y + H < 0) return;
+    const p = D.PEZZI[c.nome], a = D.atlante; if (!a.naturalWidth) return; const X = ox + c.x * P, Y = oy + c.y * P, K = P * (c.k || 1), W = p[2] * K, H = p[3] * K; if (X > tela.width || Y > tela.height || X + W < 0 || Y + H < 0) return;
     const t = c.vivo && !FERMO ? Math.round(Math.sin(ora / 900 + c.x * .7 + c.y)) * P * .5 : 0, h = Math.round(p[3] * .55);
-    g.save(); if (c.vivo && copre(c)) g.globalAlpha = .42; g.translate(X + (c.gira ? W : 0), Y); if (c.gira) g.scale(-1, 1); g.drawImage(a, p[0], p[1], p[2], h, c.gira ? -t : t, 0, W, h * P); g.drawImage(a, p[0], p[1] + h, p[2], p[3] - h, 0, h * P, W, H - h * P); g.restore();
+    g.save(); if (c.vivo && copre(c)) g.globalAlpha = .42; g.translate(X + (c.gira ? W : 0), Y); if (c.gira) g.scale(-1, 1); g.drawImage(a, p[0], p[1], p[2], h, c.gira ? -t : t, 0, W, h * K); g.drawImage(a, p[0], p[1] + h, p[2], p[3] - h, 0, h * K, W, H - h * K); g.restore();
   }
   // Il carretto di chi scappa: due stanghe, il telo e una ruota.
   const CARRO = ['...ttttt...', '..tttttttt.', '..tTTTTTTt.', '.llllllllll', '.lLLLLLLLLl', '...lrrrl...', '...rRRRr...', '...rRrRr...', '....rrr....'], TINTE = { t: '#e6d5ae', T: '#bfa878', l: '#8a5a34', L: '#5f3b22', r: '#2b1b18', R: '#a87a4a' };
@@ -181,7 +181,8 @@ function Battaglia(camp, st, fine, salva, prova) {
   const ruota = () => el('button', { type: 'button', className: 'ruota', 'aria-label': 'Chi batte chi: scudo batte lama, lama batte incanto, incanto batte scudo', onclick: () => foglio('Chi batte chi', ...['scudo', 'lama', 'incanto'].map(s => el('p', { style: 'margin:0' }, D.bollo(s), ` ${R.SEGNI[s].testo}.`)), el('p', { className: 'tenue' }, 'Chi è in vantaggio colpisce più spesso e più forte. Il segno è accanto alla vita di ciascuno.'), btn('Chiudi', chiudi, 'si')) }, ...['scudo', 'lama', 'incanto', 'scudo'].flatMap((s, i) => [i ? el('span', {}, '▸') : '', D.bollo(s)]));
   function testa() {
     const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo];
-    if (o.tipo === 'scorta') { const n = st.unita.filter(u => u.guida).length; return obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, `Fai passare i carri: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${n} in strada`)); }
+    if (o.tipo === 'scorta') { const n = st.unita.filter(u => u.guida).length; return obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${n} in strada`)); }
+    if (st.entro) { const n = st.entro - st.turno + 1; return obT.replaceChildren(el('b', {}, `Turno ${st.turno} di ${st.entro}`), el('span', {}, n === 1 ? t + ' ora!' : t)); }
     const tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0;
     obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t));
   }
@@ -310,7 +311,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (e.tipo === 'carro') { const u = R.trova(st, e.id) || (ev.find(s => s.tipo === 'salvo' && s.chi.id === e.id) || {}).chi; if (!u) continue; const via = !R.trova(st, u.id); if (via) st.unita.push(u); centra(u.x, u.y, true); await cammina(u, e.strada); if (via) st.unita = st.unita.filter(o => o !== u); continue; }
       if (e.tipo === 'salvo') { lampo(e.chi.x, e.chi.y, 'Salvo', '#8dffc0'); avviso(`${nome(e.chi)} è al sicuro`); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'salvo', chi: [e.chi] }, [e.chi]); continue; }
       if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
-      if (e.tipo === 'tocco') { const o = st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
+      if (e.tipo === 'tocco') { const o = mappaCamp.campana || st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       const u = R.trova(st, e.id || e.a);
@@ -392,7 +393,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     const vinta = st.esito === 'vittoria'; if (vinta) await parlano({ quando: 'vittoria' }); if (!vivo) return; salva(st); $('foglio').dataset.fisso = '1'; const via = f => () => { delete $('foglio').dataset.fisso; chiudi(); f(); };
     const m = camp.mappe[st.mappa] || {}, patt = st.mappa === '~pattuglia';
     const caduti = st.caduti.map(id => (camp.eroi.find(e => e.id === id) || {}).nome).filter(Boolean);
-    foglio(vinta ? 'Vittoria' : 'Sconfitta', el('p', {}, vinta ? `In ${st.turno} ${st.turno === 1 ? 'turno' : 'turni'}. ${caduti.length ? 'Caduti: ' + caduti.join(', ') + '.' : 'Tutti in piedi.'}${!prova && (m.premio || patt) ? ` Ricevi ${m.premio || 50} rintocchi.` : ''}` : 'Il capo squadra è caduto.'),
+    foglio(vinta ? 'Vittoria' : 'Sconfitta', el('p', {}, vinta ? `In ${st.turno} ${st.turno === 1 ? 'turno' : 'turni'}. ${caduti.length ? 'Caduti: ' + caduti.join(', ') + '.' : 'Tutti in piedi.'}${!prova && (m.premio || patt) ? ` Ricevi ${m.premio || 50} rintocchi.` : ''}` : st.scaduto ? mappaCamp.scaduto || 'Il tempo è finito.' : 'Il capo squadra è caduto.'),
       el('div', { className: 'pila' }, vinta && btn('Continua', via(() => fine(st)), 'si'), !vinta && foto.length > 0 && st.clessidre > 0 && btn(`Usa la clessidra (${st.clessidre})`, via(riavvolgi), 'si'), !vinta && btn('Ricomincia la battaglia', via(() => fine(null, 'riprova'))), !vinta && patt && btn('Torna in città', via(() => fine(null, 'ritirata'))), !vinta && m.sconfitta && !prova && btn('Accetta la sconfitta e vai avanti', via(() => fine(st, 'sconfitta')))));
   }
   function menu() {

@@ -198,7 +198,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 5. Maerin sale ai prati alti e vede la Bruma com'è. Smette di suonare e trova il batacchio nascosto da sua madre. **Scritto e giocabile**, sotto i dettagli.
 6. Libera le luci dalle vetrerie e ferma la segheria. Per la valle è una traditrice. **Scritto e giocabile**, sotto i dettagli.
 7. Gli abitanti cominciano a partire. Tra i profughi ci sono volti che conosci. Drusk le chiede dove andare, e lei non ha una risposta. **Scritto e giocabile**, sotto i dettagli.
-8. L'assalto alla torre. La nona viene spezzata.
+8. L'assalto alla torre. La nona viene spezzata. **Scritto e giocabile**, sotto i dettagli. La strada I è completa.
 **Perdi:** Drusk e Ardreth di sicuro. Haldrek resta solo se il legame è forte.
 **Finale, «I prati tornano»:** le luci riempiono la valle. È giusto, e fa male. Famiglie innocenti se ne vanno con i carri. Maerin le guarda dal ponte: nemmeno per lei c'è più un posto lì.
 
@@ -237,6 +237,18 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **Chi arriva** ◆: Thessik prima della miniera, Ghesk prima della locanda.
 **Scelte:** chi ha liberato i Rovi (`detto_dei_rovi`, `taciuto_rovi`) · la grotta calda (`cava_bruma`, `cava_insieme`) · la risposta a Drusk (`drusk_vero`, `drusk_promessa`) · che cosa scrivere nel registro (`batacchio_pagato`, `passo_forzato`) · Ardreth e la luce (`rovo_ascoltato`, `rovo_spento`).
 **In sospeso per il capitolo 8:** Jorrin viene con noi (`jorrin_viene`) o è già alla torre (`jorrin_alla_torre`) · Maelvorn · il Primo Campanaro e la sua luce al giorno · chi bussa dentro la nona · la zuppa per trenta · Maerin si è scritta tra quelli che ci sono · gli ultimi vecchi a piedi sulla strada.
+
+#### Capitolo 8, strada I: Stasera non suono
+**Incontri:** quelli a piedi · la fonderia · *sosta sotto la torre* · quaranta sedie · la stanza dei bicchieri · la nona
+**L'orologio:** nono giorno, dal latte del mattino al tramonto · notte, la zuppa · sette giorni dopo, il ponte.
+**La domanda del capitolo:** che cosa resta a chi ha fatto la cosa giusta? A cena può venire quando vuole, a dormire no.
+**La regola nuova:** le battaglie a tempo (`entro` nella mappa, con `scaduto` per il testo della sconfitta). La scorta può essere di gente a piedi (`scortati: { id, testo, conto }`): la storia conta `vecchi_salvi` e `vecchi_persi`, e `conta` su ciascuno dice chi è stato preso.
+**Il pubblico** ◆: il Reggente fa portare in cortile chi è rimasto. Una valle non si salva se nessuno guarda.
+**Il Primo Campanaro** ◆: i fondatori furono accolti dalla Bruma; lui batté su una pentola per ritrovare un bambino, e funzionò. La nona non spegne le luci, le raccoglie: è un bicchiere grande. Caldrecht non lo sapeva.
+**Chi bussava nella nona** ◆: una luce sola, che quella notte era con Elowis. Ripete le sue ultime parole: «Le avete dato la cena?»
+**Come si spezza** ◆: la si tiene stretta in tanti e la si batte lo stesso. Tre colpi: «Sono io. Stasera. Non suono.» Il batacchio è quello dell'ottava, o quello di Elowis se Maerin l'ha tenuto.
+**Scelte:** la cucina o il portone (`dalla_cucina`, `dal_portone`) · il pubblico (`gente_via`, `gente_sa`) · l'ultimo bicchiere (`bicchiere_rovesciato`, `bicchiere_aperto`) · Jorrin alla corda, solo se era andato da solo (`jorrin_detto`, `corda_presa`) · Caldrecht (`caldrecht_parla`, `caldrecht_tiene`) · dove va Maerin (`verso_passo`, `verso_prati`).
+**Finale, «I prati tornano»:** chi resta tossisce, e i carri partono. Maerin scrive il suo nome sulla piega del registro, tra chi c'è e chi manca. Gli epiloghi dei legami di questa strada stanno in `epiloghi`.
 
 ### Strada II. Il guado: il patto (neutrale)
 5. Maerin propone l'impossibile: restituire metà della valle.
@@ -303,6 +315,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 36.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 41.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.

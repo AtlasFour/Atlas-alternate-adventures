@@ -144,6 +144,12 @@ prova('campana nemica: suona ogni tre turni, ferisce solo la Bruma con noi e non
   assert.ok(giro().some(e => e.tipo === 'tocco')); assert.equal(st.turno, 4); assert.deepEqual([u.pv, t.pv, l.pv], [pv[0], pv[1] - 9, pv[2]]); assert.equal(st.vars.tocchi, 1); assert.equal(st.vars.suonate, 0);
   t.pv = 3; giro(); giro(); giro(); assert.equal(t.pv, 1);
 });
+prova('tempo: chi non vince entro il turno stabilito perde, e chi è a piedi si conta a parte', () => {
+  const c = mini(['......', '......'], [{ classe: 'lupo', x: 5, y: 1, ia: 'fermo' }]); c.mappe.m.entro = 2;
+  let st = R.creaBattaglia(c, 'm', [eroe()]); R.passa(st); R.passa(st); assert.equal(st.turno, 2); assert.equal(st.esito, null); R.passa(st); R.passa(st); assert.equal(st.esito, 'sconfitta'); assert.ok(st.scaduto);
+  delete c.mappe.m.entro; Object.assign(c.mappe.m, { obiettivo: { tipo: 'scorta', x: 4, y: 0 }, scortati: { id: 'vecchi', testo: 'Fai passare i vecchi' }, scorta: [{ nome: 'Uno', x: 3, y: 0, liv: 5 }] });
+  st = R.creaBattaglia(c, 'm', [eroe()], { vars: { carri_salvi: 3 } }); R.passa(st); assert.equal(st.vars.vecchi_salvi, 1); assert.equal(st.vars.carri_salvi, undefined);
+});
 prova('scorta: i carri camminano da soli, contano salvi e persi, non cadono come compagni', () => {
   const c = mini(['......', '......'], [{ classe: 'lupo', x: 5, y: 1, ia: 'fermo' }]); Object.assign(c.mappe.m, { obiettivo: { tipo: 'scorta', x: 4, y: 0 }, scorta: [{ nome: 'Uno', x: 1, y: 0, liv: 5 }, { nome: 'Due', x: 1, y: 1, liv: 5 }] });
   assert.deepEqual(R.verifica(CAMP), []); const st = R.creaBattaglia(c, 'm', [eroe()], { vars: { carri_persi: 2 } }), carri = () => st.unita.filter(u => u.guida);
@@ -193,13 +199,13 @@ function simula(id, squadra, seme, vars) {
 prova('partite automatiche: ogni battaglia finisce e si può vincere', () => {
   const N = 80, tot = {};
   const NUOVI = { segheria: ['tibbolt'], assedio: ['wenlow'], rovi: ['ardreth'], miniera: ['ommu'], cava: ['thessik'], mura: ['ardreth'], locanda: ['ghesk'] };
-  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala', 'passo', 'minatori', 'nido', 'raccoglitori', 'suilen', 'covoni', 'cantina', 'seghe', 'riva', 'piazza', 'carri', 'cava', 'frontiera', 'mura', 'locanda'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
+  const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], DOPO = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala', 'passo', 'minatori', 'nido', 'raccoglitori', 'suilen', 'covoni', 'cantina', 'seghe', 'riva', 'piazza', 'carri', 'cava', 'frontiera', 'mura', 'locanda', 'vecchi', 'fonderia', 'platea', 'bicchieri', 'nona'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
   for (const via of [[...CAP1, 'granaio', ...DOPO], [...CAP1, 'carro', ...DOPO]]) for (let s = 1; s <= N; s++) {
     let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const vars = { [via.includes('granaio') ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'grubbok_nemico' : 'grubbok_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
     for (const id of via) {
       if (id === 'ponte') sq.push(...CAMP.dallInizio.map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)))); // Ulmgar e Sirrel arrivano dopo i campi
       const media = () => sq.reduce((a, e) => a + e.liv, 0) / sq.length; for (const n of NUOVI[id] || []) { const l = Math.round(media()) - 1; sq.push(R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === n)), l, s)); } sq.sort((a, b) => (b.capo ? 99 : b.liv) - (a.capo ? 99 : a.liv)); // in campo vanno i più forti
-      if (id === 'nido') sq = sq.filter(e => e.id !== 'ardreth'); if (id === 'mura') sq = sq.filter(e => e.id !== 'drusk'); if (id === 'locanda') sq = sq.filter(e => e.id !== 'ardreth'); if (id === 'minatori') vars[s % 2 ? 'minatori_avvisati' : 'minatori_svegli'] = 1;
+      if (id === 'nido') sq = sq.filter(e => e.id !== 'ardreth'); if (id === 'mura') sq = sq.filter(e => e.id !== 'drusk'); if (id === 'platea') vars.dal_portone = s % 2; if (id === 'locanda') sq = sq.filter(e => e.id !== 'ardreth'); if (id === 'minatori') vars[s % 2 ? 'minatori_avvisati' : 'minatori_svegli'] = 1;
       if (id === 'piazza') vars[s % 4 < 2 ? 'bruma_in_citta' : 'bruma_al_ponte'] = 1;
       let st, k = 0; const nota = id + ({ segheria: ' ' + BOSCO[s % 3], processo: vars.luce_difesa ? ' difesa' : ' lasciata', miniera: vars.guerra ? ' guerra' : ' tregua', cortile: vars.guerra ? ' guerra' : ' tregua', minatori: vars.minatori_svegli ? ' svegli' : ' avvisati', piazza: vars.bruma_in_citta ? ' insieme' : ' da soli' }[id] || ''), t = tot[nota] = tot[nota] || { v: 0, n: 0, turni: 0, caduti: 0 }; vars.tocchi = vars.vicini_feriti = 0;
       do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; } while (st.esito !== 'vittoria' && ++k < 25);
