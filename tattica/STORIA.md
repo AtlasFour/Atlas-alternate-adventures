@@ -83,7 +83,7 @@ Una campana manca. Dalia crede che la valle sia in pericolo e parte per riprende
 **Il filo:** il batacchio di ferro. Ne chiedono a Berto, i barattoli e le pale lo richiamano, Mora lo cerca alla cappella, e lì c'è il nome di Nives.
 **Come scrivere i dialoghi:** una domanda per scena; ogni battuta risponde alla precedente o ne riprende una parola; dopo una battaglia si commenta l'esito; la chiusura dice dove si va e perché. Alternare risposte brevi a battute più lunghe in cui il personaggio dice perché. Prima di uno scontro, far sentire i nemici tra loro: che cosa vogliono.
 **Scelta:** l'ultima notte una luce ferita si posa sulla mano di Dalia. La schiaccia, la scaccia o la nasconde.
-*Tono:* avventura classica. Il giocatore deve credere alla favola.
+*Tono:* avventura classica. Il giocatore deve credere alla favola. Nel capitolo 1 nessuno dubita della Bruma: niente pietà, niente «stanchi», niente «che cosa vogliono», niente tre colpi dalle luci. I misteri riguardano solo il Reggente e Nives. La diceria di Berto (nelle luci c'è la gente portata via) spiega perché Dalia potrebbe tenere la luce senza dubitare della favola.
 
 ### 2. Due fumi
 **Bivio:** [difendere Granaio] o [inseguire il carro]. Come oggi, entra Zeno oppure Selce.

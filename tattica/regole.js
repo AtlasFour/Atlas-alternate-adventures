@@ -99,7 +99,7 @@
     mani: { nome: 'Mani lunghe', testo: 'Cura anche a due caselle di distanza.' },
     ardore: { nome: 'Ardore', testo: 'Le magie fanno 3 danni in più.' },
     agile: { nome: 'Agile', testo: 'Schiva il 15% dei colpi in più.' },
-    luce: { nome: 'Contro la Bruma', testo: 'Potenza doppia contro lupi e spettri della Bruma.' },
+    luce: { nome: 'Contro la Bruma', testo: 'Potenza aumentata di metà contro lupi e spettri della Bruma.' },
   };
   // [classe di partenza, id, nome, talento, bonus ai valori, extra]
   const V = (pv, fo, mag, abi, vel, fort, dif, res) => [pv, fo, mag, abi, vel, fort, dif, res];

@@ -149,16 +149,14 @@ Orso: Poco. Sei turni di guardia, se li contiamo stretti.
 Bruno: Spalle ai campanelli, e nessuno resti solo. Dalia, puoi suonarli?
 Dalia: Uno sì e uno no, come nei campi. Finché suono, le porte sono chiuse.` },
         { quando: 'suona', testo: `Dalia: Indietro! Tornate sui monti!
-Tea: Avete sentito? Prima di spegnersi, quelle cose hanno fatto un rumore.
-Bruno: Era il vento.
-Tea: Non c'è vento, Bruno.` },
-        { quando: 'turno', turno: 2, testo: `Orso: C'è una cosa che non capisco. La strada per il villaggio è libera, e non ci va nessuno.
-Bruno: Meglio per il villaggio.
-Orso: Sì. Ma allora che cosa vogliono, da noi?` },
+Tea: Funziona! Quelli davanti si sono piegati.
+Bruno: Addosso, allora, prima che si riprendano.` },
+        { quando: 'turno', turno: 2, testo: `Tea: Quanti sono? Ne cade uno e ne spuntano due.
+Orso: Non contarli. Conta noi: finché siamo in quattro, va bene.
+Dalia: Se passano di qui, sotto c'è Altacorda. Non devono passare.` },
         { quando: 'rinforzi', turno: 3, testo: `Bruno: Anche alle spalle! Stringete il cerchio!` },
-        { quando: 'rinforzi', turno: 4, testo: `Tea: Orso, ho capito che cosa vogliono. Guarda dove corrono: ai campanelli.
-Orso: Un animale non attacca una campana.
-Tea: Un animale no.` },
+        { quando: 'rinforzi', turno: 4, testo: `Tea: Ne arrivano ancora! Ma non dormono mai?
+Orso: La Bruma non dorme. È per questo che le campane suonano ogni sera.` },
         { quando: 'turno', turno: 6, testo: `Dalia: Guardate dietro il monte, c'è una riga chiara! Ancora un giro e ci siamo!` },
         { quando: 'vittoria', testo: `Bruno: È l'alba. Se ne vanno.
 Orso: Ci siamo tutti? Fatevi vedere, uno alla volta.` },
@@ -337,7 +335,7 @@ Bruno: Avrei dovuto aprire. Scusa il ritardo.` },
     gente: [
       { nome: 'Berto', sprite: '@berto', dice: [['', 'Scusami, Dalia. Mi avevi lasciato una sola cosa da fare. Riportala a casa, e giuro che non ti chiedo più un cambio.'], ['seconda_sera', 'Un batacchio di ferro, continuo a pensarci. Sai chi me ne parlava, da piccolo? Tua madre.'], ['a_casa', 'Tengo pulito il gancio. Quando torna, la campana, non deve trovare ragnatele.']] },
       { nome: 'Nonna Ghisa', sprite: '@ghisa', dice: [['', 'Stasera ne ho contate sette e ho detto: sono sorda. Poi ho visto la Bruma nell’orto. Magari fossi sorda.'], ['seconda_sera', 'L’hanno piantato stamattina, quel lampione. Regalo del Reggente, per consolarci della campana. Ma fa una luce fredda.'], ['a_casa', 'Il campanile vuoto fa corrente. Ho messo due scialli e un gatto.'], ['villaggio_salvo', 'Quelli di Granaio dormono in casa mia. Russano in tre tonalità. Che bellezza.'], ['campana_presa', 'Una campana l’avete ripresa. Quelli di Granaio, però, non li sento bussare.'], ['citta_difesa', 'Stanotte ho tirato una pentola a un corazziere. La pentola sta bene.'], ['tregua', 'Coi soldi del Reggente ho rifatto il tetto. Piove uguale, ma dentro la testa.']] },
-      { nome: 'Pìo', sprite: '@pio', dice: [['', 'Ho visto il carro! Uno dei soldati mi ha fatto ciao. I ladri fanno ciao?'], ['seconda_sera', 'Vieni a sentire! Se metti l’orecchio sul lampione, dentro bussa. Tre colpi, poi smette.'], ['a_casa', 'Da grande faccio il campanaro. O il lupo. Non ho deciso.'], ['zeno_con_noi', 'Zeno mi ha fatto tenere la scure! Con due mani. E lui teneva me.'], ['citta_difesa', 'Ho contato i soldati. Erano mille. Mamma dice nove.'], ['guerra', 'Il messaggero mi ha dato un bottone. Dice che a lui non serve più.']] },
+      { nome: 'Pìo', sprite: '@pio', dice: [['', 'Ho visto il carro! Uno dei soldati mi ha fatto ciao. I ladri fanno ciao?'], ['seconda_sera', 'Vieni a sentire! Se metti l’orecchio sul lampione, ronza! Mamma dice di stare lontano, che scotta. Ma è freddo.'], ['a_casa', 'Da grande faccio il campanaro. O il lupo. Non ho deciso.'], ['zeno_con_noi', 'Zeno mi ha fatto tenere la scure! Con due mani. E lui teneva me.'], ['citta_difesa', 'Ho contato i soldati. Erano mille. Mamma dice nove.'], ['guerra', 'Il messaggero mi ha dato un bottone. Dice che a lui non serve più.']] },
       { nome: 'Mastra Ildegarda', sprite: '@ildegarda', dice: [['', 'Per staccare una campana ci vogliono quattro uomini, due ore e gli attrezzi giusti. Questi non erano ladri, erano operai.'], ['seconda_sera', 'Un batacchio lungo un braccio va in una campana alta come una casa. Nella valle non ce n’è nessuna così. O mi sbaglio?'], ['a_casa', 'Una campana si fonde in un giorno e si accorda in un anno. Quelli della torre non hanno pazienza.'], ['selce_con_noi', 'La vostra fuochista mi ha sistemato il mantice. Non ditele che ho pianto.'], ['cantiere_fucina', 'Senti che tiraggio, adesso! Questa fucina canta.'], ['sa_tutto', 'Tre colpi, dici? Mia madre li batteva sull’incudine a fine giornata. Vuol dire: tocca a te.']] },
       { nome: 'Il Conta', sprite: '@conta', dice: [['', 'Ho scritto «campana rubata». Il messo del Reggente mi ha fatto correggere: «prelevata». È la stessa campana che manca.'], ['seconda_sera', 'Ho segnato gli orti che stanotte sono finiti sotto la Bruma: undici. Quando le campane erano otto, segnavo zero.'], ['a_casa', 'Tengo il registro di chi manca. Preferirei tenere quello delle galline.'], ['caduti', 'Ho scritto un nome a matita. A matita, capisci? Così si può cancellare.'], ['tregua', 'Ho messo la tregua tra le entrate. Poi l’ho spostata tra i debiti.'], ['guerra', 'Altacorda non è in vendita. L’ho scritto grande, che si legga dalla torre.']] },
     ],
@@ -395,11 +393,10 @@ Sulla strada, tra loro e Altacorda, il grano si muove. E non c'è un filo di ven
 === campi
 sfondo: villaggio
 L'ultimo lupo non cade. Si sfilaccia. Dove stava restano dei puntini di luce, che si spengono uno dopo l'altro.
-Dalia: Hai visto? Sembravano semi di soffione.
-Bruno: La Bruma prende la forma che vuole. Prima lupo, poi nebbia.
-Dalia: Quella non era nebbia.
-Bruno: Dalia, è quasi buio. Ne parliamo quando la tua campana avrà ricominciato a suonare.
-Dalia: Hai ragione. Prima la campana.
+Dalia: Quelle luci mi fanno venire i brividi. Berto dice che sono la gente che la Bruma si è portata via.
+Bruno: Berto dice tante cose. Però non le toccare.
+Dalia: Non ci penso neanche. Con otto campane, i lupi non erano mai scesi fin qui.
+Bruno: E con sette ne sono arrivati quattro. Andiamo a vedere che cosa è successo alla tua.
 
 === casa
 sfondo: torre
@@ -588,26 +585,24 @@ Orso: Dalia, lo chiederemo domani. Guarda fuori: la Bruma sta scendendo.
 sfondo: bruma
 Alba. La Bruma si ritira tra i sassi, piano, come acqua che trova uno scolo.
 Bruno: Li abbiamo cacciati.
-Tea: Non sembrava una fuga. Sembravano stanchi.
-Bruno: Stanchi o no, sono andati via. A me basta.
+Tea: Per oggi. Stanotte ritornano, e magari non qui: in paese.
+Bruno: Finché manca la campana, sarà così ogni notte. Muoviamoci.
 -> (suonate >= 1) semi_spenti
 -> luce
 
 === semi_spenti
 Dalia: Aspettate. Che cos'è questa roba, attorno ai campanelli?
-Nell'erba ci sono centinaia di granelli grigi. Hanno la forma dei semi di soffione. Appena li tocca, si sbriciolano.
-Dalia: Orso, erano questi, le luci?
-Orso: È cenere. Lavati le mani.
-Dalia: Cenere di che cosa? Non abbiamo acceso nessun fuoco.
-Orso: Lavati le mani, Dalia. Per favore.
+Nell'erba c'è una polvere grigia, sottile. Dalia allunga una mano.
+Orso: Non toccarla! È quello che resta della Bruma. Fa venire la febbre.
+Dalia: Ce n'è dappertutto. Vuol dire che i campanelli funzionano.
+Orso: Sì. Funzionano. Adesso lavati le mani, per favore.
 -> luce
 
 === luce
 Gli altri raccolgono le loro cose. Dalia si siede sul gradino della cappella, davanti al nome di sua madre.
-Qualcosa le si posa sulla mano. È una luce, piccola come un seme. Da un lato è spenta.
-Prova a volare e ricade. Allora si sistema nella piega tra due dita, dove fa caldo.
-Dalia trattiene il fiato. La luce batte: una, due, tre volte. Poi si ferma, come se aspettasse una risposta.
-Dalia: Tre. Come le tacche sul muro.
+Qualcosa le si posa sulla mano. È una luce, piccola come un seme: un pezzo di Bruma rimasto indietro.
+Dalia resta immobile. È fredda, e trema. Una cosa così, nove anni fa, si è presa sua madre.
+Le torna in mente quello che dice Berto: che dentro quelle luci c'è la gente portata via.
 Bruno: Dalia? Noi siamo pronti. Hai trovato qualcosa?
 * Chiudi la mano -> luce_spenta
 * Soffiaci sopra, che voli via -> luce_via
@@ -624,20 +619,20 @@ Si pulisce il palmo sul vestito della festa. Resta un segno grigio, e a sfregarl
 -> verso_crinale
 
 === luce_via
-Dalia soffia piano, come si fa con i soffioni. La luce sbanda, prende quota e se ne va verso i monti.
-Dalia: No, niente. Un soffione.
-Bruno: Hai espresso un desiderio?
-Dalia: Non ci ho pensato. Speravo solo che trovasse la strada.
+Dalia soffia forte, per togliersela di dosso. La luce sbanda, prende quota e se ne va verso i monti.
+Dalia: Un pezzo di Bruma. L'ho mandato via.
+Bruno: Potevi schiacciarlo.
+Dalia: Non volevo toccarlo. Andiamo, qui fa freddo.
 -> verso_crinale
 
 === luce_nascosta
 ~ ascolto + 2
 ~ luce_con_noi = si
-Dalia fa scivolare la luce nella tasca del vestito, tra le briciole della torta.
+Dalia fa scivolare la luce nella tasca del vestito e chiude il bottone. Se è vero quello che dice Berto, vuole saperlo.
 Dalia: No, niente. Mi riposavo.
 Bruno: Hai la mano in tasca. Ti sei fatta male?
 Dalia: Ho solo freddo alle dita.
-Non è vero. Attraverso la stoffa sente un piccolo calore, che batte tre volte. Lei risponde con un dito: tre volte.
+Non è vero. Tiene una mano sul bottone, perché quella cosa non scappi. Se gli altri lo sapessero, la farebbero buttare.
 -> verso_crinale
 
 === verso_crinale
