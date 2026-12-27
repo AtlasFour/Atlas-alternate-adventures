@@ -1,0 +1,58 @@
+// Il computer gioca da solo tutte le strade: nessun blocco, e le battaglie devono essere vincibili.
+// node partite.test.js [strada] [partite] [--bilancio]   strade: radici, guado, rivolta, nona. Senza strada le prova tutte.
+const assert = require('node:assert'), R = require('../regole.js'), CAMP = require('../campagna.js');
+const [soloStrada, quante] = process.argv.slice(2).filter(a => a[0] !== '-'), N = +quante || 24, mostra = process.argv.includes('--bilancio');
+const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
+const COMUNE = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala'];
+const STRADE = {
+  radici: ['passo', 'minatori', 'nido', 'raccoglitori', 'suilen', 'covoni', 'cantina', 'seghe', 'riva', 'piazza', 'carri', 'cava', 'frontiera', 'mura', 'locanda', 'vecchi', 'fonderia', 'platea', 'bicchieri', 'nona'],
+  nona: ['vetrata', 'lampade', 'gancio', 'cerchio', 'sassi', 'covoni_nona', 'carro_campane', 'nido_fuoco', 'bosco_sirrel', 'forno_nona', 'cantina_ulmgar', 'seggio_nona', 'portone_nona', 'scale_nona'],
+};
+// Chi arriva e chi se ne va prima di una battaglia, e che cosa ricorda la storia. s = numero della partita.
+const FATTI = {
+  segheria: { con: ['tibbolt'] }, assedio: { con: ['wenlow'] }, rovi: { con: ['ardreth'] }, miniera: { con: ['ommu'] }, nido: { senza: ['ardreth'] }, cava: { con: ['thessik'] }, mura: { con: ['ardreth'], senza: ['drusk'] }, locanda: { con: ['ghesk'], senza: ['ardreth'] },
+  platea: { vars: s => ({ dal_portone: s % 2 }) }, minatori: { vars: s => ({ [s % 2 ? 'minatori_avvisati' : 'minatori_svegli']: 1 }) }, piazza: { vars: s => ({ [s % 4 < 2 ? 'bruma_in_citta' : 'bruma_al_ponte']: 1 }) },
+  vetrata: { senza: ['ommu'], vars: s => ({ [s % 2 ? 'ommu_andato' : 'skarth_andato']: 1 }) }, cerchio: { senza: ['sirrel'], con: ['thessik'] }, sassi: { con: ['sirrel'] },
+  covoni_nona: { con: ['drusk'] }, bosco_sirrel: { senza: ['sirrel'] }, forno_nona: { senza: ['kessrin', 'nevrin'] }, cantina_ulmgar: { senza: ['ulmgar', 'wenlow'] },
+  portone_nona: { con: ['ghesk'], senza: ['tibbolt', 'grubbok', 'thessik'], vars: s => ({ thessik_andata: s % 2 }) }, scale_nona: { senza: ['haldrek'], vars: () => ({ haldrek_via: 1 }) },
+};
+function simula(id, squadra, seme, vars) {
+  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars });
+  for (let g = 0; g < 80 && !st.esito; g++) {
+    for (const uid of st.unita.filter(u => u.lato === st.fase).map(u => u.id)) {
+      const u = R.trova(st, uid); if (!u || st.esito || u.fatto) continue;
+      const vicino = st.unita.find(o => R.convincibile(st, u, o)); if (vicino) { R.parla(st, u, vicino); continue; }
+      R.esegui(st, u, R.decidi(st, u));
+    }
+    if (!st.esito) R.passa(st);
+  }
+  return st;
+}
+const nuovo = i => R.creaEroe(CAMP.eroi.find(e => e.id === i));
+for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
+  const tot = {};
+  for (let s = 1; s <= N; s++) {
+    let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const bivio = s % 2 ? 'granaio' : 'carro', via = [...CAP1, bivio, ...COMUNE, ...STRADE[strada]];
+    const vars = { [s % 2 ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'grubbok_nemico' : 'grubbok_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
+    for (const id of via) {
+      const f = FATTI[id] || {}, media = () => sq.reduce((a, e) => a + e.liv, 0) / sq.length;
+      if (id === 'ponte') sq.push(...CAMP.dallInizio.map(nuovo)); // Ulmgar e Sirrel arrivano dopo i campi
+      for (const n of f.con || []) if (!sq.some(e => e.id === n)) { sq.push(R.cresciuto(nuovo(n), Math.round(media()) - 1, s)); vars[n + '_con_noi'] = 1; }
+      const fuori = sq.filter(e => (f.senza || []).includes(e.id)); sq = sq.filter(e => !fuori.includes(e)); fuori.forEach(e => { vars[e.id + '_con_noi'] = 0; }); if (f.vars) Object.assign(vars, f.vars(s));
+      sq.sort((a, b) => (b.capo ? 99 : b.liv) - (a.capo ? 99 : a.liv)); // in campo vanno i più forti
+      let st, k = 0; const t = tot[id] = tot[id] || { v: 0, n: 0, turni: 0, caduti: 0, liv: 0, prima: 0 }; vars.tocchi = vars.vicini_feriti = 0; t.liv += media(); t.m = (t.m || 0) + 1;
+      do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; if (!k && st.esito === 'vittoria') t.prima++; } while (st.esito !== 'vittoria' && ++k < 25);
+      if (st.esito !== 'vittoria') break;
+      t.v++; t.turni += st.turno; t.caduti += st.caduti.length; if (st.obiettivo.tipo === 'scorta') t.carri = (t.carri || 0) + 1 - st.salvi / CAMP.mappe[id].scorta.length;
+      const vivi = {}; st.unita.filter(u => u.lato === 'noi' && u.eroe).forEach(u => { vivi[u.eroe] = u; });
+      sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
+      for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
+      Object.assign(vars, st.vars); if (!CAP1.includes(id)) sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
+    }
+  }
+  for (const id in tot) {
+    const t = tot[id]; if (mostra) console.log(strada.padEnd(8), id.padEnd(14), 'vinte', (Math.round(100 * t.v / t.n) + '%').padStart(4), 'livello', (t.liv / t.m).toFixed(1).padStart(4), 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), ...(t.stalli ? ['stalli ' + t.stalli] : []), ...(t.carri === undefined ? [] : ['persi per strada', Math.round(100 * t.carri / t.v) + '%']));
+    assert.ok((t.stalli || 0) / t.n < 0.05, id + ' si blocca spesso'); assert.ok(t.v / t.n > 0.15, id + ' troppo difficile');
+  }
+  console.log(strada + ': tutte le battaglie finiscono e si possono vincere');
+}

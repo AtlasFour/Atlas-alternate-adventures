@@ -172,7 +172,7 @@ function Editor(orig, scheda) {
   function altro() {
     corpo.append(campo('Titolo', c.titolo, v => { c.titolo = v.trim() || 'Senza titolo'; }), campo('Descrizione', c.descrizione || '', v => { c.descrizione = v; }), btn('Gioca questa storia', () => titolo(c.id), 'si'), el('h3', {}, 'Condividi e metti al sicuro'), el('p', { className: 'tenue' }, 'Le tue storie stanno solo su questo dispositivo. Esportale ogni tanto.'),
       el('div', { className: 'due' }, btn('Salva come file', () => scarica(slug(c.titolo) + '.json', JSON.stringify(c, null, 1))), btn('Copia tutto', () => copiaTesto(JSON.stringify(c)))), btn('Importa una storia', () => Editor.importa()),
-      btn('Elimina questa storia', () => conferma('Eliminare la storia?', `«${c.titolo}» verrà cancellata da questo dispositivo. Non si può annullare.`, 'Elimina', () => { Mem.scrivi('campagne', Mem.leggi('campagne', []).filter(x => x.id !== c.id)); Mem.togli('corsa-' + c.id); Mem.togli('finali-' + c.id); titolo(CAMPAGNA.id); }), 'no'));
+      btn('Elimina questa storia', () => conferma('Eliminare la storia?', `«${c.titolo}» verrà cancellata da questo dispositivo. Non si può annullare.`, 'Elimina', () => { Mem.scrivi('campagne', Mem.leggi('campagne', []).filter(x => x.id !== c.id)); Mem.togli('corsa-' + c.id); for (const n of [2, 3]) Mem.togli('corsa-' + c.id + '~' + n); Mem.togli('finali-' + c.id); titolo(CAMPAGNA.id); }), 'no'));
   }
   function mappaVuota(nome) { return { nome, partenze: [[3, 10], [4, 10], [2, 10], [5, 10]], obiettivo: { tipo: 'tutti' }, righe: Array(12).fill('........'), nemici: [{ classe: 'predone', liv: 1, x: 3, y: 2, ia: 'attacca', arma: 'scure' }] }; }
   function vuota() {

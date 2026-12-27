@@ -16,7 +16,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   disponi();
   const g = tela.getContext('2d');
   const nome = u => u.nome, v = u => viste[u.id] || (viste[u.id] = { x: u.x, y: u.y, anim: 'idle', t: Math.random() * 700, gira: u.lato === 'loro' });
-  const cod = {}; const codice = u => cod[u.id + u.sprite + u.classe] || (cod[u.id + u.sprite + u.classe] = Sprite.codice(u));
+  const cod = {}; const codice = u => cod[u.id + u.sprite + u.classe + (u.armi || [])[u.arma || 0]] || (cod[u.id + u.sprite + u.classe + (u.armi || [])[u.arma || 0]] = Sprite.codice(u));
 
   // ---------- disegno ----------
   // Zoom: due dita, rotella o pulsanti. Il punto (px, py) dello schermo resta fermo. Il livello vale anche per le battaglie dopo.
@@ -112,12 +112,12 @@ function Battaglia(camp, st, fine, salva, prova) {
       g.font = `700 ${Math.round(L * .5)}px "Pixelify Sans",sans-serif`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#1c1420'; g.lineJoin = 'round'; g.strokeText(e.testo, X, Y); g.fillStyle = e.col; g.fillText(e.testo, X, Y); g.globalAlpha = 1;
     }
   }
-  // Un albero davanti a qualcuno diventa trasparente.
+  // Un albero, una cassa o una roccia davanti a qualcuno diventano trasparenti.
   const copre = c => { const p = D.PEZZI[c.nome]; return st.unita.some(u => { const q = v(u), x = (q.x + .5) * D.T, y = (q.y + .5) * D.T; return q.y + .5 < c.base && x > c.x - 4 && x < c.x + p[2] + 4 && y > c.y - 8 && y < c.y + p[3]; }); };
   function cosa(c, ox, oy, P, ora) { // un pezzo del mondo; gli alberi ondeggiano appena in cima
     const p = D.PEZZI[c.nome], a = D.atlante; if (!a.naturalWidth) return; const X = ox + c.x * P, Y = oy + c.y * P, K = P * (c.k || 1), W = p[2] * K, H = p[3] * K; if (X > tela.width || Y > tela.height || X + W < 0 || Y + H < 0) return;
     const t = c.vivo && !FERMO ? Math.round(Math.sin(ora / 900 + c.x * .7 + c.y)) * P * .5 : 0, h = Math.round(p[3] * .55);
-    g.save(); if (c.vivo && copre(c)) g.globalAlpha = .42; g.translate(X + (c.gira ? W : 0), Y); if (c.gira) g.scale(-1, 1); g.drawImage(a, p[0], p[1], p[2], h, c.gira ? -t : t, 0, W, h * K); g.drawImage(a, p[0], p[1] + h, p[2], p[3] - h, 0, h * K, W, H - h * K); g.restore();
+    g.save(); if ((c.vivo || c.h >= 40) && copre(c)) g.globalAlpha = c.vivo ? .42 : .5; g.translate(X + (c.gira ? W : 0), Y); if (c.gira) g.scale(-1, 1); g.drawImage(a, p[0], p[1], p[2], h, c.gira ? -t : t, 0, W, h * K); g.drawImage(a, p[0], p[1] + h, p[2], p[3] - h, 0, h * K, W, H - h * K); g.restore();
   }
   // Il carretto di chi scappa: due stanghe, il telo e una ruota.
   const CARRO = ['...ttttt...', '..tttttttt.', '..tTTTTTTt.', '.llllllllll', '.lLLLLLLLLl', '...lrrrl...', '...rRRRr...', '...rRrRr...', '....rrr....'], TINTE = { t: '#e6d5ae', T: '#bfa878', l: '#8a5a34', L: '#5f3b22', r: '#2b1b18', R: '#a87a4a' };
@@ -153,7 +153,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Scheda completa: tocco sul ritratto, o pressione lunga nella fila.
   function scheda(u) {
     const t = R.TALENTI[R.CLASSI[u.classe].talento];
-    foglio(nome(u), riga(u), regolaSegno(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { style: 'display:grid;grid-template-columns:40px 1fr;gap:0 10px;align-items:center' }, Object.assign(D.icona(w.tipo), { style: 'width:32px;height:32px;grid-row:span 2' }), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${w.pot}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
+    foglio(nome(u), riga(u), regolaSegno(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { style: 'display:grid;grid-template-columns:40px 1fr;gap:0 10px;align-items:center' }, Object.assign(D.icona(w.tipo), { style: 'width:32px;height:32px;grid-row:span 2' }), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${R.potenza(u, w)}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
     $('foglio').querySelector('.unita').disabled = true;
   }
   const gittata = (u, a) => { const w = R.ARMI[a], p = w.tipo === 'cura' ? { min: 1, max: R.raggioCura(u) } : R.portata(u, w); return 'distanza ' + (p.min === p.max ? p.max : `${p.min}–${p.max}`); };
@@ -162,7 +162,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Le armi sempre a portata di dito: mentre si muove, prima di agire e nella previsione.
   function armi() {
     const lontano = i => fase === 'previsione' && !R.aTiro(sel, R.ARMI[sel.armi[i]], R.dist(sel, bers));
-    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, D.icona(w.tipo), el('span', {}, el('b', {}, w.nome), el('small', {}, tacche(sel, a), cura ? `cura ${R.potereCura(sel)}` : `pot. ${w.pot}`))), { disabled: lontano(i) }); }));
+    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, D.icona(w.tipo), el('span', {}, el('b', {}, w.nome), el('small', {}, tacche(sel, a), cura ? `cura ${R.potereCura(sel)}` : `pot. ${R.potenza(sel, w)}`))), { disabled: lontano(i) }); }));
   }
   // La squadra di lato: grigio chi ha già agito. Un tocco lo prende in mano, tenendo premuto si apre la scheda.
   function laterale() {
@@ -193,6 +193,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   const campane = capo() && [...st.unita, ...st.rinforzi].some(u => u.lato === 'loro' && bruma(u)) ? st.righe.flatMap((r, y) => [...r].flatMap((c, x) => c === 'C' ? [{ x, y }] : [])) : [];
   const vicina = () => sel && sel.capo && !R.campanaMuta(st) && campane.filter(c => reach && reach[chiave(c.x, c.y)] && reach[chiave(c.x, c.y)].libera).map(c => ({ c, n: R.udita(st, Object.assign({}, sel, c)).filter(o => o.lato !== sel.lato).length })).sort((a, b) => b.n - a.n)[0];
   function ui() {
+    if (mappaCamp.corda && !prosegui) return corda.ui();
     testa(); laterale();
     pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => { b = b.filter(Boolean); return el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...b); };
     if (occupato || st.fase !== 'noi') return mostra(attore && riga(attore), el('p', { className: 'nota' }, st.fase === 'loro' ? 'Turno nemico…' : ''));
@@ -325,6 +326,31 @@ function Battaglia(camp, st, fine, salva, prova) {
     }
   }
 
+  // La corda: Haldrek posa lo scudo e non risponde. C'è un comando solo. «Fermati» compare a chi tocca altrove o aspetta,
+  // e nessuno lo suggerisce. Ogni colpo resta salvato: qui la clessidra non serve.
+  const corda = (() => {
+    const FRASI = ['Fai ancora quella cosa con il polso. Te l’ho detto cento volte.', 'Là fuori ci sono dei bambini, Maerin. Sono piccoli come semi.', 'Anche a me avevano dato un ordine. Per anni ho detto che era solo un ordine.', 'Se la suoni non torna più indietro. Nemmeno tu.', 'Va bene. Sono qui. Non ti lascio sola a farlo.'];
+    let ferma = false, attende = 0;
+    const lui = () => st.unita.find(u => u.lato === 'loro'), lei = () => st.unita.find(u => u.lato === 'noi'), colpi = () => st.vars.colpi_dati || 0;
+    const mostraFerma = () => { if (vivo && !ferma && !occupato && !prosegui && !st.esito) { ferma = true; ui(); } };
+    function pannello() {
+      obT.replaceChildren(el('b', {}, 'La corda'), el('span', {}, '')); bMin.hidden = true; fila.replaceChildren(); pan.dataset.fase = 'libero'; zone = vuota(); clearTimeout(attende); if (!occupato && !ferma) attende = setTimeout(mostraFerma, 12000);
+      const h = lui(); if (!h || st.esito) return mostra(null, el('p', { className: 'nota' }, '')); nodo.classList.toggle('corda', true);
+      mostra(el('div', { className: 'alla-corda' }, busto(h, 48, 48), el('div', { style: 'flex:1' }, el('b', { className: 'px' }, 'Haldrek'), barra(h))), !occupato && el('div', { className: 'bottoni' }, azione('', 'Attacca', colpo), ferma && azione('', 'Fermati', smetti)));
+    }
+    async function colpo() {
+      if (occupato || st.esito) return; occupato = true; ferma = false; ui(); const m = lei(), h = lui();
+      if (R.dist(m, h) > 1) { const r = R.raggiungibili(st, m), p = Object.values(r).filter(p => p.libera && R.dist(p, h) === 1).sort((a, b) => a.c - b.c)[0]; if (p) { await cammina(m, R.percorso(r, p.x, p.y)); m.x = p.x; m.y = p.y; } else { m.x = v(m).x = h.x; m.y = v(m).y = h.y + 1; } }
+      v(m).anim = 'attack'; v(m).t = 0; await attesa(FERMO ? 0 : 380); const n = colpi() + 1, male = n > FRASI.length ? h.pv : Math.floor(h.stat.pv / 6.2);
+      v(h).colpito = 340; h.pv = Math.max(0, h.pv - male); lampo(h.x, h.y, male, '#ffb0a0'); st.vars.colpi_dati = n; await attesa(FERMO ? 0 : 420); v(m).anim = 'idle';
+      if (n > FRASI.length) { const q = v(h); ombre.push({ x: q.x, y: q.y, cod: codice(h), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); st.unita = st.unita.filter(u => u !== h); st.vars.haldrek_caduto = 1; return chiude(); }
+      salva(st); await dice({ speaker: 'Haldrek', text: FRASI[n - 1] }, h, () => { }); parlante = prosegui = null; occupato = false; if (vivo) ui();
+    }
+    function smetti() { if (occupato || st.esito) return; occupato = true; st.vars.fermata = 1; chiude(); }
+    async function chiude() { st.esito = 'vittoria'; ui(); await attesa(FERMO ? 0 : 1600); if (vivo) fine(st); }
+    return { ui: pannello, tocca: mostraFerma };
+  })();
+
   const arrivati = ev => { const chi = ev.filter(e => e.tipo === 'arriva').map(e => R.trova(st, e.id)).filter(Boolean); return chi.length ? parlano({ quando: 'rinforzi', turno: Math.max(...chi.map(u => u.turno || 0)), chi }) : null; };
 
   // Scontro ravvicinato, con i due sprite in grande. Un tocco lo accelera.
@@ -402,11 +428,12 @@ function Battaglia(camp, st, fine, salva, prova) {
     const interr = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; Mem.scrivi('opzioni', Opz); } }), t);
     const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; Mem.scrivi('opzioni', Opz); if (k === 'fila') { disponi(); misura(); ui(); } } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
     foglio('Menu', el('div', { className: 'due' }, scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Squadra', 'fila', { basso: 'In basso', lato: 'Di lato' })), interr('Animazioni veloci', 'veloce'), interr('Passa il turno da solo quando hanno agito tutti', 'passa'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
-      el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); }), btn('Chiudi', chiudi, 'no')));
+      el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); }), btn('Chiudi', chiudi, 'no')));
   }
 
   async function tocca(x, y) {
     if (prosegui) return prosegui();
+    if (mappaCamp.corda) return corda.tocca();
     if (occupato || st.fase !== 'noi' || st.esito || x < 0 || y < 0 || x >= st.w || y >= st.h) return;
     const u = R.unitaIn(st, x, y), k = x + ',' + y;
     if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); fase = 'azione'; bers = null; zonaBersagli(); return ui(); }

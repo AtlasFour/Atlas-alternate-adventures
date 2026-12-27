@@ -17,7 +17,7 @@
   // ---------- dati: per estendere il motore si parte da qui ----------
   // Le voci si aggiungono SOLO in fondo: i codici salvati usano la posizione.
   const OPTIONS = {
-    species: ['umano', 'elfo', 'nano', 'orco', 'goblin', 'scheletro', 'lupo'],
+    species: ['umano', 'elfo', 'nano', 'orco', 'goblin', 'scheletro', 'lupo', 'bimbo'],
     hair: ['nessuno', 'corti', 'lunghi', 'coda', 'cresta'],
     beard: ['nessuna', 'corta', 'lunga'],
     head: ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta'],
@@ -54,7 +54,8 @@
     orco: { sw: 10, hw: 6.2, leg: 14, tor: 16, rx: 6.8, ry: 6.3, lw: 5.4, hx: 2, hy: 2.5 },
     goblin: { sw: 6, hw: 4.6, leg: 9, tor: 11, rx: 7, ry: 6, lw: 3.6, hx: 1, hy: 1 },
     scheletro: { sw: 7, hw: 4.5, leg: 14, tor: 14, rx: 6.2, ry: 6.2, lw: 3 },
-    lupo: { sw: 9, hw: 5.2, leg: 14, tor: 15, rx: 6.4, ry: 6, lw: 4.8, hx: 1.5, hy: 1.5 }
+    lupo: { sw: 9, hw: 5.2, leg: 14, tor: 15, rx: 6.4, ry: 6, lw: 4.8, hx: 1.5, hy: 1.5 },
+    bimbo: { sw: 5.4, hw: 4.2, leg: 8, tor: 10, rx: 6.6, ry: 6.3, lw: 3.5 }
   };
 
   // Temi: ricolorano l'equipaggiamento, non pelle e capelli
@@ -73,7 +74,7 @@
   const SKINS = {
     umano: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo', 'Castagna', 'Ebano'], elfo: ['Porcellana', 'Pesca', 'Bronzo', 'Lavanda', 'Castagna'],
     nano: ['Porcellana', 'Pesca', 'Ambra', 'Castagna'], orco: ['Orco', 'Muschio', 'Pietra', 'Ruggine'], goblin: ['Goblin', 'Orco', 'Sabbia'],
-    scheletro: ['Osso', 'Avorio', 'Putrido'], lupo: ['Grigio cenere', 'Legno', 'Ferro scuro', 'Argento', 'Ruggine']
+    scheletro: ['Osso', 'Avorio', 'Putrido'], lupo: ['Grigio cenere', 'Legno', 'Ferro scuro', 'Argento', 'Ruggine'], bimbo: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo', 'Castagna']
   };
   const HAIRS = ['Carbone', 'Ebano', 'Castagna', 'Legno', 'Rame', 'Oro', 'Sabbia', 'Avorio', 'Argento', 'Scarlatto', 'Turchese'];
 
@@ -125,7 +126,7 @@
     if (o.weapon === 'nessuna') o.weapon = 'spada';
     if (['spadone', 'arco', 'lancia', 'falce'].includes(o.weapon) && r() < .8) o.offhand = 'niente';
     Object.assign(o, fixed);
-    if (o.species === 'elfo' || o.species === 'goblin' || o.species === 'lupo' || o.species === 'scheletro') o.beard = (fixed && fixed.beard) || 'nessuna';
+    if (o.species === 'elfo' || o.species === 'goblin' || o.species === 'bimbo' || o.species === 'lupo' || o.species === 'scheletro') o.beard = (fixed && fixed.beard) || 'nessuna';
     if (o.species === 'lupo' || o.species === 'scheletro') o.hair = (fixed && fixed.hair) || 'nessuno';
     const names = Object.keys(THEMES), t = theme || pick(names);
     return hero(o, t, pick(SKINS[o.species]), pick(HAIRS), pick(['Carbone', 'Blu notte', 'Foresta', 'Scarlatto', 'Giallo', 'Ghiaccio']));

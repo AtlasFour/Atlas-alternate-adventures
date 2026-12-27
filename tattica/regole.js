@@ -18,6 +18,7 @@
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3,
+    nostre: { arma: .75, vita: .9 }, // la squadra: armi meno potenti e un decimo di vita in meno dei nemici
     rintocco: { danno: 9, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
 
@@ -80,15 +81,15 @@
 
   // base: valori al livello 1 per i nemici; cres: crescita percentuale per livello.
   const CLASSI = {
-    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [23, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio' } },
-    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [24, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano' } },
+    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [23, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [24, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
     lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 5, cos: 9, armi: ['lancia'], base: [24, 5, 0, 5, 5, 2, 4, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
     predone: { nome: 'Predone', segno: 'scudo', mov: 5, cos: 11, armi: ['ascia'], base: [25, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
     corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [26, 7, 0, 4, 2, 1, 8, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
-    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente' } },
-    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio' } },
-    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo' } },
-    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga' } },
+    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente', shoulders: 'nessuno' } },
+    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo', shoulders: 'nessuno' } },
+    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
     lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [25, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
     spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [22, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
@@ -148,6 +149,8 @@
     return true;
   }
   const talento = (u, t) => CLASSI[u.classe].talento === t;
+  // La potenza di un'arma in mano a chi la porta: i nostri fanno un po' meno male.
+  const potenza = (u, w) => u.lato === 'loro' || w.tipo === 'cura' ? w.pot : Math.max(1, Math.round(w.pot * COSTANTI.nostre.arma));
   const portata = (u, w) => ({ min: w.min, max: w.max + (w.tipo === 'arco' && talento(u, 'falco') ? 1 : 0) });
   const aTiro = (u, w, d) => { const p = portata(u, w); return w.tipo !== 'cura' && d >= p.min && d <= p.max; };
   const raggioCura = u => talento(u, 'mani') ? 2 : 1;
@@ -177,7 +180,7 @@
     return s;
   }
   function creaEroe(def) {
-    const s = def.stat || statDi(def.classe, def.liv || 1);
+    const s = copia(def.stat || statDi(def.classe, def.liv || 1)); s.pv = Math.round(s.pv * COSTANTI.nostre.vita);
     return { id: def.id, eroe: def.id, nome: def.nome, classe: def.classe, liv: def.liv || 1, exp: 0, stat: copia(s), armi: def.armi.slice(), arma: 0, pozioni: 2, sprite: def.sprite || '', capo: !!def.capo };
   }
   // Chi si unisce tardi non resta indietro: sale fino al livello chiesto.
@@ -283,7 +286,7 @@
     const t = terreno(st, d.x, d.y), tri = vantaggio(a, d), magia = wa.tipo === 'magia';
     const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
     const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
-    const forza = (magia ? a.stat.mag : a.stat.for) + Math.round(wa.pot * (eff ? COSTANTI.efficace : 1)) + (tri > 0 ? COSTANTI.triDanno : tri * COSTANTI.triMeno)
+    const forza = (magia ? a.stat.mag : a.stat.for) + Math.round(potenza(a, wa) * (eff ? COSTANTI.efficace : 1)) + (tri > 0 ? COSTANTI.triDanno : tri * COSTANTI.triMeno)
       + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0);
     const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0);
     const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo;
@@ -314,7 +317,7 @@
     if (u.exp >= 100) {
       u.exp -= 100; u.liv++;
       const su = {}, cres = CLASSI[u.classe].cres;
-      STAT.forEach((k, i) => { if (caso(st) * 100 < cres[i]) su[k] = 1; });
+      STAT.forEach((k, i) => { if (caso(st) * 100 < cres[i] * (k === 'pv' ? COSTANTI.nostre.vita : 1)) su[k] = 1; });
       if (!Object.keys(su).length) su[STAT[cres.indexOf(Math.max(...cres))]] = 1;
       for (const k in su) u.stat[k] += 1;
       if (su.pv) u.pv++;
@@ -578,5 +581,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });
