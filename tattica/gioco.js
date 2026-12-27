@@ -187,13 +187,13 @@ function scena(p) {
   } else {
     // stesso riquadro finché si parla: se continua la stessa persona cambia soltanto il testo
     let b = P.scatola; const tocco = () => { if (P.scritto && !P.scritto.finito()) P.scritto.completa(); else P.procedi(); };
-    if (!b || !b.isConnected) { b = P.scatola = el('div', { className: 'carta testo', role: 'button', tabIndex: 0, onclick: tocco, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocco(); } } }, el('div', { className: 'chi px' }), el('div', { className: 'detto' }), el('span', {}), el('div', { className: 'solo-voce', 'aria-live': 'polite' })); b.chiEra = null; P.sotto.replaceChildren(b); }
+    if (!b || !b.isConnected) { b = P.scatola = el('div', { className: 'carta testo', role: 'button', tabIndex: 0, onclick: tocco, onkeydown: e => { if (frecce(e, b.children[1])) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocco(); } } }, el('div', { className: 'chi px' }), el('div', { className: 'detto' }), el('span', {}), el('div', { className: 'solo-voce', 'aria-live': 'polite' })); b.chiEra = null; P.sotto.replaceChildren(b); }
     const [chi, detto, segno, voce] = b.children, stesso = b.chiEra !== null && b.chiEra === (it.speaker || ''), lato = it.speaker && corsa.palco && corsa.palco.right === it.speaker ? ' da-dx' : ' da-sx';
     b.className = 'carta testo' + (it.speaker ? lato : ' narra') + (stesso ? '' : ' nuovo'); b.chiEra = it.speaker || ''; chi.textContent = it.speaker || ''; chi.hidden = !it.speaker;
     const scossa = () => { if (chiParla) { const v = chiParla.el; v.classList.remove('attacca'); void v.offsetWidth; v.classList.add('attacca'); clearTimeout(v.dopo); v.dopo = setTimeout(() => v.classList.remove('attacca'), 320); } }; if (!stesso && !FERMO) scossa();
     P.procedi = procedi; segno.replaceWith(segnoDi(p.tratto || (p.fermo ? [1, 1] : trattoDi(sc.items, corsa.stato.index)))); voce.textContent = (it.speaker ? it.speaker + ': ' : '') + it.text;
     if (chiParla) chiParla.el.classList.add('dice'); b.classList.remove('finito');
-    P.scritto = scrittura(detto, it.text, () => { b.classList.add('finito'); if (chiParla) chiParla.el.classList.remove('dice'); }, it.speaker, scossa); adatta(b, detto);
+    P.scritto = scrittura(detto, it.text, () => { b.classList.add('finito'); if (chiParla) chiParla.el.classList.remove('dice'); }, it.speaker, scossa);
     const u = Registro[Registro.length - 1]; if (it.text && !(u && u.testo === it.text && u.chi === it.speaker)) { Registro.push({ chi: it.speaker, testo: it.text }); if (Registro.length > 40) Registro.shift(); }
     b.focus({ preventScroll: true });
   }

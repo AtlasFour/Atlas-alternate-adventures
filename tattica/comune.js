@@ -25,20 +25,47 @@ if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchi
 
 // Ognuno parla col suo passo: più di 1 è lento, meno di 1 è svelto. Chi non c'è vale 1.
 const PASSO_VOCE = { Ulmgar: 1.3, Drusk: 1.25, Ommu: 1.15, Jorrin: .8, Kessrin: .8 };
-// Testo che si scrive poco a poco. Il resto c'è già, invisibile, così le righe non saltano.
+// Testo che si scrive poco a poco in una finestra di poche righe. Quando la finestra è piena aspetta che la riga in alto
+// sia stata letta, poi scorre da solo. Chi vuole rileggere trascina in giù: finché resta in alto, il testo lo aspetta.
 // Respira sulla punteggiatura: poco sulla virgola, di più sul punto e sui puntini. «scossa» è chiamata quando la frase
 // comincia con un verso breve («Hmpf.», «Mh…», «Tsk!») e a ogni esclamativo: chi disegna ci fa sobbalzare il ritratto.
-// Torna { finito(), completa(), ferma() }. La velocità è nelle Opzioni: lento, normale, subito. Con «subito» niente pause né scosse.
+// Torna { finito(), completa(), ferma() }: completa() è il tocco, che riempie la finestra oppure passa alle righe dopo.
+// La velocità è nelle Opzioni: lento, normale, subito. Con «subito» le righe compaiono intere, senza scosse.
+// Il nodo dev'essere già sullo schermo, perché le righe si misurano.
+const LETTURA = 40; // millisecondi per leggere una lettera
+function aCapo(nodo, testo) { // dove comincia ogni riga
+  const t = document.createTextNode(testo), r = document.createRange(), inizi = [0]; nodo.replaceChildren(t); let alto = null; const salto = parseFloat(getComputedStyle(nodo).lineHeight) * .5;
+  for (let i = 1; i < testo.length; i++) { if (/\s/.test(testo[i])) continue; r.setStart(t, i); r.setEnd(t, i + 1); const y = r.getBoundingClientRect().top; if (alto === null) alto = y; if (y > alto + salto) { inizi.push(i); alto = y; } }
+  return inizi;
+}
 function scrittura(nodo, testo, fine, chi, scossa) {
-  const vis = el('span', {}), inv = el('span', { className: 'da-scrivere' }), base = { lento: 42, normale: 20 }[Opz.testo], ritmo = base * (PASSO_VOCE[chi] || 1); let n = 0, t = null, chiuso = false;
-  const mostra = () => { vis.textContent = testo.slice(0, n); inv.textContent = testo.slice(n); }, chiudi = () => { if (chiuso) return; chiuso = true; clearTimeout(t); n = testo.length; mostra(); if (fine) fine(); };
+  if (nodo.smetti) nodo.smetti(); nodo.scrollTop = 0; nodo.classList.remove('risale'); nodo.setAttribute('aria-hidden', 'true'); nodo.tabIndex = -1;
+  const base = FERMO ? 0 : { lento: 42, normale: 20 }[Opz.testo], ritmo = base * (PASSO_VOCE[chi] || 1), inizi = aCapo(nodo, testo), alta = parseFloat(getComputedStyle(nodo).lineHeight), V = Math.max(1, Math.round(nodo.clientHeight / alta)), ultima = Math.max(0, inizi.length - V);
+  const vis = el('span', {}), inv = el('span', { className: 'da-scrivere' }), finoA = r => r + 1 < inizi.length ? inizi[r + 1] : testo.length, riga = k => { let r = 0; while (r + 1 < inizi.length && inizi[r + 1] <= k) r++; return r; };
+  // gli a capo misurati diventano veri: dividere il testo in due pezzi non deve spostare le parole
+  const fisso = [...testo]; if (fisso.length === testo.length) for (const i of inizi.slice(1)) if (/\s/.test(fisso[i - 1])) fisso[i - 1] = '\n'; const pagina = fisso.length === testo.length ? fisso.join('') : testo;
+  let n = 0, t = null, chiuso = false, cima = 0, scorre = 0, indietro = false; const letta = []; // quando si finisce di leggere ogni riga
+  const mostra = () => { vis.textContent = pagina.slice(0, n); inv.textContent = pagina.slice(n, finoA(Math.min(cima + V, inizi.length) - 1)).replace(/\n$/, ''); };
+  const segnaRiga = r => { if (letta[r] === undefined) letta[r] = Math.max(letta[r - 1] || 0, performance.now()) + (finoA(r) - inizi[r]) * LETTURA * (Opz.testo === 'lento' ? 1.4 : 1) + (r ? 0 : 250); };
+  const suGiu = () => { nodo.classList.toggle('risale', nodo.scrollTop > alta * .4); if (!scorre) indietro = nodo.scrollTop < cima * alta - alta * .4; };
+  const vai = c => { cima = Math.min(c, ultima); mostra(); cancelAnimationFrame(scorre); const da = nodo.scrollTop, a = cima * alta, t0 = performance.now(); indietro = false; if (FERMO) { scorre = 0; nodo.scrollTop = a; return; }
+    const giro = ora => { const q = Math.min(1, Math.max(0, (ora - t0) / 220)); nodo.scrollTop = da + (a - da) * (1 - (1 - q) ** 3); scorre = q < 1 ? requestAnimationFrame(giro) : 0; }; scorre = requestAnimationFrame(giro); };
+  const fermaTutto = () => { clearTimeout(t); chiuso = true; }, chiudi = () => { if (chiuso) return; fermaTutto(); n = testo.length; mostra(); if (fine) fine(); };
   const verso = /^[«"“]?[\p{L}']{1,5}[.!…]/u.test(testo), fineFrase = /[\s»"”]/;
   const pausa = (c, dopo) => c === '…' || (c === '.' && dopo === '.') ? 7 : /[.!?:]/.test(c) && (!dopo || fineFrase.test(dopo)) ? (n < 9 && verso ? 16 : 10) : /[,;—–]/.test(c) ? 4 : 1;
-  const passo = () => { n++; mostra(); const c = testo[n - 1]; if (c === '!' && testo[n] !== '!' && scossa) scossa(); if (n >= testo.length) return chiudi(); t = setTimeout(passo, ritmo * pausa(c, testo[n])); };
-  nodo.replaceChildren(vis, inv); nodo.setAttribute('aria-hidden', 'true');
-  if (FERMO || !base || !testo) chiudi(); else { mostra(); if (verso && scossa) scossa(); t = setTimeout(passo, 90); }
-  return { finito: () => chiuso, completa: chiudi, ferma() { clearTimeout(t); chiuso = true; } };
+  const passo = () => {
+    if (chiuso) return; if (n >= testo.length) return chiudi(); if (indietro) { t = setTimeout(passo, 150); return; }
+    const r = riga(n); if (r >= cima + V) { const manca = letta[r - V] - performance.now(); if (manca > 0) { t = setTimeout(passo, manca); return; } vai(r - V + 1); }
+    segnaRiga(r); if (!base) { n = finoA(r); mostra(); return passo(); }
+    n++; mostra(); const c = testo[n - 1]; if (c === '!' && testo[n] !== '!' && scossa) scossa(); if (n >= testo.length) return chiudi(); t = setTimeout(passo, ritmo * pausa(c, testo[n]));
+  };
+  const completa = () => { if (chiuso) return; clearTimeout(t); if (indietro) vai(cima); else if (riga(n) >= cima + V) vai(riga(n)); else { const f = Math.min(cima + V, inizi.length) - 1; for (let r = riga(n); r <= f; r++) segnaRiga(r); n = finoA(f); mostra(); } passo(); };
+  nodo.replaceChildren(vis, inv); nodo.addEventListener('scroll', suGiu); nodo.smetti = () => { fermaTutto(); cancelAnimationFrame(scorre); nodo.removeEventListener('scroll', suGiu); };
+  mostra(); if (base && testo) { if (verso && scossa) scossa(); t = setTimeout(passo, 90); } else passo();
+  return { finito: () => chiuso, completa, ferma: fermaTutto };
 }
+// Con la tastiera, le frecce scorrono le righe.
+function frecce(e, nodo) { const v = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (v) { e.preventDefault(); nodo.scrollTop += v * parseFloat(getComputedStyle(nodo).lineHeight); } return !!v; }
 // Quanti riquadri di fila dice la stessa persona, e a quale siamo: [2, 3] è il secondo di tre.
 function trattoDi(voci, i) {
   const s = voci[i] && voci[i].speaker, pari = x => x && x.type === 'text' && !x.heading && x.speaker === s; if (!s) return [1, 1];
@@ -107,11 +134,6 @@ function arco(u, dove, lato) {
   const c = D.tela(30, 34), g = c.getContext('2d'), loro = lato === 'loro', cod = Sprite.codice(u), im = Sprite.di(cod, 'idle', 0, loro), [x, y] = inquadra(im, cod + loro, loro);
   g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 57, 178, 30, 34, 0, 0, 30, 34); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 30, 34);
   g.drawImage(im, -x, -y); return el('span', { className: 'busto ' + (lato || '') }, c);
-}
-// Il riquadro delle battute ha sempre la stessa altezza: le poche battute troppo lunghe si stringono un poco.
-function adatta(riquadro, detto) {
-  detto.style.fontSize = ''; let px = parseFloat(getComputedStyle(detto).fontSize); const fondo = () => riquadro.getBoundingClientRect().bottom - parseFloat(getComputedStyle(riquadro).paddingBottom) + 3;
-  while (detto.getBoundingClientRect().bottom > fondo() && px > 14) detto.style.fontSize = (px -= .5) + 'px';
 }
 // Le opzioni, uguali dal titolo e in battaglia. «dopo» ridispone lo schermo quando serve.
 function vociOpzioni(dopo) {

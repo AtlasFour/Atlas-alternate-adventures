@@ -315,13 +315,13 @@ function Battaglia(camp, st, fine, salva, prova) {
     return new Promise(fine => {
       parlante = u || null; if (u) centra(v(u).x, v(u).y, true);
       const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, stesso = riquadro && riquadro.isConnected && riquadro.chi === (it.speaker || '') && it.speaker;
-      const b = stesso ? riquadro : el('button', { type: 'button', className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui() }, u && busto(u), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
+      const b = stesso ? riquadro : el('div', { role: 'button', tabIndex: 0, className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui(), onkeydown: e => { if (frecce(e, b.querySelector('.detto'))) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (prosegui) prosegui(); } } }, u && busto(u), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
       b.chi = it.speaker || ''; b.setAttribute('aria-label', (chi ? chi + ': ' : '') + it.text); b.classList.remove('finita'); b.lastChild.replaceWith(segnoDi(tratto || [1, 1]));
+      if (!stesso) { riquadro = b; pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); if (viaOra) viaOra(); }))); }
       const scritto = scrittura(b.querySelector('.detto'), it.text, () => b.classList.add('finita'), it.speaker, () => { const c = b.querySelector('.busto'); if (c) { c.classList.remove('scossa'); void c.offsetWidth; c.classList.add('scossa'); } }), orologio = setInterval(() => { if (!vivo) via(); }, 200);
       const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
       prosegui = () => { if (!scritto.finito()) scritto.completa(); else via(); };
-      if (!stesso) { riquadro = b; pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); if (viaOra) viaOra(); }))); }
-      adatta(b, b.querySelector('.detto')); if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
+      if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
     });
   }
   function riletti() { // i dialoghi già sentiti in questa battaglia
