@@ -32,15 +32,22 @@ const PASSO_VOCE = { Ulmgar: 1.3, Drusk: 1.25, Ommu: 1.15, Jorrin: .8, Kessrin: 
 // Torna { finito(), completa(), ferma() }: completa() è il tocco, che riempie la finestra oppure passa alle righe dopo.
 // La velocità è nelle Opzioni: lento, normale, subito. Con «subito» le righe compaiono intere, senza scosse.
 // Il nodo dev'essere già sullo schermo, perché le righe si misurano.
+// Quanto è alta davvero una riga. Un telefono con i caratteri di sistema più grandi ingrandisce il testo ma non le misure
+// in pixel: --zt dice di quanto, e le finestre del testo crescono insieme alle righe.
+function altaRiga(nodo) {
+  const t = document.createTextNode('x\nx\nx'), r = document.createRange(), su = i => { r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect().top; }; nodo.replaceChildren(t);
+  const alta = (su(4) - su(2)) || parseFloat(getComputedStyle(nodo).lineHeight), z = Math.max(1, alta / (parseFloat(getComputedStyle(nodo).getPropertyValue('--r')) || alta)).toFixed(3), radice = document.documentElement.style;
+  if ((radice.getPropertyValue('--zt') || '1.000') !== z) radice.setProperty('--zt', z); return alta;
+}
 const LETTURA = 40; // millisecondi per leggere una lettera
-function aCapo(nodo, testo) { // dove comincia ogni riga
-  const t = document.createTextNode(testo), r = document.createRange(), inizi = [0]; nodo.replaceChildren(t); let alto = null; const salto = parseFloat(getComputedStyle(nodo).lineHeight) * .5;
+function aCapo(nodo, testo, alta) { // dove comincia ogni riga
+  const t = document.createTextNode(testo), r = document.createRange(), inizi = [0]; nodo.replaceChildren(t); let alto = null; const salto = alta * .5;
   for (let i = 1; i < testo.length; i++) { if (/\s/.test(testo[i])) continue; r.setStart(t, i); r.setEnd(t, i + 1); const y = r.getBoundingClientRect().top; if (alto === null) alto = y; if (y > alto + salto) { inizi.push(i); alto = y; } }
   return inizi;
 }
 function scrittura(nodo, testo, fine, chi, scossa) {
   if (nodo.smetti) nodo.smetti(); nodo.scrollTop = 0; nodo.classList.remove('risale'); nodo.setAttribute('aria-hidden', 'true'); nodo.tabIndex = -1;
-  const base = FERMO ? 0 : { lento: 42, normale: 20 }[Opz.testo], ritmo = base * (PASSO_VOCE[chi] || 1), inizi = aCapo(nodo, testo), alta = parseFloat(getComputedStyle(nodo).lineHeight), V = Math.max(1, Math.round(nodo.clientHeight / alta)), ultima = Math.max(0, inizi.length - V);
+  const base = FERMO ? 0 : { lento: 42, normale: 20 }[Opz.testo], ritmo = base * (PASSO_VOCE[chi] || 1), alta = altaRiga(nodo), inizi = aCapo(nodo, testo, alta), V = Math.max(1, Math.round(nodo.clientHeight / alta)), ultima = Math.max(0, inizi.length - V);
   const vis = el('span', {}), inv = el('span', { className: 'da-scrivere' }), finoA = r => r + 1 < inizi.length ? inizi[r + 1] : testo.length, riga = k => { let r = 0; while (r + 1 < inizi.length && inizi[r + 1] <= k) r++; return r; };
   // gli a capo misurati diventano veri: dividere il testo in due pezzi non deve spostare le parole
   const fisso = [...testo]; if (fisso.length === testo.length) for (const i of inizi.slice(1)) if (/\s/.test(fisso[i - 1])) fisso[i - 1] = '\n'; const pagina = fisso.length === testo.length ? fisso.join('') : testo;
