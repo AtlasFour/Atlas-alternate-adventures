@@ -20,7 +20,7 @@ const Mem = {
   scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
 };
-const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', mano: 'dx', passa: true, veloce: false, testo: 'normale', musica: '2', effetti: '2' }, Mem.leggi('opzioni', {}));
+const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', mano: 'dx', ritratti: true, passa: true, veloce: false, testo: 'normale', musica: '2', effetti: '2' }, Mem.leggi('opzioni', {}));
 if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchia scelta «scontri in grande»
 
 // Ognuno parla col suo passo: più di 1 è lento, meno di 1 è svelto. Chi non c'è vale 1.
@@ -121,10 +121,11 @@ const Sprite = {
   codice(u) { return u._codice || Aspetti.codice(u, S, R); },
   copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
   // Primo piano: testa e spalle.
-  volto(u, gira) { const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
+  volto(u, gira) { const r = Ritratti.di(u); if (r) { const c = D.tela(r.n, r.n); c.getContext('2d').drawImage(Ritratti.pose(r, gira)[0], 0, 0); return c; } const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
   // Ritratto per i dialoghi: testa e spalle, nelle quattro pose del respiro (la quarta ha gli occhi chiusi).
   ritratto(u, gira) {
-    const cod = this.codice(u), c = D.tela(44, 44); c.pose = [0, 1, 2, 3].map(f => this.di(cod, 'idle', f, gira)); c.posa = 0; c.getContext('2d').drawImage(c.pose[0], -10, -4); return c;
+    const r = Ritratti.di(u); if (r) { const c = D.tela(r.n, r.n), g = c.getContext('2d'), l = Ritratti.pose(r, gira); c.posa = 0; c.dipinto = true; c.metti = f => { g.clearRect(0, 0, r.n, r.n); g.drawImage(l[f], 0, 0); }; c.metti(0); return c; }
+    const cod = this.codice(u), c = D.tela(44, 44); c.pose = [0, 1, 2, 3].map(f => this.di(cod, 'idle', f, gira)); c.posa = 0; c.metti = f => { const g = c.getContext('2d'); g.clearRect(0, 0, 44, 44); g.drawImage(c.pose[f], -10, -4); }; c.metti(0); return c;
   },
   fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
 };
@@ -139,6 +140,12 @@ function inquadra(im, chiave, loro) {
   return inquadrature[chiave] = [cx - 15, Math.min(y - 3, 28)];
 }
 function arco(u, dove, lato) {
+  const r = Ritratti.di(u);
+  if (r) { // con il ritratto l'arco inquadra il viso
+    const k = r.n / 64, w = Math.round(40 * k), h = Math.round(45 * k), c = D.tela(w, h), g = c.getContext('2d'), loro = lato === 'loro', l = Ritratti.pose(r, loro), mx = (r.v.e[0][0] + r.v.e[1][0]) / 2, x = Math.round(l.volta ? r.n - 1 - mx : mx) - (w >> 1), y = Math.round((r.v.e[0][1] + r.v.e[1][1]) / 2 - 20 * k);
+    g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 52, 172, 40, 45, 0, 0, w, h); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, w, h);
+    g.drawImage(l[0], -Math.max(0, Math.min(r.n - w, x)), -Math.max(0, Math.min(r.n - h, y))); return el('span', { className: 'busto ' + (lato || '') }, c);
+  }
   const c = D.tela(30, 34), g = c.getContext('2d'), loro = lato === 'loro', cod = Sprite.codice(u), im = Sprite.di(cod, 'idle', 0, loro), [x, y] = inquadra(im, cod + loro, loro);
   g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 57, 178, 30, 34, 0, 0, 30, 34); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 30, 34);
   g.drawImage(im, -x, -y); return el('span', { className: 'busto ' + (lato || '') }, c);
@@ -149,7 +156,7 @@ function vociOpzioni(dopo) {
   const segna = () => { Mem.scrivi('opzioni', Opz); Suono.regola(); if (dopo) dopo(); };
   const casella = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; segna(); } }), t);
   const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; segna(); } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
-  return [el('div', { className: 'due' }, scelta('Mano che gioca', 'mano', { dx: 'Destra', sx: 'Sinistra' }), scelta('Compagni', 'fila', { basso: 'Sul foglio', lato: 'In colonna' }), scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' }), scelta('Musica', 'musica', LIVELLI), scelta('Effetti', 'effetti', LIVELLI)), casella('Animazioni veloci', 'veloce'), casella('Passa il turno da solo quando hanno agito tutti', 'passa')];
+  return [el('div', { className: 'due' }, scelta('Mano che gioca', 'mano', { dx: 'Destra', sx: 'Sinistra' }), scelta('Compagni', 'fila', { basso: 'Sul foglio', lato: 'In colonna' }), scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' }), scelta('Musica', 'musica', LIVELLI), scelta('Effetti', 'effetti', LIVELLI)), casella('Ritratti disegnati nei dialoghi', 'ritratti'), casella('Animazioni veloci', 'veloce'), casella('Passa il turno da solo quando hanno agito tutti', 'passa')];
 }
 
 const App = {

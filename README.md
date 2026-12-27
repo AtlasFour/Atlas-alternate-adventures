@@ -122,4 +122,5 @@ Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia
 - **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
 - **Editor**: mappe, squadra, città e legami, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
 - **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `arte.js` (logo, cornici e fregi disegnati dal codice), `disegni.js` (mondo a caselle da 32 px con bordi raccordati da soli). Le immagini sono in `mondo.png` e `fondali.png`: autori e licenze in `tattica/CREDITI.md`.
+- **Ritratti**: dalle Opzioni si apre l’editor dei ritratti. Le basi stanno in `ritratti-basi.js`, le ricette dei personaggi in `ritratti-ricette.js`; dopo averle cambiate, `node tattica/strumenti/volti.js` rifà `ritratti-volti.js`.
 - **Test**: `node tattica/tests/regole.test.js` per le regole; `node tattica/tests/partite.test.js [strada] [partite] [--bilancio]` fa giocare al computer tutte le strade (con `--bilancio` stampa quanto spesso vince).
