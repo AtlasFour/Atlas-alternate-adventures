@@ -262,7 +262,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));
       feriti.slice(0, 3).forEach(f => b.push(azione('cura', `${feriti.length > 1 ? '' : 'Cura '}${nome(f)} +${Math.min(R.potereCura(sel), f.stat.pv - f.pv)}`, () => agisci(() => R.cura(st, sel, f)), 'verde')));
       if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(azione('pozione', `Pozione ${sel.pozioni}`, () => agisci(() => R.bevi(st, sel))));
-      b.push(azione('attesa', 'Aspetta', () => agisci(() => R.attendi(st, sel))), azione('indietro', 'Indietro', annulla, 'indietro'));
+      b.push(azione('attesa', 'Aspetta', attendi), azione('indietro', 'Indietro', annulla, 'indietro'));
       return mostra([nota, riga(sel), sel.armi.length > 1 && armi()], bot(...b));
     }
     if (fase === 'previsione') {
@@ -305,7 +305,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   function lascia() { if (sel) { v(sel).anim = 'idle'; } sel = bers = null; fase = 'libero'; zone = vuota(); ui(); }
   function annulla() { const u = sel; Object.assign(u, origine); Object.assign(v(u), { x: u.x, y: u.y, anim: 'idle' }); lascia(); scegli(u); }
-  function apriAzione() { fase = 'azione'; v(sel).anim = 'idle'; zonaBersagli(); ui(); }
+  let apertoIl = 0; // per non scambiare un doppio tocco sulla casella d'arrivo con un «aspetta»
+  const attendi = () => agisci(() => R.attendi(st, sel));
+  function apriAzione() { fase = 'azione'; apertoIl = performance.now(); v(sel).anim = 'idle'; zonaBersagli(); ui(); }
   async function cammina(u, passi) {
     const q = v(u); q.anim = 'walk'; const ms = Opz.veloce ? 55 : 110;
     for (let i = 1; i < passi.length && vivo; i++) {
@@ -509,9 +511,9 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (occupato || st.fase !== 'noi' || st.esito) return;
     if (x < 0 || y < 0 || x >= st.w || y >= st.h) { rimetti(); return sel || guarda ? (guarda = null, lascia()) : undefined; }
     const u = R.unitaIn(st, x, y), k = x + ',' + y;
-    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; bers = null; zonaBersagli(); return ui(); } }
+    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; apertoIl = performance.now(); bers = null; zonaBersagli(); return ui(); } }
     if (fase === 'azione' || fase === 'previsione') {
-      if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return;
+      if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return performance.now() - apertoIl > 350 ? attendi() : undefined; // un altro tocco su chi si è mosso: resta lì e aspetta
       const prima = nome(sel), tornato = rimetti(); // uno spazio libero, o un'altra persona: chi era scelto si lascia
       if (tornato) avviso(`${prima} torna al suo posto`); lascia(); if (!u) return;
     }
