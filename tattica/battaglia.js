@@ -52,14 +52,27 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   // Quanto coprono, sopra e sotto, i comandi che galleggiano sulla mappa.
   const margini = () => ({ su: nodo.querySelector('.testa').offsetHeight, giu: basso.lastChild.offsetHeight + (nodo.classList.contains('di-lato') ? 6 : 34) });
-  function ferma() { // la mappa si ferma dove finiscono i comandi; se è più piccola resta al centro dello spazio libero
-    const W = tela.width / dpr, H = tela.height / dpr, mw = st.w * lato, mh = st.h * lato, { su, giu } = margini(), libero = H - su - giu;
-    cam.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, cam.x));
-    cam.y = mh <= libero ? -su - (libero - mh) / 2 : Math.max(-su, Math.min(mh - H + giu, cam.y));
+  // La visuale tiene conto del pannello più alto visto finora, non di quello del momento: così, quando il pannello cresce
+  // per lo scontro e poi si riabbassa, la mappa non si sposta.
+  let giuMax = 0; const coperto = () => { const H = tela.height / dpr, { su, giu } = margini(); giuMax = Math.min(H * .62, Math.max(giuMax, giu, H * .4, Opz.scontri === 'riquadro' ? tela.width / dpr * .41 + 156 : 0)); return { su, giu: giuMax }; };
+  let meta = null; // dove sta scivolando la visuale
+  function dentro(c) { // la mappa si ferma dove finiscono i comandi; se è più piccola resta al centro dello spazio libero
+    const W = tela.width / dpr, H = tela.height / dpr, mw = st.w * lato, mh = st.h * lato, { su, giu } = coperto(), libero = H - su - giu;
+    c.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, c.x));
+    c.y = mh <= libero ? -su - (libero - mh) / 2 : Math.max(-su, Math.min(mh - H + giu, c.y)); return c;
   }
+  function ferma() { meta = null; dentro(cam); }
+  // Sposta la visuale solo se serve, e solo quanto basta perché tutti i punti dati si vedano. L'ultimo è il più importante.
+  function inquadra(...punti) {
+    const W = tela.width / dpr, H = tela.height / dpr, { su, giu } = coperto(), c = Object.assign({}, meta || cam), m = lato * .25;
+    for (const p of punti.filter(Boolean)) {
+      c.x = Math.min(p.x * lato - m, Math.max((p.x + 1) * lato + m - W, c.x)); c.y = Math.min((p.y - .35) * lato - su - m, Math.max((p.y + 1) * lato + m - H + giu, c.y));
+    }
+    dentro(c); if (Math.abs(c.x - cam.x) < 1 && Math.abs(c.y - cam.y) < 1) { meta = null; return; } if (FERMO || !prima) { meta = null; Object.assign(cam, c); } else meta = c;
+  }
+  const inVista = u => { const X = (u.x + .5) * lato - cam.x, Y = (u.y + .5) * lato - cam.y; return X > 0 && X < tela.width / dpr && Y > margini().su && Y < tela.height / dpr - margini().giu; };
   function centra(x, y, seFuori) {
-    const W = tela.width / dpr, H = tela.height / dpr, { su, giu } = margini(), px = (x + .5) * lato - cam.x, py = (y + .5) * lato - cam.y;
-    if (seFuori && px > lato && px < W - lato && py > su + lato * .8 && py < H - giu - lato * .6) return;
+    if (seFuori) return inquadra({ x, y }); const W = tela.width / dpr, H = tela.height / dpr, { su, giu } = coperto();
     cam.x = (x + .5) * lato - W / 2; cam.y = (y + .5) * lato - su - (H - su - giu) / 2; ferma();
   }
   // Il posto dove si può andare: un cerchio di carta tratteggiato. Si disegna una volta per misura.
@@ -73,6 +86,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   function disegna(ora) {
     if (!vivo) return; requestAnimationFrame(disegna);
     const dt = Math.min(60, ora - prima); prima = ora;
+    if (meta) { const k = 1 - Math.exp(-dt / 85); cam.x += (meta.x - cam.x) * k; cam.y += (meta.y - cam.y) * k; if (Math.abs(meta.x - cam.x) + Math.abs(meta.y - cam.y) < .8) { cam.x = meta.x; cam.y = meta.y; meta = null; } }
     const L = lato * dpr, ox = Math.round(-cam.x * dpr), oy = Math.round(-cam.y * dpr), P = L / D.T, onda = FERMO ? .5 : .5 + .5 * Math.sin(ora / 260);
     g.imageSmoothingEnabled = false; g.fillStyle = '#2b2118'; g.fillRect(0, 0, tela.width, tela.height);
     g.drawImage((fondi[1] && ora % 1400 > 700 ? fondi[1] : fondi[0]), ox - FX * L, oy - FY * L, L * (st.w + 2 * FX), L * (st.h + 2 * FY));
@@ -210,7 +224,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : 'Il tuo turno'), el('i', {}, sotto)));
   }
   // In basso c'è un foglio: comandi in fondo, e sopra i particolari, solo quando servono.
-  const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); ferma(); if (sel) centra(sel.x, sel.y, true); if (bers) centra(bers.x, bers.y, true); };
+  const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); if (sel) inquadra(sel, bers); };
   // Le campane che il capo squadra può usare in questa battaglia.
   const bruma = u => (R.CLASSI[u.classe].tag || []).includes('bruma'), capo = () => st.unita.find(u => u.capo && u.lato === 'noi');
   const campane = capo() && [...st.unita, ...st.rinforzi].some(u => u.lato === 'loro' && bruma(u)) ? st.righe.flatMap((r, y) => [...r].flatMap((c, x) => c === 'C' ? [{ x, y }] : [])) : [];
@@ -311,10 +325,10 @@ function Battaglia(camp, st, fine, salva, prova) {
     parlante = prosegui = riquadro = null; occupato = prima; if (vivo) ui();
   }
   // Il riquadro resta lo stesso finché parla la stessa persona: cambia solo il testo, e il segno dice se continua lei.
-  let riquadro = null, viaOra = null;
+  let riquadro = null, viaOra = null, duella = false; // duella: durante uno scontro la visuale non insegue chi parla
   function dice(it, u, basta, tratto) {
     return new Promise(fine => {
-      parlante = u || null; if (u) centra(v(u).x, v(u).y, true);
+      parlante = u || null; if (u && !duella) centra(v(u).x, v(u).y, true);
       const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, stesso = riquadro && riquadro.isConnected && riquadro.chi === (it.speaker || '') && it.speaker;
       const b = stesso ? riquadro : el('div', { role: 'button', tabIndex: 0, className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui(), onkeydown: e => { if (frecce(e, b.querySelector('.detto'))) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (prosegui) prosegui(); } } }, u && busto(u), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
       b.chi = it.speaker || ''; b.setAttribute('aria-label', (chi ? chi + ': ' : '') + it.text); b.classList.remove('finita'); b.lastChild.replaceWith(segnoDi(tratto || [1, 1]));
@@ -322,7 +336,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const scritto = scrittura(b.querySelector('.detto'), it.text, () => b.classList.add('finita'), it.speaker, () => { const c = b.querySelector('.busto'); if (c) { c.classList.remove('scossa'); void c.offsetWidth; c.classList.add('scossa'); } }), orologio = setInterval(() => { if (!vivo) via(); }, 200);
       const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
       prosegui = () => { if (!scritto.finito()) scritto.completa(); else via(); };
-      if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
+      if (u && !duella) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
     });
   }
   function riletti() { // i dialoghi già sentiti in questa battaglia
@@ -333,9 +347,10 @@ function Battaglia(camp, st, fine, salva, prova) {
   async function racconta(ev) {
     if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
     if (ev.duello) {
-      const [a, d] = ev.duello; await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev);
+      const [a, d] = ev.duello; duella = true; inquadra(a, d); await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev);
       for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
       for (const x of [a, d]) { const u = R.trova(st, x.id); if (u && u.pv <= u.stat.pv / 2) await parlano({ quando: 'ferito', chi: [u] }); }
+      duella = false;
     }
     for (const e of ev) {
       if (e.tipo === 'carro') { const u = R.trova(st, e.id) || (ev.find(s => s.tipo === 'salvo' && s.chi.id === e.id) || {}).chi; if (!u) continue; const via = !R.trova(st, u.id); if (via) st.unita.push(u); centra(u.x, u.y, true); await cammina(u, e.strada); if (via) st.unita = st.unita.filter(o => o !== u); continue; }
@@ -348,7 +363,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const u = R.trova(st, e.id || e.a);
       if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); Suono.fai('cura', .8); ui(); await attesa(Opz.veloce ? 250 : 600); }
       if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} si unisce a te!`); Suono.fai('unito', .7); await attesa(900); }
-      if (e.tipo === 'arriva') { centra(u.x, u.y); avviso(`Rinforzi nemici: ${nome(u)}`); Suono.fai('corno', .4); await attesa(Opz.veloce ? 350 : 750); }
+      if (e.tipo === 'arriva') { centra(u.x, u.y, true); avviso(`Rinforzi nemici: ${nome(u)}`); Suono.fai('corno', .4); await attesa(Opz.veloce ? 350 : 750); }
       if (e.tipo === 'exp' && e.livello && u) await new Promise(r => {
         Suono.fai('livello', .8);
         foglio(`${nome(u)} sale al livello ${e.livello}`, el('div', { className: 'scheda' }, Sprite.volto(u), el('div', { className: 'stat', style: 'grid-template-columns:1fr 1fr;font-size:16px' }, R.STAT.map(k => el('span', {}, el('span', {}, R.NOMI_STAT[k]), el('b', { style: e.su[k] ? 'color:var(--rosso)' : '' }, u.stat[k] + (e.su[k] ? ' +1' : '')))))), btn('Avanti', chiudi, 'si')); allaChiusura = r;
@@ -385,7 +400,7 @@ function Battaglia(camp, st, fine, salva, prova) {
 
   // Scontro ravvicinato, con i due sprite in grande. Un tocco lo accelera.
   async function duello(a, d, ev) {
-    centra(d.x, d.y, true);
+    inquadra(a, d);
     const armaDi = id => (R.ARMI[(u => u.armi[R.attiva(u)] || u.armi[0])(id === a.id ? a : d)] || {}).tipo, colpi = ev.filter(e => e.tipo === 'colpo'), exp = ev.find(e => e.tipo === 'exp');
     if (Opz.scontri === 'mappa' || FERMO || (Opz.scontriDi === 'miei' && a.lato === 'loro')) {
       for (const c of colpi) { Suono.colpo(armaDi(c.da)); setTimeout(() => Suono.arriva(armaDi(c.da), c), 110); const q = viste[c.da], z = viste[c.a]; if (q) { q.anim = 'attack'; q.t = 0; } if (z && c.colpito) { z.anim = 'hurt'; z.t = 0; z.colpito = 340; } if (z) lampo(z.x, z.y, c.colpito ? c.danno : 'Mancato', c.critico ? '#ffe08a' : c.colpito ? '#ffd0c2' : '#fff'); avviso(c.colpito ? `${nome(c.da === a.id ? a : d)}: ${c.danno} danni${c.critico ? ', critico!' : ''}` : `${nome(c.da === a.id ? a : d)} manca il colpo`); await attesa(Opz.veloce ? 300 : 650); for (const w of [q, z]) if (w) w.anim = 'idle'; }
@@ -394,7 +409,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     let ritmo = Opz.veloce ? 2.2 : 1, corre = true;
     const sx = a.lato === 'noi' ? a : d, dx = sx === a ? d : a; // noi sempre a sinistra
     const pose = { [sx.id]: { u: sx, x: 0, anim: 'idle', t: 0 }, [dx.id]: { u: dx, x: 1, anim: 'idle', t: 300 } };
-    const W = D.LS, H = 118, TERRA = 86, c = el('canvas', { width: W, height: H }), scena = el('div', { className: 'scena' }, c), sotto = el('div', { className: 'sotto' }), mini = Opz.scontri !== 'grande', box = el('div', { id: 'duello', className: mini ? 'mini' : '', onclick: () => { ritmo = 4; } }, scena, sotto); if (mini) { pop.replaceChildren(box); centra(d.x, d.y, true); } else nodo.append(box);
+    const W = D.LS, H = 118, TERRA = 86, c = el('canvas', { width: W, height: H }), scena = el('div', { className: 'scena' }, c), sotto = el('div', { className: 'sotto' }), mini = Opz.scontri !== 'grande', box = el('div', { id: 'duello', className: mini ? 'mini' : '', onclick: () => { ritmo = 4; } }, scena, sotto); if (mini) { pop.replaceChildren(box); inquadra(a, d); } else nodo.append(box);
     const stato = () => sotto.replaceChildren(...[sx, dx].map(u => el('div', { className: u.lato }, el('div', { className: 'n', style: 'font-weight:700' }, nome(u)), vita(u.pv, u.stat.pv), el('div', { className: 'tenue' }, `${Math.max(0, u.pv)}/${u.stat.pv} · ${(R.ARMI[u.armi[R.attiva(u)]] || R.ARMI[u.armi[0]]).nome}`)))); stato();
     const x2 = c.getContext('2d'); let t0 = performance.now(), scossa = 0, lampoB = 0; const scintille = [];
     // Il palco si dipinge una volta: panorama scelto dal terreno, suolo sotto i piedi di ciascuno, qualcosa ai lati.
@@ -431,7 +446,8 @@ function Battaglia(camp, st, fine, salva, prova) {
     for (const id of st.unita.filter(u => u.lato === 'loro' && !u.fatto).map(u => u.id)) {
       const u = R.trova(st, id); if (!vivo) return; if (!u || st.esito) continue;
       attore = u; ui(); const m = R.decidi(st, u), r = R.raggiungibili(st, u);
-      if (m.x !== u.x || m.y !== u.y) { centra(u.x, u.y, true); await cammina(u, R.percorso(r, m.x, m.y)); }
+      const dove = m.bersaglio && R.trova(st, m.bersaglio); if (dove) inquadra(u, m, dove); // una sola inquadratura per tutta la mossa
+      if (m.x !== u.x || m.y !== u.y) { if (!dove) inquadra(u, m); await cammina(u, R.percorso(r, m.x, m.y)); }
       const d = m.bersaglio && R.trova(st, m.bersaglio), pr = d && !m.cura ? [R.copia(Object.assign({}, u, { x: m.x, y: m.y, arma: m.arma })), R.copia(d)] : null;
       if (d) v(u).gira = d.x < m.x || (d.x === m.x && v(u).gira);
       const e2 = R.esegui(st, u, m); if (pr) e2.duello = pr; await racconta(e2);
@@ -439,7 +455,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     attore = null;
     if (!vivo) return;
     if (!st.esito) { const e3 = R.passa(st); if (!st.esito) { ricalcola(); testa(); await annuncia('Tocca a te', 'noi'); await racconta(e3); attore = null; await parlano({ quando: 'turno', turno: st.turno }); } }
-    occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y, true); ui();
+    occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); if (!st.unita.some(u => u.lato === 'noi' && inVista(u))) { const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y, true); } ui();
   }
   function riavvolgi() {
     if (!foto.length || !st.clessidre) return; Suono.brano(musicaBattaglia(camp, st.mappa)); const n = st.clessidre - 1, detti = st.detti, p = foto.pop();
@@ -496,7 +512,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   const presa = (p, id, tira) => { giu = { x: p.x, y: p.y, cx: cam.x, cy: cam.y, id, tira }; };
   tela.onpointerdown = e => {
     const p = qui(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* dito già alzato */ } dita.set(e.pointerId, p);
-    if (dita.size === 2) { giu = null; pizzico = Object.assign(coppia(), { lato }); } else if (dita.size === 1) presa(p, e.pointerId, false);
+    meta = null; if (dita.size === 2) { giu = null; pizzico = Object.assign(coppia(), { lato }); } else if (dita.size === 1) presa(p, e.pointerId, false);
   };
   tela.onpointermove = e => {
     if (!dita.has(e.pointerId)) return; const p = qui(e); dita.set(e.pointerId, p);
@@ -516,8 +532,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   Suono.brano(musicaBattaglia(camp, st.mappa));
   const lontane = mappaCamp.corda ? setInterval(() => Suono.fai('lontana', .5), 11000) : 0; // alla corda niente musica: vento, e ogni tanto una campana
   nodo.via = () => { vivo = false; clearInterval(lontane); ro.disconnect(); };
-  nodo.st = st; nodo.tocca = tocca; nodo.punto = (x, y) => { const r = tela.getBoundingClientRect(); return [r.left + (x + .5) * lato - cam.x, r.top + (y + .5) * lato - cam.y]; };
+  nodo.st = st; nodo.visuale = () => Object.assign({ lato, giu: margini().giu, giuMax, su: margini().su, H: tela.height / dpr }, cam); nodo.tocca = tocca; nodo.punto = (x, y) => { const r = tela.getBoundingClientRect(); return [r.left + (x + .5) * lato - cam.x, r.top + (y + .5) * lato - cam.y]; };
   App.mostra(nodo); misura(); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y); ui(); requestAnimationFrame(disegna);
-  if (st.esito) finita(); else { if (st.fase === 'loro') { st.fase = 'noi'; ui(); } if (st.turno === 1) parlano({ quando: 'inizio' }).then(() => { if (vivo) salva(st); }); }
+  // Dopo le prime parole la visuale torna sui nostri.
+  if (st.esito) finita(); else { if (st.fase === 'loro') { st.fase = 'noi'; ui(); } if (st.turno === 1) parlano({ quando: 'inizio' }).then(() => { if (!vivo) return; salva(st); if (!sel) inquadra(...st.unita.filter(u => u.lato === 'noi' && !u.guida), c); }); }
   return nodo;
 }
