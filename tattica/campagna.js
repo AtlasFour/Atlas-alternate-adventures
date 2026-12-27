@@ -120,7 +120,7 @@
       nemici: [
         { classe: 'predone', liv: 1, x: 4, y: 7, ia: 'attacca' }, { classe: 'fuochista', liv: 1, x: 2, y: 4, ia: 'attacca' },
         { classe: 'spadaccino', liv: 1, x: 5, y: 3, ia: 'attacca' }, { classe: 'arciere', liv: 1, x: 3, y: 2, ia: 'guardia' },
-        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 2, x: 5, y: 1, capo: true, ia: 'fermo', pegno: 'dado' },
+        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 2, x: 5, y: 1, capo: true, ia: 'fermo', pegno: 'dado', mossa: 'sbarra' },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Grubbok: Alt! Il ponte è chiuso per ordine del Reggente.\nMaerin: Di qui è passato un carro con la mia campana. Per lui era aperto?\nGrubbok: Lui aveva il permesso. Da regolamento. Voi ce l'avete?\nHaldrek: Ti sta facendo perdere tempo, Maerin.\nHaldrek: Più parliamo, più il carro si allontana.\nMaerin: Allora smettiamo di parlare.\nHaldrek: Attenti ai segni: lo scudo ferma la lama, e la lama arriva addosso a chi tira.\nSirrel: Chi tira, però, è più svelto di un incanto. Quelli lasciali a me.\nUlmgar: E l'incanto trapassa lo scudo. Chi si confonde venga da me, che lo ricucio. Piano, però: ho un ago solo." },
@@ -301,10 +301,10 @@
       nome: 'Il ponte delle lanterne', luce: 'notte', premio: 120, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['tt.::.tt', 't..::..t', '..F::F..', '.t.::.t.', '...::...', '~~~==~~~', '~~~==~~~', '...::...', '.h.::.t.', 't..::..h', '...::...', 't..::..t'],
       nemici: [
-        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 8, x: 3, y: 2, capo: true, ia: 'fermo' },
-        { classe: 'lanciere', liv: 7, x: 3, y: 5 }, { classe: 'spadaccino', liv: 7, x: 4, y: 5, pegno: 'laccio' }, { classe: 'arciere', liv: 7, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 7, x: 5, y: 4, ia: 'guardia' },
-        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 7, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico' }, { classe: 'corazziere', liv: 7, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
-        { classe: 'spadaccino', liv: 7, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
+        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 6, x: 3, y: 2, capo: true, ia: 'fermo' },
+        { classe: 'lanciere', liv: 5, x: 3, y: 5 }, { classe: 'spadaccino', liv: 5, x: 4, y: 5, pegno: 'laccio' }, { classe: 'arciere', liv: 5, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 5, x: 5, y: 4, ia: 'guardia' },
+        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 5, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico', mossa: 'sbarra' }, { classe: 'corazziere', liv: 5, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
+        { classe: 'spadaccino', liv: 5, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Ardreth: La campanara la voglio illesa. Gli altri, giù dal ponte. Ricevuto?\nHaldrek: La conosco di fama. Non ha mai perso un uomo.\nSirrel: E quanti ne ha di fronte, di solito?\nMaerin: Se cade lei, gli altri si fermano. Al centro, e stiamo uniti." },
@@ -382,7 +382,7 @@
       nome: 'I Rovi in città', luce: 'bruma', premio: 100, partenze: [[3, 9], [4, 9], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['##.::.##', 'c..::..c', '...::...', '.c.::.c.', '..t::t..', '...::...', '...FF...', '.c.::.c.', '...::...', '...::...', 'c..::..c', '.c.::.c.'],
       nemici: [
-        { classe: 'spettro', nome: 'Skarth', arma: 'fulmine', sprite: '@skarth', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 12, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 12, x: 5, y: 3 },
+        { classe: 'spettro', nome: 'Skarth', arma: 'fulmine', sprite: '@skarth', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia', mossa: 'spine' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 12, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 12, x: 5, y: 3 },
         { classe: 'lupo', liv: 12, x: 1, y: 5 }, { classe: 'lupo', liv: 12, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 12, x: 4, y: 2, ia: 'guardia' },
         { classe: 'lupo', liv: 12, x: 3, y: 11, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 12, x: 7, y: 8, turno: 4 },
       ],
@@ -507,9 +507,9 @@
       nome: 'La sala del consiglio', luce: 'interno', premio: 0, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 12]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__FF__#', '#______#', '#_#__#_#', '#______#', '#_####_#', '#______#', '#______#', '#_#__#_#', '#______#', '#______#', '#______#', '###__###'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', liv: 20, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@caldrecht', pegno: 'guanto' },
-        { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 17, x: 3, y: 3, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 17, x: 4, y: 3, ia: 'guardia' }, { classe: 'arciere', liv: 18, x: 1, y: 2, ia: 'guardia' }, { classe: 'fuochista', liv: 18, x: 6, y: 2, ia: 'guardia' },
-        { classe: 'spadaccino', liv: 18, x: 1, y: 6 }, { classe: 'lanciere', liv: 18, x: 6, y: 6 }, { classe: 'fuochista', liv: 18, x: 4, y: 6, ia: 'guardia' }, { classe: 'spadaccino', liv: 18, x: 4, y: 12, turno: 4 },
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', liv: 19, x: 3, y: 1, ia: 'fermo', capo: true, sprite: '@caldrecht', pegno: 'guanto', mossa: 'ordine' },
+        { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 16, x: 3, y: 3, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 16, x: 4, y: 3, ia: 'guardia' }, { classe: 'arciere', liv: 17, x: 1, y: 2, ia: 'guardia' }, { classe: 'fuochista', liv: 17, x: 6, y: 2, ia: 'guardia' },
+        { classe: 'spadaccino', liv: 17, x: 1, y: 6 }, { classe: 'lanciere', liv: 17, x: 6, y: 6 }, { classe: 'fuochista', liv: 17, x: 4, y: 6, ia: 'guardia' }, { classe: 'spadaccino', liv: 17, x: 4, y: 12, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'guerra', testo: "Caldrecht: Buonasera. Ti avevo mandato un invito, e tu mi rimandi il messaggero con la pancia piena.\nMaerin: Aveva fame.\nCaldrecht: Sei gentile. Anche tua madre lo era.\nCaldrecht: Guardie, fate piano: dietro di me c'è una cosa fragile.\nHaldrek: La nona. È lì, sotto quel telo." },
@@ -937,7 +937,7 @@
       nome: 'La nona', luce: 'tramonto', premio: 0, muta: true, entro: 7, scaduto: 'Il sole è sceso, e la nona ha suonato.', partenze: [[3, 9], [4, 9], [2, 9], [5, 9], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '#_x__x_#', '#______#', '#______#', '#_F__F_#', '#______#', '###__###'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', sprite: '@caldrecht', liv: 36, x: 3, y: 2, ia: 'fermo', capo: true }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 32, x: 3, y: 4, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 32, x: 4, y: 4, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 32, x: 1, y: 3, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 32, x: 6, y: 3, ia: 'guardia' },
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', sprite: '@caldrecht', liv: 36, x: 3, y: 2, ia: 'fermo', capo: true, mossa: 'ordine' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 32, x: 3, y: 4, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 32, x: 4, y: 4, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 32, x: 1, y: 3, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 32, x: 6, y: 3, ia: 'guardia' },
         { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 32, x: 1, y: 6 }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 32, x: 6, y: 6 }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 32, x: 4, y: 10, turno: 3 },
       ],
       dialoghi: [
@@ -1035,7 +1035,7 @@
       nome: 'Le mani occupate', luce: 'tramonto', premio: 150, suonaOgni: 2, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
       righe: ['MMM.::MM', 'MMh.:.MM', 'Mt..::hM', 'M..::..M', 'Mh.:...M', 'M..::.tM', 'MM.::..M', 'M..:h..M', 'Mt.::..M', 'M...::.M', 'Mh..::hM', 'M..::..M', 'MM.::.MM'],
       nemici: [
-        { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: '!skarth_andato', pegno: 'dente' }, { classe: 'spettro', nome: 'Skarth', sprite: '@skarth', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: 'skarth_andato', pegno: 'dente' },
+        { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: '!skarth_andato', pegno: 'dente' }, { classe: 'spettro', nome: 'Skarth', sprite: '@skarth', arma: 'fulmine', liv: 23, x: 4, y: 2, ia: 'guardia', capo: true, se: 'skarth_andato', pegno: 'dente', mossa: 'spine' },
         { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 3, y: 3, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 5, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 2, y: 5 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 3, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 7 },
         { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 6, y: 9, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 4, y: 1, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 1, y: 9, turno: 4 },
       ],
@@ -1169,7 +1169,7 @@
       nome: 'Una firma sola', luce: 'interno', premio: 200, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 12]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__FF__#', '#______#', '#_#__#_#', '#______#', '#_####_#', '#______#', '#______#', '#_#__#_#', '#______#', '#______#', '#______#', '###__###'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', sprite: '@caldrecht', arma: 'spadone', liv: 26, x: 3, y: 1, ia: 'guardia', capo: true, pegno: 'medaglia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 23, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 23, x: 4, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 23, x: 3, y: 3 },
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', sprite: '@caldrecht', arma: 'spadone', liv: 26, x: 3, y: 1, ia: 'guardia', capo: true, pegno: 'medaglia', mossa: 'ordine' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 23, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 23, x: 4, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 23, x: 3, y: 3 },
         { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 23, x: 1, y: 5 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 23, x: 3, y: 6 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 23, x: 4, y: 4, ia: 'guardia' }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 23, x: 6, y: 5, turno: 2 },
         { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 23, x: 1, y: 7, turno: 3 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 23, x: 1, y: 2, turno: 4 },
       ],
@@ -1207,7 +1207,7 @@
       nome: 'Novantanove gradini', luce: 'interno', premio: 0, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 1 },
       righe: ['########', '#__FF__#', '#______#', '#_#__#_#', '#______#', '##_##_##', '#______#', '#_#__#_#', '#_F__F_#', '###__###', '#______#', '#_#__#_#', '#______#', '##____##'],
       nemici: [
-        { classe: 'spettro', nome: 'Skarth', sprite: '@skarth', arma: 'fulmine', liv: 27, x: 1, y: 3, ia: 'guardia', se: 'skarth_andato' }, { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 27, x: 2, y: 1, ia: 'guardia', se: '!skarth_andato' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 1, y: 4, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 6, y: 3, ia: 'guardia' },
+        { classe: 'spettro', nome: 'Skarth', sprite: '@skarth', arma: 'fulmine', liv: 27, x: 1, y: 3, ia: 'guardia', se: 'skarth_andato', mossa: 'spine' }, { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 27, x: 2, y: 1, ia: 'guardia', se: '!skarth_andato' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 1, y: 4, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 6, y: 3, ia: 'guardia' },
         { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 4, y: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 3, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 25, x: 1, y: 6 }, { classe: 'sciame', nome: 'Luce persa', sprite: '@luce', liv: 23, x: 5, y: 5 },
         { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 2, y: 10, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 1, y: 2, turno: 3 }, { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 25, x: 6, y: 1, turno: 4 },
       ],
@@ -1556,9 +1556,9 @@
       nome: 'La corda e la sedia', luce: 'interno', premio: 0, partenze: [[3, 9], [4, 9], [2, 9], [5, 9], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '#_x__x_#', '#______#', '#______#', '#_F__F_#', '#______#', '###__###'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', sprite: '@caldrecht', arma: 'spadone', liv: 27, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 25, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 24, x: 4, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 24, x: 2, y: 2, ia: 'guardia' },
-        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 24, x: 1, y: 5 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 24, x: 6, y: 4 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 24, x: 4, y: 4, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 24, x: 1, y: 8, turno: 2 },
-        { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 24, x: 1, y: 3, turno: 3 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 24, x: 6, y: 6, turno: 4 },
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', sprite: '@caldrecht', arma: 'spadone', liv: 28, x: 3, y: 1, ia: 'guardia', capo: true, mossa: 'ordine' }, { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 26, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 25, x: 4, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 25, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 5 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 25, x: 6, y: 4 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 25, x: 4, y: 4, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 8, turno: 2 },
+        { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 3, turno: 3 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 25, x: 6, y: 6, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Il Reggente Caldrecht: Mi mancano quattro pagine, Maerin. Dammi un momento.\nMaerin: Fermate il vecchio, e le finisce.\nIl Reggente Caldrecht: Non posso fermarlo. Ci ho provato, credimi.\nIl Reggente Caldrecht: Pesa come una piuma, e non si stacca." },
@@ -1859,6 +1859,12 @@
   ],
   // Valgono in ogni battaglia, se la mappa non ne ha uno più preciso.
   dialoghi: [
+    { quando: 'annuncio', chi: 'Grubbok', testo: "Grubbok: Articolo nove! A fine turno cala la sbarra, e il ponte chiude!\nMaerin: E se ci restiamo sopra?\nGrubbok: Uff. Allora non chiude. Ma vi arriva in testa. È nel regolamento." },
+    { quando: 'svolta', chi: 'Grubbok', testo: "Grubbok: Basta! Adesso scatta la mora!\nMaerin: E che cos'è, la mora?\nGrubbok: È che vengo lì io!" },
+    { quando: 'annuncio', chi: 'Caldrecht', testo: "Caldrecht: Tu, laggiù. Colpisci. E poi colpisci ancora, per favore.\nMaerin: Ha detto per favore.\nMaerin: E quello lo fa. State lontani da lui!" },
+    { quando: 'svolta', chi: 'Caldrecht', testo: "Caldrecht: Vi avevo chiesto un passo indietro.\nMaerin: E noi siamo ancora qui.\nCaldrecht: Allora vi ci porto io." },
+    { quando: 'annuncio', chi: 'Skarth', testo: "Skarth: Kss. Le sentite, sotto i piedi?\nMaerin: La terra si muove. Via di lì, prima che spuntino!" },
+    { quando: 'svolta', chi: 'Skarth', testo: "Skarth: Adesso vi sentiamo camminare. Tutti. Uno per uno.\nMaerin: Non restate dove siete! Nessuno!" },
     { quando: 'ferito', chi: 'maerin', testo: "Maerin: Sto bene. È quasi tutto sangue mio, ma sto bene." },
     { quando: 'ferito', chi: 'haldrek', testo: "Haldrek: Lo scudo ha visto giorni migliori. Anch'io." },
     { quando: 'ferito', chi: 'sirrel', testo: "Sirrel: Ahi! Ulmgar! Quando hai un momento!" },

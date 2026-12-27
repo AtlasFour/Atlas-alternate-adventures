@@ -68,6 +68,32 @@ prova('armi dei legami: più forti con il compagno vicino', () => {
   const k = due('ulmgar', 'maerin', {}, { classe: 'curatrice', armi: ['brace', 'bollitore'], arma: 0 }), cura = R.potereCura(k.a, k.st); k.b.y = 2; assert.equal(cura, R.potereCura(k.a, k.st) + 5);
   const w = due('wenlow', 'ulmgar', { pegno: 'rocchetto' }, { classe: 'curatrice', armi: ['brace', 'rintocco'], arma: 0 }), n = R.potereCura(w.a, w.st); w.b.pegno = ''; assert.equal(n, R.potereCura(w.a, w.st) + 5);
 });
+// Un capo con la sua mossa, e i nostri dove serve. "giro" passa la mano due volte senza far muovere i nemici.
+const capo = (mossa, righe, extra, noi) => { const st = R.creaBattaglia(mini(righe, [Object.assign({ classe: 'spadaccino', nome: 'Capo', liv: 10, x: 3, y: 1, capo: true, ia: 'fermo', mossa }, extra)].concat(mossa === 'ordine' ? [{ classe: 'lupo', x: 6, y: 0 }] : [])), 'm', noi || [eroe()]), u = st.unita.find(o => o.nome === 'Capo'), io = st.unita.find(o => o.lato === 'noi'); io.stat.pv = io.pv = 40; return { st, u, io }; };
+const giro = st => [...R.passa(st), ...R.passa(st)], tipi = ev => ev.map(e => e.tipo);
+prova('capi: la mossa si annuncia un turno prima e si compie a fine turno', () => {
+  const piano = ['.......', '.......', '.......', '.......', '.......'], ponte = ['.......', '.......', '~~~==~~', '.......', '.......'];
+  // sbarra: chi è sul ponte la tiene aperta e si fa male, il resto si chiude per un turno
+  const a = capo('sbarra', ponte); Object.assign(a.io, { x: 3, y: 2 }); assert.ok(tipi(giro(a.st)).includes('annuncio')); assert.deepEqual(a.u.avviso.celle, [[3, 2], [4, 2]]);
+  assert.equal(R.pericolo(a.st, a.io, 3, 2), a.u.avviso.danno); const n = a.u.avviso.danno; let ev = R.passa(a.st); assert.equal(a.io.pv, 40 - n); assert.ok(tipi(ev).includes('mossa')); assert.deepEqual(a.st.segni.map(s => [s.x, s.y]), [[4, 2]]);
+  R.passa(a.st); Object.assign(a.io, { x: 0, y: 4 }); assert.ok(!R.cammini(a.st, a.io, 30)['4,2']); assert.ok(R.cammini(a.st, a.u, 30)['4,2']); R.passa(a.st); assert.equal(a.st.segni.length, 0);
+  // cade prima della fine del turno: non succede niente
+  const b = capo('sbarra', ponte); giro(b.st); b.st.unita = b.st.unita.filter(u => u !== b.u); R.passa(b.st); assert.equal((b.st.segni || []).length, 0);
+  // non abbatte mai
+  const c = capo('spine', piano); Object.assign(c.io, { x: 3, y: 2 }); giro(c.st); c.io.pv = 2; R.passa(c.st); assert.equal(c.io.pv, 1);
+});
+prova('capi: spine, ordine e svolta a metà vita', () => {
+  const piano = ['.......', '.......', '.......', '.......', '.......'];
+  const s = capo('spine', piano); Object.assign(s.io, { x: 3, y: 2 }); giro(s.st); assert.ok(s.u.avviso.celle.some(c => c + '' === '3,2') && !s.u.avviso.celle.some(c => c + '' === '4,2')); R.passa(s.st); const pv = s.io.pv; assert.ok(pv < 40);
+  R.passa(s.st); assert.equal(R.pericolo(s.st, s.io, 3, 2), 3); assert.equal(R.cammini(s.st, Object.assign({}, s.io, { x: 2, y: 2 }), 9)['3,2'].c, 2); R.passa(s.st); assert.equal(s.io.pv, pv - 3); // chi resta sulle spine si punge ancora
+  R.passa(s.st); assert.ok(s.u.avviso.celle.some(c => c + '' === '4,2') && !s.u.avviso.celle.some(c => c + '' === '3,2')); // il giro dopo tocca agli angoli
+  const o = capo('ordine', piano); Object.assign(o.io, { x: 5, y: 3 }); giro(o.st); const g = o.st.unita.find(u => u.classe === 'lupo'); assert.equal(o.u.avviso.chi, g.id); R.passa(o.st); assert.equal(R.inTurno(o.st).filter(i => i === g.id).length, 2);
+  R.esegui(o.st, g, { x: g.x, y: g.y }); assert.ok(!g.fatto); R.esegui(o.st, g, { x: g.x, y: g.y }); assert.ok(g.fatto);
+  const v = capo('ordine', piano); Object.assign(v.io, { x: 3, y: 2 }); v.u.pv = 5; v.io.stat.abi = 99; v.io.stat.for = 1; v.u.stat.dif = 60; assert.ok(tipi(R.passa(v.st)).length >= 0); assert.ok(tipi(R.passa(v.st)).includes('svolta')); assert.equal(v.u.avviso.tipo, 'respinge');
+  const ev = R.passa(v.st); assert.ok(tipi(ev).includes('spinta')); assert.deepEqual([v.io.x, v.io.y], [3, 3]);
+  const k = capo('sbarra', ['.......', '.......', '~~~==~~', '.......', '.......']); k.u.pv = 3; giro(k.st); assert.equal(k.u.ia, 'attacca'); assert.equal(JSON.stringify(JSON.parse(JSON.stringify(k.st))), JSON.stringify(k.st));
+  assert.ok(R.verifica(mini(piano, [{ classe: 'lupo', x: 3, y: 1, mossa: 'sbarra' }])).some(e => /ponte/.test(e)));
+});
 const CAMP_PEGNI = () => require('../campagna.js').storia;
 prova('pegni: attacco, difesa e squadra cambiano i conti dello scontro', () => {
   const b = duo().p; assert.ok(b.d); assert.equal(duo({ pegno: 'guanto' }).p.d, null);
