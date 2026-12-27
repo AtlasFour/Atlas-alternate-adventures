@@ -69,7 +69,7 @@ prova('armi dei legami: più forti con il compagno vicino', () => {
   const w = due('wenlow', 'ulmgar', { pegno: 'rocchetto' }, { classe: 'curatrice', armi: ['brace', 'rintocco'], arma: 0 }), n = R.potereCura(w.a, w.st); w.b.pegno = ''; assert.equal(n, R.potereCura(w.a, w.st) + 5);
 });
 // Un capo con la sua mossa, e i nostri dove serve. "giro" passa la mano due volte senza far muovere i nemici.
-const capo = (mossa, righe, extra, noi) => { const st = R.creaBattaglia(mini(righe, [Object.assign({ classe: 'spadaccino', nome: 'Capo', liv: 10, x: 3, y: 1, capo: true, ia: 'fermo', mossa }, extra)].concat(['ordine', 'muro', 'fuoco'].includes(mossa) ? [{ classe: 'lupo', x: 6, y: 0 }] : [])), 'm', noi || [eroe()]), u = st.unita.find(o => o.nome === 'Capo'), io = st.unita.find(o => o.lato === 'noi'); io.stat.pv = io.pv = 40; return { st, u, io }; };
+const capo = (mossa, righe, extra, noi) => { const st = R.creaBattaglia(mini(righe, [Object.assign({ classe: 'spadaccino', nome: 'Capo', liv: 10, x: 3, y: 1, capo: true, ia: 'fermo', mossa }, extra)].concat(['ordine', 'muro', 'fuoco', 'seguace'].includes(mossa) ? [{ classe: 'lupo', x: 6, y: 0 }] : [])), 'm', noi || [eroe()]), u = st.unita.find(o => o.nome === 'Capo'), io = st.unita.find(o => o.lato === 'noi'); io.stat.pv = io.pv = 40; return { st, u, io }; };
 const giro = st => [...R.passa(st), ...R.passa(st)], tipi = ev => ev.map(e => e.tipo);
 prova('capi: la mossa si annuncia un turno prima e si compie a fine turno', () => {
   const piano = ['.......', '.......', '.......', '.......', '.......'], ponte = ['.......', '.......', '~~~==~~', '.......', '.......'];
@@ -131,6 +131,24 @@ prova('capi: il fuoco si allarga, brucia anche i loro e risparmia i fuochisti', 
   R.passa(a.st); const d = a.u.avviso.celle; assert.ok(a.u.avviso.oltre && d.length === 4); for (const [x, y] of d) assert.ok(c.some(q => Math.abs(q[0] - x) + Math.abs(q[1] - y) === 1) && !c.some(q => q[0] === x && q[1] === y)); assert.equal(R.pericolo(a.st, a.io, 3, 4), 3);
   a.io.classe = 'fuochista'; assert.equal(R.pericolo(a.st, a.io, 3, 4), 0); R.passa(a.st); assert.equal(a.io.pv, 40 - n); Object.assign(a.io, { x: 0, y: 6 }); for (let i = 0; i < 7; i++) R.passa(a.st); assert.ok((a.st.segni || []).length < 20);
   const b = capo('fuoco', piano, {}, [eroe()]); Object.assign(b.io, { x: 3, y: 3 }); b.st.unita.push(Object.assign(R.copia(b.io), { id: 'z', eroe: 'z', capo: false, x: 6, y: 3 })); b.u.pv = 3; giro(b.st); assert.ok(b.u.avviso.celle.some(q => q + '' === '3,3') && b.u.avviso.celle.some(q => q + '' === '6,3'));
+});
+prova('capi: la multa toglie il pegno a chi resta vicino, e cade con chi l’ha scritta', () => {
+  const piano = Array(8).fill('.......'), con = () => { const t = capo('multa', piano); t.io.pegno = 'scaglia'; t.io.stat.for = 30; Object.assign(t.io, { x: 3, y: 3 }); giro(t.st); return t; };
+  const a = con(); assert.deepEqual(a.u.avviso.multe, [a.io.id]); assert.ok(R.ha(a.io, 'scaglia', a.st)); const prima = R.previsione(a.st, a.io, a.u).a.danno; let ev = R.passa(a.st); assert.ok(tipi(ev).includes('multato') && a.io.multa && a.io.pv === 40); assert.ok(!R.ha(a.io, 'scaglia', a.st)); assert.equal(R.previsione(a.st, a.io, a.u).a.danno, prima - 3);
+  R.passa(a.st); Object.assign(a.io, { x: 3, y: 6 }); ev = R.passa(a.st); assert.ok(tipi(ev).includes('saldata') && !a.io.multa && R.ha(a.io, 'scaglia', a.st)); // più lontano, non vale più
+  const b = con(); Object.assign(b.io, { x: 3, y: 5 }); R.passa(b.st); assert.ok(!b.io.multa); // se n'è andato in tempo
+  const c = con(); R.passa(c.st); R.passa(c.st); Object.assign(c.io, { x: 3, y: 2 }); Object.assign(c.io.stat, { abi: 200, for: 200 }); c.u.pv = 1; R.attacca(c.st, c.io, c.u); assert.ok(!c.io.multa);
+});
+prova('capi: il seguace fa da scudo, poi il capo resta scoperto e colpisce più forte', () => {
+  const piano = Array(7).fill('.......'), a = capo('seguace', piano), g = a.st.unita.find(u => u.lato === 'loro' && u !== a.u); Object.assign(a.io, { x: 3, y: 2 }); Object.assign(a.io.stat, { abi: 200, for: 30 }); giro(a.st); assert.equal(a.u.difeso, g.id);
+  assert.equal(R.previsione(a.st, a.io, a.u).a.danno, 0); assert.ok(R.decidi(a.st, a.io).bersaglio !== a.u.id); const pv = a.u.pv; R.attacca(a.st, a.io, a.u); assert.equal(a.u.pv, pv);
+  a.st.unita = a.st.unita.filter(u => u !== g); assert.ok(R.previsione(a.st, a.io, a.u).a.danno > 0); giro(a.st); assert.ok(!a.u.difeso); a.st.unita.push(g); giro(a.st); assert.ok(R.protetto(a.st, a.u)); a.st.unita = a.st.unita.filter(u => u !== g); giro(a.st); a.st.unita.push(g); giro(a.st); assert.ok(!R.protetto(a.st, a.u)); // due volte e basta
+  const d = R.previsione(a.st, a.u, a.io, 0, { x: 3, y: 1 }).a.danno; a.u.pv = 2; giro(a.st); assert.ok(a.u.svolta && a.u.furore > 0); assert.equal(R.previsione(a.st, a.u, a.io, 0, { x: 3, y: 1 }).a.danno, d + a.u.furore);
+});
+prova('capi: il rintocco conta, poi colpisce chi non è al riparo', () => {
+  const piano = ['.......', '.......', '.......', '.#.....', '.......', '.......'], a = capo('rintocco', piano, { x: 1, y: 1 }, [eroe()]); Object.assign(a.io, { x: 5, y: 5 }); giro(a.st); assert.equal(a.u.conto, 3); assert.ok(!a.u.avviso); giro(a.st); assert.equal(a.u.conto, 2); giro(a.st); assert.equal(a.u.conto, 1); const n = a.u.avviso.danno;
+  assert.equal(R.pericolo(a.st, a.io, 5, 5), n); assert.equal(R.pericolo(a.st, a.io, 1, 5), 0); assert.ok(!R.siVedono(a.st, a.u, { x: 1, y: 5 })); R.passa(a.st); assert.equal(a.io.pv, 40 - n); assert.ok(!a.u.conto); Object.assign(a.io, { x: 1, y: 5 }); R.passa(a.st); giro(a.st);
+  assert.equal(a.u.conto, 3); a.u.pv = 2; giro(a.st); assert.ok(a.u.svolta && a.u.conto <= 2); while (!a.u.avviso) giro(a.st); const pv = a.io.pv; R.passa(a.st); assert.equal(a.io.pv, pv); // dietro il muro non arriva
 });
 prova('capi: su ogni mappa vera nessuno finisce dentro un muro o addosso a un altro', () => {
   const C = require('../campagna.js'); let viste = 0;
