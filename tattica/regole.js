@@ -472,6 +472,15 @@
         if (unitaIn(st, r.x, r.y)) return true; // casella occupata: arriva appena si libera
         r.fatto = true; st.unita.push(r); ev.push({ tipo: 'arriva', id: r.id }); return false;
       });
+      // Campo vuoto, o quasi: l'ondata che viene dopo non si fa aspettare. Se il suo posto è occupato entra lì accanto.
+      if (!ev.some(e => e.tipo === 'arriva') && st.rinforzi.length && st.unita.filter(u => u.lato === 'loro' && u.ia !== 'quieto').length <= 1) {
+        const primo = Math.min(...st.rinforzi.map(r => r.turno));
+        st.rinforzi = st.rinforzi.filter(r => {
+          if (r.turno !== primo) return true;
+          if (unitaIn(st, r.x, r.y)) { const p = Object.values(cammini(st, r, 999, true)).filter(p => !unitaIn(st, p.x, p.y)).sort((a, b) => dist(a, r) - dist(b, r))[0]; if (!p) return true; r.x = p.x; r.y = p.y; }
+          r.fatto = true; st.unita.push(r); ev.push({ tipo: 'arriva', id: r.id }); return false;
+        });
+      }
     } else {
       st.fase = 'noi'; st.turno++;
       if (st.entro && st.turno > st.entro) { st.scaduto = true; st.esito = st.esito || 'sconfitta'; return ev; } // il tempo è finito

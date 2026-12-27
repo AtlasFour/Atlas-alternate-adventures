@@ -38,6 +38,12 @@ prova('armi: con il nemico accanto si passa da sola a quella da vicino', () => {
   assert.equal(con('battitore', ['arco', 'lama'], 0, 1), 1); assert.equal(con('battitore', ['arco', 'lama'], 1, 1), -1); assert.equal(con('battitore', ['arco', 'lama'], 0, 2), -1);
   assert.equal(con('predone', ['accetta', 'scure'], 0, 1), 1); assert.equal(con('arciere', ['arco'], 0, 1), -1); assert.equal(con('curatrice', ['rintocco', 'brace'], 0, 1), -1);
 });
+prova('rinforzi: se in campo resta al più un nemico, la prossima ondata arriva subito', () => {
+  const campo = n => { const st = R.creaBattaglia(mini(['.....', '.....'], [...Array(n)].map((_, i) => ({ classe: 'predone', x: 2 + i, y: 0, ia: 'fermo' })).concat({ classe: 'lupo', x: 4, y: 1, turno: 5 }, { classe: 'lupo', x: 0, y: 0, turno: 5 }, { classe: 'lupo', x: 3, y: 1, turno: 7 })), 'm', [eroe()]); return [st, R.passa(st).filter(e => e.tipo === 'arriva').length]; };
+  assert.equal(campo(2)[1], 0); const [st, n] = campo(1); assert.equal(n, 2); assert.equal(st.rinforzi.length, 1); assert.equal(st.esito, null);
+  const p = st.unita.map(u => u.x + ',' + u.y); assert.equal(new Set(p).size, p.length); // chi trova il posto occupato entra accanto
+  assert.ok(st.unita.filter(u => u.classe === 'lupo').every(u => u.fatto)); assert.equal(campo(0)[1], 2);
+});
 prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {
   const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Grubbok il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
   c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Grubbok', testo: 'a' }, { quando: 'scontro', chi: 'Grubbok', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];
