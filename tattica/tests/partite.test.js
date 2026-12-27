@@ -20,6 +20,7 @@ const FATTI = {
   covoni_nona: { con: ['drusk'] }, bosco_sirrel: { senza: ['sirrel'] }, forno_nona: { senza: ['kessrin', 'nevrin'] }, cantina_ulmgar: { senza: ['ulmgar', 'wenlow'] },
   portone_nona: { con: ['ghesk'], senza: ['tibbolt', 'grubbok', 'thessik'], vars: s => ({ thessik_andata: s % 2 }) }, scale_nona: { senza: ['haldrek'], vars: () => ({ haldrek_via: 1 }) },
 };
+const DONI = { cappella: ['suole'], granaio: ['nastro'], carro: ['nastro'], lanterne: ['quaderno'], processo: ['bottone'] };
 function simula(id, squadra, seme, vars) {
   const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars });
   for (let g = 0; g < 80 && !st.esito; g++) {
@@ -51,6 +52,7 @@ for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
       const vivi = {}; st.unita.filter(u => u.lato === 'noi' && u.eroe).forEach(u => { vivi[u.eroe] = u; });
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
+      const trovati = [...(st.presi || []).map(x => x.pegno), ...(DONI[id] || [])]; for (const p of trovati) { const chi = p === 'lanterna' ? sq.filter(e => !e.pegno && !e.capo).sort((a, b) => b.stat.dif - a.stat.dif)[0] : sq.find(e => !e.pegno); if (chi) chi.pegno = p; } // i pegni trovati vanno a chi non ne ha
       Object.assign(vars, st.vars); if (!CAP1.includes(id)) sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
     }
   }

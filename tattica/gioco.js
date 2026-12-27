@@ -102,9 +102,9 @@ function scegliCapitolo() {
 function daCapitolo(k, n) {
   posto = n; const stato = E.newState(storia); stato.scene = k.scena; stato.index = 0; Object.assign(stato.vars, camp.ricordi || {}, k.vars || {}); corsa = nuovaCorsa(stato, true);
   for (const e of eroiDisponibili()) { const u = R.cresciuto(R.creaEroe(camp.eroi.find(x => x.id === e.id)), k.liv, corsa.seme % 1000); if (k.liv >= 8 && R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[0]); corsa.eroi[e.id] = u; }
-  stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; chiudi(); salvaCorsa(); avanti();
+  stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; borsaIniziale(+(k.nome.match(/\d+/) || [1])[0]); chiudi(); salvaCorsa(); avanti();
 }
-const nuovaCorsa = (stato, clemente) => ({ v: 3, nomi: 2, stato, eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], visita: null, seme: Math.random() * 1e9 | 0 });
+const nuovaCorsa = (stato, clemente) => ({ v: 3, nomi: 2, stato, eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], pegni: [], avuti: {}, visita: null, seme: Math.random() * 1e9 | 0 });
 function scegliCampagna() {
   foglio('Storie', el('div', { className: 'elenco' }, App.campagne().map(c => el('button', { type: 'button', className: 'voce', onclick: () => { chiudi(); titolo(c.id); } }, Sprite.copia(c.eroi.find(e => e.capo) || c.eroi[0]), el('span', {}, el('b', {}, c.titolo), el('div', { className: 'tenue' }, `${Object.keys(c.mappe).length} battaglie · ${c.id === CAMPAGNA.id ? 'compresa nel gioco' : 'tua'}`))))),
     btn('Importa una storia', () => Editor.importa()), btn('Chiudi', chiudi, 'no'));
@@ -118,18 +118,50 @@ function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) cors
   if ((corsa.v || 0) < 2) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])]) if (e.stat) { e.stat.pv += 4; if (e.pv) e.pv += 4; } // con le armi più leggere tutti hanno più vita
   if ((corsa.v || 0) < 3) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []).filter(u => u.lato === 'noi' && u.eroe)]) if (e.stat) { e.stat.pv = Math.max(1, Math.round(e.stat.pv * R.COSTANTI.nostre.vita)); if (e.pv) e.pv = Math.min(e.pv, e.stat.pv); } // la squadra ha un decimo di vita in meno
   if (camp.id === CAMPAGNA.id) [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])].forEach(Aspetti.alTiro);
+  if (!corsa.pegni) borsaIniziale(+(doveSiamo(corsa).match(/\d+/) || [1])[0]);
   corsa.v = 3; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if ((camp.traslochi || {})[corsa.stato.scene]) { corsa.stato.scene = camp.traslochi[corsa.stato.scene]; corsa.stato.index = 0; corsa.battaglia = null; } if (corsa.battaglia && corsa.battaglia.mappa !== '~pattuglia' && !camp.mappe[corsa.battaglia.mappa]) corsa.battaglia = null;
   if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
 
-function avanti() {
+function avanti() { prosegui(); if (daVedere.length) cartaPegno(daVedere.splice(0)); } // un pegno trovato si vede subito, sopra la scena
+function prosegui() {
   if (camp.prosegue && corsa.stato.scene === camp.prosegue && !corsa.stato.index) corsa.bivio = R.copia(corsa.stato.vars); // chi torna qui da un finale riparte con i ricordi di allora
-  const p = E.step(storia, corsa.stato); arrivi(); salvaCorsa();
+  const p = E.step(storia, corsa.stato); arrivi(); trovati(); salvaCorsa();
   if (p.kind === 'text' && p.item.battaglia) return prepara(p.item.battaglia);
   if (p.kind === 'text' && p.item.citta === 'citta_torna') { corsa.stato.scene = corsa.ritorno; corsa.stato.index = 0; return avanti(); } // fine di un incontro cominciato in città o in una sosta
   if (p.kind === 'text' && p.item.citta) return Citta(p.item.citta);
   if (p.kind === 'end') return finale(p.item);
   scena(p);
 }
+// ---------- pegni ----------
+// corsa.pegni: la borsa. corsa.avuti: da dove sono arrivati, così rifare una strada non li raddoppia. eroe.pegno: chi lo porta.
+let daVedere = [];
+function ricevi(p, da) { if (!R.PEGNI[p]) return false; const a = corsa.avuti = corsa.avuti || {}; if (da) { if (a[da]) return false; a[da] = 1; } (corsa.pegni = corsa.pegni || []).push(p); return true; }
+// Nella storia basta «~ pegno_suole»: il pegno finisce nella borsa e il gioco lo mostra. Chi se ne va lascia il suo.
+function trovati() {
+  const v = corsa.stato.vars; for (const k in v) if (/^pegno_/.test(k)) { const p = k.slice(6); if (v[k] && ricevi(p, `${corsa.stato.scene}:${p}`)) daVedere.push(p); delete v[k]; }
+  const qui = new Set(eroiDisponibili().map(e => e.id)); for (const e of Object.values(corsa.eroi)) if (e.pegno && !qui.has(e.id)) { ricevi(e.pegno); avviso(`${R.PEGNI[e.pegno].nome}: torna nella borsa`); delete e.pegno; }
+}
+const segnoPegno = (p, sotto) => el('span', { className: 'pegno' }, el('i', { className: 'tondo' }, Arte.icona(p)), el('span', {}, el('b', {}, R.PEGNI[p].nome), el('small', {}, sotto || R.PEGNI[p].testo)));
+function cartaPegno(l, da) {
+  foglio(l.length > 1 ? 'Pegni trovati' : 'Un pegno', da && el('p', { style: 'margin:0' }, da), ...l.map(p => segnoPegno(p)), el('p', { className: 'tenue', style: 'margin:0' }, 'Ognuno può portarne uno. Li trovi sempre in Squadra, e prima di ogni battaglia.'), btn('Chi lo porta?', () => pegni(), 'si'), btn('Nella borsa', chiudi, 'no'));
+}
+const contati = l => [...new Set(l)].map(p => [p, l.filter(x => x === p).length]);
+function pegni(torna) {
+  const eroi = eroiDisponibili(), borsa = contati(corsa.pegni || []);
+  foglio('Pegni', el('p', { style: 'margin:0' }, eroi.some(e => e.pegno) || borsa.length ? 'Uno a testa. Tocca un compagno per dargli un pegno o scambiarlo.' : 'Non ne hai ancora. Li lasciano certi nemici, si comprano al mercato, e qualcuno te li regala.'),
+    el('div', { className: 'elenco' }, eroi.map(e => el('button', { type: 'button', className: 'voce', 'aria-label': `Pegno di ${e.nome}: ${e.pegno ? R.PEGNI[e.pegno].nome : 'nessuno'}`, onclick: () => pegnoDi(e.id, torna) }, arco(e, corsa.sfondo), el('span', {}, el('b', {}, e.nome), e.pegno ? segnoPegno(e.pegno) : el('small', { className: 'tenue' }, 'Nessun pegno'))))),
+    borsa.length && el('h3', {}, 'Nella borsa'), ...borsa.map(([p, n]) => segnoPegno(p, (n > 1 ? `Ne hai ${n}. ` : '') + R.PEGNI[p].testo)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'si'));
+}
+function pegnoDi(id, torna) {
+  const e = eroeInCorsa(id), altri = eroiDisponibili().filter(o => o.id !== id && o.pegno && o.pegno !== e.pegno), via = () => { salvaCorsa(); Suono.fai('unito', .4); pegni(torna); };
+  const voce = (p, sotto, fn) => el('button', { type: 'button', className: 'voce scegli', onclick: fn }, segnoPegno(p, sotto));
+  foglio(`Pegno di ${e.nome}`, e.pegno ? segnoPegno(e.pegno) : el('p', { className: 'tenue', style: 'margin:0' }, 'Non porta niente.'), e.pegno && btn('Rimetti nella borsa', () => { ricevi(e.pegno); delete e.pegno; via(); }),
+    el('h3', {}, 'Scegli'), el('div', { className: 'elenco' }, contati(corsa.pegni || []).filter(([p]) => p !== e.pegno).map(([p]) => voce(p, '', () => { corsa.pegni.splice(corsa.pegni.indexOf(p), 1); if (e.pegno) ricevi(e.pegno); e.pegno = p; via(); })),
+      altri.map(o => voce(o.pegno, `Lo porta ${o.nome}. ${R.PEGNI[o.pegno].testo}`, () => { const x = eroeInCorsa(o.id), p = x.pegno; if (e.pegno) x.pegno = e.pegno; else delete x.pegno; e.pegno = p; via(); if (x.pegno) avviso(`${x.nome} prende: ${R.PEGNI[x.pegno].nome}`); }))),
+    !altri.length && !(corsa.pegni || []).some(p => p !== e.pegno) && el('p', { className: 'tenue', style: 'margin:0' }, 'La borsa è vuota.'), btn('Indietro', () => pegni(torna), 'no'));
+}
+// Partita cominciata prima dei pegni, o da un capitolo più avanti: nella borsa c'è quello che a quel punto si sarebbe trovato.
+function borsaIniziale(cap) { corsa.pegni = (camp.pegniPronti || []).slice(0, [0, 0, 3, 6, 10, 13, 15, 17, 18][cap] || 0); corsa.avuti = corsa.avuti || {}; }
 // Chi si è appena unito parte vicino al livello degli altri, e il gioco lo annuncia.
 function arrivi() {
   const ora = eroiDisponibili(), noti = corsa.noti || ora.map(e => e.id), nuovi = ora.filter(e => !noti.includes(e.id)), vecchi = ora.filter(e => noti.includes(e.id));
@@ -203,9 +235,9 @@ function scena(p) {
   P.nodo.style.setProperty('--su', P.sotto.offsetHeight + 'px');
 }
 function schedaEroe(e, extra) {
-  return el('div', { className: 'voce eroe' }, arco(e, corsa && corsa.sfondo), el('span', {}, el('b', { className: 'px' }, e.nome), el('small', { className: 'grado' }, D.bollo(R.segno(e), '', 'Segno: ' + R.SEGNI[R.segno(e)].nome), `${R.CLASSI[e.classe].nome}, liv. ${e.liv}`), el('small', {}, `Vita ${e.stat.pv}, passi ${R.CLASSI[e.classe].mov} · `, el('i', {}, e.armi.map(a => R.ARMI[a].nome).join(', ')))), extra || '');
+  return el('div', { className: 'voce eroe' }, arco(e, corsa && corsa.sfondo), el('span', {}, el('b', { className: 'px' }, e.nome), el('small', { className: 'grado' }, D.bollo(R.segno(e), '', 'Segno: ' + R.SEGNI[R.segno(e)].nome), `${R.CLASSI[e.classe].nome}, liv. ${e.liv}`), el('small', {}, `Vita ${e.stat.pv}, passi ${R.passi(e)} · `, el('i', {}, e.armi.map(a => R.ARMI[a].nome).join(', '))), e.pegno && el('small', { className: 'porta' }, Arte.icona(e.pegno), R.PEGNI[e.pegno].nome)), extra || '');
 }
-function squadra() { foglio('Squadra', el('div', { className: 'elenco' }, eroiDisponibili().map(e => schedaEroe(e))), btn('Legami', () => Citta.legami(() => avanti())), btn('Chiudi', chiudi, 'si')); }
+function squadra() { foglio('Squadra', el('div', { className: 'elenco' }, eroiDisponibili().map(e => schedaEroe(e))), btn('Pegni', () => pegni()), btn('Legami', () => Citta.legami(() => avanti())), btn('Chiudi', chiudi, 'si')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
 function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(camp.eroi.find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
@@ -214,7 +246,7 @@ const mappaDi = id => id === '~pattuglia' ? R.pattuglia(eroiDisponibili(), corsa
 function prepara(id, prova) {
   const m = mappaDi(id); if (m.corda && !prova) { const st = R.creaBattaglia(camp, id, eroiDisponibili().filter(e => e.capo), { mappa: m, vars: corsa.stato.vars, seme: 1 }); corsa.battaglia = st; salvaCorsa(); return combattimento(st, prova); }
   const tutti = eroiDisponibili(), max = m.partenze.length, prima = corsa.schiera || [], scelti = new Set(tutti.sort((a, b) => b.capo - a.capo || prima.includes(b.id) - prima.includes(a.id)).slice(0, max).map(e => e.id)); // si riparte da chi era in campo l'ultima volta
-  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
+  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), avuti: corsa.avuti, clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
     if (!sorpresa && max > 1) { // si scelgono i posti; se la battaglia è la stessa di prima, si riparte da quelli già scelti
       st.schiera = m.partenze.map(p => p.slice()); const ieri = corsa.posti && corsa.posti.mappa === id ? corsa.posti.posti : {};
       for (const u of st.unita) if (u.lato === 'noi' && ieri[u.eroe]) R.scambia(st, u, ...ieri[u.eroe]);
@@ -224,7 +256,7 @@ function prepara(id, prova) {
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.className = 'pianta';
   App.mostra(el('section', { id: 'prepara', className: 'piena' }, el('div', { className: 'scorri foglio-pagina' }, el('p', { className: 'numero' }, 'Prima della battaglia'), el('h2', {}, m.nome), Arte.fregio(),
     el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
-    el('div', { className: 'testa-elenco' }, el('h3', {}, 'La squadra'), conto), tutti.length > max && el('p', { className: 'tenue' }, 'Tocca la casella per scegliere chi viene.'), sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); }))),
+    el('div', { className: 'testa-elenco' }, el('h3', {}, 'La squadra'), conto), tutti.length > max && el('p', { className: 'tenue' }, 'Tocca la casella per scegliere chi viene.'), !prova && ((corsa.pegni || []).length || tutti.some(e => e.pegno)) && btn('Pegni', () => pegni(() => { if (id !== '~pattuglia') corsa.schiera = [...scelti]; prepara(id); })), sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); }))),
     el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
 }
 function combattimento(st, prova) {
@@ -238,9 +270,10 @@ function combattimento(st, prova) {
 }
 function dopoBattaglia(st, persa) {
   const vars = corsa.stato.vars; Object.assign(vars, st.vars, { turni: st.turno, caduti: st.caduti.length });
-  for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = { id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }; }
+  for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = { id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }; }
   for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = camp.eroi.find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
   for (const k in st.punti || {}) if (Citta.coppia(k)) { const l = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; l.punti += st.punti[k]; }
+  for (const x of st.presi || []) ricevi(x.pegno, st.mappa === '~pattuglia' ? '' : x.da);
   corsa.battaglia = null;
   const m = mappaDi(st.mappa) || {}; if (!persa) vars.rintocchi = (vars.rintocchi || 0) + (m.premio || 0);
   if (st.mappa === '~pattuglia') { corsa.visita.pattuglia = true; return avanti(); }

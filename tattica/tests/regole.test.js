@@ -44,6 +44,41 @@ prova('rinforzi: se in campo resta al più un nemico, la prossima ondata arriva 
   const p = st.unita.map(u => u.x + ',' + u.y); assert.equal(new Set(p).size, p.length); // chi trova il posto occupato entra accanto
   assert.ok(st.unita.filter(u => u.classe === 'lupo').every(u => u.fatto)); assert.equal(campo(0)[1], 2);
 });
+// Due unità fatte apposta, una davanti all'altra: si vede solo l'effetto del pegno.
+const duo = (pa, pd, extra) => {
+  const st = R.creaBattaglia(mini(['.......', '.......', '.......'], [{ classe: 'spadaccino', x: 3, y: 0 }, { classe: 'lupo', x: 6, y: 2 }]), 'm', [eroe()]), a = st.unita.find(u => u.lato === 'noi'), d = st.unita.find(u => u.lato === 'loro');
+  Object.assign(a, { x: 2, y: 0 }, pa); Object.assign(d, pd); if (extra) extra(st, a, d); return { st, a, d, p: R.previsione(st, a, d) };
+};
+const CAMP_PEGNI = () => require('../campagna.js').storia;
+prova('pegni: attacco, difesa e squadra cambiano i conti dello scontro', () => {
+  const b = duo().p; assert.ok(b.d); assert.equal(duo({ pegno: 'guanto' }).p.d, null);
+  const s = duo({ pegno: 'sasso' }); assert.equal(s.p.a.danno, b.a.danno + 4); assert.equal(s.p.a.primo, 4); assert.equal(R.totale({ danno: 9, volte: 2, primo: 4 }), 14); assert.equal(duo({ pegno: 'sasso' }, {}, (st, a, d) => { d.pv--; }).p.a.danno, b.a.danno);
+  const o = duo({ pegno: 'dado' }).p; assert.equal(o.a.mira, b.a.mira - 10); assert.equal(o.a.crit, b.a.crit + 15); assert.equal(duo({ pegno: 'dado' }, { pegno: 'campanello' }).p.a.crit, 0);
+  const veloce = (p, piu) => duo({ pegno: p }, {}, (st, a, d) => { a.stat.vel += R.velocita(d, R.arma(d)) - R.velocita(a, R.arma(a)) + piu; }).p.a.volte; assert.equal(veloce('', 2), 1); assert.equal(veloce('laccio', 2), 2); assert.equal(veloce('laccio', 1), 1);
+  for (const x of ['lupo', 'corazziere', 'fuochista', 'arciere']) for (const y of ['lupo', 'corazziere', 'fuochista', 'arciere']) { const u = { classe: x }, w = { classe: y }, v = R.vantaggio(u, w); assert.equal(R.vantaggio(Object.assign({ pegno: 'medaglia' }, u), w), Math.max(0, v)); assert.equal(R.vantaggio(u, Object.assign({ pegno: 'medaglia' }, w)), Math.min(0, v)); }
+  const lungo = p => duo({ classe: 'arciere', armi: ['arco'], arma: 0, x: 1 }, { pegno: p, x: 3 }).p.a.danno; assert.equal(lungo('scaglia'), Math.max(1, lungo('') - 3)); assert.equal(duo({}, { pegno: 'scaglia' }).p.a.danno, b.a.danno);
+  const amico = p => duo({}, {}, (st, a) => { st.unita.push(Object.assign(R.copia(a), { id: 'z', x: 1, y: 0, pegno: p })); }).p.a.mira; assert.equal(amico('nastro'), Math.min(100, amico('') + 10));
+  const lupo = p => { const { st, a } = duo({ pegno: p }), l = st.unita.find(u => u.classe === 'lupo'); return R.previsione(st, Object.assign(a, { x: 5, y: 2 }), l).a.danno; }; assert.equal(lupo('lanterna'), lupo('') + 3);
+});
+prova('pegni: bottone, dente, specchietto, tazza e quaderno agiscono durante lo scontro', () => {
+  const certo = (st, a, d) => { a.stat.abi = 99; a.stat.for = 60; a.stat.vel = d.stat.vel; };
+  let q = duo({}, { pegno: 'bottone' }, certo), ev = R.attacca(q.st, q.a, q.d); assert.equal(q.d.pv, 1); assert.ok(ev.some(e => e.tipo === 'tiene')); ev = R.attacca(q.st, q.a, q.d); assert.equal(q.d.pv, 0); // una volta sola
+  q = duo({ pegno: 'dente' }, {}, (st, a, d) => { certo(st, a, d); a.pv = a.stat.pv - 9; }); R.attacca(q.st, q.a, q.d); assert.equal(q.a.pv, q.a.stat.pv - 4);
+  q = duo({ classe: 'fuochista', armi: ['brace'], arma: 0 }, { pegno: 'specchietto' }, (st, a, d) => { a.stat.abi = 99; a.stat.mag = 12; d.stat.pv = d.pv = 90; d.ia = 'quieto'; }); ev = R.attacca(q.st, q.a, q.d); const c = ev.find(e => e.tipo === 'colpo'), r = ev.find(e => e.tipo === 'riflesso'); assert.equal(r.danno, Math.max(1, Math.floor(c.danno / 3)));
+  const bevuta = p => { const x = duo({ pegno: p, pozioni: 1 }, {}, (st, a) => { a.stat.pv = 60; a.pv = 1; }); R.bevi(x.st, x.a); return x.a.pv; }; assert.equal(bevuta(''), 11); assert.equal(bevuta('tazza'), 16);
+  const exp = p => { const x = duo({ pegno: p }, {}, certo); return R.attacca(x.st, x.a, x.d).find(e => e.tipo === 'exp').exp; }; assert.equal(exp('quaderno'), Math.round(exp('') * 1.5));
+});
+prova('pegni: suole, mantello, fischietto e fune cambiano i passi', () => {
+  const { st, a } = duo({ pegno: 'suole' }); assert.equal(R.passi(a), R.CLASSI[a.classe].mov + 1);
+  const b = R.creaBattaglia(mini(['.thw.', '.....'], [{ classe: 'lupo', x: 4, y: 1 }]), 'm', [Object.assign(eroe(), { pegno: 'mantello' })]), u = b.unita[0]; Object.assign(u, { x: 0, y: 0 }); assert.equal(R.cammini(b, u, 3)['3,0'].c, 3);
+  st.unita.push(Object.assign(R.copia(a), { id: 'z', x: 1, y: 0, pegno: 'fischietto' })); a.pegno = ''; R.fischia(st); assert.equal(R.passi(a), R.CLASSI[a.classe].mov + 1); a.x = 5; R.fischia(st); assert.equal(R.passi(a), R.CLASSI[a.classe].mov);
+  const f = duo({ pegno: 'fune' }), n = f.a; assert.ok(R.puoScostarsi(f.st, n)); f.d.stat.pv = f.d.pv = 90; const ev = R.esegui(f.st, n, { x: 2, y: 0, bersaglio: f.d.id, arma: 0 }); assert.ok(ev.some(e => e.tipo === 'scosta')); assert.ok(R.dist(n, f.d) > 1);
+});
+prova('pegni: chi cade tra i nemici lo lascia, e una battaglia rigiocata non lo raddoppia', () => {
+  const camp = mini(['.....', '.....'], [{ classe: 'spadaccino', x: 1, y: 0, pegno: 'suole' }, { classe: 'lupo', x: 4, y: 1 }]), st = R.creaBattaglia(camp, 'm', [eroe()]), a = st.unita.find(u => u.lato === 'noi'), d = st.unita.find(u => u.pegno); Object.assign(a, { x: 0, y: 0 }); a.stat.for = a.stat.abi = 99; R.attacca(st, a, d);
+  assert.deepEqual(st.presi.map(x => [x.pegno, x.da]), [['suole', 'm:0']]); assert.ok(!R.creaBattaglia(camp, 'm', [eroe()], { avuti: { 'm:0': 1 } }).unita.some(u => u.pegno));
+  for (const [k, p] of Object.entries(R.PEGNI)) assert.ok(p.nome && p.testo, k); for (const m of [...CAMP_PEGNI().matchAll(/~ pegno_(\w+)/g)]) assert.ok(R.PEGNI[m[1]], m[1]);
+});
 prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {
   const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Grubbok il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
   c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Grubbok', testo: 'a' }, { quando: 'scontro', chi: 'Grubbok', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];
