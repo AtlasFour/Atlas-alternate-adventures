@@ -29,7 +29,7 @@ function fondale(nome) {
 function crediti() {
   foglio('Crediti', el('p', { style: 'margin:0' }, el('b', {}, 'Personaggi, storia e regole: '), 'Le cronache di Aldervane: La nona campana.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Terreni, alberi, case e oggetti: '), 'Liberated Pixel Cup, revisione di Eliza Wyatt (DeathsDarling) con opere di Lanea Zimmerman (Sharm), Hyptosis, Demetrius, BlueCarrot16, YuriNikolai e Richard Kettering (Jetrel). Licenza OGA-BY 3.0, con ritagli e modifiche. github.com/ElizaWy/LPC'),
-    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0, ricomposti con alberi e case della stessa raccolta.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0: Gothicvania (città, cimitero, chiesa, palude, ponte) e Rocky Pass, ricomposti e ricolorati.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Musiche: '), 'dalla colonna sonora di 0 A.D., © Wildfire Games (www.wildfiregames.com): Omri Lahav, Allan Brown, Sam Gossner, Boris Hansen e i musicisti del progetto. Licenza CC BY-SA 3.0. Magical Theme di remaxim, CC BY 3.0, e Boss Theme dei compositori di Flare: Empyrean Campaign, Brandon Morris e remaxim, © Clint Bellanger e collaboratori, CC BY-SA 3.0. Vento di Luke.RUSTLTD, CC0. Brani accorciati e riportati allo stesso volume. L’elenco completo è in Opzioni, Musiche.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Effetti: '), '0 A.D. (Wildfire Games) e Flare, CC BY-SA 3.0; campane di Fun Gi Development, CC BY 3.0; rubberduck e yd, CC0. Testi delle licenze: creativecommons.org/licenses'), btn('Chiudi', chiudi, 'si'));
 }
@@ -65,7 +65,7 @@ function finestra(c) {
   const gente = tutti.sort((a, b) => !!b.capo - !!a.capo || schiera.includes(b.id) - schiera.includes(a.id)).slice(0, 4).map(e => (c && c.eroi && c.eroi[e.id]) || e), quadri = gente.map((u, i) => { const t = D.tela(64, 64); t.cod = Sprite.codice(u); t.gira = i === 2; return t; });
   const posa = (t, n) => { const g = t.getContext('2d'); g.clearRect(0, 0, 64, 64); g.drawImage(Sprite.di(t.cod, 'idle', n, t.gira), 0, 0); }; quadri.forEach(t => posa(t, 0));
   const bronzo = D.tela(60, 66), pende = p => { const g = bronzo.getContext('2d'); g.clearRect(0, 0, 60, 66); Arte.campana(g, 30, 4, p, true); }; pende(0);
-  const cerchi = el('span', { className: 'cerchi' }), campana = el('button', { type: 'button', className: 'nona', 'aria-label': 'Suona la campana', onclick: () => suona() }, bronzo, cerchi), panorama = D.sfondo(c && c.sfondo || 'torre'); panorama.className = 'panorama';
+  const cerchi = el('span', { className: 'cerchi' }), campana = el('button', { type: 'button', className: 'nona', 'aria-label': 'Suona la campana', onclick: () => suona() }, bronzo, cerchi), panorama = D.sfondo('torre'); panorama.className = 'panorama';
   const lumi = FERMO ? '' : Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 41 + 9) % 94}%;top:${38 + (i * 29) % 50}%;animation-delay:-${(i * 2.3).toFixed(1)}s;animation-duration:${11 + i % 5 * 2}s` }));
   const nodo = el('div', { className: 'finestra' }, el('div', { className: 'vetro' }, panorama, !FERMO && Arte.nebbia(1), !FERMO && Arte.nebbia(4), lumi, campana, el('div', { className: 'gente', 'aria-hidden': 'true' }, quadri)));
   // La campana respira piano; toccata, si slancia e si smorza. Si ridisegna solo quando cambia posa.
@@ -209,7 +209,7 @@ function scena(p) {
   const procedi = p.procedi || (() => { corsa.stato.index++; avanti(); });
   let P = Palco && Palco.nodo === App.schermo && Palco.nodo.isConnected && Palco.sfondo === nome && Palco.fermo === !!p.fermo ? Palco : null;
   if (!P) {
-    const sotto = el('div', { className: 'sotto' }), barra = el('div', { className: 'barra' }, ...[['casa', 'Titolo', () => titolo()], ['rileggi', 'Rileggi', rileggi], p.fermo ? null : ['squadra', 'Squadra', squadra]].filter(Boolean).map(([i, t, f]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t)));
+    const sotto = el('div', { className: 'sotto' }), barra = el('div', { className: 'barra' }, ...[['casa', 'Titolo', () => titolo()], ['rileggi', 'Rileggi', rileggi], p.fermo ? null : ['squadra', 'Squadra', () => squadra()]].filter(Boolean).map(([i, t, f]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t)));
     const era = App.schermo && App.schermo.id === 'storia', nodo = el('section', { id: 'storia', className: 'piena' + (era ? ' cambia' : '') }, fondale(nome), el('div', { className: 'ombra-scena', 'aria-hidden': 'true' }), sotto, barra);
     P = Palco = { nodo, sfondo: nome, fermo: !!p.fermo, sotto, volti: {}, giro: 0 }; App.mostra(nodo);
     // i ritratti respirano: una posa nuova ogni tanto, e ogni qualche secondo un battito di ciglia
@@ -248,26 +248,57 @@ function scena(p) {
 function schedaEroe(e, extra) {
   return el('div', { className: 'voce eroe' }, arco(e, corsa && corsa.sfondo), el('span', {}, el('b', { className: 'px' }, e.nome), el('small', { className: 'grado' }, D.bollo(R.segno(e), '', 'Segno: ' + R.SEGNI[R.segno(e)].nome), `${R.CLASSI[e.classe].nome}, liv. ${e.liv}`), el('small', {}, `Vita ${e.stat.pv}, passi ${R.passi(e)} · `, el('i', {}, e.armi.map(a => R.ARMI[a].nome).join(', '))), e.pegno && el('small', { className: 'porta' }, Arte.icona(e.pegno), R.PEGNI[e.pegno].nome)), extra || '');
 }
-function squadra() { foglio('Squadra', el('div', { className: 'elenco' }, eroiDisponibili().map(e => schedaEroe(e))), btn('Pegni', () => pegni()), btn('Legami', () => Citta.legami(() => avanti())), btn('Chiudi', chiudi, 'si')); }
+// ---------- la squadra: quattro in campo, gli altri in attesa ----------
+// corsa.schiera è l'ordine di preferenza: i primi quattro disponibili combattono. Il capo c'è sempre.
+function inCampo(max) {
+  const p = corsa.schiera || [], posto = e => { const i = p.indexOf(e.id); return e.capo ? -1 : i < 0 ? 99 : i; };
+  return eroiDisponibili().map((e, i) => [e, i]).sort(([a, i], [b, j]) => posto(a) - posto(b) || i - j).map(x => x[0]).slice(0, Math.min(max || 9, R.COSTANTI.inCampo));
+}
+// Un ritratto con il nome: si usa in piazza, alla fucina e nella squadra.
+function persona(e, { sotto, nota, spento, premuto, fermo, classe, onclick }) {
+  return el('button', { type: 'button', className: 'persona' + (spento ? ' spento' : '') + (classe ? ' ' + classe : ''), disabled: !!fermo, 'aria-pressed': premuto === undefined ? null : String(!!premuto), 'aria-label': e.nome + (nota === '!' ? ', vuole parlarti' : nota ? ', novità' : ''), onclick }, arco(e, corsa.sfondo), el('b', {}, e.nome), sotto && el('small', {}, sotto), nota ? el('i', { className: nota === '!' ? 'nota' : 'punto' }, nota === '!' ? '!' : '') : '');
+}
+function schieramento({ max, prova, torna }) {
+  const nodo = el('div', { className: 'schieramento' }), salva = () => { if (!prova) salvaCorsa(); }; let scelto = null, cambio = false;
+  const disegna = () => {
+    const campo = inCampo(max), dentro = id => campo.some(e => e.id === id), attesa = eroiDisponibili().filter(e => !dentro(e.id)), s = scelto && eroiDisponibili().find(e => e.id === scelto);
+    const tocca = e => {
+      if (cambio && dentro(e.id) !== dentro(scelto)) { const [esce, entra] = dentro(e.id) ? [e.id, scelto] : [scelto, e.id], nuovi = campo.map(x => x.id === esce ? entra : x.id); corsa.schiera = [...nuovi, ...(corsa.schiera || []).filter(i => !nuovi.includes(i) && i !== esce)]; salva(); Suono.fai('unito', .4); scelto = null; cambio = false; }
+      else { scelto = scelto === e.id && !cambio ? null : e.id; cambio = false; }
+      disegna(); const f = nodo.querySelector('[aria-pressed=true]'); if (f) f.focus({ preventScroll: true });
+    };
+    const carta = e => persona(e, { sotto: [D.bollo(R.segno(e), '', R.SEGNI[R.segno(e)].nome), `liv. ${e.liv}`], premuto: scelto === e.id, classe: cambio && dentro(e.id) !== dentro(scelto) && !e.capo ? 'meta' : '', fermo: cambio && e.capo, onclick: () => tocca(e) });
+    const vuoti = Math.min(max || 9, R.COSTANTI.inCampo) - campo.length;
+    nodo.replaceChildren(el('div', { className: 'testa-elenco' }, el('h3', {}, 'In campo'), el('p', { className: 'tenue' }, `${campo.length} su ${campo.length + vuoti}`)),
+      el('div', { className: 'griglia campo' }, campo.map(carta), Array.from({ length: vuoti }, () => el('span', { className: 'persona vuoto' }, el('span', { className: 'busto vuoto' }), el('b', {}, 'Libero')))),
+      ...(attesa.length ? [el('div', { className: 'testa-elenco' }, el('h3', {}, 'In attesa'), el('p', { className: 'tenue' }, String(attesa.length))), el('div', { className: 'griglia' }, attesa.map(carta))] : []),
+      !s ? el('p', { className: 'tenue' }, attesa.length ? 'Tocca un compagno per vederlo o cambiarlo di posto. Chi aspetta si allena da solo.' : 'Tocca un compagno per vederlo.') : el('div', { className: 'dettaglio', 'aria-live': 'polite' }, cambio ? [el('p', {}, el('b', {}, dentro(s.id) ? `Chi entra al posto di ${s.nome}?` : `Chi esce per far posto a ${s.nome}?`)), btn('Annulla', () => { cambio = false; disegna(); }, 'no')] : [
+        el('p', {}, el('b', {}, s.nome), ` ${R.CLASSI[s.classe].nome}, livello ${s.liv}`), el('p', { className: 'tenue' }, `Vita ${s.stat.pv}, passi ${R.passi(s)}. ${s.armi.map(a => R.ARMI[a].nome).join(', ')}.`),
+        s.pegno && el('p', { className: 'porta' }, Arte.icona(s.pegno), R.PEGNI[s.pegno].nome),
+        el('div', { className: 'fianco' }, attesa.length ? s.capo ? el('p', { className: 'tenue' }, 'Guida sempre la squadra') : btn(dentro(s.id) ? 'Metti in attesa' : 'Manda in campo', () => { cambio = true; disegna(); }, 'si') : '', !prova && btn('Pegno', () => pegnoDi(s.id, torna)))]));
+  };
+  disegna(); return nodo;
+}
+function squadra(torna) { const qui = () => squadra(torna); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn('Pegni', () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
 function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(camp.eroi.find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
-const mappaDi = id => id === '~pattuglia' ? R.pattuglia(eroiDisponibili(), corsa.visita.seme) : camp.mappe[id];
+const mappaDi = id => id === '~pattuglia' ? R.pattuglia(inCampo(), corsa.visita.seme) : camp.mappe[id];
 
 function prepara(id, prova) {
   const m = mappaDi(id); if (m.corda && !prova) { const st = R.creaBattaglia(camp, id, eroiDisponibili().filter(e => e.capo), { mappa: m, vars: corsa.stato.vars, seme: 1 }); corsa.battaglia = st; salvaCorsa(); return combattimento(st, prova); }
-  const tutti = eroiDisponibili(), max = m.partenze.length, prima = corsa.schiera || [], scelti = new Set(tutti.sort((a, b) => b.capo - a.capo || prima.includes(b.id) - prima.includes(a.id)).slice(0, max).map(e => e.id)); // si riparte da chi era in campo l'ultima volta
-  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), avuti: corsa.avuti, clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
+  const tutti = eroiDisponibili(), max = m.partenze.length; // si riparte da chi era in campo l'ultima volta
+  const via = btn('Comincia', () => { const vanno = inCampo(max); corsa.schiera = [...vanno.map(e => e.id), ...(corsa.schiera || []).filter(i => !vanno.some(e => e.id === i))]; const st = R.creaBattaglia(camp, id, vanno.map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), avuti: corsa.avuti, clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
     if (!sorpresa && max > 1) { // si scelgono i posti; se la battaglia è la stessa di prima, si riparte da quelli già scelti
       st.schiera = m.partenze.map(p => p.slice()); const ieri = corsa.posti && corsa.posti.mappa === id ? corsa.posti.posti : {};
       for (const u of st.unita) if (u.lato === 'noi' && ieri[u.eroe]) R.scambia(st, u, ...ieri[u.eroe]);
     }
     corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
-  const sorpresa = R.imboscata(m, corsa.stato.vars), conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
+  const sorpresa = R.imboscata(m, corsa.stato.vars); via.disabled = !tutti.length;
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.className = 'pianta';
   App.mostra(el('section', { id: 'prepara', className: 'piena' }, el('div', { className: 'scorri foglio-pagina' }, el('p', { className: 'numero' }, 'Prima della battaglia'), el('h2', {}, m.nome), Arte.fregio(),
     el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
-    el('div', { className: 'testa-elenco' }, el('h3', {}, 'La squadra'), conto), tutti.length > max && el('p', { className: 'tenue' }, 'Tocca la casella per scegliere chi viene.'), !prova && ((corsa.pegni || []).length || tutti.some(e => e.pegno)) && btn('Pegni', () => pegni(() => { if (id !== '~pattuglia') corsa.schiera = [...scelti]; prepara(id); })), sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); }))),
+    sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), schieramento({ max, prova: !!prova, torna: () => prepara(id) })),
     el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
 }
 function combattimento(st, prova) {
@@ -284,6 +315,7 @@ function dopoBattaglia(st, persa) {
   for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = { id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }; }
   for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = camp.eroi.find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
   for (const k in st.punti || {}) if (Citta.coppia(k)) { const l = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; l.punti += st.punti[k]; }
+  if (!persa) { const via = new Set(st.unita.filter(u => u.lato === 'noi' && u.eroe).map(u => u.eroe)), su = R.riposo(eroiDisponibili().filter(e => !via.has(e.id) && !st.caduti.includes(e.id)).map(e => eroeInCorsa(e.id)), st.unita.filter(u => via.has(u.eroe)), corsa.seme); if (su.length) avviso(`Chi aspettava si è allenato: ${su.map(e => e.nome).join(', ')}, un livello in più`); }
   for (const x of st.presi || []) ricevi(x.pegno, st.mappa === '~pattuglia' ? '' : x.da);
   corsa.battaglia = null;
   const m = mappaDi(st.mappa) || {}; if (!persa) vars.rintocchi = (vars.rintocchi || 0) + (m.premio || 0);

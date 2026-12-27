@@ -18,6 +18,7 @@
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3, coppia: 3,
+    inCampo: 4, // quanti compagni combattono insieme; gli altri aspettano, e si allenano per conto loro
     nostre: { arma: .75, vita: .9 }, // la squadra: armi meno potenti e un decimo di vita in meno dei nemici
     rintocco: { danno: 9, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
@@ -265,7 +266,7 @@
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
       unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], presi: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
-    squadra.slice(0, m.partenze.length).forEach((e, i) => {
+    squadra.slice(0, Math.min(COSTANTI.inCampo, m.partenze.length)).forEach((e, i) => {
       const u = copia(e);
       Object.assign(u, { lato: 'noi', x: m.partenze[i][0], y: m.partenze[i][1], pv: u.stat.pv, fatto: false });
       u.arma = Math.max(0, u.arma || 0);
@@ -552,6 +553,11 @@
   const puoAllenare = (u, squadra) => u.liv < Math.max(...squadra.map(o => o.liv)) - 1;
   function allena(u, seme) { const s = { seme }, f = Object.assign({}, u, { lato: 'noi', pv: 1, stat: u.stat }), exp = f.exp; f.exp = 0; const ev = guadagna(s, f, 100); u.liv = f.liv; u.exp = exp; return ev; }
 
+  // Chi resta ad aspettare non viene lasciato indietro: dopo una vittoria sale di un livello se è più di due sotto a chi ha combattuto.
+  function riposo(attesa, campo, seme) {
+    if (!campo.length) return []; const m = campo.reduce((a, u) => a + u.liv, 0) / campo.length;
+    return attesa.filter((u, i) => u.liv < m - 2 && !!allena(u, (seme + i * 97) | 0));
+  }
   function attacca(st, a, d, indice) {
     if (indice !== undefined) a.arma = indice;
     const p = previsione(st, a, d, attiva(a)), ev = [], danni = {};
@@ -628,9 +634,11 @@
   // Un nemico che è anche un eroe della campagna si può convincere: solo il capo squadra può parlargli.
   const convincibile = (st, a, d) => a.capo && a.lato === 'noi' && d.lato === 'loro' && !!d.eroe && dist(a, d) === 1;
   function parla(st, a, d) {
-    lascia(st, d);
-    Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false }); st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true; controlla(st);
-    return [{ tipo: 'unito', id: d.id }];
+    lascia(st, d); const piena = st.unita.filter(o => o.lato === 'noi' && !o.guida).length >= COSTANTI.inCampo;
+    Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false }); st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true;
+    if (piena) st.unita = st.unita.filter(o => o !== d); // in campo si è già in quattro: entra in squadra e aspetta fuori
+    controlla(st);
+    return [Object.assign({ tipo: 'unito', id: d.id }, piena ? { fuori: d } : {})];
   }
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
@@ -785,7 +793,7 @@
     const liv = Math.max(1, Math.round(squadra.reduce((a, u) => a + u.liv, 0) / squadra.length) - 1), n = Math.min(6, squadra.length), nemici = [];
     for (let i = 0; i < n; i++) { const lupo = caso(s) < .6; nemici.push({ classe: lupo ? 'lupo' : 'spettro', arma: lupo ? 'zanne' : ['lancia', 'brace', 'lama'][caso(s) * 3 | 0], liv, x: 1 + i, y: i % 2 ? 2 : 0, ia: i % 2 ? 'attacca' : 'guardia' }); }
     if (caso(s) < .35) nemici[nemici.length - 1].pegno = ['suole', 'sasso', 'dente', 'scaglia', 'campanello', 'nastro', 'tazza', 'lanterna'][caso(s) * 8 | 0]; // ogni tanto qualcuno, là fuori, porta qualcosa
-    return { nome: 'Pattuglia nella nebbia', righe, partenze: [[2, 8], [3, 8], [4, 8], [5, 8], [3, 9], [4, 9]], obiettivo: { tipo: 'tutti' }, nemici, premio: 50 };
+    return { nome: 'Pattuglia nella nebbia', righe, partenze: [[2, 8], [3, 8], [4, 8], [5, 8]], obiettivo: { tipo: 'tutti' }, nemici, premio: 50 };
   }
 
   // Controlla una campagna e ritorna gli errori in parole semplici.
@@ -837,5 +845,5 @@
     return err;
   }
 
-  return { MOSSE, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { MOSSE, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

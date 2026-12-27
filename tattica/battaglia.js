@@ -429,7 +429,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (e.tipo === 'tiene' || e.tipo === 'riflesso') { const u = R.trova(st, e.id); if (!u) continue; const q = v(u); if (e.tipo === 'tiene') { lampo(q.x, q.y, 'Tiene!', '#ffe08a'); avviso(`${nome(u)} resta in piedi con 1 di vita`); } else { q.colpito = 340; lampo(q.x, q.y, e.danno, '#cfe6ff'); avviso(`Il vetro rimanda ${e.danno} danni`); } ui(); await attesa(Opz.veloce ? 250 : 650); continue; }
       const u = R.trova(st, e.id || e.a);
       if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); Suono.fai('cura', .8); ui(); await attesa(Opz.veloce ? 250 : 600); }
-      if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} si unisce a te!`); Suono.fai('unito', .7); await attesa(900); }
+      if (e.tipo === 'unito') { const w = u || e.fuori; delete viste[e.id]; await parlano({ quando: 'parla', chi: [w] }); avviso(e.fuori ? `${nome(w)} si unisce a te! In campo siete già in quattro: ti aspetta fuori` : `${nome(w)} si unisce a te!`); Suono.fai('unito', .7); await attesa(900); }
       if (e.tipo === 'arriva') { centra(u.x, u.y, true); avviso(`Rinforzi nemici: ${nome(u)}`); Suono.fai('corno', .4); await attesa(Opz.veloce ? 350 : 750); }
       if (e.tipo === 'exp' && e.livello && u) await new Promise(r => {
         Suono.fai('livello', .8);

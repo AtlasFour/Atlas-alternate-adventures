@@ -130,6 +130,13 @@ prova('capi: su ogni mappa vera nessuno finisce dentro un muro o addosso a un al
   }
   assert.ok(viste > 500);
 });
+prova('in campo si va al massimo in quattro, e chi aspetta non resta indietro', () => {
+  const C = require('../campagna.js'), sei = C.eroi.slice(0, 6).map(R.creaEroe); for (const id in C.mappe) assert.ok(R.creaBattaglia(C, id, sei, { seme: 1, vars: {} }).unita.filter(u => u.lato === 'noi' && !u.guida).length <= 4, id);
+  assert.ok(R.creaBattaglia(C, '~', sei, { mappa: R.pattuglia(sei.slice(0, 4), 3), seme: 1 }).unita.filter(u => u.lato === 'noi').length === 4);
+  const parla = n => { const st = R.creaBattaglia(C, 'granaio', sei.slice(0, n), { seme: 1, vars: {} }), io = st.unita.find(u => u.capo && u.lato === 'noi'), d = st.unita.find(u => u.lato === 'loro' && u.eroe); Object.assign(io, { x: d.x, y: d.y + 1 }); return [st, d, R.parla(st, io, d)[0]]; };
+  let [st, d, e] = parla(4); assert.ok(e.fuori === d && !st.unita.includes(d) && st.vars[d.eroe + '_con_noi']); [st, d, e] = parla(3); assert.ok(!e.fuori && st.unita.includes(d) && d.lato === 'noi');
+  const alto = R.cresciuto(R.creaEroe(C.eroi[0]), 9, 1), basso = R.cresciuto(R.creaEroe(C.eroi[1]), 5, 1), vicino = R.cresciuto(R.creaEroe(C.eroi[1]), 7, 1); assert.deepEqual(R.riposo([basso, vicino], [alto], 1), [basso]); assert.deepEqual([basso.liv, vicino.liv], [6, 7]);
+});
 const CAMP_PEGNI = () => require('../campagna.js').storia;
 prova('pegni: attacco, difesa e squadra cambiano i conti dello scontro', () => {
   const b = duo().p; assert.ok(b.d); assert.equal(duo({ pegno: 'guanto' }).p.d, null);

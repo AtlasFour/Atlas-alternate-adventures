@@ -1,4 +1,4 @@
-// Il mondo a caselle da 32 pixel. I pezzi stanno in mondo.png e fondali.png (autori e licenze in CREDITI.md):
+// Il mondo a caselle da 32 pixel. I pezzi stanno in mondo.png, fondali.png e citta.png (autori e licenze in CREDITI.md):
 // qui si decide solo dove vanno. Rive e bordi dei sentieri si raccordano da soli, un quarto di casella alla volta.
 (function (root) {
   'use strict';
@@ -6,11 +6,11 @@
   // nome: [x, y, larghezza, altezza] dentro mondo.png
   const PEZZI = {ceppo:[84,2,18,16],torre0:[0,610,78,172],torre1:[80,610,78,172],pinog:[160,610,85,104],muroalto:[247,610,64,96],murot:[313,610,96,96],alb0g:[411,610,94,93],alb1g:[0,784,94,93],fontana:[96,784,64,82],locanda:[162,784,94,80],lampione:[258,784,18,80],fucina:[278,784,82,74],erbe:[362,784,74,72],casag:[438,784,64,64],casah:[0,879,60,64],cassa:[62,879,32,64],roc0:[96,879,40,57],cip0:[138,879,29,57],pino0:[169,879,44,54],nudo:[215,879,40,54],can0:[257,879,25,53],can1:[284,879,27,53],felce:[313,879,55,51],alb0:[370,879,46,46],pino1:[418,879,38,46],aut0:[458,879,46,46],roc1:[0,945,37,46],alb1:[39,945,44,44],casa1:[85,945,42,43],casa2:[129,945,40,43],casa0:[171,945,40,42],forte:[213,945,36,42],campana:[251,945,36,42],banco0:[289,945,48,42],banco1:[339,945,48,42],erba0:[389,945,22,41],barile:[413,945,28,37],roc2:[443,945,39,35],ces0:[0,993,32,32],assi:[34,993,32,32],ringh:[68,993,7,32],pav0:[77,993,32,32],pav1:[111,993,32,32],pav2:[145,993,32,32],falo:[179,993,128,32],staccio:[309,993,96,32],ces1:[407,993,32,31],muro:[441,993,64,30],col0:[0,1027,36,27],sas0:[38,1027,31,26],fio0:[71,1027,16,21],fio1:[89,1027,16,21],fio2:[107,1027,16,21],fio3:[125,1027,16,21],fio4:[143,1027,16,21],fio5:[161,1027,16,21],incudine:[179,1027,30,20],giu0:[211,1027,13,18],sas1:[226,1027,29,16],nin0:[257,1027,26,16],giu1:[285,1027,12,16],nin1:[299,1027,17,13]};
   const SFONDI = { torre: 0, bosco: 1, villaggio: 2, monte: 3, sala: 4, bruma: 5 }, LS = 176, HS = 340;
-  const TINTE = { erba: '#6ba03f', terra: '#c49a66', acqua: '#3a86a8', sasso: '#8a7a86', muro: '#5a4c62' };
+  const TINTE = { erba: '#3a4a46', terra: '#6b4c54', acqua: '#24305a', sasso: '#4a4060', muro: '#2a2240' };
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const foto = src => { const i = new Image(); i.pronta = new Promise(ok => { i.onload = i.onerror = ok; }); i.src = src; return i; };
-  const mondo = foto('mondo.png'), fondali = foto('fondali.png'), ok = i => i.complete && i.naturalWidth > 0;
-  const pronto = Promise.all([mondo.pronta, fondali.pronta]);
+  const mondo = foto('mondo.png'), fondali = foto('fondali.png'), citta = foto('citta.png'), ok = i => i.complete && i.naturalWidth > 0;
+  const pronto = Promise.all([mondo.pronta, fondali.pronta, citta.pronta]);
   const caso = (x, y, n) => { let h = (x + 7) * 374761393 + (y + 3) * 668265263; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) % n; };
 
   function pezzo(g, nome, x, y, gira, k) {
@@ -50,10 +50,10 @@
       if (qui === 'w') palude(g, px, py, n); if (arso(righe, x, y)) cenere(g, righe, x, y, px, py, n);
     }
     if (m === 'acqua') {
-      const f = passo ? 3 : 0; cella(g, 12 + x % 2, 16 + y % 2, px, py); g.fillStyle = '#5fb8c4'; for (let i = 0; i < 2; i++) { const k = caso(x * 3 + i, y * 5 + i, 500), l = 4 + k % 5; g.fillRect(px + 3 + k % 18 + (passo ? 2 : 0), py + 6 + (k >> 3) % 20, l, 1); g.fillRect(px + 5 + k % 18 - (passo ? 1 : 0), py + 7 + (k >> 3) % 20, l - 2, 1); }
+      const f = passo ? 3 : 0; cella(g, 12 + x % 2, 16 + y % 2, px, py); g.fillStyle = '#6a86a8'; for (let i = 0; i < 2; i++) { const k = caso(x * 3 + i, y * 5 + i, 500), l = 4 + k % 5; g.fillRect(px + 3 + k % 18 + (passo ? 2 : 0), py + 6 + (k >> 3) % 20, l, 1); g.fillRect(px + 5 + k % 18 - (passo ? 1 : 0), py + 7 + (k >> 3) % 20, l - 2, 1); }
       if (vasca(righe, x, y)) { // acqua dentro un edificio: bordo di pietra, niente erba
         const v = (a, b) => suolo(righe, x + a, y + b) !== 'acqua'; g.fillStyle = 'rgba(16,14,40,.45)'; g.fillRect(px, py, T, T);
-        for (const [si, a, b, w, h] of [[v(0, -1), 0, 0, T, 7], [v(0, 1), 0, T - 4, T, 4], [v(-1, 0), 0, 0, 4, T], [v(1, 0), T - 4, 0, 4, T]]) if (si) { g.fillStyle = '#8a7a86'; g.fillRect(px + a, py + b, w, h); }
+        for (const [si, a, b, w, h] of [[v(0, -1), 0, 0, T, 7], [v(0, 1), 0, T - 4, T, 4], [v(-1, 0), 0, 0, 4, T], [v(1, 0), T - 4, 0, 4, T]]) if (si) { g.fillStyle = '#5c4c68'; g.fillRect(px + a, py + b, w, h); }
         if (v(0, -1)) { g.fillStyle = '#3c3046'; g.fillRect(px + (v(-1, 0) ? 4 : 0), py + 7, T - (v(-1, 0) ? 4 : 0) - (v(1, 0) ? 4 : 0), 5); } return;
       }
       const riva = (dx, dy) => { const k = vic(dx, dy); return k !== 'acqua' && k; };
@@ -64,7 +64,7 @@
     if (m === 'sasso') {
       pezzo(g, 'pav0', px, py); if (n % 5 === 0) { g.fillStyle = 'rgba(255,240,214,.07)'; g.fillRect(px, py, T, T); } if (qui === '#') return muro(g, righe, x, y, px, py);
       g.fillStyle = 'rgba(28,20,44,.38)'; if ((righe[y - 1] || '')[x] === '#') g.fillRect(px, py, T, 7); if ((righe[y] || '')[x - 1] === '#') g.fillRect(px, py, 5, T);
-      g.fillStyle = '#4a3d52'; if (vic(0, 1) !== 'sasso') { g.fillRect(px, py + T - 5, T, 5); g.fillStyle = '#b3a29c'; g.fillRect(px, py + T - 6, T, 1); }
+      g.fillStyle = '#1c1530'; if (vic(0, 1) !== 'sasso') { g.fillRect(px, py + T - 5, T, 5); g.fillStyle = '#7d6a80'; g.fillRect(px, py + T - 6, T, 1); }
     }
   }
   // Anche ceppi, case e campane in mezzo al bruciato hanno la cenere sotto.
@@ -73,13 +73,13 @@
     const b = (a, c) => { const k = (righe[y + c] || '')[x + a]; return k === undefined || arso(righe, x + a, y + c); }, su = b(0, -1), giu = b(0, 1), sx = b(-1, 0), dx = b(1, 0);
     for (let j = 0; j < T; j += 2) for (let i = 0; i < T; i += 2) {
       const r = caso(px + i, py + j, 9), o = Math.min(sx ? 99 : i, dx ? 99 : T - 2 - i, su ? 99 : j, giu ? 99 : T - 2 - j); if (o < 2 + r) continue;
-      g.fillStyle = r < 2 ? '#574a4c' : r < 7 ? '#40363c' : '#332b33'; g.fillRect(px + i, py + j, 2, 2);
+      g.fillStyle = r < 2 ? '#3c2f40' : r < 7 ? '#2a2032' : '#1d1626'; g.fillRect(px + i, py + j, 2, 2);
     }
-    for (let i = 0; i < 3; i++) { const k = caso(x * 5 + i, y * 7 + i, 800), a = px + 5 + k % 20, c = py + 6 + (k >> 4) % 18; g.fillStyle = '#8b8084'; g.fillRect(a, c, 4, 1); g.fillRect(a + 1, c - 1, 2, 1); }
+    for (let i = 0; i < 3; i++) { const k = caso(x * 5 + i, y * 7 + i, 800), a = px + 5 + k % 20, c = py + 6 + (k >> 4) % 18; g.fillStyle = '#6a5c70'; g.fillRect(a, c, 4, 1); g.fillRect(a + 1, c - 1, 2, 1); }
     if (n % 4 === 0) { g.fillStyle = '#c4432b'; g.fillRect(px + 9 + n % 12, py + 12 + n % 9, 2, 2); g.fillStyle = '#ffb04a'; g.fillRect(px + 9 + n % 12, py + 12 + n % 9, 1, 1); }
   }
   function palude(g, px, py, n) {
-    const macchia = (cx, cy, a, b) => { for (const [col, k] of [['#37663c', 2], ['#3f7d78', 0], ['#559a92', -3]]) { g.fillStyle = col; for (let y = -b - k; y <= b + k; y++) { const w = (a + k) * Math.sqrt(1 - (y / (b + k + .5)) ** 2) | 0; g.fillRect(px + cx - w, py + cy + y, w * 2, 1); } } };
+    const macchia = (cx, cy, a, b) => { for (const [col, k] of [['#1c2436', 2], ['#2c3f58', 0], ['#44607a', -3]]) { g.fillStyle = col; for (let y = -b - k; y <= b + k; y++) { const w = (a + k) * Math.sqrt(1 - (y / (b + k + .5)) ** 2) | 0; g.fillRect(px + cx - w, py + cy + y, w * 2, 1); } } };
     macchia(12 + n % 5, 12, 9, 5); macchia(17 - n % 4, 22, 11, 6); pezzo(g, 'giu' + n % 2, px + 1 + n % 6, py - 1); pezzo(g, 'giu' + (n + 1) % 2, px + 19, py + 11); if (n % 2) pezzo(g, 'nin1', px + 7, py + 16);
   }
   function ponte(g, righe, x, y, px, py) {
@@ -90,9 +90,9 @@
   }
   function muro(g, righe, x, y, px, py) {
     const m = (a, b) => { const c = (righe[y + b] || '')[x + a]; return c === '#' || c === undefined; }, sotto = m(0, 1), p = PEZZI.muroalto, f = sotto ? T : 11;
-    g.fillStyle = '#6d6076'; g.fillRect(px, py, T, f); g.fillStyle = '#7d6f84'; for (let i = 0; i < 5; i++) { const k = caso(x * 7 + i, y * 5 + i, 700); g.fillRect(px + k % 26, py + (k >> 3) % Math.max(1, f - 3), 6, 2); }
-    if (!sotto) { g.drawImage(mondo, p[0] + (x % 2) * T, p[1] + 14, T, 21, px, py + 11, T, 21); g.fillStyle = 'rgba(30,18,44,.35)'; g.fillRect(px, py + 27, T, 5); g.fillStyle = '#d9c8bd'; g.fillRect(px, py + 9, T, 2); }
-    g.fillStyle = '#3c3046'; if (!m(0, -1)) g.fillRect(px, py, T, 2); if (!m(-1, 0)) g.fillRect(px, py, 2, T); if (!m(1, 0)) g.fillRect(px + T - 2, py, 2, T);
+    g.fillStyle = '#2e2544'; g.fillRect(px, py, T, f); g.fillStyle = '#3b3054'; for (let i = 0; i < 5; i++) { const k = caso(x * 7 + i, y * 5 + i, 700); g.fillRect(px + k % 26, py + (k >> 3) % Math.max(1, f - 3), 6, 2); }
+    if (!sotto) { g.drawImage(mondo, p[0] + (x % 2) * T, p[1] + 14, T, 21, px, py + 11, T, 21); g.fillStyle = 'rgba(30,18,44,.35)'; g.fillRect(px, py + 27, T, 5); g.fillStyle = '#9a7c8a'; g.fillRect(px, py + 9, T, 2); }
+    g.fillStyle = '#120d20'; if (!m(0, -1)) g.fillRect(px, py, T, 2); if (!m(-1, 0)) g.fillRect(px, py, 2, T); if (!m(1, 0)) g.fillRect(px + T - 2, py, 2, T);
   }
 
   // Le cose alte (alberi, case, rocce) stanno a parte: chi ci passa dietro resta coperto. base = riga dei piedi, in caselle.
@@ -114,7 +114,7 @@
     }));
     return fuori;
   }
-  const ombra = (g, o) => { g.fillStyle = 'rgba(24,40,40,.26)'; const w = Math.min(o.w, 34) * .9 | 0, cx = o.x + o.w / 2; if (o.h < 24) return; for (let i = -3; i <= 3; i++) { const k = Math.sqrt(1 - (i / 4) ** 2) * w / 2 | 0; g.fillRect(cx - k + 3 | 0, o.y + o.h - 3 + i, k * 2, 1); } };
+  const ombra = (g, o) => { g.fillStyle = 'rgba(8,4,20,.42)'; const w = Math.min(o.w, 34) * .9 | 0, cx = o.x + o.w / 2; if (o.h < 24) return; for (let i = -3; i <= 3; i++) { const k = Math.sqrt(1 - (i / 4) ** 2) * w / 2 | 0; g.fillRect(cx - k + 3 | 0, o.y + o.h - 3 + i, k * 2, 1); } };
   // La mappa intera. senza = true lascia fuori le cose alte, che la battaglia disegna insieme alle persone.
   function mappa(righe, passo, senza) {
     const w = Math.max(...righe.map(r => r.length)), c = tela(w * T, righe.length * T), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -126,16 +126,15 @@
     const k = ch + caso(x || 0, y || 0, 9); if (mem[k]) return mem[k]; const c = tela(T, T), m = mappa([ch.repeat(3), ch.repeat(3), ch.repeat(3)].map((r, i) => i === 1 || '~_:'.includes(ch) ? r : '...'), 0);
     c.getContext('2d').drawImage(m, -T, -T); return ok(mondo) ? mem[k] = c : c;
   }
-  const PIENO = { torre: ['#5b3357', '#2a1a30'], bosco: ['#1d4a3c', '#13282c'], villaggio: ['#b56f86', '#47813a'], monte: ['#9fefea', '#37b04a'], sala: ['#11222b', '#24414b'], bruma: ['#c4dcd6', '#3f6f70'] };
+  const PIENO = { torre: ['#5b3357', '#2a1a30'], bosco: ['#2a1738', '#150d22'], villaggio: ['#a85660', '#2a1c3a'], monte: ['#b85c62', '#1f1228'], sala: ['#1d1a30', '#221d38'], bruma: ['#55466a', '#1b152c'] };
   function sfondo(nome) {
     const n = SFONDI[nome] === undefined ? 'torre' : nome, c = tela(LS, HS), g = c.getContext('2d');
     if (ok(fondali)) g.drawImage(fondali, SFONDI[n] * LS, 0, LS, HS, 0, 0, LS, HS); else PIENO[n].forEach((k, i) => { g.fillStyle = k; g.fillRect(0, i * 250, LS, 250); });
     return c;
   }
-  const cielo = (g, x, y) => { if (ok(fondali)) g.drawImage(fondali, 0, HS, 320, 176, x, y, 320, 176); };
 
   // Luce della mappa: una velatura moltiplicata, con aloni caldi dove ci sono case, campane e forti.
-  const LUCI = { giorno: 'Giorno', tramonto: 'Tramonto', notte: 'Notte', bruma: 'Bruma', interno: 'Interno' }, VELO = { tramonto: '#ffdcb8', notte: '#7a86cc', bruma: '#b4d3d8', interno: '#c4b6d6' };
+  const LUCI = { giorno: 'Giorno', tramonto: 'Tramonto', notte: 'Notte', bruma: 'Bruma', interno: 'Interno' }, VELO = { tramonto: '#ffe2cc', notte: '#c0c0f0', bruma: '#ccd4e2', interno: '#dccfe6' };
   function luce(righe, quale) {
     const v = VELO[quale]; if (!v) return null; const w = righe[0].length, c = tela(w * 16, righe.length * 16), g = c.getContext('2d'); g.fillStyle = v; g.fillRect(0, 0, c.width, c.height); if (quale === 'bruma') return c;
     righe.forEach((r, y) => [...r].forEach((k, x) => { if (!'cCF'.includes(k)) return; const a = g.createRadialGradient(x * 16 + 8, y * 16 + 8, 1, x * 16 + 8, y * 16 + 8, 34); a.addColorStop(0, 'rgba(255,226,170,.85)'); a.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = a; g.fillRect(x * 16 - 28, y * 16 - 28, 72, 72); })); return c;
@@ -177,5 +176,5 @@
   // Copia da mettere nella pagina.
   function bollo(nome, lato, testo) { const c = tela(72, 72); c.getContext('2d').drawImage(segno(nome, lato), 0, 0); c.className = 'bollo'; if (testo) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', testo); } else c.setAttribute('aria-hidden', 'true'); return c; }
 
-  root.Disegni = { T, icona, segno, bollo, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, cielo, SFONDI, LS, HS, tela, atlante: mondo };
+  root.Disegni = { T, icona, segno, bollo, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, citta, SFONDI, LS, HS, tela, atlante: mondo };
 })(typeof self !== 'undefined' ? self : this);

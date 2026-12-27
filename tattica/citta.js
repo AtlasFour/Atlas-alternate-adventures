@@ -1,31 +1,17 @@
 // La città: si apre nelle scene "citta…" e resta finché il giocatore non riparte.
 const CANTIERI = {
-  fucina: { nome: 'Fucina', costo: 120, testo: 'Sblocca le armi temprate.', px: [6, 116, 42, 38] },
-  erbe: { nome: 'Erbe', costo: 90, testo: 'Tre pozioni a testa in ogni battaglia, invece di due.', px: [114, 118, 36, 36] },
-  campanile: { nome: 'Campanile', costo: 150, testo: 'Una clessidra in più in ogni battaglia.', px: [61, 28, 38, 86] },
-  locanda: { nome: 'Locanda', costo: 90, testo: 'Le cene insieme valgono il doppio per i legami.', px: [108, 66, 48, 40] },
+  fucina: { nome: 'Fucina', costo: 120, testo: 'Sblocca le armi temprate.', px: [2, 128, 58, 50] },
+  erbe: { nome: 'Erbe', costo: 90, testo: 'Tre pozioni a testa in ogni battaglia, invece di due.', px: [104, 128, 54, 50] },
+  campanile: { nome: 'Campanile', costo: 150, testo: 'Una clessidra in più in ogni battaglia.', px: [52, 16, 48, 90] },
+  locanda: { nome: 'Locanda', costo: 90, testo: 'Le cene insieme valgono il doppio per i legami.', px: [104, 50, 54, 56] },
 };
-// Il quadro è largo 160×224 unità: ogni unità vale due pixel.
-const PIANTA = ['..........', '....::....', '..::::::..', '....::....', '....::...~', '.::::::::~', '..::::::.~', '..::::::..', '....::....', '....::....'];
+// Il quadro è largo 160×224 unità: ogni unità vale tre pixel. In citta.png ci sono due città, prima e dopo i lavori:
+// da quella finita si ritaglia solo ciò che il giocatore ha ampliato.
+const LAVORI = { campanile: [140, 0, 170, 334], locanda: [310, 0, 170, 334], fucina: [0, 336, 192, 226], erbe: [300, 368, 180, 194] };
 function disegnaCitta(fatti, difesa) {
-  const c = D.tela(320, 448), g = c.getContext('2d'), p = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w, h); }, z = (nome, cx, base, gira) => { p('rgba(24,40,40,.28)', cx - D.PEZZI[nome][2] * .46 + 3, base - 3, D.PEZZI[nome][2] * .92, 5); D.piedi(g, nome, cx, base, gira); };
-  const ponteggio = (x, y, w, h) => { for (let i = 0; i <= 2; i++) { p('#4a2d28', x + i * w / 2 - 1, y - 1, 5, h + 1); p('#a8713f', x + i * w / 2, y, 3, h); } for (let j = 10; j < h - 4; j += 22) { p('#4a2d28', x - 5, y + j - 1, w + 13, 6); p('#d09a5e', x - 4, y + j, w + 11, 4); } };
-  p('#e2937a', 0, 0, 320, 170); D.cielo(g, 0, 0); g.drawImage(D.mappa(PIANTA, 0, true), 0, 128);
-  // il bordo del prato contro gli alberi lontani
-  for (let x = 0; x < 320; x += 2) p('#3f6b52', x, 126, 2, 6 + Math.round(3 * Math.sin(x / 11) + 2 * Math.sin(x / 4)));
-  for (const [n, x, y] of [['pinog', 20, 168], ['alb1g', 296, 152], ['alb0g', 250, 146], ['pino0', 102, 158], ['pino1', 214, 164]]) z(n, x, y);
-  z('casah', 84, 192); z('casag', 34, 206);
-  z(fatti.includes('campanile') ? 'torre1' : 'torre0', 160, 226); if (!fatti.includes('campanile')) ponteggio(172, 118, 26, 108);
-  z('locanda', 262, 210); if (fatti.includes('locanda')) { for (let i = 0; i < 9; i++) p(['#ffd65a', '#ff8a6a', '#7fd4c8'][i % 3], 218 + i * 10, 172 + Math.round(4 * Math.sin(i * Math.PI / 4.5)), 4, 5); z('barile', 222, 214); z('lampione', 304, 220); } else ponteggio(272, 138, 30, 72);
-  z('fucina', 52, 304); if (fatti.includes('fucina')) { [['#f3ead3', .75], ['#e6dccd', .55], ['#d9d3cb', .35], ['#d9d3cb', .2]].forEach(([k, a], i) => { g.globalAlpha = a; p(k, 82 + i * 5 + (i % 2) * 3, 222 - i * 12, 9 + i * 3, 8 + i); }); g.globalAlpha = 1; z('incudine', 104, 312); g.drawImage(D.atlante, D.PEZZI.falo[0], D.PEZZI.falo[1], 32, 32, 2, 286, 32, 32); } else ponteggio(14, 236, 28, 68);
-  z('erbe', 262, 304); if (fatti.includes('erbe')) for (let i = 0; i < 9; i++) z('fio' + i % 6, 224 + i * 9, 320 + (i % 2) * 6); else { ponteggio(268, 238, 24, 66); z('sas0', 232, 316); }
-  z('ces0', 14, 338); z('alb0g', 26, 398); z('alb1', 300, 392); z('aut0', 274, 398); z('fontana', 160, 340);
-  z('banco0', 100, 382); z('banco1', 220, 382, true); z('cassa', 66, 386); z('barile', 252, 388);
-  // mura e porta
-  p('rgba(24,40,40,.3)', 0, 396, 320, 6); for (let x = 0; x < 320; x += 64) D.pezzo(g, 'muroalto', x, 400); for (let x = 2; x < 320; x += 20) { p('#3c3046', x - 1, 391, 14, 10); p('#d9c8bd', x, 392, 12, 3); p('#a8978f', x, 395, 12, 6); }
-  p('rgba(30,18,44,.35)', 0, 436, 320, 12); p('#3c3046', 116, 382, 88, 66); for (const x of [118, 182]) { g.drawImage(D.atlante, D.PEZZI.muroalto[0], D.PEZZI.muroalto[1], 20, 64, x, 384, 20, 64); }
-  p('#d9c8bd', 114, 380, 92, 5); p('#8a7a86', 138, 385, 44, 9); p('#2a1d30', 138, 394, 44, 54); p('#c49a66', 140, 402, 40, 46); p('#a87f50', 140, 402, 40, 7); for (let x = 143; x < 180; x += 9) p('#3c3046', x, 394, 3, 9);
-  if (difesa) for (const x of [106, 210]) { p('#4a2d28', x, 352, 3, 40); p('#c4432b', x + 3, 353, 18, 12); p('#ffd65a', x + 9, 357, 5, 4); }
+  const c = D.tela(480, 672), g = c.getContext('2d'); g.fillStyle = '#713e57'; g.fillRect(0, 0, 480, 672); if (!(D.citta.complete && D.citta.naturalWidth)) return c;
+  g.drawImage(D.citta, 0, 0, 480, 672, 0, 0, 480, 672); for (const k of fatti) if (LAVORI[k]) { const [x, y, w, h] = LAVORI[k]; g.drawImage(D.citta, 480 + x, y, w, h, x, y, w, h); }
+  if (difesa) for (const x of [136, 330]) { g.fillStyle = '#1a1024'; g.fillRect(x, 292, 4, 66); g.fillStyle = '#8c2230'; g.fillRect(x + 4, 294, 26, 34); g.fillStyle = '#5a1424'; g.fillRect(x + 4, 324, 26, 4); g.fillStyle = '#ffb35c'; g.fillRect(x + 13, 304, 8, 9); }
   return c;
 }
 
@@ -38,7 +24,7 @@ function Citta(idScena) {
   const eroi = () => eroiDisponibili().map(e => eroeInCorsa(e.id));
   const borsa = () => el('p', { className: 'tenue', style: 'margin:0' }, `Hai ${soldi()} rintocchi`);
   const cantiere = (id, riapri) => { const k = CANTIERI[id]; return campo ? '' : corsa.cantieri.includes(id) ? el('p', { className: 'tenue', style: 'margin:0' }, 'Ampliata: ' + k.testo) : btn(`Amplia per ${k.costo}: ${k.testo}`, () => { if (paga(k.costo)) { corsa.cantieri.push(id); vars['cantiere_' + id] = 1; salvaCorsa(); Suono.fai('fucina', .5); torna(); riapri(); avviso(k.nome + ': lavori finiti'); } }); };
-  const testa = (nome, chi) => el('div', { className: 'testa' }, el('div', { className: 'ob' }, el('span', {}, el('b', { className: 'px' }, nome), el('i', {}, `${soldi()} rintocchi`))), el('div', { className: 'arnesi' }, el('button', { type: 'button', 'aria-label': 'Titolo', onclick: () => titolo() }, Arte.icona('casa')), el('button', { type: 'button', 'aria-label': 'Squadra', onclick: chi }, Arte.icona('squadra'))));
+  const testa = nome => el('div', { className: 'testa' }, el('div', { className: 'ob' }, el('span', {}, el('b', { className: 'px' }, nome), el('i', {}, `${soldi()} rintocchi`))), el('div', { className: 'arnesi' }, el('button', { type: 'button', 'aria-label': 'Titolo', onclick: () => titolo() }, Arte.icona('casa'))));
   const chiusa = () => btn('Chiudi', () => { chiudi(); torna(); }, 'no');
 
   function campanile() {
@@ -56,7 +42,7 @@ function Citta(idScena) {
   }
   function festa(e) { Suono.fai('livello', .9); const s = Sprite.copia(e); s.style.cssText = 'width:192px;height:192px;margin:auto'; foglio(`${e.nome}: ${R.CLASSI[e.classe].nome}`, s, el('p', { style: 'text-align:center' }, campo ? 'Attorno al fuoco battono tutti le mani. Uno batte i cucchiai.' : 'Gli attrezzi del campanile suonano tutti insieme, per una volta.'), btn('Continua', campanile, 'si')); }
 
-  function fucina() { foglio(campo ? 'Il carro delle armi' : 'Fucina', borsa(), el('p', { style: 'margin:0' }, campo ? 'Chi vuole cambiare arma?' : 'Per chi lavoriamo?'), el('div', { className: 'elenco' }, eroi().map(e => voceEroe(e, e.armi.map(a => R.ARMI[a].nome).join(', '), () => banco(e)))), campo && btn('Pegni in vendita', mercato), cantiere('fucina', fucina), chiusa()); }
+  function fucina() { foglio(campo ? 'Il carro delle armi' : 'Fucina', borsa(), el('p', { style: 'margin:0' }, campo ? 'Chi vuole cambiare arma?' : 'Per chi lavoriamo?'), el('div', { className: 'griglia' }, eroi().map(e => persona(e, { sotto: D.bollo(R.segno(e)), onclick: () => banco(e) }))), campo && btn('Pegni in vendita', mercato), cantiere('fucina', fucina), chiusa()); }
   function banco(e) {
     const usa = R.CLASSI[e.classe].armi, tempra = corsa.cantieri.includes('fucina');
     const riga = a => { const w = R.ARMI[a], p = w.max > w.min ? `${w.min}–${w.max}` : w.max; return `${w.tipo === 'cura' ? 'Cura' : 'Potenza'} ${R.potenza(e, w)}, mira ${w.mira}, peso ${w.peso}, gittata ${p}${w.contro ? `, forte contro ${w.contro === 'pesante' ? 'i corazzati' : 'le bestie'}` : ''}${w.con ? ', ' + vicinoA(w) : ''}`; };
@@ -79,8 +65,10 @@ function Citta(idScena) {
       btn('Legami e conversazioni', () => Citta.legami(torna), 'si'), cantiere('locanda', locanda), chiusa());
   }
   function piazza() {
-    const voci = l => el('div', { className: 'elenco' }, presenti(l).sort((a, b) => nuovo(b) - nuovo(a)).map(x => el('button', { type: 'button', className: 'voce', onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } }, arco(x.e, corsa.sfondo), el('span', {}, el('b', {}, x.e.nome), x.n.scena ? el('div', { className: 'tenue' }, 'Vuole parlarti') : ''), nuovo(x) ? el('i', { className: 'nota' }, '!') : '')));
-    foglio('Piazza', presenti(citta.gente).length ? voci(citta.gente) : el('p', {}, 'La piazza è vuota.'), presenti(citta.compagni).length && el('h3', {}, 'La squadra'), presenti(citta.compagni).length && voci(citta.compagni), chiusa());
+    const voci = l => el('div', { className: 'griglia' }, l.map(x => persona(x.e, { nota: x.n.scena ? '!' : nuovo(x) ? '•' : '', spento: !nuovo(x), onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } })));
+    const tutti = [...presenti(citta.gente), ...presenti(citta.compagni)], vuole = tutti.filter(x => x.n.scena), altri = l => presenti(l).filter(x => !x.n.scena), g = altri(citta.gente), c = altri(citta.compagni);
+    foglio('Piazza', ...[['Vuole parlarti', vuole], ['Gente del posto', g], ['I tuoi compagni', c]].filter(([, l]) => l.length).flatMap(([t, l]) => [el('h3', {}, t), voci(l)]),
+      tutti.length ? tutti.some(x => nuovo(x) && !x.n.scena) && el('p', { className: 'tenue' }, 'Il puntino rosso segna chi ha qualcosa di nuovo da dire.') : el('p', {}, 'La piazza è vuota.'), chiusa());
   }
   const gente = n => Object.assign({ classe: 'spadaccino', id: n.nome }, n);
   // Chi c'è adesso ("se"), che cosa dice (vince l'ultima frase valida) e se l'abbiamo già sentita.
@@ -94,7 +82,7 @@ function Citta(idScena) {
     dialogo(d[1].split('\n').map((r, i) => i || /^[^:]{1,20}: /.test(r) ? r : `${e.nome}: ${r}`).join('\n'), campo ? campo.sfondo || 'bosco' : 'villaggio', poi);
   }
   function porta() {
-    foglio(campo ? 'Il sentiero' : 'Porta della città', el('p', { style: 'margin:0' }, corsa.visita.pattuglia ? 'La pattuglia di oggi è già rientrata.' : 'Una pattuglia nei dintorni dà esperienza, legami e 50 rintocchi. Una per visita.'), !corsa.visita.pattuglia && btn('Esci in pattuglia', () => { chiudi(); prepara('~pattuglia'); }), btn('Riparti con la storia', () => { chiudi(); corsa.stato.index++; avanti(); }, 'si'), btn('Resta', chiudi, 'no'));
+    foglio(campo ? 'Il sentiero' : 'Alla porta della città', el('p', { style: 'margin:0' }, corsa.visita.pattuglia ? 'La pattuglia di oggi è già rientrata.' : 'Una pattuglia nei dintorni dà esperienza, legami e 50 rintocchi. Una per visita.'), !corsa.visita.pattuglia && btn('Esci in pattuglia', () => { chiudi(); prepara('~pattuglia'); }), btn('Riparti con la storia', () => { chiudi(); corsa.stato.index++; avanti(); }, 'si'), btn('Resta', chiudi, 'no'));
   }
   // ---------- quadro ----------
   const nuovi = Citta.pronti().length, promo = eroi().some(R.puoPromuovere);
@@ -104,17 +92,20 @@ function Citta(idScena) {
     const TF = { r: '#c4432b', o: '#ff7a50', g: '#ffd76a', b: '#fff6dc', w: '#7a4a28', W: '#4a2d28', s: '#939bab', S: '#5a5866' };
     '.......r........|.......rr.......|......rrr..r....|...r..rorr.r....|...rr.roorrr....|...rrroooorr....|..rroooogoorr...|..rrooggggoor...|..roogggggoorr..|..roogbbggoor...|...rogbbbgorr...|.W.wrogbbgorw.W.|.wwwwwwwwwwwwww.|SsWWwwwwwwwwWWsS|.SsSsSsSsSsSsS..'.split('|').forEach((r, y) => [...r].forEach((k, x) => { if (TF[k]) { g.fillStyle = TF[k]; g.fillRect(x * 3, y * 2.6 | 0, 3, 3); } }));
     const novita = si => si ? el('i', {}, '!') : '';
-    return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, testa(campo.nome, squadra),
-      el('div', { className: 'radura' + (qui.length > 6 ? ' folla' : '') }, D.sfondo(campo.sfondo || 'bosco'), el('div', { className: 'cerchio' }, falo, ...qui.map(x => el('button', { type: 'button', className: 'seduto', 'aria-label': 'Parla con ' + x.e.nome, onclick: () => parla(x, torna) }, Sprite.copia(x.e), el('span', { className: 'px' }, x.e.nome, novita(nuovo(x))))))),
-      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena e legami', locanda, nuovi], ['stella', 'Allenamento', campanile, promo], ['spada', 'Armi', fucina]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
+    return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, testa(campo.nome),
+      el('div', { className: 'radura' + (qui.length > 6 ? ' folla' : '') }, D.sfondo(campo.sfondo || 'bosco'), el('div', { className: 'cerchio' }, falo, ...qui.map(x => el('button', { type: 'button', className: 'seduto', 'aria-label': 'Parla con ' + x.e.nome, onclick: () => parla(x, torna) }, Sprite.copia(x.e), el('span', { className: 'px' }, x.e.nome, x.n.scena ? el('i', {}, '!') : nuovo(x) ? el('i', { className: 'punto' }) : ''))))),
+      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena', locanda, nuovi], ['stella', 'Allena', campanile, promo], ['spada', 'Armi', fucina], ['squadra', 'Squadra', () => squadra(torna)]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
   }
   const apri = { campanile, fucina, erbe, locanda };
   const quadro = el('div', { className: 'quadro' }, disegnaCitta(corsa.cantieri, vars.citta_difesa));
   const posto = (nome, [x, y, w, h], fn, novita) => quadro.append(el('button', { type: 'button', className: 'posto', style: `left:${x / 1.6}%;top:${y / 2.24}%;width:${w / 1.6}%;height:${h / 2.24}%`, 'aria-label': nome + (novita ? ', novità' : ''), onclick: fn }, el('span', { className: 'px' }, nome, novita ? el('i', {}, '!') : '')));
   for (const k in CANTIERI) posto(CANTIERI[k].nome, CANTIERI[k].px, apri[k], (k === 'locanda' && nuovi) || (k === 'campanile' && promo));
-  posto('Piazza', [38, 158, 84, 32], piazza, [...presenti(citta.gente), ...presenti(citta.compagni)].some(nuovo)); posto('Porta', [56, 192, 48, 32], porta); posto('Mercato', [112, 166, 46, 30], mercato);
-  App.mostra(el('section', { id: 'citta', className: 'piena' }, testa(citta.nome, () => foglio('Squadra', el('div', { className: 'elenco' }, eroi().map(e => schedaEroe(e))), btn('Pegni', () => pegni(torna)), btn('Chiudi', chiudi, 'si'))), el('div', { className: 'attorno' }, quadro),
-    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : 'Tocca un edificio per entrare.'), btn('Riparti', porta, 'si'))));
+  posto('Mercato', [112, 186, 44, 32], mercato);
+  // in piazza si vede chi c'è: prima chi ha qualcosa da dire
+  const inPiazza = [...presenti(citta.gente), ...presenti(citta.compagni)], folla = el('span', { className: 'gente', 'aria-hidden': 'true' }, inPiazza.slice().sort((a, b) => !!b.n.scena - !!a.n.scena || nuovo(b) - nuovo(a)).slice(0, 3).map(x => Sprite.copia(x.e)));
+  posto('Piazza', [30, 176, 88, 42], piazza, inPiazza.some(x => x.n.scena)); quadro.lastChild.prepend(folla);
+  App.mostra(el('section', { id: 'citta', className: 'piena' }, testa(citta.nome), el('div', { className: 'attorno' }, quadro),
+    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : inPiazza.some(nuovo) ? 'In piazza c’è chi ha qualcosa di nuovo da dire.' : 'Tocca un edificio per entrare.'), btn([Arte.icona('squadra'), 'Squadra'], () => squadra(torna)), btn('Riparti', porta, 'si'))));
 }
 const nomeDi = id => (camp.eroi.find(e => e.id === id) || { nome: id }).nome;
 Citta.coppia = k => (camp.legami || []).find(l => R.chiave(l.a, l.b) === k);
