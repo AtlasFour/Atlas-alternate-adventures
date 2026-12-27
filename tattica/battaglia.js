@@ -120,7 +120,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (zone.suono.size) zona(zone.suono, 'rgba(255,214,90,.24)', '#ffe08a', 2);
     if (st.schiera) zona(new Set(st.schiera.map(p => chiave(...p))), `rgba(70,150,255,${.24 + .12 * onda})`, '#a9dcff', 2);
     if (minacce) zona(minacce, 'rgba(214,60,170,.16)', '#ff7ad0', 2);
-    for (const u of st.unita) if (u.avviso) { const g2 = u.avviso.chi && R.trova(st, u.avviso.chi); zona(new Set(g2 ? [chiave(g2.x, g2.y)] : u.avviso.celle.map(c => chiave(...c))), `rgba(255,138,20,${.2 + .16 * onda})`, '#ffb13d', 3, 'rgba(40,20,8,.5)'); }
+    for (const u of st.unita) if (u.avviso) { const g2 = u.avviso.chi && R.trova(st, u.avviso.chi); zona(new Set(g2 ? [chiave(g2.x, g2.y)] : R.celleVive(st, u).map(c => chiave(...c))), `rgba(255,138,20,${.2 + .16 * onda})`, '#ffb13d', 3, 'rgba(40,20,8,.5)'); }
     if (!occupato && fase !== 'azione' && fase !== 'previsione') for (const c of campane) { zona(new Set([chiave(c.x, c.y)]), `rgba(255,214,90,${.12 + .22 * onda})`, '#ffe08a', 2); }
     const o = st.obiettivo; if (R.conTraguardo(o)) { const X = ox + o.x * L, Y = oy + o.y * L; zona(new Set([chiave(o.x, o.y)]), `rgba(255,214,90,${.3 + .2 * onda})`, '#fff0b0', 2); const f = g.createLinearGradient(0, Y - L * 1.6, 0, Y + L); f.addColorStop(0, 'rgba(255,232,150,0)'); f.addColorStop(1, `rgba(255,232,150,${.35 + .2 * onda})`); g.fillStyle = f; g.fillRect(X + L * .12, Y - L * 1.6, L * .76, L * 2.5); }
     if (sel) zona(new Set([chiave(sel.x, sel.y)]), 'rgba(255,255,255,.2)', '#fff', 2); if (guarda) zona(new Set([chiave(guarda.x, guarda.y)]), 'rgba(255,255,255,.14)', '#ffe9c9', 2);
@@ -131,8 +131,8 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (m) { m.t += dt; const cx = ox + (m.x + .5) * L, base = oy + (m.y + .93) * L; g.globalAlpha = Math.max(0, 1 - m.t / 900); g.drawImage(Sprite.di(m.cod, 'death', Sprite.fotogramma('death', m.t), m.gira), Math.round(cx - L2 / 2), Math.round(base - 59 * k), Math.round(L2), Math.round(L2)); g.globalAlpha = 1; continue; }
       const q = v(u); if (!FERMO || q.anim !== 'idle') q.t += dt; if (q.colpito > 0) q.colpito -= dt;
       const cx = ox + (q.x + .5) * L + (q.colpito > 0 && !FERMO ? Math.sin(ora / 16) * 2.5 * dpr : 0), base = oy + (q.y + .93) * L, fermo = u.fatto && !u.guida && u.lato === st.fase;
-      g.fillStyle = u.lato === 'noi' ? 'rgba(24,96,176,.72)' : 'rgba(206,34,20,.8)'; g.beginPath(); g.ellipse(cx, base - 2 * dpr, L * .43, L * .17, 0, 0, 7); g.fill(); g.strokeStyle = u.lato === 'noi' ? '#a9dcff' : '#ffb09c'; g.lineWidth = dpr; g.stroke();
-      if (q.colpito > 260) g.filter = 'brightness(2.4)'; else if (fermo) g.filter = 'grayscale(1) brightness(.92)'; if (fermo) g.globalAlpha = .78;
+      { g.fillStyle = u.lato === 'noi' ? 'rgba(24,96,176,.72)' : 'rgba(206,34,20,.8)'; g.beginPath(); g.ellipse(cx, base - 2 * dpr, L * .43, L * .17, 0, 0, 7); g.fill(); g.strokeStyle = u.lato === 'noi' ? '#a9dcff' : '#ffb09c'; g.lineWidth = dpr; g.stroke(); }
+      if (q.colpito > 260) g.filter = 'brightness(2.4)'; else if (fermo) g.filter = 'grayscale(1) brightness(.92)'; if (fermo) g.globalAlpha = .78; if (u.finto) g.globalAlpha = FERMO ? .55 : ora % 1500 < 520 ? (Math.floor(ora / 65) % 2 ? .28 : .7) : .92; // il falso di un coro tremola
       if (u.guida && !mappaCamp.scortati) carretto(cx + L * .3, base - L * .06, Math.max(1, Math.round(L / 17)));
       g.drawImage(Sprite.bordato(codice(u), q.anim, Sprite.fotogramma(q.anim, q.t), q.gira, u.lato), Math.round(cx - L2 / 2 - k), Math.round(base - 60 * k), Math.round(L2 + 2 * k), Math.round(L2 + 2 * k)); g.filter = 'none'; g.globalAlpha = 1;
     }
@@ -151,11 +151,11 @@ function Battaglia(camp, st, fine, salva, prova) {
       g.imageSmoothingEnabled = true; g.drawImage(D.segno(R.segno(u), u.lato), sx, sy, sg, sg); g.imageSmoothingEnabled = false;
       if (loro && u.pegno && u.daDove) { const z = L * .13, X = cx - L * .4, Y = base - L * .96 - onda * 2 * dpr; for (const [c, r] of [['#1c1420', z + 1.5 * dpr], ['#ffd65a', z], ['#fff6dc', z * .4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(X, Y - r); g.lineTo(X + r, Y); g.lineTo(X, Y + r); g.lineTo(X - r, Y); g.closePath(); g.fill(); } } // porta un pegno
       const rif = sel || (guarda && guarda.unita), van = rif && rif.lato !== u.lato ? (loro ? R.vantaggio(rif, u, st) : R.vantaggio(u, rif, st)) : 0; if (van) freccia(sx + sg / 2, sy - L * .16 - onda * 2 * dpr, L * .15, van > 0);
-      if (u.capo) { const s = 3 * dpr, x = cx + L * .27, y = base - L * .98; g.fillStyle = '#1c1420'; g.fillRect(x - s, y - s, s * 5, s * 4); g.fillStyle = u.lato === 'noi' ? '#ffe08a' : '#ff9a7d'; for (const i of [0, 1, 2]) g.fillRect(x + i * s * 1.05, y, s * .8, s); g.fillRect(x, y + s, s * 3, s); }
+      if (u.capo || u.corona) { const s = 3 * dpr, x = cx + L * .27, y = base - L * .98; g.fillStyle = '#1c1420'; g.fillRect(x - s, y - s, s * 5, s * 4); g.fillStyle = u.lato === 'noi' ? '#ffe08a' : '#ff9a7d'; for (const i of [0, 1, 2]) g.fillRect(x + i * s * 1.05, y, s * .8, s); g.fillRect(x, y + s, s * 3, s); }
       if (sel && sel !== u && sel.eroe && u.eroe && u.lato === 'noi' && (st.gradi || {})[R.chiave(sel.eroe, u.eroe)]) { const s = Math.max(1, L * .05 | 0), x = cx - L * .42, y = base - L * .95; [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]].forEach(([i, j]) => { g.fillStyle = '#ff6f7d'; g.fillRect(x + i * s, y + j * s, s, s); }); }
       if (sel && sel.capo && R.convincibile(st, sel, u) || (!sel && u.lato === 'loro' && u.eroe)) { g.fillStyle = '#fff6dc'; g.fillRect(cx - L * .38, base - L, L * .3, L * .2); g.fillStyle = '#1c2f36'; for (const i of [0, 1, 2]) g.fillRect(cx - L * .33 + i * L * .08, base - L * .92, L * .04, L * .05); }
-      const chiama = loro && st.unita.some(o => o.avviso && o.avviso.chi === u.id), male = u.lato === 'noi' && st.fase === 'noi' && R.pericolo(st, u, u.x, u.y);
-      if (chiama || u.doppio || male) allarme(cx, base - L * 1.12 - onda * 2 * dpr, L, male ? '−' + male : '×2');
+      const chiama = loro && st.unita.some(o => o.avviso && o.avviso.chi === u.id), nostro = u.lato === 'noi' && st.fase === 'noi' && !u.guida, male = nostro && R.pericolo(st, u, u.x, u.y), tappa = nostro && st.unita.some(o => o.avviso && ['coro', 'tana'].includes(o.avviso.tipo) && o.avviso.celle.some(c => c[0] === u.x && c[1] === u.y));
+      if (chiama || u.doppio || male || tappa) allarme(cx, base - L * 1.12 - onda * 2 * dpr, L, male ? '−' + male + (R.inBuca(st, u, u.x, u.y) ? ' e fermo' : '') : tappa ? 'Chiude' : '×2', !male && tappa);
       const qui = chiave(u.x, u.y), rosso = sel && u.lato !== sel.lato && (zone.colpi.has(qui) || (fase === 'azione' && bersagli(sel).includes(u))), verde = sel && u !== sel && u.lato === sel.lato && u.pv < u.stat.pv && (zone.cure.has(qui) || (fase === 'azione' && curabili(sel).includes(u)));
       if (rosso || verde) mirino(ox + q.x * L, oy + q.y * L, L, verde ? '#8dffc0' : bers === u ? '#fff' : '#ffd0c2', onda * 3 * dpr);
       if (attore && attore.id === u.id) mirino(ox + q.x * L, oy + q.y * L, L, '#ffe08a', onda * 3 * dpr);
@@ -174,11 +174,12 @@ function Battaglia(camp, st, fine, salva, prova) {
     }
   }
   // Il cartellino arancione: chi agirà due volte, o quanta vita si perde restando lì.
-  function allarme(x, y, L, testo) { g.font = `700 ${Math.round(L * .3)}px "Alegreya",serif`; const w = g.measureText(testo).width + L * .16, h = L * .32; g.fillStyle = '#1c1420'; g.fillRect(x - w / 2 - 1.5 * dpr, y - h / 2 - 1.5 * dpr, w + 3 * dpr, h + 3 * dpr); g.fillStyle = '#ffb13d'; g.fillRect(x - w / 2, y - h / 2, w, h); g.fillStyle = '#1c1420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(testo, x, y + dpr); g.textBaseline = 'alphabetic'; }
+  function allarme(x, y, L, testo, bene) { g.font = `700 ${Math.round(L * .3)}px "Alegreya",serif`; const w = g.measureText(testo).width + L * .16, h = L * .32; g.fillStyle = '#1c1420'; g.fillRect(x - w / 2 - 1.5 * dpr, y - h / 2 - 1.5 * dpr, w + 3 * dpr, h + 3 * dpr); g.fillStyle = bene ? '#8dffc0' : '#ffb13d'; g.fillRect(x - w / 2, y - h / 2, w, h); g.fillStyle = '#1c1420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(testo, x, y + dpr); g.textBaseline = 'alphabetic'; }
   // Quello che i capi lasciano per terra, a quadretti come il resto del mondo.
   function ingombro(s, X, Y, L) {
     const k = L / 16, pz = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(X + x * k), Math.round(Y + y * k), Math.ceil(w * k), Math.ceil(h * k)); };
     if (s.tipo === 'sbarra') { pz('rgba(20,12,8,.35)', 0, 11, 16, 2); pz('#1c1420', 0, 5, 16, 6); for (let i = 0; i < 4; i++) pz(i % 2 ? '#f4e9d0' : '#c8321f', i * 4, 6, 4, 4); for (let i = 0; i < 4; i++) pz(i % 2 ? '#fffaf0' : '#e8604a', i * 4, 6, 4, 1); return; }
+    if (s.tipo === 'scavo') { pz('rgba(120,84,50,.9)', 2, 4, 12, 9); pz('#5a3a22', 3, 5, 10, 7); pz('#1c1210', 4, 6, 8, 5); pz('#0c0708', 5, 7, 6, 3); for (const [x, y] of [[1, 5], [13, 11], [12, 3], [3, 13]]) pz('#a87a4a', x, y, 2, 1); return; }
     for (const [x, y, h] of [[3, 13, 7], [7, 10, 8], [11, 14, 9], [13, 8, 5], [5, 7, 4]]) { pz('rgba(20,8,24,.4)', x - 2, y, 5, 1); for (let i = 0; i < h; i++) { const w = i > h * .6 ? 1 : i > h * .25 ? 2 : 3; pz('#1c1420', x - 1, y - i, w + 2, 1); pz(i > h * .6 ? '#e7d3f2' : '#7a4f92', x, y - i, w, 1); } }
   }
   // Un albero, una cassa o una roccia davanti a qualcuno diventano trasparenti.
@@ -285,7 +286,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       feriti.slice(0, 3).forEach(f => b.push(azione('cura', `${feriti.length > 1 ? '' : 'Cura '}${nome(f)} +${Math.min(R.rende(f, R.potereCura(sel, st), st), f.stat.pv - f.pv)}`, () => agisci(() => R.cura(st, sel, f)), 'verde')));
       if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(azione('pozione', `Pozione ${sel.pozioni}`, () => agisci(() => R.bevi(st, sel))));
       b.push(azione('attesa', 'Aspetta', attendi), azione('indietro', 'Indietro', annulla, 'indietro'));
-      if (!nota && R.pericolo(st, sel, sel.x, sel.y)) nota = allerta(sel.x, sel.y, sel);
+      if (!nota) nota = allerta(sel.x, sel.y, sel);
       return mostra([nota, riga(sel), sel.armi.length > 1 && armi()], bot(...b));
     }
     if (fase === 'previsione') {
@@ -309,7 +310,8 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Che cosa succede su una casella segnata.
   function allerta(x, y, chi) {
     const u = st.unita.find(u => u.avviso && u.avviso.celle.some(c => c[0] === x && c[1] === y)), s = R.segnoIn(st, x, y), n = u && u.avviso.danno;
-    const t = u ? `${R.MOSSE[u.mossa].qui} a fine turno: −${n} di vita${chi ? ' a ' + nome(chi) : ' a chi ci resta'}.` : s ? (s.tipo === 'sbarra' ? 'La sbarra è giù: si riapre a fine turno.' : 'Spine: costano un passo in più, e chi si ferma perde 3 di vita.') : '';
+    const tipo = u && u.avviso.tipo, m = chi ? R.pericolo(st, chi, x, y) : n;
+    const t = tipo === 'tana' ? (chi ? 'Uscita chiusa: chi scava resta dov’è.' : `Da qui sbuca ${nome(u)} a fine turno. Occupa la casella e resta dov’è.`) : tipo === 'coro' ? (chi ? 'Posto occupato: da qui non esce nessuno.' : 'Da qui esce uno spettro a fine turno, se il posto è libero.') : u && (m || !chi) ? `${R.MOSSE[u.mossa].qui} a fine turno: −${m} di vita${chi ? ' a ' + nome(chi) : ' a chi ci resta'}${tipo === 'scavo' ? ', che salta il turno dopo' : tipo === 'carica' && (!chi || R.segno(chi) === 'scudo') ? (chi ? ', e la carica si ferma' : '. Uno Scudo la ferma') : ''}.` : s && s.tipo === 'scavo' ? 'Buca: attraversarla costa un passo in più.' : s ? (s.tipo === 'sbarra' ? 'La sbarra è giù: si riapre a fine turno.' : 'Spine: costano un passo in più, e chi si ferma perde 3 di vita.') : '';
     return t ? el('p', { className: 'suggerimento' }, t) : null;
   }
   const bersagli = u => st.unita.filter(o => o.lato !== u.lato && u.armi.some(a => R.aTiro(u, R.ARMI[a], R.dist(u, o)))).sort((a, b) => a.pv - b.pv);
@@ -401,7 +403,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
     if (ev.duello) {
       const [a, d] = ev.duello; duella = true; inquadra(a, d); await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev); scontro = null; if (!vivo) return;
-      for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
+      for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); if (u.finto) avviso('Era solo un’eco: quello vero è l’altro'); else if (!u.eco) await parlano({ quando: 'cade', chi: [u] }, [u]); }
       for (const x of [a, d]) { const u = R.trova(st, x.id); if (u && u.pv <= u.stat.pv / 2) await parlano({ quando: 'ferito', chi: [u] }); }
       duella = false;
     }
@@ -414,10 +416,14 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (e.tipo === 'apre') { avviso('Si fanno da parte'); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'apre' }, e.chi); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
-      if (e.tipo === 'svolta') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai('gong', .7); centra(u.x, u.y, true); lampo(u.x, u.y, '!', '#ffb13d'); v(u).colpito = 340; await attesa(Opz.veloce ? 300 : 800); await parlano({ quando: 'svolta', chi: [u] }); avviso(R.MOSSE[u.mossa].svolta.replace('A metà vita', nome(u))); ui(); continue; }
-      if (e.tipo === 'annuncio') { const u = R.trova(st, e.id), g2 = e.chi && R.trova(st, e.chi); if (!u) continue; Suono.fai('corno', .3); inquadra(...(u.avviso ? u.avviso.celle.map(([x, y]) => ({ x, y })) : []), g2, u); await parlano({ quando: 'annuncio', chi: [u] }); avviso(g2 ? `${nome(g2)} agirà due volte` : e.cosa === 'respinge' ? `${nome(u)} sta per ricacciare chi gli è vicino` : `${nome(u)} prepara: ${R.MOSSE[u.mossa].nome}`); ui(); await attesa(Opz.veloce ? 300 : 900); continue; }
-      if (e.tipo === 'mossa') { const u = R.trova(st, e.id), g2 = e.chi && R.trova(st, e.chi); if (!u) continue; inquadra(...(e.celle || []).map(([x, y]) => ({ x, y })), g2, u); Suono.fai(e.cosa === 'ordine' ? 'corno' : 'botta', .6); lampo((g2 || u).x, (g2 || u).y, g2 ? 'Due volte!' : { sbarra: 'Chiuso!', respinge: 'Indietro!', spine: 'Kss!' }[e.cosa], '#ffb13d'); await attesa(Opz.veloce ? 250 : 700); continue; }
-      if (e.tipo === 'urto') { const u = R.trova(st, e.id); if (!u) continue; const q = v(u); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffb0a0'); ui(); await attesa(Opz.veloce ? 120 : 320); continue; }
+      if (e.tipo === 'svolta') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai('gong', .7); centra(u.x, u.y, true); if (e.falso) { const f = R.trova(st, e.falso); for (const w of [u, f]) if (w) { Object.assign(v(w), { x: w.x, y: w.y, anim: 'idle', colpito: 340 }); lampo(w.x, w.y, '?', '#e7d3f2'); } } else lampo(u.x, u.y, '!', '#ffb13d'); v(u).colpito = 340; await attesa(Opz.veloce ? 300 : 800); await parlano({ quando: 'svolta', chi: [u] }); avviso(R.MOSSE[u.mossa].svolta.replace('A metà vita', nome(u)).split('. ')[0]); ui(); continue; }
+      if (e.tipo === 'annuncio') { const u = R.trova(st, e.id), g2 = e.chi && R.trova(st, e.chi); if (!u) continue; Suono.fai('corno', .3); inquadra(...(u.avviso ? u.avviso.celle.map(([x, y]) => ({ x, y })) : []), g2, u); await parlano({ quando: 'annuncio', chi: [u] }); avviso(g2 ? `${nome(g2)} agirà due volte` : e.cosa === 'respinge' ? `${nome(u)} sta per ricacciare chi gli è vicino` : e.cosa === 'tana' ? `${nome(u)} scava un cunicolo: occupa l’uscita` : e.cosa === 'coro' ? `${nome(u)} chiama: occupa le caselle` : `${nome(u)} prepara: ${R.MOSSE[u.mossa].nome}`); ui(); await attesa(Opz.veloce ? 300 : 900); continue; }
+      if (e.tipo === 'mossa') { const u = R.trova(st, e.id), g2 = e.chi && R.trova(st, e.chi); if (!u) continue; inquadra(...(e.celle || []).map(([x, y]) => ({ x, y })), g2, u); Suono.fai(e.cosa === 'ordine' ? 'corno' : 'botta', .6); lampo((g2 || u).x, (g2 || u).y, g2 ? 'Due volte!' : { sbarra: 'Chiuso!', respinge: 'Indietro!', spine: 'Kss!', scavo: 'Crolla!', tana: 'Giù!', chiusa: 'Bloccato', carica: 'Carica!', coro: 'Venite' }[e.cosa], '#ffb13d'); await attesa(Opz.veloce ? 250 : 700); continue; }
+      if (e.tipo === 'sbuca') { const u = R.trova(st, e.id), q = v(u); q.anim = 'idle'; Object.assign(q, { x: e.a[0], y: e.a[1], colpito: 340 }); Suono.fai('botta', .5); centra(u.x, u.y, true); lampo(u.x, u.y, 'Su!', '#ffb13d'); await attesa(Opz.veloce ? 200 : 600); continue; }
+      if (e.tipo === 'corre') { const u = R.trova(st, e.id); if (u) await cammina(u, e.strada); continue; }
+      if (e.tipo === 'eco') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); v(u).colpito = 340; lampo(u.x, u.y, 'Eccoci', '#e7d3f2'); ui(); await attesa(Opz.veloce ? 200 : 500); continue; }
+      if (e.tipo === 'sepolto') { const u = R.trova(st, e.id); if (u) { lampo(u.x, u.y, 'Fermo', '#ffb13d'); avviso(`${nome(u)} esce dalla buca: salta questo turno`); ui(); await attesa(Opz.veloce ? 250 : 800); } continue; }
+      if (e.tipo === 'urto') { const u = R.trova(st, e.id); if (!u) continue; const q = v(u); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffb0a0'); if (e.ferma) avviso(`${nome(u)} ferma la carica`); ui(); await attesa(Opz.veloce ? 120 : 320); continue; }
       if (e.tipo === 'spinta') { const u = R.trova(st, e.id); if (u) await cammina(u, e.strada); continue; }
       if (e.tipo === 'scosta') { const u = R.trova(st, e.id); if (u) await cammina(u, e.strada); continue; }
       if (e.tipo === 'tiene' || e.tipo === 'riflesso') { const u = R.trova(st, e.id); if (!u) continue; const q = v(u); if (e.tipo === 'tiene') { lampo(q.x, q.y, 'Tiene!', '#ffe08a'); avviso(`${nome(u)} resta in piedi con 1 di vita`); } else { q.colpito = 340; lampo(q.x, q.y, e.danno, '#cfe6ff'); avviso(`Il vetro rimanda ${e.danno} danni`); } ui(); await attesa(Opz.veloce ? 250 : 650); continue; }

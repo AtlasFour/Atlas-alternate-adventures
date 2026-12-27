@@ -94,6 +94,42 @@ prova('capi: spine, ordine e svolta a metà vita', () => {
   const k = capo('sbarra', ['.......', '.......', '~~~==~~', '.......', '.......']); k.u.pv = 3; giro(k.st); assert.equal(k.u.ia, 'attacca'); assert.equal(JSON.stringify(JSON.parse(JSON.stringify(k.st))), JSON.stringify(k.st));
   assert.ok(R.verifica(mini(piano, [{ classe: 'lupo', x: 3, y: 1, mossa: 'sbarra' }])).some(e => /ponte/.test(e)));
 });
+prova('capi: lo scavatore apre buche, e il cunicolo si può chiudere', () => {
+  const piano = Array(7).fill('.......'), a = capo('scavo', piano); Object.assign(a.io, { x: 3, y: 4 }); giro(a.st); assert.equal(a.u.avviso.celle.length, 5); assert.ok(R.inBuca(a.st, a.io, 3, 4));
+  let ev = R.passa(a.st); assert.ok(a.io.pv < 40 && a.io.sepolto); assert.equal(a.st.segni.length, 5); ev = R.passa(a.st); assert.ok(tipi(ev).includes('sepolto')); assert.ok(a.io.fatto); giro(a.st); assert.ok(!a.io.fatto && !a.io.sepolto);
+  const cunicolo = chiuso => { const t = capo('scavo', piano); Object.assign(t.io, { x: 3, y: 3 }); t.u.pv = 3; giro(t.st); assert.equal(t.u.avviso.tipo, 'tana'); const [x, y] = t.u.avviso.celle[0]; if (chiuso) Object.assign(t.io, { x, y }); R.passa(t.st); return [t.u.x === x && t.u.y === y, t.u.pv > 3]; };
+  assert.deepEqual(cunicolo(false), [true, true]); assert.deepEqual(cunicolo(true), [false, false]);
+});
+prova('capi: la carica travolge la linea, uno Scudo la ferma', () => {
+  const piano = Array(8).fill('.......'), linea = (cl, svolta) => { const t = capo('carica', piano, {}, [eroe()]); Object.assign(t.io, { x: 3, y: 3, classe: cl }); const altro = Object.assign(R.copia(t.io), { id: 'z', eroe: 'z', capo: false, classe: 'arciere', y: 4 }); t.st.unita.push(altro); if (svolta) t.u.pv = 4; giro(t.st); t.altro = altro; return t; };
+  const a = linea('arciere'); assert.deepEqual(a.u.avviso.celle, [[3, 2], [3, 3], [3, 4], [3, 5]]); const n = a.u.avviso.danno; R.passa(a.st); assert.deepEqual([a.io.pv, a.altro.pv], [40 - n, 40 - n]); assert.deepEqual([a.u.x, a.u.y], [3, 5]);
+  const b = linea('corazziere'); assert.equal(R.pericolo(b.st, b.altro, 3, 4), 0); assert.equal(R.pericolo(b.st, b.io, 3, 3), Math.ceil(n / 2)); R.passa(b.st); assert.deepEqual([b.io.pv, b.altro.pv], [40 - Math.ceil(n / 2), 40]); assert.deepEqual([b.u.x, b.u.y], [3, 2]);
+  assert.equal(linea('arciere', true).u.avviso.linee.length, 2);
+  const muro = capo('carica', ['.......', '.......', '#######', '.......']); Object.assign(muro.io, { x: 3, y: 3 }); giro(muro.st); assert.ok(!muro.u.avviso); // oltre un muro non parte
+});
+prova('capi: il coro chiama dalle caselle libere, si sdoppia e il falso svanisce', () => {
+  const piano = Array(7).fill('.......'), a = capo('coro', piano, { classe: 'spettro', pegno: 'suole' }); Object.assign(a.io, { x: 3, y: 5 }); giro(a.st); const c = a.u.avviso.celle; assert.equal(c.length, 2); Object.assign(a.io, { x: c[0][0], y: c[0][1] }); const pv = a.io.pv; R.passa(a.st);
+  assert.equal(a.io.pv, pv); assert.deepEqual(a.st.unita.filter(u => u.eco).map(u => [u.x, u.y]), [c[1]]); Object.assign(a.io, { x: 0, y: 6 }); for (let i = 0; i < 40; i++) { a.st.unita = a.st.unita.filter(u => !u.eco || (R.passa, false)); R.passa(a.st); } assert.ok(a.st.echi <= 5); // non chiama all'infinito
+  for (let seme = 1; seme < 6; seme++) {
+    const b = capo('coro', piano, { classe: 'spettro', pegno: 'suole' }); b.st.seme = seme; Object.assign(b.io, { x: 3, y: 5 }); b.u.pv = 4; giro(b.st); const f = b.st.unita.find(u => u.finto); assert.ok(f && !f.capo && f.pv === b.u.pv); Object.assign(b.io, { x: f.x, y: f.y + 1 }); b.io.stat.abi = 200;
+    const e = R.attacca(b.st, b.io, f); assert.ok(e.some(x => x.tipo === 'cade' && x.id === f.id)); assert.ok(!b.st.esito && !b.st.capoVinto && !(b.st.presi || []).length); assert.ok(b.st.unita.includes(b.u));
+    const d = capo('coro', piano, { classe: 'spettro' }); d.st.seme = seme; d.st.obiettivo = { tipo: 'capo' }; Object.assign(d.io, { x: 3, y: 5 }); d.u.pv = 4; giro(d.st); Object.assign(d.io, { x: d.u.x, y: d.u.y + 1 }); Object.assign(d.io.stat, { abi: 200, for: 90 }); R.attacca(d.st, d.io, d.u); assert.equal(d.st.esito, 'vittoria'); assert.ok(!d.st.unita.some(u => u.finto));
+  }
+});
+prova('capi: su ogni mappa vera nessuno finisce dentro un muro o addosso a un altro', () => {
+  const C = require('../campagna.js'); let viste = 0;
+  for (const [id, m] of Object.entries(C.mappe)) if (m.nemici.some(n => n.mossa)) for (let seme = 1; seme < 9; seme++) {
+    const st = R.creaBattaglia(C, id, C.eroi.slice(0, 6).map(R.creaEroe).map(e => R.cresciuto(e, 20, seme)), { seme, vars: { [m.nemici.find(n => n.mossa).se || 'x']: 1 } });
+    for (let g = 0; g < 14 && !st.esito; g++) {
+      if (g === 3) st.unita.forEach(u => { if (u.mossa) u.pv = Math.ceil(u.stat.pv / 3); });
+      for (const i of R.inTurno(st)) { const u = R.trova(st, i); if (u && !u.fatto && !st.esito) R.esegui(st, u, R.decidi(st, u)); }
+      if (!st.esito) R.passa(st); viste++;
+      for (const u of st.unita) assert.ok(R.terreno(st, u.x, u.y).costo < 99, id + ': ' + u.nome + ' nel muro'); assert.equal(new Set(st.unita.map(u => u.x + ',' + u.y)).size, st.unita.length, id);
+      for (const u of st.unita) if (u.avviso) for (const [x, y] of u.avviso.celle) assert.ok(R.terreno(st, x, y).costo < 99, id);
+    }
+  }
+  assert.ok(viste > 500);
+});
 const CAMP_PEGNI = () => require('../campagna.js').storia;
 prova('pegni: attacco, difesa e squadra cambiano i conti dello scontro', () => {
   const b = duo().p; assert.ok(b.d); assert.equal(duo({ pegno: 'guanto' }).p.d, null);
