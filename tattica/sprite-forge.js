@@ -237,7 +237,7 @@
   const HOLD = { spada: -28, spadone: -22, ascia: -16, mazza: -20, pugnale: -35, lancia: -3, bastone: -3, falce: -4, arco: 0 }; // angolo a riposo
   const attackKind = w => w === 'arco' ? 'shoot' : w === 'lancia' ? 'thrust' : w === 'bastone' ? 'cast' : 'swing';
   const ANIMS = {
-    idle: { frames: 4, ms: 180, loop: true }, walk: { frames: 8, ms: 90, loop: true }, attack: { frames: 6, ms: 85, loop: false },
+    idle: { frames: 4, ms: 180, loop: true }, walk: { frames: 8, ms: 90, loop: true }, attack: { frames: 6, ms: 85, loop: false }, tiro: { frames: 6, ms: 85, loop: false }, // tiro: l'attacco da lontano, a piedi fermi
     hurt: { frames: 3, ms: 100, loop: false }, death: { frames: 5, ms: 140, loop: false }
   };
   function pose(h, anim, f) {
@@ -248,8 +248,8 @@
       P.fl = foot(t); P.fr = foot(t + Math.PI); P.bob = -Math.abs(Math.sin(t)) * 1.4 + .6; P.lean = 1;
       P.dw = [-Math.cos(t) * 2.4, 0]; P.do = [Math.cos(t) * 2.4, 0]; P.sway = 3 + Math.sin(t) * 1.5;
     }
-    if (anim === 'attack') {
-      const k = attackKind(h.weapon), step = [0, -1, 2, 5, 5, 2][f], q = Math.min(s, 7.5);
+    if (anim === 'attack' || anim === 'tiro') {
+      const k = attackKind(h.weapon), step = anim === 'tiro' ? 0 : [0, -1, 2, 5, 5, 2][f], q = Math.min(s, 7.5);
       P.fr = [4.5 + step * .8, 0]; P.lean = [-1, -2, 1, 3, 3, 1][f]; P.sway = [0, -1, 2, 5, 3, 1][f]; P.bob = [0, 0, 0, 2, 2, 1][f];
       if (k === 'swing') {
         P.hw = [[-q - 1, 2], [-q + 1, -5], [0, -8], [q - 1, 3], [q - 1, 9], [-2, 11]][f]; P.a = [-45, -75, -10, 95, 135, 60][f]; P.fx = f === 3 ? 1 : 0;
@@ -261,6 +261,7 @@
         P.hw = [[s + 2, 6], [s + 5, 3], [s + 6, 2], [s + 6, 2], [s + 6, 2], [s + 3, 6]][f]; P.a = 0; P.bow = 1;
         P.ho = [[s, 6], [s + 1, 3], [-2, 2], [-4, 2], [-5, 0], [0, 6]][f]; P.draw = [0, 1, 6, 9, 0, 0][f]; P.fx = f === 4 ? 3 : 0; P.lean = [0, 0, -1, -1, 0, 0][f]; P.bob = 0;
       }
+      if (anim === 'tiro') { P.lean = [0, -1, -1, 0, 0, 0][f]; P.bob = 0; }
     }
     if (anim === 'hurt') { P.lean = [-3, -4, -1][f]; P.hx = [-2, -2, 0][f]; P.bob = [1, 2, 1][f]; P.blink = 1; P.sway = [-2, -3, 0][f]; P.dw = [-1, -2]; P.do = [1, -3]; }
     if (anim === 'death') { // barcolla, cade in ginocchio, poi a terra con un rimbalzo

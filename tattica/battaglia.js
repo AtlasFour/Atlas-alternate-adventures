@@ -82,6 +82,19 @@ function Battaglia(camp, st, fine, salva, prova) {
     for (const [k, w] of [['rgba(51,36,26,.55)', 3], ['#fbf3df', 1.7]]) { h.strokeStyle = k; h.lineWidth = w * dpr; h.beginPath(); h.arc(0, 0, r, 0, 2 * Math.PI); h.stroke(); } return c;
   }
   let prima = 0;
+  // Finché lo scontro si vede, sulla mappa restano i due com'erano prima: chi cade sparisce solo alla fine.
+  let scontro = null; const inCampo = () => scontro ? [...st.unita.map(u => scontro.find(x => x.id === u.id) || u), ...scontro.filter(x => !st.unita.some(u => u.id === x.id))] : st.unita;
+  // Quello che vola negli attacchi da lontano: freccia, lancia, ascia o incanto. Il disegno guarda a destra, ang lo gira.
+  const tiri = [];
+  function proietto(g, tipo, arma, x, y, ang, k, t) {
+    const pz = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a * k, b * k, w * k, h * k); }; g.save(); g.translate(x, y);
+    if (tipo === 'magia') {
+      const [a, b, c] = arma === 'fulmine' ? ['#8fb8ff', '#dfeaff', '#fff'] : arma === 'chiarore' ? ['#6fe0a8', '#d6ffe8', '#fff'] : ['#e2502c', '#ffb347', '#fff2c4']; g.rotate(ang); const p = Math.sin(t / 30) > 0 ? 1 : 0;
+      for (let i = 3; i > 0; i--) { g.globalAlpha = .7 - i * .17; pz(i > 1 ? a : b, -5 * i - 2, -2 + (i + p) % 2, 5, 4 - (i > 2 ? 1 : 0)); } g.globalAlpha = 1; pz(a, -4, -3, 8, 6); pz(a, -3, -4, 6, 8); pz(b, -3, -2, 6, 5); pz(c, -1 + p, -1, 3, 3);
+    } else if (tipo === 'ascia') { g.rotate(ang + t / 45); pz('#1c1420', -7, -2, 14, 4); pz('#8a5a34', -6, -1, 12, 2); pz('#1c1420', 2, -6, 6, 8); pz('#dfe6ee', 3, -5, 4, 6); }
+    else { const l = tipo === 'lancia' ? 13 : 8; g.rotate(ang); pz('#1c1420', -l - 1, -1.5, 2 * l + 3, 3); pz('#c79a5e', -l, -.5, 2 * l, 1); pz('#eef3f8', l - 2, -1.5, 4, 3); if (tipo !== 'lancia') pz('#f4e9d0', -l - 1, -2, 4, 4); }
+    g.restore();
+  }
   const chiave = (x, y) => x + ',' + y;
   function disegna(ora) {
     if (!vivo) return; requestAnimationFrame(disegna);
@@ -109,7 +122,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     const o = st.obiettivo; if (R.conTraguardo(o)) { const X = ox + o.x * L, Y = oy + o.y * L; zona(new Set([chiave(o.x, o.y)]), `rgba(255,214,90,${.3 + .2 * onda})`, '#fff0b0', 2); const f = g.createLinearGradient(0, Y - L * 1.6, 0, Y + L); f.addColorStop(0, 'rgba(255,232,150,0)'); f.addColorStop(1, `rgba(255,232,150,${.35 + .2 * onda})`); g.fillStyle = f; g.fillRect(X + L * .12, Y - L * 1.6, L * .76, L * 2.5); }
     if (sel) zona(new Set([chiave(sel.x, sel.y)]), 'rgba(255,255,255,.2)', '#fff', 2); if (guarda) zona(new Set([chiave(guarda.x, guarda.y)]), 'rgba(255,255,255,.14)', '#ffe9c9', 2);
     // Alberi, case e persone insieme, da dietro in avanti.
-    const L2 = L * 1.5, k = L2 / 64, tutti = [...cose.map(c => ({ y: c.base, c })), ...st.unita.map(u => ({ y: v(u).y + .5, u })), ...ombre.map(m => ({ y: m.y + .5, m }))].sort((a, b) => a.y - b.y);
+    const L2 = L * 1.5, k = L2 / 64, tutti = [...cose.map(c => ({ y: c.base, c })), ...inCampo().map(u => ({ y: v(u).y + .5, u })), ...ombre.map(m => ({ y: m.y + .5, m }))].sort((a, b) => a.y - b.y);
     for (const { c, u, m } of tutti) {
       if (c) { cosa(c, ox, oy, P, ora); continue; }
       if (m) { m.t += dt; const cx = ox + (m.x + .5) * L, base = oy + (m.y + .93) * L; g.globalAlpha = Math.max(0, 1 - m.t / 900); g.drawImage(Sprite.di(m.cod, 'death', Sprite.fotogramma('death', m.t), m.gira), Math.round(cx - L2 / 2), Math.round(base - 59 * k), Math.round(L2), Math.round(L2)); g.globalAlpha = 1; continue; }
@@ -128,7 +141,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       g.strokeStyle = 'rgba(251,243,223,.55)'; g.lineWidth = 1.5 * dpr; g.strokeRect(a, b, c - a, d - b);
     }
     // Sopra a tutto: vita, corone, bersagli, numeri.
-    for (const u of st.unita) {
+    for (const u of inCampo()) {
       const q = v(u), cx = ox + (q.x + .5) * L, base = oy + (q.y + .93) * L;
       // Segno della classe e vita, uno accanto all'altra. La vita dei nemici è rossa.
       const loro = u.lato === 'loro', sg = Math.round(L * .4), sx = Math.round(cx - L * .5), sy = Math.round(base + 5 * dpr - sg), bx = sx + sg - dpr, bw = L * .98 - sg, bh = 4 * dpr, f = u.pv / u.stat.pv; g.fillStyle = '#1c1420'; g.fillRect(bx - dpr, base - dpr, bw + 2 * dpr, bh + 2 * dpr); g.fillStyle = loro ? '#ff5540' : f > .6 ? '#6fd07e' : f > .3 ? '#f2bd4b' : '#ff7a55'; g.fillRect(bx, base, bw * f, bh);
@@ -139,8 +152,9 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (sel && sel.capo && R.convincibile(st, sel, u) || (!sel && u.lato === 'loro' && u.eroe)) { g.fillStyle = '#fff6dc'; g.fillRect(cx - L * .38, base - L, L * .3, L * .2); g.fillStyle = '#1c2f36'; for (const i of [0, 1, 2]) g.fillRect(cx - L * .33 + i * L * .08, base - L * .92, L * .04, L * .05); }
       const qui = chiave(u.x, u.y), rosso = sel && u.lato !== sel.lato && (zone.colpi.has(qui) || (fase === 'azione' && bersagli(sel).includes(u))), verde = sel && u !== sel && u.lato === sel.lato && u.pv < u.stat.pv && (zone.cure.has(qui) || (fase === 'azione' && curabili(sel).includes(u)));
       if (rosso || verde) mirino(ox + q.x * L, oy + q.y * L, L, verde ? '#8dffc0' : bers === u ? '#fff' : '#ffd0c2', onda * 3 * dpr);
-      if (attore === u) mirino(ox + q.x * L, oy + q.y * L, L, '#ffe08a', onda * 3 * dpr);
+      if (attore && attore.id === u.id) mirino(ox + q.x * L, oy + q.y * L, L, '#ffe08a', onda * 3 * dpr);
     }
+    for (let i = tiri.length - 1; i >= 0; i--) { const e = tiri[i], p = (e.t += dt) / e.dura; if (p >= 1) { tiri.splice(i, 1); continue; } const X = a => ox + (a.x + .5) * L, Y = a => oy + (a.y + .4) * L; proietto(g, e.tipo, e.arma, X(e.da) + (X(e.a) - X(e.da)) * p, Y(e.da) + (Y(e.a) - Y(e.da)) * p, Math.atan2(e.a.y - e.da.y, e.a.x - e.da.x), P * .9, e.t); }
     if (!occupato && !st.vars.suonate && fase !== 'azione' && fase !== 'previsione') for (const c of campane) if (!R.unitaIn(st, c.x, c.y)) freccia(ox + (c.x + .5) * L, oy + (c.y - .28) * L + onda * 4 * dpr, L * .2, false, '#ffe08a');
     for (let i = onde.length - 1; i >= 0; i--) { const o = onde[i]; o.t += dt; if (o.t > 1100) { onde.splice(i, 1); continue; } g.lineWidth = 4 * dpr; for (const r of [0, 180, 360]) { const p = (o.t - r) / 740; if (p <= 0 || p > 1) continue; g.strokeStyle = `rgba(255,224,130,${.9 * (1 - p)})`; g.beginPath(); g.arc(ox + (o.x + .5) * L, oy + (o.y + .5) * L, p * L * (R.COSTANTI.rintocco.raggio + .5), 0, 7); g.stroke(); } }
     if (parlante) { // il resto della mappa si abbassa, chi parla resta in luce
@@ -204,7 +218,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   // La squadra di lato: grigio chi ha già agito. Un tocco lo prende in mano, tenendo premuto si apre la scheda.
   function laterale() {
-    const noi = st.unita.filter(u => u.lato === 'noi' && !u.guida), mio = st.fase === 'noi' && !occupato, pronti = noi.filter(u => !u.fatto);
+    const noi = inCampo().filter(u => u.lato === 'noi' && !u.guida), mio = st.fase === 'noi' && !occupato, pronti = noi.filter(u => !u.fatto);
     const poi = () => { const i = noi.indexOf(sel), dopo = [...noi.slice(i + 1), ...noi.slice(0, i + 1)].find(u => !u.fatto && u !== sel); if (dopo) prendi(dopo); };
     const su = fila.firstChild ? [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] : [0, 0]; fila.replaceChildren(el('div', {}, noi.map(u => {
       const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), D.bollo(R.segno(u), 'noi'), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#4f8a4a' : f > .3 ? '#cf8a1d' : '#c22f1f'}` }));
@@ -310,7 +324,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   function scatta() { // stato prima della mossa, con l'unità ancora al punto di partenza
     const c = R.copia(st), u = sel && c.unita.find(o => o.id === sel.id); if (u) Object.assign(u, origine); foto.push(c); if (foto.length > 40) foto.shift();
   }
-  async function agisci(f) { if (occupato || !sel) return; scatta(); occupato = true; zone = vuota(); const u = sel; const ev = f(); v(u).anim = 'idle'; sel = bers = null; fase = 'libero'; ui(); await racconta(ev); dopo(); }
+  async function agisci(f) { if (occupato || !sel) return; scatta(); occupato = true; zone = vuota(); const u = sel; const ev = f(); scontro = ev.duello || null; v(u).anim = 'idle'; sel = bers = null; fase = 'libero'; ui(); await racconta(ev); dopo(); }
   const combatti = () => { if (occupato || !sel || !bers) return; const a = sel, d = bers, pr = [R.copia(a), R.copia(d)]; return agisci(() => { const ev = R.attacca(st, a, d, a.arma); ev.duello = pr; return ev; }); };
   async function dopo() { occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); ui(); if (Opz.passa && st.unita.filter(u => u.lato === 'noi').every(u => u.fatto)) turnoNemico(); }
 
@@ -345,9 +359,10 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
 
   async function racconta(ev) {
+    scontro = ev.duello || null;
     if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
     if (ev.duello) {
-      const [a, d] = ev.duello; duella = true; inquadra(a, d); await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev);
+      const [a, d] = ev.duello; duella = true; inquadra(a, d); await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev); scontro = null; if (!vivo) return;
       for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
       for (const x of [a, d]) { const u = R.trova(st, x.id); if (u && u.pv <= u.stat.pv / 2) await parlano({ quando: 'ferito', chi: [u] }); }
       duella = false;
@@ -401,9 +416,16 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Scontro ravvicinato, con i due sprite in grande. Un tocco lo accelera.
   async function duello(a, d, ev) {
     inquadra(a, d);
-    const armaDi = id => (R.ARMI[(u => u.armi[R.attiva(u)] || u.armi[0])(id === a.id ? a : d)] || {}).tipo, colpi = ev.filter(e => e.tipo === 'colpo'), exp = ev.find(e => e.tipo === 'exp');
+    const qualeDi = id => (u => u.armi[R.attiva(u)] || u.armi[0])(id === a.id ? a : d), armaDi = id => (R.ARMI[qualeDi(id)] || {}).tipo;
+    const daLontano = id => ['arco', 'magia'].includes(armaDi(id)) || R.dist(a, d) > 1, colpi = ev.filter(e => e.tipo === 'colpo'), exp = ev.find(e => e.tipo === 'exp');
     if (Opz.scontri === 'mappa' || FERMO || (Opz.scontriDi === 'miei' && a.lato === 'loro')) {
-      for (const c of colpi) { Suono.colpo(armaDi(c.da)); setTimeout(() => Suono.arriva(armaDi(c.da), c), 110); const q = viste[c.da], z = viste[c.a]; if (q) { q.anim = 'attack'; q.t = 0; } if (z && c.colpito) { z.anim = 'hurt'; z.t = 0; z.colpito = 340; } if (z) lampo(z.x, z.y, c.colpito ? c.danno : 'Mancato', c.critico ? '#ffe08a' : c.colpito ? '#ffd0c2' : '#fff'); avviso(c.colpito ? `${nome(c.da === a.id ? a : d)}: ${c.danno} danni${c.critico ? ', critico!' : ''}` : `${nome(c.da === a.id ? a : d)} manca il colpo`); await attesa(Opz.veloce ? 300 : 650); for (const w of [q, z]) if (w) w.anim = 'idle'; }
+      for (const c of colpi) {
+        const q = viste[c.da], z = viste[c.a], tipo = armaDi(c.da), tira = daLontano(c.da), fretta = Opz.veloce ? .5 : 1; if (q) { q.anim = tira ? 'tiro' : 'attack'; q.t = 0; }
+        if (tira && !FERMO) { await attesa(300 * fretta); Suono.colpo(tipo); if (q && z) tiri.push({ da: { x: q.x, y: q.y }, a: { x: z.x, y: z.y }, tipo, arma: qualeDi(c.da), t: 0, dura: 210 * fretta }); await attesa(210 * fretta); Suono.arriva(tipo, c); }
+        else { Suono.colpo(tipo); setTimeout(() => Suono.arriva(tipo, c), 110); }
+        if (z && c.colpito) { z.anim = 'hurt'; z.t = 0; z.colpito = 340; } if (z) lampo(z.x, z.y, c.colpito ? c.danno : 'Mancato', c.critico ? '#ffe08a' : c.colpito ? '#ffd0c2' : '#fff'); if (c.colpito) (c.a === a.id ? a : d).pv = c.pv;
+        avviso(c.colpito ? `${nome(c.da === a.id ? a : d)}: ${c.danno} danni${c.critico ? ', critico!' : ''}` : `${nome(c.da === a.id ? a : d)} manca il colpo`); await attesa(Opz.veloce ? 300 : 650); for (const w of [q, z]) if (w) w.anim = 'idle';
+      }
       return;
     }
     let ritmo = Opz.veloce ? 2.2 : 1, corre = true;
@@ -411,7 +433,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     const pose = { [sx.id]: { u: sx, x: 0, anim: 'idle', t: 0 }, [dx.id]: { u: dx, x: 1, anim: 'idle', t: 300 } };
     const W = D.LS, H = 118, TERRA = 86, c = el('canvas', { width: W, height: H }), scena = el('div', { className: 'scena' }, c), sotto = el('div', { className: 'sotto' }), mini = Opz.scontri !== 'grande', box = el('div', { id: 'duello', className: mini ? 'mini' : '', onclick: () => { ritmo = 4; } }, scena, sotto); if (mini) { pop.replaceChildren(box); inquadra(a, d); } else nodo.append(box);
     const stato = () => sotto.replaceChildren(...[sx, dx].map(u => el('div', { className: u.lato }, el('div', { className: 'n', style: 'font-weight:700' }, nome(u)), vita(u.pv, u.stat.pv), el('div', { className: 'tenue' }, `${Math.max(0, u.pv)}/${u.stat.pv} · ${(R.ARMI[u.armi[R.attiva(u)]] || R.ARMI[u.armi[0]]).nome}`)))); stato();
-    const x2 = c.getContext('2d'); let t0 = performance.now(), scossa = 0, lampoB = 0; const scintille = [];
+    const x2 = c.getContext('2d'); let t0 = performance.now(), scossa = 0, lampoB = 0, volo = null; const scintille = [];
     // Il palco si dipinge una volta: panorama scelto dal terreno, suolo sotto i piedi di ciascuno, qualcosa ai lati.
     const palco = D.tela(W + 8, H), pg = palco.getContext('2d'), qui = u => (st.righe[u.y] || '')[u.x], conta = c => st.righe.join('').split(c).length - 1;
     const bg = D.dietro(st.righe, d.x, d.y) || D.dietro(st.righe, a.x, a.y) || (mappaCamp.luce === 'bruma' ? 'bruma' : conta('_') > 9 ? 'torre' : conta('c') > 5 ? 'villaggio' : conta('M') > 5 ? 'monte' : 'bosco');
@@ -422,13 +444,17 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (!corre) return; requestAnimationFrame(quadro); const dt = (t - t0) * ritmo; t0 = t; x2.imageSmoothingEnabled = false; const s = scossa > 0 ? (scossa -= dt, Math.sin(t / 18) * 2 | 0) : 0;
       x2.drawImage(palco, s - 4, 0);
       for (const id of [dx.id, sx.id]) { const q = pose[id]; q.t += dt; const avanti = q.anim === 'attack' ? Math.sin(Math.min(1, q.t / 510) * Math.PI) * 34 : 0, X = (q.x ? W - 74 - avanti : 10 + avanti) + s | 0; if (q.via) continue; x2.fillStyle = 'rgba(16,10,26,.35)'; x2.fillRect(X + 18, TERRA + 13, 28, 3); x2.fillRect(X + 22, TERRA + 12, 20, 5); if (q.anim === 'hurt' && q.t < 90) x2.filter = 'brightness(2.6)'; x2.drawImage(Sprite.di(codice(q.u), q.anim, Sprite.fotogramma(q.anim, q.t), q.x === 1), X, TERRA + 15 - 59); x2.filter = 'none'; }
+      if (volo) { volo.t += dt; const p = volo.t / 230, da = volo.x ? W - 66 : 66, a = volo.x ? 42 : W - 42, X = da + (a - da) * p; if (volo.manca ? p > 1.6 : p >= 1) volo = null; else proietto(x2, volo.tipo, volo.arma, X, TERRA - 18 - (volo.tipo === 'magia' ? 0 : 7 * Math.sin(Math.min(1, p) * Math.PI)) - (volo.manca ? 9 * p : 0), volo.x ? Math.PI : 0, 1, volo.t); }
       for (let i = scintille.length - 1; i >= 0; i--) { const e = scintille[i]; e.t += dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += .0004 * dt; if (e.t > 520) scintille.splice(i, 1); else { x2.fillStyle = e.c; x2.fillRect(e.x | 0, e.y | 0, e.t < 260 ? 3 : 2, e.t < 260 ? 3 : 2); } }
       if (lampoB > 0) { lampoB -= dt; x2.fillStyle = `rgba(255,250,230,${Math.max(0, lampoB / 260)})`; x2.fillRect(0, 0, W, H); }
     };
     requestAnimationFrame(quadro); const passo = ms => attesa(ms / ritmo); await passo(420);
     for (const k of colpi) {
       const q = pose[k.da], z = pose[k.a], posa = (o, n) => { o.anim = n; o.t = 0; };
-      posa(q, 'attack'); Suono.colpo(armaDi(k.da)); await passo(250); Suono.arriva(armaDi(k.da), k);
+      const tipo = armaDi(k.da);
+      // da lontano si resta fermi: si mira, si tira, e il colpo arriva quando arriva la freccia
+      if (daLontano(k.da)) { posa(q, 'tiro'); await passo(330); Suono.colpo(tipo); volo = { x: q.x, tipo, arma: qualeDi(k.da), manca: !k.colpito, t: 0 }; await passo(230); } else { posa(q, 'attack'); Suono.colpo(tipo); await passo(250); }
+      Suono.arriva(tipo, k);
       const num = el('div', { className: 'num px', style: z.x ? 'right:16%' : 'left:16%' }, k.colpito ? (k.critico ? 'Critico ' : '') + k.danno : 'Mancato'); scena.append(num);
       if (k.colpito) { posa(z, 'hurt'); if (k.danno) { scossa = k.critico ? 380 : 160; if (k.critico) lampoB = 200; for (let i = 0; i < (k.critico ? 22 : 11); i++) scintille.push({ x: z.x ? W - 44 : 42, y: TERRA - 16, vx: (Math.random() - .5) * .16, vy: -.12 * Math.random(), t: 0, c: ['#fff6dc', '#ffd65a', '#ff8a4c'][i % 3] }); } z.u.pv = k.pv; stato(); }
       await passo(420); posa(q, 'idle'); if (z.u.pv <= 0) { posa(z, 'death'); await passo(800); } else posa(z, 'idle'); num.remove(); await passo(120);
