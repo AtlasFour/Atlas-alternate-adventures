@@ -4,7 +4,7 @@ Scritta sulle risposte dell'intervista. Le battute si scrivono dopo, un capitolo
 
 **Attenzione: contiene tutti i segreti e i finali.**
 
-Le parti segnate con ◆ sono proposte mie, non vengono dalle tue risposte: guardale per prime.
+Le parti segnate con ◆ sono proposte mie, non vengono dalle tue risposte: guardale per prime. Quelle segnate con ✔ erano mie e le hai confermate.
 
 ## In una frase
 
@@ -262,6 +262,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **5. Noi e noi:** le guardie sulla strada · il lume sulla riva. **6. Una porta alla volta:** *Aldervane* · il mulino · la galleria · la casa di Nyssel. **7. Da due parti:** *i due fuochi* · il tavolo in mezzo al fiume · il carro della nona. **8. Metà campo:** la buca · i sassi bianchi.
 **La domanda:** quanto deve costare una pace perché sia vera? Ogni firma ha un prezzo preciso, detto prima.
 **Che cosa dà ogni villaggio** ◆: Aldervane la campana e un quarto del pane · Tarrob la casa · i minatori la miniera · Bodrik gli alberi in piedi · Sirrel il suo bosco, senza dirlo · Brannoth sé stesso, oppure la collina delle mele.
+**Brannoth si può salvare** ✔: Maerin sposta la riga e cede la collina delle mele. In quel caso Drusk resta.
 **La prima parola del patto** ◆: Anuun chiede solo che la nona vada sottoterra. Non è giusto, e lo sanno tutti e due.
 **Chi bussava nella nona** esce da un foro: qui Maerin deve togliere una parola dal suo stesso patto.
 **Scelte:** Ulmgar (`ulmgar_vicino`, `ulmgar_dietro`) · Skarth o Ardreth (`guado_skarth`, `guado_ardreth`) · con Anuun (`detto_giusto`, `detto_pratico`) · Tarrob (`tarrob_niente`, `tarrob_mulino`) · Thessik · Brannoth (`brannoth_data`, `brannoth_nostra`, `drusk_partito`) · il vecchio (`vecchio_fermato`, `vecchio_scappato`) · la nona (`nona_forata`, `nona_chiesta`).
@@ -280,7 +281,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **La domanda:** quando è «dopo»? Maerin rimanda la verità sulla Bruma già la prima notte, davanti a tutti.
 **Il segnale** ◆: le pentole della festa spengono le luci piccole ai bordi del campo. Se ne accorge solo Ulmgar.
 **Ardreth** ◆ non tradisce nessuno: tiene il ponte per riportare a casa i suoi ragazzi, e ci riesce.
-**Se parli:** da duemila a novecento, e arrivano le luci. Undici giorni di discussione, e i prati si restituiscono per 67 sassi. **Se taci:** l'esercito attacca chi era venuto ad ascoltare. La nuova Reggente è Mastra Angrith ◆, brava persona. Maerin suona la sera numero 3289.
+**Se parli:** da duemila a novecento, e arrivano le luci. Undici giorni di discussione, e i prati si restituiscono per 67 sassi. **Se taci:** l'esercito attacca chi era venuto ad ascoltare. La nuova Reggente è Mastra Angrith ✔, brava persona. Maerin suona la sera numero 3289.
 **Scelte:** i soldati (`soldati_andati`, `soldati_presi`) · le lance (`lance_poche`, `lance_tutte`) · Thessik (`thessik_votata`) · **il bivio** (`rivolta_vero`, `rivolta_tace`) · l'ultimo foglio (`foglio_strappato`, `foglio_lasciato`).
 
 ### Strada IV. La nona campana: il Reggente (malvagia)
@@ -305,7 +306,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 #### Capitoli 6–8, strada IV
 **6. Un prestito:** i forconi di Brannoth · *il mulino* · il carro che suona · il nido. **7. Quelli che mancano:** Sirrel · la fonderia fredda · *la sala* · i tappi · il seggio. **8. L'ultima sera:** il portone · *l'ultima sera* · le scale · la corda.
 **La domanda:** chi te lo dice, quando non c'è più nessuno? Haldrek resta proprio per questo, e lo dice.
-**Il prestito** ◆: Caldrecht rimanda a casa le campane, così è Maerin a doverle chiedere. Il conto della gente ferita è `contadini_feriti`.
+**Il prestito** ✔: Caldrecht rimanda a casa le campane, così è Maerin a doverle chiedere. Il conto della gente ferita è `contadini_feriti`.
 **Il nido** ◆: centosessanta case a valle, e il giorno dopo una torta ancora calda. Sirrel se ne va senza la corda dell'arco.
 **Caldrecht** ◆ scopre che la nona raccoglie le luci invece di spegnerle e prova a fermarla. Maerin lo sa, e va avanti.
 **Scelte:** Jorrin (`jorrin_vero`, `jorrin_falso`) · la torcia (`fuoco_mio`, `fuoco_ordinato`) · Sirrel (`sirrel_libera`, `sirrel_presa`) · il foglio firmato in bianco di Ulmgar (`foglio_bruciato`, `foglio_in_tasca`) · Caldrecht (`caldrecht_cella`, `caldrecht_tavolo`) · il bicchiere. Alla corda: `fermata`, `colpi_dati`, `haldrek_caduto`.
@@ -317,7 +318,7 @@ Capitolo 8, strada IV. Un corridoio, la corda della nona, Haldrek. Nessun altro.
 - Posa lo scudo a terra. Non attacca e non risponde ai colpi.
 - L'unico comando è «Attacca». «Fermati» compare solo se il giocatore cambia bersaglio o aspetta: nessuno gli suggerisce che può farlo.
 - La clessidra non funziona, e ogni colpo resta salvato. (Il gioco non ha musica, quindi non c'è niente da fermare.)
-- Al sesto colpo cade. Scritta e giocabile: `corda: true` nella mappa.
+- Al sesto colpo cade ✔. Scritta e giocabile: `corda: true` nella mappa.
 - Dopo ogni colpo, Haldrek parla.
 
 Traccia delle battute ◆:
