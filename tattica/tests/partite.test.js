@@ -77,7 +77,7 @@ for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
   }
   if (mostra && conDoni) console.log(strada, 'doni a partita', (doniTot / N).toFixed(1));
   for (const id in tot) {
-    const t = tot[id]; if (mostra) console.log(strada.padEnd(8), id.padEnd(14), 'vinte', (Math.round(100 * t.v / t.n) + '%').padStart(4), 'livello', (t.liv / t.m).toFixed(1).padStart(4), 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), ...(t.stalli ? ['stalli ' + t.stalli] : []), ...(t.carri === undefined ? [] : ['persi per strada', Math.round(100 * t.carri / t.v) + '%']));
+    const t = tot[id]; if (mostra) console.log(strada.padEnd(8), id.padEnd(14), 'vinte', (Math.round(100 * t.v / t.n) + '%').padStart(4), 'al primo', Math.round(100 * t.prima / t.m) + '%', 'livello', (t.liv / t.m).toFixed(1).padStart(4), 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), ...(t.stalli ? ['stalli ' + t.stalli] : []), ...(t.carri === undefined ? [] : ['persi per strada', Math.round(100 * t.carri / t.v) + '%']));
     assert.ok((t.stalli || 0) / t.n < 0.05, id + ' si blocca spesso'); assert.ok(t.v / t.n > 0.15, id + ' troppo difficile');
   }
   console.log(strada + ': tutte le battaglie finiscono e si possono vincere');

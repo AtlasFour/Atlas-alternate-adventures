@@ -69,7 +69,7 @@ prova('armi dei legami: più forti con il compagno vicino', () => {
   const w = due('wenlow', 'ulmgar', { pegno: 'rocchetto' }, { classe: 'curatrice', armi: ['brace', 'rintocco'], arma: 0 }), n = R.potereCura(w.a, w.st); w.b.pegno = ''; assert.equal(n, R.potereCura(w.a, w.st) + 5);
 });
 // Un capo con la sua mossa, e i nostri dove serve. "giro" passa la mano due volte senza far muovere i nemici.
-const capo = (mossa, righe, extra, noi) => { const st = R.creaBattaglia(mini(righe, [Object.assign({ classe: 'spadaccino', nome: 'Capo', liv: 10, x: 3, y: 1, capo: true, ia: 'fermo', mossa }, extra)].concat(mossa === 'ordine' ? [{ classe: 'lupo', x: 6, y: 0 }] : [])), 'm', noi || [eroe()]), u = st.unita.find(o => o.nome === 'Capo'), io = st.unita.find(o => o.lato === 'noi'); io.stat.pv = io.pv = 40; return { st, u, io }; };
+const capo = (mossa, righe, extra, noi) => { const st = R.creaBattaglia(mini(righe, [Object.assign({ classe: 'spadaccino', nome: 'Capo', liv: 10, x: 3, y: 1, capo: true, ia: 'fermo', mossa }, extra)].concat(['ordine', 'muro', 'fuoco'].includes(mossa) ? [{ classe: 'lupo', x: 6, y: 0 }] : [])), 'm', noi || [eroe()]), u = st.unita.find(o => o.nome === 'Capo'), io = st.unita.find(o => o.lato === 'noi'); io.stat.pv = io.pv = 40; return { st, u, io }; };
 const giro = st => [...R.passa(st), ...R.passa(st)], tipi = ev => ev.map(e => e.tipo);
 prova('capi: la mossa si annuncia un turno prima e si compie a fine turno', () => {
   const piano = ['.......', '.......', '.......', '.......', '.......'], ponte = ['.......', '.......', '~~~==~~', '.......', '.......'];
@@ -115,6 +115,22 @@ prova('capi: il coro chiama dalle caselle libere, si sdoppia e il falso svanisce
     const e = R.attacca(b.st, b.io, f); assert.ok(e.some(x => x.tipo === 'cade' && x.id === f.id)); assert.ok(!b.st.esito && !b.st.capoVinto && !(b.st.presi || []).length); assert.ok(b.st.unita.includes(b.u));
     const d = capo('coro', piano, { classe: 'spettro' }); d.st.seme = seme; d.st.obiettivo = { tipo: 'capo' }; Object.assign(d.io, { x: 3, y: 5 }); d.u.pv = 4; giro(d.st); Object.assign(d.io, { x: d.u.x, y: d.u.y + 1 }); Object.assign(d.io.stat, { abi: 200, for: 90 }); R.attacca(d.st, d.io, d.u); assert.equal(d.st.esito, 'vittoria'); assert.ok(!d.st.unita.some(u => u.finto));
   }
+});
+prova('capi: il muro dimezza i colpi, ma non l’incanto e non chi è preso da due lati', () => {
+  const piano = Array(7).fill('.......'), con = () => { const t = capo('muro', piano), g = t.st.unita.find(u => u.lato === 'loro' && u !== t.u); Object.assign(g, { classe: 'corazziere', x: 1, y: 1 }); Object.assign(t.io, { x: 3, y: 4 }); giro(t.st); return Object.assign(t, { g }); };
+  const a = con(); assert.equal(a.u.avviso.tipo, 'muro'); const [x, y] = a.u.avviso.celle[0]; R.passa(a.st); assert.deepEqual([a.g.x, a.g.y], [x, y]); assert.ok(R.nelMuro(a.st, a.g) && R.nelMuro(a.st, a.u)); const m = R.decidi(a.st, a.g); assert.deepEqual([m.x, m.y], [x, y]); R.passa(a.st);
+  Object.assign(a.io, { x, y: y + 1 }); a.io.stat.for = 40; const mezzo = R.previsione(a.st, a.io, a.g).a; assert.ok(mezzo.muro); a.g.serrato = 0; const pieno = R.previsione(a.st, a.io, a.g).a; assert.equal(mezzo.danno, Math.ceil(pieno.danno / 2)); a.g.serrato = 1;
+  const mago = Object.assign(R.copia(a.io), { id: 'm', capo: false, armi: ['fulmine'], arma: 0, x, y: y + 2 }); a.st.unita.push(mago); assert.ok(!R.previsione(a.st, mago, a.g).a.muro && R.nelMuro(a.st, a.g)); Object.assign(mago, { x: x + 1, y }); assert.ok(!R.nelMuro(a.st, a.g)); a.st.unita.pop();
+  R.passa(a.st); assert.ok(!a.g.serrato && !a.u.serrato); // dura un turno solo
+  const b = con(); [b.io.x, b.io.y] = b.u.avviso.celle[0]; R.passa(b.st); assert.ok(!b.g.serrato && !b.u.serrato); // posto occupato, niente muro
+  const c = con(); c.u.pv = 3; R.passa(c.st); R.passa(c.st); assert.ok(c.u.svolta && c.u.ia === 'attacca' && !c.u.serrato); giro(c.st); assert.equal(c.u.avviso.chi, c.u.id); R.passa(c.st); assert.equal(R.inTurno(c.st).filter(i => i === c.u.id).length, 2);
+});
+prova('capi: il fuoco si allarga, brucia anche i loro e risparmia i fuochisti', () => {
+  const piano = Array(7).fill('.......'), a = capo('fuoco', piano), g = a.st.unita.find(u => u.lato === 'loro' && u !== a.u); Object.assign(a.io, { x: 3, y: 4 }); giro(a.st); const c = a.u.avviso.celle, n = a.u.avviso.danno; assert.equal(c.length, 3); assert.deepEqual(c[0], [3, 4]);
+  Object.assign(g, { x: c[1][0], y: c[1][1] }); const pv = g.pv; assert.equal(R.pericolo(a.st, a.io, 3, 4), n); R.passa(a.st); assert.equal(a.io.pv, 40 - n); assert.equal(g.pv, Math.max(1, pv - n)); assert.equal(a.st.segni.length, 3);
+  R.passa(a.st); const d = a.u.avviso.celle; assert.ok(a.u.avviso.oltre && d.length === 4); for (const [x, y] of d) assert.ok(c.some(q => Math.abs(q[0] - x) + Math.abs(q[1] - y) === 1) && !c.some(q => q[0] === x && q[1] === y)); assert.equal(R.pericolo(a.st, a.io, 3, 4), 3);
+  a.io.classe = 'fuochista'; assert.equal(R.pericolo(a.st, a.io, 3, 4), 0); R.passa(a.st); assert.equal(a.io.pv, 40 - n); Object.assign(a.io, { x: 0, y: 6 }); for (let i = 0; i < 7; i++) R.passa(a.st); assert.ok((a.st.segni || []).length < 20);
+  const b = capo('fuoco', piano, {}, [eroe()]); Object.assign(b.io, { x: 3, y: 3 }); b.st.unita.push(Object.assign(R.copia(b.io), { id: 'z', eroe: 'z', capo: false, x: 6, y: 3 })); b.u.pv = 3; giro(b.st); assert.ok(b.u.avviso.celle.some(q => q + '' === '3,3') && b.u.avviso.celle.some(q => q + '' === '6,3'));
 });
 prova('capi: su ogni mappa vera nessuno finisce dentro un muro o addosso a un altro', () => {
   const C = require('../campagna.js'); let viste = 0;
