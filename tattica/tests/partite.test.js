@@ -6,10 +6,14 @@ const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale']
 const COMUNE = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala'];
 const STRADE = {
   radici: ['passo', 'minatori', 'nido', 'raccoglitori', 'suilen', 'covoni', 'cantina', 'seghe', 'riva', 'piazza', 'carri', 'cava', 'frontiera', 'mura', 'locanda', 'vecchi', 'fonderia', 'platea', 'bicchieri', 'nona'],
+  guado: ['guardie_strada', 'lume_riva', 'mulino_riga', 'galleria_bassa', 'casa_nyssel', 'tavolo_acqua', 'carro_nona', 'buca_grande', 'sassi_bianchi'],
+  rivolta: ['piazza_alba', 'copie_strada', 'fucine_consiglio', 'miniera_sale', 'ponte_ardreth', 'verita_notte', 'silenzio_notte', 'porta_torre', 'cortile_rivolta', 'sala_rivolta'],
   nona: ['vetrata', 'lampade', 'gancio', 'cerchio', 'sassi', 'covoni_nona', 'carro_campane', 'nido_fuoco', 'bosco_sirrel', 'forno_nona', 'cantina_ulmgar', 'seggio_nona', 'portone_nona', 'scale_nona'],
 };
 // Chi arriva e chi se ne va prima di una battaglia, e che cosa ricorda la storia. s = numero della partita.
 const FATTI = {
+  piazza_alba: { senza: ['ardreth'] }, fucine_consiglio: { con: ['kessrin'] }, ponte_ardreth: { con: ['thessik'] }, porta_torre: { senza: ['drusk', 'ommu'], vars: s => ({ [s % 2 ? 'rivolta_vero' : 'rivolta_tace']: 1 }) },
+  lume_riva: { senza: ['ardreth'] }, casa_nyssel: { senza: ['drusk'] }, buca_grande: { con: ['kessrin'] },
   segheria: { con: ['tibbolt'] }, assedio: { con: ['wenlow'] }, rovi: { con: ['ardreth'] }, miniera: { con: ['ommu'] }, nido: { senza: ['ardreth'] }, cava: { con: ['thessik'] }, mura: { con: ['ardreth'], senza: ['drusk'] }, locanda: { con: ['ghesk'], senza: ['ardreth'] },
   platea: { vars: s => ({ dal_portone: s % 2 }) }, minatori: { vars: s => ({ [s % 2 ? 'minatori_avvisati' : 'minatori_svegli']: 1 }) }, piazza: { vars: s => ({ [s % 4 < 2 ? 'bruma_in_citta' : 'bruma_al_ponte']: 1 }) },
   vetrata: { senza: ['ommu'], vars: s => ({ [s % 2 ? 'ommu_andato' : 'skarth_andato']: 1 }) }, cerchio: { senza: ['sirrel'], con: ['thessik'] }, sassi: { con: ['sirrel'] },

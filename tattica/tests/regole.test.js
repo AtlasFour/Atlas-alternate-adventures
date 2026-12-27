@@ -88,7 +88,7 @@ prova('campagna: dati validi, storia senza errori, finali tutti raggiungibili', 
   for (const v of Object.values(CAMP.traslochi)) assert.ok(story.scenes[v]); assert.ok(story.scenes[CAMP.prosegue]);
   assert.deepEqual(E.analyze(story), { unreachable: [], unreachableEndings: [] });
   for (const id in CAMP.mappe) assert.ok(story.scenes[id], 'manca la scena ' + id);
-  assert.equal(story.endings.length, 4);
+  assert.equal(story.endings.length, 6);
 });
 prova('aspetti: ogni personaggio e classe produce un codice della Forgia', () => {
   for (const e of CAMP.eroi) S.decode(A.codice(e, S, R));
@@ -124,7 +124,7 @@ prova('sciame: la campana ferisce anche gli amici fatti di Bruma', () => {
   const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }]), 'm', [eroe(), R.creaEroe(CAMP.eroi.find(e => e.id === 'ommu'))]), t = st.unita[1], pv = t.pv;
   R.suona(st, st.unita[0]); assert.equal(t.pv, pv - 9);
 });
-prova('chi si unisce tardi raggiunge il livello chiesto', () => { const u = R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === 'tibbolt')), 9, 3); assert.equal(u.liv, 9); assert.ok(u.stat.pv > 31); });
+prova('chi si unisce tardi raggiunge il livello chiesto', () => { const u = R.cresciuto(R.creaEroe(CAMP.eroi.find(e => e.id === 'tibbolt')), 9, 3); assert.equal(u.liv, 9); assert.ok(u.stat.pv > 28); });
 prova('mappe con più versioni: in ognuna ci sono nemici, un capo se serve, e nessuno sopra un altro', () => {
   for (const [id, casi] of Object.entries({ processo: ['luce_difesa', 'luce_lasciata'], miniera: ['guerra', 'tregua'], cortile: ['guerra', 'tregua'], minatori: ['minatori_avvisati', 'minatori_svegli'], piazza: ['bruma_in_citta', 'bruma_al_ponte'] })) for (const v of casi) {
     const st = R.creaBattaglia(CAMP, id, CAMP.eroi.slice(0, 5).map(R.creaEroe), { vars: { [v]: 1, allarme_torre: 1 } }), l = st.unita.filter(u => u.lato === 'loro'); assert.ok(l.length >= 5, id + v); assert.equal(new Set(st.unita.map(u => u.x + ',' + u.y)).size, st.unita.length, id + v);
@@ -192,4 +192,16 @@ prova('dialoghi dei legami: tre per coppia, parlano solo i due', () => {
   for (const l of CAMP.legami) { assert.equal(l.testi.length, 3); const nomi = [l.a, l.b].map(i => CAMP.eroi.find(e => e.id === i).nome); for (const t of l.testi) for (const r of t.split('\n')) assert.ok(nomi.includes(r.split(':')[0]), r); }
 });
 
+prova('la squadra: armi meno potenti e un decimo di vita in meno dei nemici', () => {
+  const w = R.ARMI.lancia; assert.equal(R.potenza({ lato: 'loro' }, w), w.pot); assert.ok(R.potenza({ lato: 'noi' }, w) < w.pot); assert.ok(R.potenza({ lato: 'noi' }, R.ARMI.brace) >= 1);
+  const e = CAMP.eroi[0]; assert.equal(R.creaEroe(e).stat.pv, Math.round(e.stat.pv * .9));
+});
+prova('capitoli: ogni partenza esiste, con ricordi di compagni veri', () => {
+  const { story } = E.parse(CAMP.storia); assert.equal(CAMP.capitoli.length, 21);
+  for (const k of CAMP.capitoli) { assert.ok(story.scenes[k.scena], k.scena); assert.ok(k.liv >= 1); for (const v of Object.keys(k.vars)) if (/_con_noi$/.test(v) && v !== 'luce_con_noi') assert.ok(CAMP.eroi.some(e => e.cond === v), v); }
+});
+prova('finali: sei, tutti compiuti, e ognuno appartiene a una strada', () => {
+  const { story } = E.parse(CAMP.storia), t = story.endings.map(e => e.title).sort(); assert.equal(t.length, 6);
+  assert.deepEqual(Object.keys(CAMP.compiuti).sort(), t); assert.deepEqual(CAMP.strade.flatMap(s => s.finali).sort(), t); assert.deepEqual(Object.keys(CAMP.continua), []);
+});
 console.log(n + ' prove superate');

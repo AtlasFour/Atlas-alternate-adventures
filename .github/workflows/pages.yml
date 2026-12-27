@@ -25,6 +25,7 @@ jobs:
           node tests/engine.test.js
           node carcassonne/tests/logica.test.js
           node tattica/tests/regole.test.js
+          node tattica/tests/partite.test.js
 
       - name: Prepara i file dell'app
         run: |

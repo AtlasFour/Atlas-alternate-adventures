@@ -5,9 +5,57 @@
 })(typeof self !== 'undefined' ? self : this, {
   id: 'nona-campana', titolo: 'La nona campana',
   descrizione: 'Otto campane tengono lontana la Bruma. La nona non ha mai suonato. Una sera ne manca una, ed era il turno di Maerin.',
-  continua: { 'La nona campana': 'Il capitolo 5 finisce qui. Il capitolo 6 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.' }, // che cosa si legge ai finali provvisori
-  compiuti: { 'I prati tornano': 'La strada delle radici è finita. Le altre tre partono dalla stessa sala, con una scelta diversa.' }, // finali veri: la partita resta salvata, e si può provare un'altra strada
-  epiloghi: { 'I prati tornano': { // che fine fanno i legami arrivati al terzo grado, al posto dell'epilogo comune
+  continua: {}, // che cosa si legge ai finali provvisori: adesso non ce ne sono più
+  compiuti: {
+    'I prati tornano': 'La strada delle radici è finita. Le altre tre partono dalla stessa sala, con una scelta diversa.',
+    'Metà campo': 'La strada del guado è finita. Le altre tre partono dalla stessa sala, con una scelta diversa.',
+    'La terra resa': 'La strada della rivolta è finita. Sotto la torre, però, Maerin poteva anche dire: «Non ancora».',
+    'Un altro nome': 'La strada della rivolta è finita. Sotto la torre, però, Maerin poteva anche dire: «È dopo».',
+    'La corda tagliata': 'La strada della nona campana è finita qui, un passo prima. Ha anche un’altra fine.',
+    'Che bel silenzio': 'La strada della nona campana è finita. Haldrek ha detto sei frasi. Ogni volta c’era il tempo di fermarsi.',
+  }, // finali veri: la partita resta salvata, e si può provare un'altra strada
+  strade: [
+    { id: 'radici', nome: 'Le radici', finali: ['I prati tornano'] }, { id: 'guado', nome: 'Il guado', finali: ['Metà campo'] },
+    { id: 'rivolta', nome: 'La rivolta', finali: ['La terra resa', 'Un altro nome'] }, { id: 'nona', nome: 'La nona campana', finali: ['La corda tagliata', 'Che bel silenzio'] },
+  ],
+  // Per cominciare da un capitolo senza rigiocare gli altri: squadra e ricordi già pronti ("ricordi" vale per tutti).
+  ricordi: { ulmgar_con_noi: 1, sirrel_con_noi: 1, suonate: 6, a_casa: 1 },
+  capitoli: [
+    { nome: '1 · Sette rintocchi', scena: 'inizio', liv: 1, vars: {  } },
+    { nome: '2 · Due fumi', scena: 'capitolo_due', liv: 5, vars: { villaggio_salvo: 1, luce_con_noi: 1 } },
+    { nome: '3 · Aldervane', scena: 'arrivo', liv: 8, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1 } },
+    { nome: '4 · La torre muta', scena: 'porte_torre', liv: 11, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1 } },
+    { nome: '5 · I prati alti', scena: 'ponte_nebbia', strada: 'Le radici', liv: 13, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'radici' } },
+    { nome: '6 · L’altra riva', scena: 'discesa', strada: 'Le radici', liv: 20, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'radici', batacchio_nido: 1 } },
+    { nome: '7 · Nove giorni', scena: 'conta', strada: 'Le radici', liv: 23, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'radici', bruma_in_citta: 1, gente_via: 1 } },
+    { nome: '8 · Stasera non suono', scena: 'mattina_nona', strada: 'Le radici', liv: 24, vars: { villaggio_salvo: 1, drusk_con_noi: 0, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'radici', ghesk_con_noi: 1, thessik_con_noi: 1, jorrin_alla_torre: 1, gente_sa: 1 } },
+    { nome: '5 · Noi e noi', scena: 'foglio_due', strada: 'Il guado', liv: 16, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'guado' } },
+    { nome: '6 · Una porta alla volta', scena: 'porta_prima', strada: 'Il guado', liv: 18, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'guado', guado_ardreth: 1 } },
+    { nome: '7 · Da due parti', scena: 'due_parti', strada: 'Il guado', liv: 21, vars: { villaggio_salvo: 1, drusk_con_noi: 0, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'guado', guado_ardreth: 1, thessik_con_noi: 1, drusk_partito: 1, brannoth_data: 1 } },
+    { nome: '8 · Metà campo', scena: 'firma_mattina', strada: 'Il guado', liv: 22, vars: { villaggio_salvo: 1, drusk_con_noi: 0, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'guado', guado_ardreth: 1, thessik_con_noi: 1, drusk_partito: 1, brannoth_data: 1 } },
+    { nome: '5 · Una pentola in piazza', scena: 'piazza_notte', strada: 'La rivolta', liv: 14, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'rivolta' } },
+    { nome: '6 · Pentole', scena: 'rivolta_fucine', strada: 'La rivolta', liv: 16, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'rivolta' } },
+    { nome: '7 · L’altra metà', scena: 'veglia_torre', strada: 'La rivolta', liv: 21, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'rivolta', thessik_con_noi: 1 } },
+    { nome: '8 · Bussare (dopo aver detto tutto)', scena: 'torre_mattina', strada: 'La rivolta', liv: 17, vars: { villaggio_salvo: 1, drusk_con_noi: 0, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'rivolta', rivolta_vero: 1, drusk_perso: 1, thessik_con_noi: 1 } },
+    { nome: '8 · Bussare (dopo aver taciuto)', scena: 'torre_mattina', strada: 'La rivolta', liv: 22, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 0, ommu_con_noi: 0, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, guerra: 1, strada: 'rivolta', rivolta_tace: 1, ulmgar_lasciato: 1, ommu_lasciato: 1, thessik_con_noi: 1, ulmgar_con_noi: 0 } },
+    { nome: '5 · Il posto a tavola', scena: 'seggio', strada: 'La nona campana', liv: 14, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 1, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, strada: 'nona' } },
+    { nome: '6 · Un prestito', scena: 'prestito', strada: 'La nona campana', liv: 22, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 0, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, strada: 'nona', ommu_andato: 1, thessik_con_noi: 1, miniera_libera: 1, campana_data: 1, quieti_spenti: 1 } },
+    { nome: '7 · Quelli che mancano', scena: 'uno_solo', strada: 'La nona campana', liv: 24, vars: { villaggio_salvo: 1, drusk_con_noi: 1, tibbolt_con_noi: 1, wenlow_con_noi: 1, kessrin_con_noi: 1, nevrin_con_noi: 1, ardreth_con_noi: 1, ommu_con_noi: 0, luce_con_noi: 1, luce_difesa: 1, domanda: 1, vasi_aperti: 1, medicine: 1, sei_campane: 1, ardreth_vista: 1, strada: 'nona', ommu_andato: 1, fuoco_mio: 1, jorrin_vero: 1, contadini_feriti: 1, sirrel_andata: 1, sirrel_con_noi: 0, thessik_andata: 1 } },
+    { nome: '8 · L’ultima sera', scena: 'ultima_mattina', strada: 'La nona campana', liv: 28, vars: { strada: 'nona', drusk_con_noi: 1, ardreth_con_noi: 1, ghesk_con_noi: 1, ommu_andato: 1, jorrin_vero: 1, sirrel_libera: 1, foglio_in_tasca: 1, thessik_andata: 1, contadini_feriti: 1, ulmgar_con_noi: 0, sirrel_con_noi: 0 } },
+  ],
+  epiloghi: { 'Metà campo': {
+    'haldrek-maerin': 'Haldrek e Maerin fecero il giro della riga ogni sera, per anni. Lui diceva che era per i sassi.',
+    'maerin-ulmgar': 'La stanza di Ulmgar ha due porte e tre tazze. La terza la lava anche quando Maerin non viene.',
+    'maerin-sirrel': 'Una notte Sirrel tornò a vedere il suo bosco. Chiese permesso. Le diedero una ghianda, e la piantò di qua.',
+    'haldrek-kessrin': 'Kessrin mise un cartello dove è sepolta la nona: «Qui sotto non c’è niente». Haldrek ci aggiunse: «Per fortuna».',
+    'maerin-thessik': 'Thessik aprì un forno con i suoi ottanta. Il pane viene duro come la roccia. Lo comprano tutti, da tutte e due le parti.',
+  }, 'La terra resa': {
+    'haldrek-maerin': 'Haldrek costruì una panca davanti al campanile vuoto. Ci stanno in due. Di solito ci stanno in due.',
+    'maerin-ulmgar': 'Ulmgar scrisse un foglio nuovo, con dentro tutto. È lungo quaranta pagine. Maerin corresse solo una virgola.',
+    'maerin-sirrel': 'Sirrel insegnò ai bambini a camminare senza fare rumore. Alle luci, invece, insegnò a farne un poco.',
+    'maerin-thessik': 'Quando si discute, a Dunmarrow, Thessik cade ancora per terra apposta. Funziona sempre.',
+    'haldrek-kessrin': 'Con le trecento lance rimaste Kessrin fece una ringhiera lunga fino ai prati. Haldrek la provò tutta, appoggiandosi.',
+  }, 'I prati tornano': { // che fine fanno i legami arrivati al terzo grado, al posto dell'epilogo comune
     'haldrek-maerin': 'Haldrek aprì una locanda oltre il passo. Sull’insegna c’è una campana storta. L’aveva disegnata Maerin, e lui non disse mai che era storta.',
     'maerin-sirrel': 'Sirrel attraversò il passo tre volte in un anno, e ogni volta con una freccia sola nella faretra. Le altre le aveva piantate: erano di frassino.',
     'maerin-drusk': 'La quarantunesima porta Drusk la fece senza che nessuno l’avesse ordinata. È appoggiata a un muro. Dietro c’è scritto: per quando sai dove metterla.',
@@ -213,10 +261,10 @@ Maerin: Allora il carro non sa che arriviamo.` },
       nome: 'Il granaio in fiamme', luce: 'notte', premio: 120, partenze: [[3, 11], [4, 11], [2, 12], [5, 12], [3, 12]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['tt.:..tt', 't..:...t', '...:.c..', 'c..:....', '...:..c.', '.c.::...', '....:.t.', 't..F:F..', '.t..:..t', '..c.:.c.', '....:...', '.t..:..t', 't...:..t'],
       nemici: [
-        { classe: 'lupo', liv: 3, x: 1, y: 3 }, { classe: 'lupo', liv: 3, x: 6, y: 3 }, { classe: 'spettro', arma: 'lancia', liv: 3, x: 3, y: 2 },
+        { classe: 'lupo', liv: 2, x: 1, y: 3 }, { classe: 'lupo', liv: 2, x: 6, y: 3 }, { classe: 'spettro', arma: 'lancia', liv: 2, x: 3, y: 2 },
         { eroe: 'drusk', x: 4, y: 6, ia: 'guardia' },
-        { classe: 'lupo', liv: 3, x: 2, y: 0, turno: 3 }, { classe: 'spettro', arma: 'lama', liv: 3, x: 4, y: 0, turno: 3 },
-        { classe: 'lupo', liv: 3, x: 7, y: 6, turno: 4 }, { classe: 'spettro', arma: 'lama', liv: 3, x: 0, y: 6, turno: 5 },
+        { classe: 'lupo', liv: 2, x: 2, y: 0, turno: 3 }, { classe: 'spettro', arma: 'lama', liv: 2, x: 4, y: 0, turno: 3 },
+        { classe: 'lupo', liv: 2, x: 7, y: 6, turno: 4 }, { classe: 'spettro', arma: 'lama', liv: 2, x: 0, y: 6, turno: 5 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Sirrel: Quanti sono? Con questo fumo non riesco a contarli.
@@ -279,14 +327,14 @@ Maerin: Ha un otto inciso sul bordo. L'ho lucidato per nove anni.` },
     },
     segheria: {
       nome: 'La segheria', premio: 100, partenze: [[3, 8], [4, 8], [2, 7], [5, 7], [3, 9]], obiettivo: { tipo: 'tutti' },
-      righe: ['tttttttt', 'tt.tt.tt', 't..t..tt', '..k..k.t', 'k.....k.', '.k.::..k', 'c..::.k.', '...::..c', '.k.::.k.', 'c..::...', '~~~==~~~', '...::...'],
+      righe: ['tttttttt', 'tt.tt.tt', 't..t..tt', '..k..k.t', 'k.....k.', '.k.::..k', 'c..::.k.', '...::..c', '.k.::.k.', 'c..::...', '~~~==~~~', '~~~==~~~'],
       nemici: [
-        { classe: 'lupo', liv: 5, x: 2, y: 2, se: 'taglio' }, { classe: 'lupo', liv: 5, x: 5, y: 2, se: 'taglio' }, { classe: 'spettro', arma: 'brace', liv: 5, x: 3, y: 1, se: 'taglio' }, { classe: 'spettro', arma: 'lama', liv: 5, x: 1, y: 3, se: 'taglio' },
-        { classe: 'lupo', liv: 5, x: 7, y: 4, turno: 3, se: 'taglio' }, { classe: 'lupo', liv: 5, x: 0, y: 3, turno: 3, se: 'taglio' }, { classe: 'spettro', arma: 'lancia', liv: 5, x: 4, y: 1, turno: 4, se: 'taglio' },
-        { classe: 'predone', nome: 'Capomastro Bodrik', sprite: '@bodrik', liv: 5, x: 4, y: 3, capo: true, ia: 'guardia', se: 'difesa_bosco' }, { classe: 'predone', nome: 'Boscaiolo', liv: 4, x: 2, y: 4, se: 'difesa_bosco' }, { classe: 'predone', nome: 'Boscaiolo', liv: 4, x: 5, y: 4, se: 'difesa_bosco' },
-        { classe: 'arciere', nome: 'Boscaiolo', liv: 4, x: 1, y: 2, se: 'difesa_bosco' }, { classe: 'spadaccino', liv: 5, x: 6, y: 3, se: 'difesa_bosco' }, { classe: 'fuochista', liv: 5, x: 3, y: 4, ia: 'guardia', se: 'difesa_bosco' },
-        { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 5, x: 4, y: 3, capo: true, ia: 'guardia', se: 'domanda' }, { classe: 'lanciere', liv: 5, x: 3, y: 4, se: 'domanda' }, { classe: 'spadaccino', liv: 5, x: 5, y: 4, se: 'domanda' },
-        { classe: 'corazziere', liv: 4, x: 2, y: 3, se: 'domanda' }, { classe: 'arciere', liv: 5, x: 6, y: 3, se: 'domanda' }, { classe: 'spadaccino', liv: 5, x: 4, y: 11, turno: 3, se: 'domanda' },
+        { classe: 'lupo', liv: 6, x: 2, y: 2, se: 'taglio' }, { classe: 'lupo', liv: 6, x: 5, y: 2, se: 'taglio' }, { classe: 'spettro', arma: 'brace', liv: 6, x: 3, y: 1, se: 'taglio' }, { classe: 'spettro', arma: 'lama', liv: 6, x: 1, y: 3, se: 'taglio' },
+        { classe: 'lupo', liv: 6, x: 7, y: 4, turno: 3, se: 'taglio' }, { classe: 'lupo', liv: 6, x: 0, y: 3, turno: 3, se: 'taglio' }, { classe: 'spettro', arma: 'lancia', liv: 6, x: 4, y: 1, turno: 4, se: 'taglio' },
+        { classe: 'predone', nome: 'Capomastro Bodrik', sprite: '@bodrik', liv: 6, x: 4, y: 3, capo: true, ia: 'guardia', se: 'difesa_bosco' }, { classe: 'predone', nome: 'Boscaiolo', liv: 5, x: 2, y: 4, se: 'difesa_bosco' }, { classe: 'predone', nome: 'Boscaiolo', liv: 5, x: 5, y: 4, se: 'difesa_bosco' },
+        { classe: 'arciere', nome: 'Boscaiolo', liv: 5, x: 1, y: 2, se: 'difesa_bosco' }, { classe: 'spadaccino', liv: 6, x: 6, y: 3, se: 'difesa_bosco' }, { classe: 'fuochista', liv: 6, x: 3, y: 4, ia: 'guardia', se: 'difesa_bosco' },
+        { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 6, x: 4, y: 3, capo: true, ia: 'guardia', se: 'domanda' }, { classe: 'lanciere', liv: 6, x: 3, y: 4, se: 'domanda' }, { classe: 'spadaccino', liv: 6, x: 5, y: 4, se: 'domanda' },
+        { classe: 'corazziere', liv: 5, x: 2, y: 3, se: 'domanda' }, { classe: 'arciere', liv: 6, x: 6, y: 3, se: 'domanda' }, { classe: 'spadaccino', liv: 6, x: 4, y: 11, turno: 3, se: 'domanda' },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'taglio', testo: `Haldrek: Nebbia in pieno giorno? Non l'ho mai vista.
@@ -328,10 +376,10 @@ Sirrel: Gli alberi. Ma sono contenta anche per noi.` },
       nome: 'I campi bruciati', luce: 'tramonto', premio: 100, partenze: [[2, 11], [3, 11], [1, 11], [4, 11], [2, 10]], obiettivo: { tipo: 'raggiungi', x: 5, y: 0 },
       righe: ['tt.h.:.t', 'h..bb:bh', '.bbbb:bb', 'bkbb::bb', 'bbbb:bkb', 'cbkb:bbb', 'bbb::Cbb', 'bkb:bbbk', 'bbb:bbbb', 'tb::bkbb', '..:bbb.t', '..::..tt'],
       nemici: [
-        { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 6, y: 7 }, { classe: 'spettro', arma: 'brace', liv: 6, x: 3, y: 4, ia: 'guardia' },
-        { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 5, y: 3 }, { classe: 'spettro', arma: 'lama', liv: 6, x: 5, y: 1, ia: 'guardia' },
-        { classe: 'lupo', nome: 'Lupo del bosco', liv: 6, x: 0, y: 4, se: 'bosco_tagliato' }, { classe: 'lupo', nome: 'Lupo del bosco', liv: 6, x: 0, y: 8, turno: 2, se: 'bosco_tagliato' },
-        { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 7, y: 9, turno: 3 }, { classe: 'spettro', arma: 'lancia', liv: 6, x: 1, y: 3, turno: 4 }, { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 7, y: 5, turno: 5, se: 'luce_spenta' },
+        { classe: 'lupo', nome: 'Lupo di cenere', liv: 7, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di cenere', liv: 7, x: 6, y: 7 }, { classe: 'spettro', arma: 'brace', liv: 7, x: 3, y: 4, ia: 'guardia' },
+        { classe: 'lupo', nome: 'Lupo di cenere', liv: 7, x: 5, y: 3 }, { classe: 'spettro', arma: 'lama', liv: 7, x: 5, y: 1, ia: 'guardia' },
+        { classe: 'lupo', nome: 'Lupo del bosco', liv: 7, x: 0, y: 4, se: 'bosco_tagliato' }, { classe: 'lupo', nome: 'Lupo del bosco', liv: 7, x: 0, y: 8, turno: 2, se: 'bosco_tagliato' },
+        { classe: 'lupo', nome: 'Lupo di cenere', liv: 7, x: 7, y: 9, turno: 3 }, { classe: 'spettro', arma: 'lancia', liv: 7, x: 1, y: 3, turno: 4 }, { classe: 'lupo', nome: 'Lupo di cenere', liv: 7, x: 7, y: 5, turno: 5, se: 'luce_spenta' },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Haldrek: Escono dalla cenere! Da sotto!
@@ -360,10 +408,10 @@ Ulmgar: È quella macchia che hai sulla mano. Coprila, presto!` },
       nome: 'Il ponte delle lanterne', luce: 'notte', premio: 120, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['tt.::.tt', 't..::..t', '..F::F..', '.t.::.t.', '...::...', '~~~==~~~', '~~~==~~~', '...::...', '.h.::.t.', 't..::..h', '...::...', 't..::..t'],
       nemici: [
-        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 7, x: 3, y: 2, capo: true, ia: 'fermo' },
-        { classe: 'lanciere', liv: 6, x: 3, y: 5 }, { classe: 'spadaccino', liv: 6, x: 4, y: 5 }, { classe: 'arciere', liv: 6, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 6, x: 5, y: 4, ia: 'guardia' },
-        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 6, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico' }, { classe: 'corazziere', liv: 6, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
-        { classe: 'spadaccino', liv: 6, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
+        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 8, x: 3, y: 2, capo: true, ia: 'fermo' },
+        { classe: 'lanciere', liv: 7, x: 3, y: 5 }, { classe: 'spadaccino', liv: 7, x: 4, y: 5 }, { classe: 'arciere', liv: 7, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 7, x: 5, y: 4, ia: 'guardia' },
+        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 7, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico' }, { classe: 'corazziere', liv: 7, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
+        { classe: 'spadaccino', liv: 7, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Ardreth: La campanara la voglio illesa. Gli altri, giù dal ponte.
@@ -485,9 +533,9 @@ Tibbolt: Davvero? L'ha scritto qualcuno di gentile.` },
       nome: 'I Rovi in città', luce: 'bruma', premio: 100, partenze: [[3, 9], [4, 9], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['##.::.##', 'c..::..c', '...::...', '.c.::.c.', '..t::t..', '...::...', '...FF...', '.c.::.c.', '...::...', '...::...', 'c..::..c', '.c.::.c.'],
       nemici: [
-        { classe: 'spettro', nome: 'Skarth', arma: 'fulmine', sprite: '@skarth', liv: 13, x: 3, y: 1, capo: true, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 11, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 11, x: 5, y: 3 },
-        { classe: 'lupo', liv: 11, x: 1, y: 5 }, { classe: 'lupo', liv: 11, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 11, x: 4, y: 2, ia: 'guardia' },
-        { classe: 'lupo', liv: 11, x: 3, y: 11, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 11, x: 7, y: 8, turno: 4 },
+        { classe: 'spettro', nome: 'Skarth', arma: 'fulmine', sprite: '@skarth', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 12, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 12, x: 5, y: 3 },
+        { classe: 'lupo', liv: 12, x: 1, y: 5 }, { classe: 'lupo', liv: 12, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 12, x: 4, y: 2, ia: 'guardia' },
+        { classe: 'lupo', liv: 12, x: 3, y: 11, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 12, x: 7, y: 8, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Skarth: Chiudono le porte. Senti? Le chiudono sempre.
@@ -550,8 +598,8 @@ Sirrel: Ce l'ha. E mi sa che non è più sola.` },
       nome: 'La miniera di bronzo', luce: 'interno', premio: 100, partenze: [[3, 12], [4, 12], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
       righe: ['####_###', '#__F___#', '#_##_#_#', '#__#___#', '##___#_#', '#_~~___#', '#_~~_#_#', '#____#_#', '#_#____#', '#_#_##_#', '#______#', '##____##', '##____##'],
       nemici: [
-        { classe: 'corazziere', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'guerra' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 14, x: 3, y: 4, se: 'guerra' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 14, x: 4, y: 6, se: 'guerra' }, { classe: 'arciere', liv: 14, x: 6, y: 3, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 14, x: 1, y: 5, se: 'guerra' }, { classe: 'spadaccino', liv: 14, x: 1, y: 1, turno: 4, se: 'guerra' },
-        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 14, x: 3, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 14, x: 4, y: 6, se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 14, x: 6, y: 3, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 14, x: 1, y: 5, se: 'tregua' }, { classe: 'lupo', liv: 14, x: 1, y: 1, turno: 4, se: 'tregua' },
+        { classe: 'corazziere', liv: 14, x: 4, y: 2, ia: 'guardia', se: 'guerra' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 15, x: 3, y: 4, se: 'guerra' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 15, x: 4, y: 6, se: 'guerra' }, { classe: 'arciere', liv: 15, x: 6, y: 3, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 15, x: 1, y: 5, se: 'guerra' }, { classe: 'spadaccino', liv: 15, x: 1, y: 1, turno: 4, se: 'guerra' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 14, x: 4, y: 2, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 15, x: 3, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 15, x: 4, y: 6, se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 15, x: 6, y: 3, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 15, x: 1, y: 5, se: 'tregua' }, { classe: 'lupo', liv: 15, x: 1, y: 1, turno: 4, se: 'tregua' },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'guerra', testo: `Guardia della miniera: Chi va là? Il turno di giorno è finito!
@@ -611,9 +659,9 @@ Kessrin: Un forno lo voglio. Ma per il pane.` },
       nome: 'Il cortile delle campane', luce: 'tramonto', premio: 120, partenze: [[3, 10], [4, 10], [2, 9], [5, 9], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['###__###', '#_F__F_#', '#______#', '##_::_##', '...::...', '.t.::.t.', '...::...', '..C::...', '...::...', '...::...', '.h.::.h.', 't..::..t'],
       nemici: [
-        { classe: 'lanciere', nome: 'Capitano Strannoc', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia', se: 'guerra' }, { classe: 'corazziere', liv: 13, x: 3, y: 3, se: 'guerra' }, { classe: 'spadaccino', liv: 13, x: 4, y: 3, se: 'guerra' }, { classe: 'arciere', liv: 13, x: 2, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 13, x: 5, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'predone', liv: 13, x: 1, y: 4, se: 'guerra' }, { classe: 'lanciere', liv: 13, x: 7, y: 6, turno: 3, se: 'guerra' },
-        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', sprite: '@skarth', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 13, x: 3, y: 3, se: 'tregua' }, { classe: 'lupo', liv: 13, x: 4, y: 3, se: 'tregua' }, { classe: 'spettro', arma: 'brace', liv: 13, x: 2, y: 1, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', arma: 'lama', liv: 13, x: 5, y: 2, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 13, x: 1, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 13, x: 7, y: 6, turno: 3, se: 'tregua' },
-        { classe: 'arciere', liv: 13, x: 6, y: 2, ia: 'guardia', se: 'allarme_torre' },
+        { classe: 'lanciere', nome: 'Capitano Strannoc', liv: 15, x: 3, y: 1, capo: true, ia: 'guardia', se: 'guerra' }, { classe: 'corazziere', liv: 14, x: 3, y: 3, se: 'guerra' }, { classe: 'spadaccino', liv: 14, x: 4, y: 3, se: 'guerra' }, { classe: 'arciere', liv: 14, x: 2, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 14, x: 5, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'predone', liv: 14, x: 1, y: 4, se: 'guerra' }, { classe: 'lanciere', liv: 14, x: 7, y: 6, turno: 3, se: 'guerra' },
+        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', sprite: '@skarth', liv: 15, x: 3, y: 1, capo: true, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 14, x: 3, y: 3, se: 'tregua' }, { classe: 'lupo', liv: 14, x: 4, y: 3, se: 'tregua' }, { classe: 'spettro', arma: 'brace', liv: 14, x: 2, y: 1, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', arma: 'lama', liv: 14, x: 5, y: 2, ia: 'guardia', se: 'tregua' }, { classe: 'lupo', liv: 14, x: 1, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 14, x: 7, y: 6, turno: 3, se: 'tregua' },
+        { classe: 'arciere', liv: 14, x: 6, y: 2, ia: 'guardia', se: 'allarme_torre' },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'guerra', testo: `Strannoc: Il Reggente vi aspettava a cena. Voi arrivate con le spade.
@@ -649,9 +697,9 @@ Spina: Dalla porta. Con loro. Ti hanno tolto le spine.` },
       nome: 'Le scale della torre', luce: 'interno', premio: 100, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__FF__#', '#______#', '#_#__#_#', '#______#', '##_##_##', '#______#', '#_#__#_#', '#_F__F_#', '###__###', '#______#', '#_#__#_#', '#______#', '##____##'],
       nemici: [
-        { classe: 'corazziere', nome: 'Sergente Ghesk', sprite: '@ghesk', liv: 15, x: 3, y: 1, ia: 'guardia', capo: true },
-        { classe: 'lanciere', liv: 14, x: 3, y: 8 }, { classe: 'arciere', liv: 14, x: 2, y: 8, ia: 'guardia' }, { classe: 'spadaccino', liv: 14, x: 5, y: 8, ia: 'guardia' }, { classe: 'corazziere', liv: 13, x: 2, y: 5, ia: 'guardia' }, { classe: 'fuochista', liv: 14, x: 5, y: 4, ia: 'guardia' },
-        { classe: 'lanciere', liv: 14, x: 3, y: 6, ia: 'guardia', se: 'guerra' }, { classe: 'arciere', liv: 14, x: 4, y: 3, ia: 'guardia' }, { classe: 'predone', liv: 14, x: 3, y: 10, turno: 4 },
+        { classe: 'corazziere', nome: 'Sergente Ghesk', sprite: '@ghesk', liv: 16, x: 3, y: 1, ia: 'guardia', capo: true },
+        { classe: 'lanciere', liv: 15, x: 3, y: 8 }, { classe: 'arciere', liv: 15, x: 2, y: 8, ia: 'guardia' }, { classe: 'spadaccino', liv: 15, x: 5, y: 8, ia: 'guardia' }, { classe: 'corazziere', liv: 14, x: 2, y: 5, ia: 'guardia' }, { classe: 'fuochista', liv: 15, x: 5, y: 4, ia: 'guardia' },
+        { classe: 'lanciere', liv: 15, x: 3, y: 6, ia: 'guardia', se: 'guerra' }, { classe: 'arciere', liv: 15, x: 4, y: 3, ia: 'guardia' }, { classe: 'predone', liv: 15, x: 3, y: 10, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Ghesk: Lo sapevo che saresti salita. Anche tua madre non sapeva stare a letto.
@@ -722,8 +770,8 @@ Caldrecht: Sono luce, Ardreth. Per i bambini.` },
       nome: 'Il passo dei sassi bianchi', luce: 'tramonto', premio: 110, partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
       righe: ['MMMM:MMM', 'MM.::hMM', 'Mh.:F.MM', 'M..::..M', 'MMh:MM.M', 'MM.:hM.M', 'M..::..M', 'Mt.M:.hM', 'M..M:..M', 'Mh.::t.M', 'MM.::.MM', 'MM.::..M', 'MM::::MM'],
       nemici: [
-        { classe: 'corazziere', liv: 17, x: 4, y: 2, ia: 'guardia' }, { classe: 'lanciere', liv: 17, x: 3, y: 4 }, { classe: 'arciere', liv: 17, x: 5, y: 3, ia: 'guardia' }, { classe: 'spadaccino', liv: 17, x: 5, y: 6 },
-        { classe: 'fuochista', liv: 17, x: 2, y: 5, ia: 'guardia' }, { classe: 'predone', liv: 17, x: 1, y: 8 }, { classe: 'alfiere', liv: 17, x: 3, y: 12, turno: 3 }, { classe: 'spadaccino', liv: 17, x: 4, y: 12, turno: 5 },
+        { classe: 'corazziere', liv: 18, x: 4, y: 2, ia: 'guardia' }, { classe: 'lanciere', liv: 18, x: 3, y: 4 }, { classe: 'arciere', liv: 18, x: 5, y: 3, ia: 'guardia' }, { classe: 'spadaccino', liv: 18, x: 5, y: 6 },
+        { classe: 'fuochista', liv: 18, x: 2, y: 5, ia: 'guardia' }, { classe: 'predone', liv: 18, x: 1, y: 8 }, { classe: 'alfiere', liv: 18, x: 3, y: 12, turno: 3 }, { classe: 'spadaccino', liv: 18, x: 4, y: 12, turno: 5 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Sirrel: Il sentiero passa per quel fortino. Altre strade non ne vedo.
@@ -744,8 +792,8 @@ Maerin: Fasciati quel braccio! Non farmelo dire a Haldrek.` },
       nome: 'Il paese dei minatori', premio: 110, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['MM.::.MM', 'Mc.::.cM', '..:::x..', 'c..::..c', '..x::...', 'c..::x.c', '...::...', '.xc::c..', '...::..x', 'c..::..c', '...::...', 'MM.::.MM'],
       nemici: [
-        { classe: 'predone', nome: 'Capocava Thessik', sprite: '@thessik', liv: 20, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 4, y: 4 }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 3, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Minatore', liv: 18, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', nome: 'Minatore', liv: 18, x: 1, y: 6, ia: 'guardia' },
-        { classe: 'spadaccino', nome: 'Minatore', liv: 18, x: 6, y: 6, se: 'minatori_svegli' }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 3, y: 0, turno: 2, se: 'minatori_svegli' }, { classe: 'lanciere', nome: 'Minatore', liv: 18, x: 4, y: 0, turno: 4 },
+        { classe: 'predone', nome: 'Capocava Thessik', sprite: '@thessik', liv: 21, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 4, y: 4 }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 3, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Minatore', liv: 19, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', nome: 'Minatore', liv: 19, x: 1, y: 6, ia: 'guardia' },
+        { classe: 'spadaccino', nome: 'Minatore', liv: 19, x: 6, y: 6, se: 'minatori_svegli' }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 3, y: 0, turno: 2, se: 'minatori_svegli' }, { classe: 'lanciere', nome: 'Minatore', liv: 19, x: 4, y: 0, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'minatori_avvisati', testo: `Thessik: Grazie di averlo detto prima. Adesso torna indietro.
@@ -774,8 +822,8 @@ Maerin: Non lo so. Ma non voglio passarle sopra.` },
       nome: 'La campana senza batacchio', luce: 'bruma', premio: 110, muta: true, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['t.h..h.t', '...tt...', 'h..F...h', '...:....', '.t.:.t..', '...:....', 't.::..t.', '..:C:...', '..:::..h', 't..:..t.', '...::...', 'h.t::t.h'],
       nemici: [
-        { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 21, x: 3, y: 2, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 5, y: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 1, y: 5 },
-        { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 6, y: 1, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 7, y: 7, turno: 4 },
+        { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 22, x: 3, y: 2, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 5, y: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 5 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 6, y: 1, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 7, y: 7, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Vhorr: La senti? È lei. L'ottava. Abbiamo imparato a riconoscere la mano.
@@ -806,8 +854,8 @@ Vhorr: Beati voi. A noi hanno spento quelli con cui giocavamo.` },
       nome: 'Le reti di vetro', luce: 'tramonto', premio: 120, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'tutti' },
       righe: ['h..::..h', '...::x..', '.x.::...', '....:..t', '~~~==~~~', '~~~==~~~', '....:...', 't..::.t.', '...:....', '.h.::..h', '...::...', 't..::..t'],
       nemici: [
-        { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 20, x: 4, y: 1, ia: 'guardia', capo: true }, { classe: 'lanciere', liv: 19, x: 4, y: 3 }, { classe: 'spadaccino', liv: 19, x: 2, y: 3 }, { classe: 'fuochista', nome: 'Soffiatore', liv: 19, x: 6, y: 2 },
-        { classe: 'arciere', liv: 19, x: 2, y: 2, ia: 'guardia' }, { classe: 'predone', nome: 'Soffiatore', liv: 19, x: 5, y: 7 }, { classe: 'spadaccino', nome: 'Soffiatore', liv: 19, x: 1, y: 7 }, { classe: 'corazziere', liv: 19, x: 3, y: 0, turno: 3 },
+        { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 22, x: 4, y: 1, ia: 'guardia', capo: true }, { classe: 'lanciere', liv: 21, x: 4, y: 3 }, { classe: 'spadaccino', liv: 21, x: 2, y: 3 }, { classe: 'fuochista', nome: 'Soffiatore', liv: 21, x: 6, y: 2 },
+        { classe: 'arciere', liv: 21, x: 2, y: 2, ia: 'guardia' }, { classe: 'predone', nome: 'Soffiatore', liv: 21, x: 5, y: 7 }, { classe: 'spadaccino', nome: 'Soffiatore', liv: 21, x: 1, y: 7 }, { classe: 'corazziere', liv: 21, x: 3, y: 0, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Pellwick: Con calma, signori. Si prendono dal basso, e non si stringe. Quelle rotte non me le pagano.
@@ -836,8 +884,8 @@ Nevrin: Menomale.` },
       nome: 'Suilen', luce: 'notte', premio: 130, partenze: [[3, 8], [4, 8], [2, 9], [5, 9], [3, 9]], obiettivo: { tipo: 'capo' },
       righe: ['h..::..h', 't..::..t', '...::...', '.t..:.t.', '........', '..h..h..', '........', '........', '..h..h..', '.t....t.', 't......t', '........'],
       nemici: [
-        { classe: 'corazziere', nome: 'Sergente Ghesk', sprite: '@ghesk', liv: 21, x: 3, y: 0, ia: 'fermo', capo: true }, { classe: 'lanciere', liv: 19, x: 2, y: 2 }, { classe: 'spadaccino', liv: 19, x: 5, y: 2 }, { classe: 'predone', nome: 'Zappatore', liv: 19, x: 4, y: 1 },
-        { classe: 'arciere', liv: 19, x: 6, y: 2, ia: 'guardia' }, { classe: 'fuochista', liv: 19, x: 1, y: 2 }, { classe: 'predone', nome: 'Zappatore', liv: 19, x: 0, y: 11, turno: 3 }, { classe: 'alfiere', liv: 19, x: 7, y: 11, turno: 4 },
+        { classe: 'corazziere', nome: 'Sergente Ghesk', sprite: '@ghesk', liv: 22, x: 3, y: 0, ia: 'fermo', capo: true }, { classe: 'lanciere', liv: 20, x: 2, y: 2 }, { classe: 'spadaccino', liv: 20, x: 5, y: 2 }, { classe: 'predone', nome: 'Zappatore', liv: 20, x: 4, y: 1 },
+        { classe: 'arciere', liv: 20, x: 6, y: 2, ia: 'guardia' }, { classe: 'fuochista', liv: 20, x: 1, y: 2 }, { classe: 'predone', nome: 'Zappatore', liv: 20, x: 0, y: 11, turno: 3 }, { classe: 'alfiere', liv: 20, x: 7, y: 11, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Ghesk: Buonasera, Maerin. Spostati da quel prato, che dobbiamo scavare.
@@ -892,8 +940,8 @@ Brask: La rabbia. Riempie.` },
       nome: 'La cantina delle vetrerie', luce: 'interno', premio: 130, partenze: [[3, 6], [4, 6], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'resisti', turni: 5 },
       righe: ['###__###', '#______#', '#x#__#x#', '#______#', '#______#', '#______#', '#__F___#', '#______#', '#_x__x_#', '#______#', '#x#__#x#', '###__###'],
       nemici: [
-        { classe: 'corazziere', liv: 22, x: 3, y: 1 }, { classe: 'spadaccino', liv: 22, x: 4, y: 1 }, { classe: 'predone', nome: 'Carrettiere', liv: 22, x: 2, y: 3 }, { classe: 'arciere', liv: 22, x: 5, y: 1 },
-        { classe: 'lanciere', liv: 22, x: 3, y: 11, turno: 2 }, { classe: 'fuochista', liv: 22, x: 4, y: 11, turno: 2 }, { classe: 'spadaccino', liv: 22, x: 4, y: 0, turno: 3 }, { classe: 'predone', nome: 'Carrettiere', liv: 22, x: 3, y: 11, turno: 4 }, { classe: 'lanciere', liv: 22, x: 3, y: 0, turno: 5 },
+        { classe: 'corazziere', liv: 24, x: 3, y: 1 }, { classe: 'spadaccino', liv: 24, x: 4, y: 1 }, { classe: 'predone', nome: 'Carrettiere', liv: 24, x: 2, y: 3 }, { classe: 'arciere', liv: 24, x: 5, y: 1 },
+        { classe: 'lanciere', liv: 24, x: 3, y: 11, turno: 2 }, { classe: 'fuochista', liv: 24, x: 4, y: 11, turno: 2 }, { classe: 'spadaccino', liv: 24, x: 4, y: 0, turno: 3 }, { classe: 'predone', nome: 'Carrettiere', liv: 24, x: 3, y: 11, turno: 4 }, { classe: 'lanciere', liv: 24, x: 3, y: 0, turno: 5 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Haldrek: Due porte, una davanti e una dietro. Entrano da tutte e due.
@@ -919,8 +967,8 @@ Nevrin: Appunto. So anche dov'è l'uscita. È dietro di te.` },
       nome: 'Quelli dello scaffale in fondo', luce: 'bruma', premio: 130, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['k..tt..k', '.k....k.', '..x..x..', 'c......c', '.k.::.k.', '...::...', 'x..::..x', '~~~==~~~', '~~~==~~~', '...::...', '.k.::.k.', 't..::..t'],
       nemici: [
-        { classe: 'spettro', nome: 'Hessur', arma: 'fulmine', liv: 25, x: 4, y: 2, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 23, x: 3, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 23, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 23, x: 1, y: 5 },
-        { classe: 'lupo', nome: 'Lupo di spine', liv: 23, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 23, x: 2, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 23, x: 0, y: 9, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 23, x: 7, y: 9, turno: 4 },
+        { classe: 'spettro', nome: 'Hessur', arma: 'fulmine', liv: 27, x: 4, y: 2, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 3, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 1, y: 5 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 25, x: 2, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 0, y: 9, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 7, y: 9, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Hessur: Con quella legna ci scaldavano il vetro. Adesso tocca a chi la tagliava.
@@ -1021,10 +1069,10 @@ Maerin: Lo so. Spostati, ti prego.` },
     carri: {
       nome: 'Il guado senza chiodi', premio: 140, partenze: [[3, 8], [4, 8], [2, 9], [5, 9], [3, 9]], obiettivo: { tipo: 'scorta', x: 4, y: 0 },
       righe: ['tt..:.tt', 't..::..t', '.h.:...t', '...:..h.', 't..::...', '~~~==~~~', '~~~==~~~', 't..::..t', '...:....', '.t.:..t.', '...::...', 't..::..t'],
-      scorta: [{ nome: 'Tarrob', sprite: '@tarrob', liv: 23, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 23, x: 4, y: 10 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 24, x: 3, y: 11 }],
+      scorta: [{ nome: 'Tarrob', sprite: '@tarrob', liv: 24, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 24, x: 4, y: 10 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 25, x: 3, y: 11 }],
       nemici: [
-        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 4, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 25, x: 5, y: 2, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 6, y: 1 },
-        { classe: 'lupo', nome: 'Lupo di spine', liv: 24, x: 0, y: 10, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 24, x: 7, y: 9, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 24, x: 3, y: 11, turno: 3 },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 26, x: 4, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 26, x: 2, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 26, x: 5, y: 2, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 26, x: 6, y: 1 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 0, y: 10, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 7, y: 9, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 3, y: 11, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Tarrob: Io là non ci passo. Ci sono le spine.
@@ -1059,8 +1107,8 @@ Spina: Anche noi ce ne andavamo. Ci correvano dietro lo stesso.` },
       nome: 'Nove giorni di lavoro', luce: 'interno', premio: 150, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['##____##', '#__FF__#', '#_x__x_#', '#__##__#', '##____##', '#_x__x_#', '#______#', '###__###', '#x____x#', '#__##__#', '#______#', '##____##'],
       nemici: [
-        { classe: 'predone', nome: 'Sovrastante Dorrek', sprite: '@dorrek', liv: 30, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'corazziere', liv: 28, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', liv: 28, x: 5, y: 1, ia: 'guardia' }, { classe: 'fuochista', liv: 28, x: 2, y: 4 },
-        { classe: 'predone', nome: 'Sorvegliante', liv: 28, x: 5, y: 6 }, { classe: 'lanciere', liv: 28, x: 2, y: 6 }, { classe: 'spadaccino', liv: 28, x: 4, y: 7, turno: 3 },
+        { classe: 'predone', nome: 'Sovrastante Dorrek', sprite: '@dorrek', liv: 33, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'corazziere', liv: 31, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', liv: 31, x: 5, y: 1, ia: 'guardia' }, { classe: 'fuochista', liv: 31, x: 2, y: 4 },
+        { classe: 'predone', nome: 'Sorvegliante', liv: 31, x: 5, y: 6 }, { classe: 'lanciere', liv: 31, x: 2, y: 6 }, { classe: 'spadaccino', liv: 31, x: 4, y: 7, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Dorrek: Avanti con quei cesti! Il Reggente vi ha offerto il viaggio, e voi battete la fiacca!
@@ -1085,10 +1133,10 @@ Thessik: Sono venuta a prendere diciannove persone. Conta con me.` },
     frontiera: {
       nome: 'La sbarra di Karrowen', luce: 'giorno', premio: 160, partenze: [[3, 8], [4, 8], [3, 9], [2, 9], [4, 9]], obiettivo: { tipo: 'scorta', x: 3, y: 0 },
       righe: ['MMM::MMM', 'MMF::FMM', 'MM.::.MM', 'M..:..hM', 'Mh.::..M', 'MM..:.MM', 'M..::..M', 'M.h:..tM', 'MM.::.MM', 'M..:...M', 'Mt.::..M', 'M..::.tM', 'MM.::.MM'],
-      scorta: [{ nome: 'Nyssel', sprite: '@nyssel', liv: 26, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 26, x: 4, y: 10 }, { nome: 'Tarrob', sprite: '@tarrob', liv: 26, x: 4, y: 11 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 27, x: 3, y: 11 }],
+      scorta: [{ nome: 'Nyssel', sprite: '@nyssel', liv: 28, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 28, x: 4, y: 10 }, { nome: 'Tarrob', sprite: '@tarrob', liv: 28, x: 4, y: 11 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 29, x: 3, y: 11 }],
       nemici: [
-        { classe: 'corazziere', nome: 'Capoposto Veldrin', sprite: '@veldrin', liv: 28, x: 3, y: 2, capo: true, ia: 'guardia' }, { classe: 'lanciere', nome: 'Doganiere', liv: 26, x: 4, y: 3 }, { classe: 'arciere', nome: 'Doganiere', liv: 26, x: 5, y: 1, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Doganiere', liv: 26, x: 2, y: 4 },
-        { classe: 'spadaccino', liv: 26, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', liv: 26, x: 5, y: 12, turno: 2 }, { classe: 'fuochista', liv: 26, x: 2, y: 12, turno: 3 }, { classe: 'arciere', liv: 26, x: 5, y: 12, turno: 3 },
+        { classe: 'corazziere', nome: 'Capoposto Veldrin', sprite: '@veldrin', liv: 30, x: 3, y: 2, capo: true, ia: 'guardia' }, { classe: 'lanciere', nome: 'Doganiere', liv: 28, x: 4, y: 3 }, { classe: 'arciere', nome: 'Doganiere', liv: 28, x: 5, y: 1, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Doganiere', liv: 28, x: 2, y: 4 },
+        { classe: 'spadaccino', liv: 28, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', liv: 28, x: 5, y: 12, turno: 2 }, { classe: 'fuochista', liv: 28, x: 2, y: 12, turno: 3 }, { classe: 'arciere', liv: 28, x: 5, y: 12, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Veldrin: State indietro! Oltre questa sbarra siete invasori!
@@ -1121,8 +1169,8 @@ Maerin: L'abbiamo già rotta.` },
       nome: 'Il cancello che non c’è', luce: 'notte', premio: 170, partenze: [[3, 5], [4, 5], [2, 6], [5, 6], [3, 6]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['..t::t..', '.h.::...', 't..::..t', '...::...', '##F::F##', 'c..::..c', '...::...', '.x....x.', 'c..FF..c', '...::...', 'c..::..c'],
       nemici: [
-        { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 29, x: 3, y: 0, ia: 'guardia', capo: true }, { classe: 'lupo', nome: 'Lupo di spine', liv: 27, x: 1, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 27, x: 6, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 27, x: 4, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 27, x: 3, y: 1 },
-        { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 27, x: 4, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 27, x: 0, y: 1, turno: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 27, x: 5, y: 1, turno: 5 },
+        { classe: 'spettro', nome: 'Sorrhun', arma: 'fulmine', liv: 32, x: 3, y: 0, ia: 'guardia', capo: true }, { classe: 'lupo', nome: 'Lupo di spine', liv: 30, x: 1, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 30, x: 6, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 30, x: 4, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 30, x: 3, y: 1 },
+        { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 30, x: 4, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 30, x: 0, y: 1, turno: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 30, x: 5, y: 1, turno: 5 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Sorrhun: Niente campana. Niente porta. Ci avete lasciato aperto.
@@ -1150,8 +1198,8 @@ Skarth: Lo siamo. È per questo che facciamo male.` },
       nome: 'La locanda di notte', luce: 'interno', premio: 180, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 8]], obiettivo: { tipo: 'tutti' },
       righe: ['###__###', '#______#', '#_x__x_#', '#______#', '#x____x#', '#______#', '#_x__x_#', '#______#', '#_F__F_#', '#______#', '####_###'],
       nemici: [
-        { classe: 'fuochista', nome: 'Cancelliere Maelvorn', sprite: '@maelvorn', liv: 30, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', liv: 28, x: 4, y: 2 }, { classe: 'spadaccino', liv: 28, x: 2, y: 3 }, { classe: 'lanciere', liv: 28, x: 5, y: 3 }, { classe: 'arciere', liv: 28, x: 4, y: 0, ia: 'guardia' },
-        { classe: 'ombra', liv: 28, x: 4, y: 10, turno: 3 }, { classe: 'spadaccino', liv: 28, x: 3, y: 0, turno: 4 },
+        { classe: 'fuochista', nome: 'Cancelliere Maelvorn', sprite: '@maelvorn', liv: 32, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', liv: 30, x: 4, y: 2 }, { classe: 'spadaccino', liv: 30, x: 2, y: 3 }, { classe: 'lanciere', liv: 30, x: 5, y: 3 }, { classe: 'arciere', liv: 30, x: 4, y: 0, ia: 'guardia' },
+        { classe: 'ombra', liv: 30, x: 4, y: 10, turno: 3 }, { classe: 'spadaccino', liv: 30, x: 3, y: 0, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Maelvorn: Buonasera. Cerchiamo un ragazzo che sa suonare le campane.
@@ -1180,11 +1228,11 @@ Haldrek: Continui a cercarmi.` },
     },
     vecchi: {
       nome: 'Quelli a piedi', luce: 'giorno', premio: 170, partenze: [[3, 8], [4, 8], [2, 9], [5, 9], [3, 7]], obiettivo: { tipo: 'scorta', x: 3, y: 0 }, scortati: { id: 'vecchi', testo: 'Fai passare i vecchi', conto: 'Vecchi' },
-      scorta: [{ nome: 'Ottwin', sprite: '@ottwin', conta: 'ottwin_preso', liv: 26, x: 3, y: 9 }, { nome: 'Griselka', sprite: '@griselka', conta: 'griselka_presa', liv: 26, x: 4, y: 10 }, { nome: 'Dunnel', sprite: '@lattaio', conta: 'dunnel_preso', liv: 26, x: 3, y: 11 }, { nome: 'Hobrik', sprite: '@hobrik', conta: 'hobrik_preso', liv: 26, x: 4, y: 12 }],
+      scorta: [{ nome: 'Ottwin', sprite: '@ottwin', conta: 'ottwin_preso', liv: 27, x: 3, y: 9 }, { nome: 'Griselka', sprite: '@griselka', conta: 'griselka_presa', liv: 27, x: 4, y: 10 }, { nome: 'Dunnel', sprite: '@lattaio', conta: 'dunnel_preso', liv: 27, x: 3, y: 11 }, { nome: 'Hobrik', sprite: '@hobrik', conta: 'hobrik_preso', liv: 27, x: 4, y: 12 }],
       righe: ['..t::t..', '.h.::...', '...::.t.', 't..::...', '...:::..', '.k..::.h', '..t.::..', 'h..::...', '...::.t.', '.t.::...', '...::..t', '..:::...', '.t.::.t.'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Caporale Bruddin', liv: 30, x: 4, y: 2, ia: 'guardia', capo: true }, { classe: 'lanciere', nome: 'Guardia', liv: 28, x: 2, y: 4 }, { classe: 'arciere', nome: 'Guardia', liv: 28, x: 5, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia', liv: 28, x: 5, y: 4 },
-        { classe: 'spadaccino', nome: 'Guardia', liv: 28, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', nome: 'Guardia', liv: 28, x: 5, y: 12, turno: 2 }, { classe: 'alfiere', nome: 'Guardia', liv: 28, x: 6, y: 11, turno: 3 },
+        { classe: 'spadaccino', nome: 'Caporale Bruddin', liv: 31, x: 4, y: 2, ia: 'guardia', capo: true }, { classe: 'lanciere', nome: 'Guardia', liv: 29, x: 2, y: 4 }, { classe: 'arciere', nome: 'Guardia', liv: 29, x: 5, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia', liv: 29, x: 5, y: 4 },
+        { classe: 'spadaccino', nome: 'Guardia', liv: 29, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', nome: 'Guardia', liv: 29, x: 5, y: 12, turno: 2 }, { classe: 'alfiere', nome: 'Guardia', liv: 29, x: 6, y: 11, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Bruddin: Signori, per favore! Risalite sul carro! C'è la banda!
@@ -1279,8 +1327,8 @@ Haldrek: Le avevo detto di continuare a cercarmi.` },
       nome: 'La stanza dei bicchieri', luce: 'interno', premio: 200, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#_F__F_#', '#______#', '#x_xx_x#', '#______#', '##_##_##', '#______#', '#x____x#', '#______#', '#_#__#_#', '#______#', '##____##'],
       nemici: [
-        { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 35, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'ombra', nome: 'Servitore', liv: 31, x: 2, y: 4 }, { classe: 'ombra', nome: 'Servitore', liv: 31, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 31, x: 3, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 31, x: 1, y: 6, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia', liv: 31, x: 5, y: 2, ia: 'guardia' },
-        { classe: 'ombra', nome: 'Servitore', liv: 31, x: 3, y: 11, turno: 4 },
+        { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 37, x: 3, y: 1, ia: 'fermo', capo: true }, { classe: 'ombra', nome: 'Servitore', liv: 33, x: 2, y: 4 }, { classe: 'ombra', nome: 'Servitore', liv: 33, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 33, x: 3, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 33, x: 1, y: 6, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia', liv: 33, x: 5, y: 2, ia: 'guardia' },
+        { classe: 'ombra', nome: 'Servitore', liv: 33, x: 3, y: 11, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Primo Campanaro: Avete bussato. Non lo fa più nessuno.
@@ -1356,8 +1404,8 @@ Skarth: Adesso ti tieni quello che hai fatto. È più lungo.` },
       nome: 'La notte dei vetri', luce: 'interno', premio: 130, suonaOgni: 2, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['###__###', '#______#', '#x____x#', '#______#', '#______#', '##_##_##', '#______#', '#x____x#', '#__xx__#', '#______#', '#______#', '#______#', '###CC###'],
       nemici: [
-        { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 21, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 18, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 18, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 18, x: 4, y: 3, ia: 'guardia' },
-        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 18, x: 3, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 18, x: 4, y: 0, turno: 4 },
+        { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 22, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 4, y: 3, ia: 'guardia' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 3, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 4, y: 0, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Vhorr: Rompete i vetri! Tutti! Prima quelli in basso, che ci sono i piccoli!
@@ -1379,8 +1427,8 @@ Vhorr: I nostri quanti ne hanno? Li vedi, nel vetro? Contali.` },
       nome: 'Le finestre inchiodate', luce: 'notte', premio: 130, partenze: [[3, 6], [4, 6], [2, 7], [5, 7], [3, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['MM.::.MM', 'Mt.::.tM', '...::...', 't..::..h', '.x.::.x.', 'c..::..c', 'c..FF..c', '...::...', 'c..::..c', '..x::x..', 'c..::..c', 'MM.::.MM'],
       nemici: [
-        { classe: 'spettro', nome: 'Spina', arma: 'fulmine', liv: 20, x: 3, y: 1 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 5, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 4, y: 0 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 3, y: 11 },
-        { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 4, y: 11, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 4, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 3, y: 0, turno: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 3, y: 11, turno: 5 },
+        { classe: 'spettro', nome: 'Spina', arma: 'fulmine', liv: 21, x: 3, y: 1 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 2, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 5, y: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 4, y: 0 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 3, y: 11 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 4, y: 11, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 4, y: 0, turno: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 3, y: 0, turno: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 3, y: 11, turno: 5 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Maerin: Dentro tutti! Chiudete le porte!
@@ -1401,8 +1449,8 @@ Haldrek: Allora facciamole vedere che stiamo in piedi.` },
       nome: 'Il settimo batacchio', luce: 'bruma', premio: 140, muta: true, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 2 },
       righe: ['h.t..t.h', '..:::...', 't.:C:..h', '..:::.t.', 'h..:...h', '.t.:.t..', '...::...', 't..h:..t', '...::...', '.t.:..h.', 'h..::...', '...::..t', 't..::.t.'],
       nemici: [
-        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 21, x: 4, y: 3, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 2, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 5, y: 4, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 1, y: 4 },
-        { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 7, y: 8, turno: 4 },
+        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 22, x: 4, y: 3, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 2, y: 3, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 6, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 5, y: 4, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 1, y: 4 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 7, y: 8, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: `Haldrek: È quella, in cima. Che cosa bisogna fare?
@@ -1700,6 +1748,416 @@ Maerin: Quasi.` },
         { quando: 'inizio', testo: `Haldrek: Non alzo lo scudo. L'ho scelto largo per te, ti ricordi?` },
       ],
     },
+    guardie_strada: {
+      nome: 'Fin dove non ha detto', luce: 'bruma', premio: 130, partenze: [[3, 11], [4, 11], [3, 10], [4, 10], [2, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['tt.::.tt', 't..::..h', 'h...::.t', '.t..::..', 'M..::.hM', 'MM.::..t', 'Mt..::..', 'h...::.h', '.t.::.t.', 'M..F:..M', 'Mh.::.hM', 'MMM..MMM'],
+      nemici: [
+        { classe: 'lanciere', nome: 'Capitano Strannoc', liv: 17, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', nome: 'Guardia', liv: 15, x: 3, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 15, x: 1, y: 4 }, { classe: 'spadaccino', nome: 'Guardia', liv: 15, x: 6, y: 3 },
+        { classe: 'arciere', nome: 'Guardia', liv: 15, x: 0, y: 2, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 15, x: 1, y: 0, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia', liv: 15, x: 5, y: 5 }, { classe: 'lanciere', nome: 'Guardia', liv: 15, x: 7, y: 8, turno: 2 },
+        { classe: 'spadaccino', nome: 'Guardia', liv: 15, x: 1, y: 7, turno: 3 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Capitano Strannoc: Fermi lì! Ho l'ordine di accompagnarvi.
+Maerin: Dove?
+Capitano Strannoc: L'ordine non lo dice. Dice solo di accompagnarvi forte.` },
+        { quando: 'turno', turno: 3, testo: `Haldrek: Combattono da stanchi. Hanno fatto tutta la notte di corsa per arrivarci.` },
+        { quando: 'scontro', chi: 'Capitano Strannoc', con: 'maerin', testo: `Capitano Strannoc: Metà! Mio nonno ci è morto, per quella valle intera!
+Maerin: E il mio ci è vissuto. Forse. Non lo so.` },
+        { quando: 'scontro', chi: 'Capitano Strannoc', con: 'haldrek', testo: `Capitano Strannoc: Haldrek. Ti insegnavo io a tenere lo scudo.
+Haldrek: Più alto, dicevate. L'ho sempre tenuto più largo.` },
+        { quando: 'scontro', chi: 'Guardia', testo: `Guardia: Che cosa c'è scritto sul foglio? No, davvero. Non ce l'hanno detto!` },
+        { quando: 'cade', chi: 'Capitano Strannoc', testo: `Capitano Strannoc: Basta! Basta. L'elmo. Chi ha visto il mio elmo?` },
+      ],
+    },
+    lume_riva: {
+      nome: 'Quelli sbagliati', luce: 'notte', premio: 130, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'resisti', turni: 5 },
+      righe: ['tt.::.tt', 't..::..t', '..F::F..', '.t.::.t.', '...::...', '~~~==~~~', '~~~==~~~', '...::...', '.h.::.t.', 't..::..h', '...::...', 't..::..t'],
+      nemici: [
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 3 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 3, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 0, y: 1 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 2, y: 2 },
+        { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 21, x: 3, y: 0, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 0 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 7, y: 2, turno: 2 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 20, x: 5, y: 2, turno: 3 },
+        { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 6, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Maerin: Nessuno insegua nessuno. Teniamo il lume acceso, e basta.
+Haldrek: E se lo spengono loro?
+Maerin: Lo riaccendo.` },
+        { quando: 'turno', turno: 3, testo: `Haldrek: Dietro di loro ci sono delle luci piccole. Non fanno niente. Guardano chi vince.
+Maerin: No. Guardano come.` },
+        { quando: 'scontro', chi: 'Spina vecchia', con: 'maerin', testo: `Spina vecchia: Hai portato la carta. L'ultima volta era una pentola.` },
+        { quando: 'scontro', chi: 'Spina vecchia', con: 'skarth', testo: `Spina vecchia: Stai dalla parte del lume, adesso?
+Skarth: Fa meno freddo.` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Metà? La metà di che cosa? La metà di che cosa!` },
+        { quando: 'vittoria', testo: `Haldrek: Se ne vanno. Il lume c'è ancora.` },
+      ],
+    },
+    mulino_riga: {
+      nome: 'Mezza macina', luce: 'tramonto', premio: 140, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'capo' },
+      righe: ['t..::..t', '...::...', '~~~==~~~', '~~~==~~~', '.b..::.b', '...::...', '..c::c..', 't..::..t', '.b.::.b.', '...::...', '~~~==~~~', '~~~==~~~', '..t::t..', '...::...'],
+      nemici: [
+        { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 20, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'fuochista', nome: 'Incendiario', liv: 18, x: 0, y: 6 }, { classe: 'fuochista', nome: 'Incendiario', liv: 18, x: 1, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 18, x: 5, y: 0, ia: 'guardia' },
+        { classe: 'predone', nome: 'Incendiario', liv: 18, x: 4, y: 3 }, { classe: 'predone', nome: 'Incendiario', liv: 18, x: 3, y: 6 }, { classe: 'arciere', nome: 'Guardia', liv: 18, x: 5, y: 5, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia', liv: 18, x: 0, y: 9, turno: 2 },
+        { classe: 'predone', nome: 'Incendiario', liv: 18, x: 7, y: 1, turno: 3 }, { classe: 'fuochista', nome: 'Incendiario', liv: 18, x: 1, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Ispettore Pellwick: Il mulino sta sulla vostra riga. Senza mulino, niente riga. È aritmetica!
+Maerin: C'è gente, lì dentro!
+Ispettore Pellwick: Ho fatto bussare. Due volte. È il regolamento.` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Prima quelli con le torce. Il resto può aspettare.` },
+        { quando: 'scontro', chi: 'Ispettore Pellwick', con: 'maerin', testo: `Ispettore Pellwick: Ho qui un modulo per gli incendi. Vuole firmarlo lei?` },
+        { quando: 'scontro', chi: 'Ispettore Pellwick', con: 'kessrin', testo: `Kessrin: Quella miscela è bagnata, ispettore. Un lavoro fatto male è un'offesa anche per chi brucia.` },
+        { quando: 'scontro', chi: 'Incendiario', testo: `Incendiario: Mi pagano a torcia! A torcia!` },
+        { quando: 'cade', chi: 'Ispettore Pellwick', testo: `Ispettore Pellwick: Annoti. «Incendio sospeso, causa opposizione.»` },
+      ],
+    },
+    galleria_bassa: {
+      nome: 'La miccia', luce: 'interno', premio: 150, entro: 9, scaduto: 'La miccia è arrivata in fondo, e la galleria è crollata.', partenze: [[3, 12], [4, 12], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
+      righe: ['####_###', '#__F___#', '#_##_#_#', '#__#___#', '##___#_#', '#_~~___#', '#_~~_#_#', '#____#_#', '#_#____#', '#_#_##_#', '#______#', '##____##', '##____##'],
+      nemici: [
+        { classe: 'corazziere', nome: 'Guardia della miniera', liv: 20, x: 1, y: 3, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia della miniera', liv: 20, x: 3, y: 4, ia: 'guardia' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 20, x: 5, y: 5 }, { classe: 'predone', nome: 'Guardia della miniera', liv: 20, x: 6, y: 3 },
+        { classe: 'fuochista', nome: 'Artificiere', liv: 21, x: 4, y: 3, ia: 'guardia' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 20, x: 4, y: 7 }, { classe: 'spadaccino', nome: 'Guardia della miniera', liv: 20, x: 1, y: 6, turno: 3 }, { classe: 'arciere', nome: 'Guardia della miniera', liv: 20, x: 1, y: 1, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Maerin: La polvere è in fondo. Abbiamo nove turni, credo. Forse meno.
+Haldrek: Come lo sai?
+Maerin: Thessik ha guardato la miccia e ha contato con le dita. Ne ha usate nove.` },
+        { quando: 'turno', turno: 4, testo: `Haldrek: La sento sfrigolare. È già dietro l'angolo.` },
+        { quando: 'turno', turno: 7, testo: `Maerin: Correte! Chi è davanti vada, non mi aspetti!` },
+        { quando: 'scontro', chi: 'Artificiere', testo: `Artificiere: L'ho già accesa! Non è che si può disaccendere!` },
+        { quando: 'scontro', chi: 'Guardia della miniera', testo: `Guardia della miniera: Se la chiudono, resto senza lavoro anch'io! Ma prima mi pagano!` },
+        { quando: 'cade', chi: 'Artificiere', testo: `Artificiere: Il secchio. Usate il secchio. Io non ve l'ho detto.` },
+      ],
+    },
+    casa_nyssel: {
+      nome: 'Il foglio di carta', luce: 'notte', premio: 160, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 9]], obiettivo: { tipo: 'resisti', turni: 6 },
+      righe: ['##.::.##', 't..::..t', '.c.::.c.', '...::...', 'c..::..c', '..t::t..', '...FF...', '.c.::.c.', '...CC...', 'c..::..c', '...::...', '.c.::.c.'],
+      nemici: [
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 21, x: 1, y: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 21, x: 2, y: 1 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 21, x: 0, y: 1 }, { classe: 'fuochista', nome: 'Incendiario', liv: 21, x: 5, y: 0 },
+        { classe: 'fuochista', nome: 'Incendiario', liv: 21, x: 3, y: 0 }, { classe: 'predone', nome: 'Incendiario', liv: 21, x: 6, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 21, x: 5, y: 3 }, { classe: 'corazziere', nome: 'Guardia', liv: 21, x: 3, y: 3, turno: 2 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 21, x: 7, y: 3, turno: 3 }, { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 22, x: 7, y: 1, turno: 4 }, { classe: 'lanciere', nome: 'Guardia', liv: 21, x: 4, y: 2, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Rovi e guardie. Non si guardano nemmeno, tra loro.
+Maerin: Hanno litigato per trecento anni. Per una notte si sono messi d'accordo su di me.` },
+        { quando: 'turno', turno: 3, testo: `Maerin: Il foglio ce l'ha la capra!
+Haldrek: Come, ce l'ha la capra?` },
+        { quando: 'scontro', chi: 'Spina vecchia', testo: `Spina vecchia: Metà è una parola di voi. Noi non ce l'abbiamo!` },
+        { quando: 'scontro', chi: 'Incendiario', testo: `Incendiario: Stavolta mi pagano a casa! A casa intera!` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Questo l'abbiamo già bruciato una volta. Che cosa ci fa ancora in piedi?` },
+        { quando: 'cade', chi: 'Guardia', testo: `Guardia: Aiutami, tu, con le spine. Ah, già. Scusa.` },
+        { quando: 'vittoria', testo: `Haldrek: È giorno. Se ne vanno. Ognuno per la sua strada, vedi? Come prima.` },
+      ],
+    },
+    tavolo_acqua: {
+      nome: 'Un tavolo in mezzo al fiume', luce: 'notte', premio: 170, partenze: [[3, 6], [4, 6], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
+      righe: ['tt.::.tt', '...::...', '..h::...', 't..::..t', '~~~==~~~', '~______~', '~______~', '~______~', '~~~==~~~', 't..::..t', '...::...', '.h.::...', '...::..t', 'tt.::.tt'],
+      nemici: [
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 0, y: 0 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 2, y: 1 }, { classe: 'spettro', nome: 'Hessur', arma: 'fulmine', liv: 24, x: 4, y: 2, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 22, x: 5, y: 0 },
+        { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 22, x: 0, y: 2 }, { classe: 'corazziere', nome: 'Guardia', liv: 22, x: 3, y: 13 }, { classe: 'lanciere', nome: 'Guardia', liv: 22, x: 5, y: 12 }, { classe: 'arciere', nome: 'Guardia', liv: 22, x: 1, y: 12 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 7, y: 3, turno: 3 }, { classe: 'spadaccino', nome: 'Guardia', liv: 22, x: 4, y: 13, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 22, x: 3, y: 3, turno: 4 }, { classe: 'fuochista', nome: 'Guardia', liv: 22, x: 3, y: 13, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Rovi dal lato nord. Guardie dal lato sud. E noi in mezzo, su un tavolo.
+Maerin: È qui che dovevamo stare domani. Siamo solo in anticipo.` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Ci sono due ponti, e sono stretti. Uno io. L'altro chi lo tiene?` },
+        { quando: 'scontro', chi: 'Hessur', con: 'maerin', testo: `Hessur: Ti sei messa sulla riga. Sulla riga si prendono i colpi di tutti.
+Maerin: L'ho notato.` },
+        { quando: 'scontro', chi: 'Hessur', con: 'skarth', testo: `Hessur: Fratelli. Quanti eravate?
+Skarth: Tanti. Te lo ricordi anche tu.
+Hessur: Sì. Per questo.` },
+        { quando: 'scontro', chi: 'Hessur', con: 'ardreth', testo: `Ardreth: Una sera sola, Maerin. Una sera ancora posso farlo.` },
+        { quando: 'scontro', chi: 'Guardia', testo: `Guardia: Con chi stiamo? Con quelli là? No? E allora perché ci sono anche loro?` },
+        { quando: 'cade', chi: 'Hessur', testo: `Hessur: Non finisce. Hai solo deciso dove metterla.` },
+        { quando: 'vittoria', testo: `Haldrek: Il tavolo tiene. Domani, però, lo asciughiamo.` },
+      ],
+    },
+    carro_nona: {
+      nome: 'Il primo articolo', luce: 'giorno', premio: 160, partenze: [[3, 10], [4, 10], [2, 11], [5, 11]], obiettivo: { tipo: 'capo' },
+      righe: ['MMt..:.t', 'Mt...:..', 't..h.:.t', '....::..', '..t.:..t', '~~~==~~~', '~~~==~~~', 't...:..t', '..t.:...', '....:.h.', 't...::..', 'tt...:.t'],
+      nemici: [
+        { classe: 'fuochista', nome: 'Cancelliere Maelvorn', sprite: '@maelvorn', arma: 'fulmine', liv: 22, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 20, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 20, x: 4, y: 2, ia: 'guardia' }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 20, x: 3, y: 5 },
+        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 20, x: 1, y: 3 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 20, x: 6, y: 4 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 20, x: 7, y: 0, ia: 'guardia' }, { classe: 'ombra', nome: 'Servitore', liv: 20, x: 7, y: 8, turno: 2 },
+        { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 20, x: 7, y: 3, turno: 3 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 20, x: 4, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Cancelliere Maelvorn: La nona è proprietà del consiglio! Fino all'ultimo bullone!
+Maerin: Ve la compro.
+Cancelliere Maelvorn: Con che cosa?
+Maerin: Con mezza valle. L'ha già pagata qualcun altro.` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Il Reggente sta sul carro. Legato. Ci ha fatto un cenno con il libro.` },
+        { quando: 'scontro', chi: 'Cancelliere Maelvorn', con: 'maerin', testo: `Cancelliere Maelvorn: Metà delle tasse! Ha pensato a questo? Metà delle tasse!` },
+        { quando: 'scontro', chi: 'Cancelliere Maelvorn', con: 'grubbok', testo: `Grubbok: Cancelliere, da collega a collega: chi non sa perdere metà, perde tutto.` },
+        { quando: 'scontro', chi: 'Servitore', testo: `Servitore: Mi hanno detto: un viaggetto in campagna.` },
+        { quando: 'cade', chi: 'Cancelliere Maelvorn', testo: `Cancelliere Maelvorn: Verbalizzate che ero contrario.` },
+      ],
+    },
+    buca_grande: {
+      nome: 'Sei metri', luce: 'bruma', premio: 190, partenze: [[3, 7], [4, 7], [3, 6], [4, 6], [2, 7]], obiettivo: { tipo: 'resisti', turni: 7 },
+      righe: ['t..::..t', '...::...', '..h::h..', '...::...', 't..::..t', '..x::x..', '.k____k.', '..____..', '.k____k.', '..x::x..', 't..::..t', '...::...', '.h.::...', 't..::..t'],
+      nemici: [
+        { classe: 'spettro', nome: 'Hessur', arma: 'fulmine', liv: 24, x: 0, y: 0, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 22, x: 2, y: 1 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 22, x: 4, y: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 5, y: 0 },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 0, y: 2 }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 22, x: 3, y: 13 }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 22, x: 5, y: 12 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 22, x: 1, y: 12 },
+        { classe: 'arciere', nome: 'Rovo', liv: 22, x: 7, y: 3, turno: 3 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 22, x: 4, y: 13, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 3, y: 3, turno: 3 }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 22, x: 3, y: 13, turno: 4 },
+        { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 22, x: 6, y: 2, turno: 5 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Qui dietro scavano in trenta, e nessuno di loro ha un'arma.
+Maerin: Quanto gli serve?
+Haldrek: Bodrik dice sette turni. Poi ha detto una parola che non ripeto.` },
+        { quando: 'turno', turno: 3, testo: `Hessur: La seppellite? Tutta quella voce? Dovevate darla a noi!
+Maerin: Per farci che cosa?
+Hessur: Per suonarvela.` },
+        { quando: 'turno', turno: 5, testo: `Haldrek: Sento le vanghe. Non hanno rallentato. Tenete duro.` },
+        { quando: 'scontro', chi: 'Hessur', con: 'maerin', testo: `Hessur: Dopo di me ne viene un altro. E dopo di te?
+Maerin: Un altro anche dopo di me. Spero che sappia leggere.` },
+        { quando: 'scontro', chi: 'Hessur', con: 'skarth', testo: `Skarth: Siediti, Hessur. C'è posto. È un tavolo brutto, ma c'è posto.
+Hessur: Noi non ci sediamo. Ci siamo dimenticati come si fa.` },
+        { quando: 'scontro', chi: 'Guardia del consiglio', testo: `Guardia del consiglio: Quella campana ci ha protetti!
+Haldrek: Non ha mai suonato.
+Guardia del consiglio: Appunto! Funzionava!` },
+        { quando: 'cade', chi: 'Hessur', testo: `Hessur: Va bene. Allora ci fermiamo qui. Dove mettete il primo sasso?` },
+        { quando: 'vittoria', testo: `Haldrek: Sei metri e un palmo! Il palmo l'ha voluto Bodrik.` },
+      ],
+    },
+    sassi_bianchi: {
+      nome: 'L’ultima notte senza permesso', luce: 'notte', premio: 180, scortati: { id: 'portatori', testo: 'Fai passare chi porta i sassi', conto: 'Portatori' }, partenze: [[3, 8], [4, 8], [3, 9], [2, 9], [4, 9]], obiettivo: { tipo: 'scorta', x: 3, y: 0 },
+      righe: ['MMM::MMM', 'MMF::FMM', 'MM.::.MM', 'M..:..hM', 'Mh.::..M', 'MM..:.MM', 'M..::..M', 'M.h:..tM', 'MM.::.MM', 'M..:...M', 'Mt.::..M', 'M..::.tM', 'MM.::.MM'],
+      scorta: [{ nome: 'Tarrob', sprite: '@tarrob', liv: 26, x: 3, y: 12 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 26, x: 4, y: 12 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 26, x: 2, y: 12 }],
+      nemici: [
+        { classe: 'predone', nome: 'Uomo con la torcia', liv: 20, x: 1, y: 3 }, { classe: 'predone', nome: 'Uomo con la torcia', liv: 20, x: 3, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 5, y: 5 }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 20, x: 6, y: 3 },
+        { classe: 'arciere', nome: 'Uomo con la torcia', liv: 20, x: 3, y: 0, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 4, y: 3 }, { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 22, x: 5, y: 1, ia: 'guardia' }, { classe: 'predone', nome: 'Capo dei torcioni', sprite: '@dorrek', liv: 22, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'lupo', nome: 'Lupo di spine', liv: 20, x: 1, y: 7, turno: 2 }, { classe: 'predone', nome: 'Uomo con la torcia', liv: 20, x: 6, y: 6, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 20, x: 6, y: 9, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Portano sassi, non spade. Fateli passare in mezzo.
+Bodrik: Io ne porto due! Uno per me e uno per quel dannato bosco!` },
+        { quando: 'turno', turno: 2, testo: `Tarrob: Se ne posa uno storto, domani mi tocca rifarlo. Piano, là davanti!` },
+        { quando: 'scontro', chi: 'Capo dei torcioni', testo: `Capo dei torcioni: Senza la guerra io che cosa faccio, la mattina?
+Haldrek: Colazione.` },
+        { quando: 'scontro', chi: 'Spina vecchia', con: 'maerin', testo: `Spina vecchia: Di qua o di là, noi non sappiamo più stare.
+Maerin: Nemmeno io. Impariamo.` },
+        { quando: 'scontro', chi: 'Uomo con la torcia', testo: `Uomo con la torcia: Mio fratello è morto per l'altra metà!` },
+        { quando: 'cade', chi: 'Spina vecchia', testo: `Spina vecchia: Freddo, il sasso. Però è liscio.` },
+        { quando: 'salvo', testo: `Haldrek: Un altro sasso a posto. Avanti il prossimo.` },
+      ],
+    },
+    piazza_alba: {
+      nome: 'Le torce del mattino', luce: 'tramonto', premio: 130, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'resisti', turni: 6 },
+      righe: ['cc####cc', 'c.._:..c', '...::...', 'x..::..x', '..t::t..', 'c.:::..c', '..:FF:..', '..::::..', '.x.::...', 'c..::..c', '...::...', 'c..::..c'],
+      nemici: [
+        { classe: 'lanciere', nome: 'Guardia', liv: 13, x: 1, y: 3 }, { classe: 'lanciere', nome: 'Guardia', liv: 13, x: 2, y: 1 }, { classe: 'corazziere', nome: 'Guardia', liv: 13, x: 4, y: 2 }, { classe: 'arciere', nome: 'Guardia', liv: 13, x: 6, y: 3, ia: 'guardia' },
+        { classe: 'arciere', nome: 'Guardia', liv: 13, x: 0, y: 2, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia', liv: 13, x: 3, y: 4 }, { classe: 'fuochista', nome: 'Guardia', liv: 13, x: 5, y: 5 }, { classe: 'alfiere', nome: 'Guardia', liv: 13, x: 6, y: 1, turno: 2 },
+        { classe: 'lanciere', nome: 'Tenente Brask', liv: 15, x: 7, y: 2, turno: 3 }, { classe: 'spadaccino', nome: 'Guardia', liv: 13, x: 5, y: 3, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Non inseguite nessuno. Sono ragazzi. Se teniamo la piazza abbastanza, si stancano loro.
+Maerin: E se non si stancano?
+Haldrek: Alle loro spalle ci sono le finestre. E alle finestre c'è Nonna Yrsel con le pentole.` },
+        { quando: 'turno', turno: 3, testo: `Guardia: Mi hanno tirato una pentola! Piena!
+Haldrek: Di che cosa?
+Guardia: Di fagioli! Bollenti!` },
+        { quando: 'rinforzi', turno: 3, testo: `Tenente Brask: In riga! Sono contadini! In riga, ho detto!` },
+        { quando: 'scontro', chi: 'Tenente Brask', con: 'maerin', testo: `Tenente Brask: Ho qui un ordine con il tuo nome!
+Maerin: Io ne ho uno con quello di mia madre.` },
+        { quando: 'scontro', chi: 'Guardia', testo: `Guardia: State indietro! Se siete malati non toccatemi!` },
+        { quando: 'cade', chi: 'Tenente Brask', testo: `Tenente Brask: In riga… No. Lasciate stare. Sedetevi.` },
+        { quando: 'vittoria', testo: `Haldrek: Guarda. Uno ha posato la lancia. Aspetta. Aspetta… Ecco, anche gli altri.` },
+      ],
+    },
+    copie_strada: {
+      nome: 'Sette copie', luce: 'giorno', premio: 130, partenze: [[3, 12], [4, 12], [2, 12], [5, 12], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
+      righe: ['MMMM:MMM', 'MM.::hMM', 'Mh.:F.MM', 'M..::..M', 'MMh:MM.M', 'MM.:hM.M', 'M..::..M', 'Mt.M:.hM', 'M..M:..M', 'Mh.::t.M', 'MM.::.MM', 'MM.::..M', 'MM::::MM'],
+      nemici: [
+        { classe: 'lanciere', nome: 'Doganiere', liv: 17, x: 1, y: 3 }, { classe: 'lanciere', nome: 'Doganiere', liv: 17, x: 3, y: 4 }, { classe: 'arciere', nome: 'Doganiere', liv: 17, x: 4, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Capoposto', liv: 18, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'fuochista', nome: 'Doganiere', liv: 17, x: 5, y: 6, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Doganiere', liv: 17, x: 3, y: 6 }, { classe: 'alfiere', nome: 'Messo a cavallo', liv: 17, x: 3, y: 1, ia: 'guardia' }, { classe: 'ombra', nome: 'Servitore', liv: 17, x: 6, y: 5, turno: 2 },
+        { classe: 'lanciere', nome: 'Doganiere', liv: 17, x: 6, y: 3, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Capoposto: Oggi su questa strada non passa carta!
+Haldrek: Carta di che tipo?
+Capoposto: Scritta!` },
+        { quando: 'turno', turno: 3, testo: `Maerin: Non importa se ci fermano. Basta che passi una copia. Correte!` },
+        { quando: 'scontro', chi: 'Capoposto', con: 'maerin', testo: `Capoposto: Dammi quel foglio! Non lo voglio nemmeno leggere!
+Maerin: Lo so. È per quello che te lo do.` },
+        { quando: 'scontro', chi: 'Doganiere', testo: `Doganiere: Ci hanno detto: contrabbando di parole. Io cercavo dei sacchi!` },
+        { quando: 'scontro', chi: 'Messo a cavallo', testo: `Messo a cavallo: Devo arrivare alla torre prima di voi! No, aspetta. Voi andate dall'altra parte.` },
+        { quando: 'cade', chi: 'Capoposto', testo: `Capoposto: E va bene. Fammi vedere che cosa c'è scritto.` },
+        { quando: 'vittoria', testo: `Haldrek: Siamo passati. Da qui è tutta discesa.` },
+      ],
+    },
+    fucine_consiglio: {
+      nome: 'Quattrocento lance', luce: 'interno', premio: 150, partenze: [[3, 11], [4, 11], [3, 10], [4, 10], [2, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['###__###', '#______#', '#__xx__#', '#______#', '#x____x#', '#______#', '##_xx_##', '#______#', '#_x__x_#', '#______#', '#_F__F_#', '###__###'],
+      nemici: [
+        { classe: 'predone', nome: 'Mastro delle armi', sprite: '@dorrek', arma: 'maglio', liv: 21, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', nome: 'Guardia', liv: 19, x: 3, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 19, x: 5, y: 5 }, { classe: 'fuochista', nome: 'Fonditore', liv: 19, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'lanciere', nome: 'Guardia', liv: 19, x: 1, y: 5 }, { classe: 'lanciere', nome: 'Guardia', liv: 19, x: 4, y: 3 }, { classe: 'arciere', nome: 'Guardia', liv: 19, x: 4, y: 0, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia', liv: 19, x: 6, y: 3, turno: 2 },
+        { classe: 'lanciere', nome: 'Guardia', liv: 19, x: 1, y: 3, turno: 3 }, { classe: 'corazziere', nome: 'Guardia', liv: 19, x: 5, y: 1, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Mastro delle armi: Queste lance hanno un registro! Ogni lancia, un nome!
+Maerin: Quali nomi?
+Mastro delle armi: Ancora nessuno. Per questo sono così belle.` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Attenti alle casse. Se si chiudono lì dietro non li muove più nessuno.` },
+        { quando: 'scontro', chi: 'Mastro delle armi', con: 'kessrin', testo: `Mastro delle armi: Kessrin! Quella tempra me l'hai insegnata tu!
+Kessrin: Lo so. Se vuoi sapere dove cede, ti insegno anche quello.` },
+        { quando: 'scontro', chi: 'Mastro delle armi', con: 'maerin', testo: `Mastro delle armi: Tu gliele metti in mano, e poi chi gliele toglie?` },
+        { quando: 'scontro', chi: 'Guardia', testo: `Guardia: Indietro! Qui si entra solo con il permesso!` },
+        { quando: 'cade', chi: 'Mastro delle armi', testo: `Mastro delle armi: Tenetele all'asciutto, almeno.` },
+      ],
+    },
+    miniera_sale: {
+      nome: 'Da dentro', luce: 'interno', premio: 150, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['##____##', '#______#', '#__##__#', '#x____x#', '###__###', '#______#', '#_x__x_#', '##____##', '#__##__#', '#_x__x_#', '#__FF__#', '##____##'],
+      nemici: [
+        { classe: 'predone', nome: 'Sovrastante', sprite: '@minatore', liv: 23, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'predone', nome: 'Sorvegliante', liv: 21, x: 3, y: 4 }, { classe: 'predone', nome: 'Sorvegliante', liv: 21, x: 5, y: 5 }, { classe: 'corazziere', nome: 'Guardia della miniera', liv: 21, x: 2, y: 5 },
+        { classe: 'corazziere', nome: 'Guardia della miniera', liv: 21, x: 4, y: 3 }, { classe: 'arciere', nome: 'Guardia della miniera', liv: 21, x: 2, y: 3, ia: 'guardia' }, { classe: 'lanciere', nome: 'Sorvegliante', liv: 21, x: 5, y: 3 }, { classe: 'fuochista', nome: 'Sorvegliante', liv: 21, x: 1, y: 8, turno: 2 },
+        { classe: 'spadaccino', nome: 'Guardia della miniera', liv: 21, x: 1, y: 6, turno: 3 }, { classe: 'predone', nome: 'Sorvegliante', liv: 21, x: 1, y: 2, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Dietro quella porta battono. Sono i minatori. Hanno sentito le pentole.
+Maerin: Che cosa battono?
+Haldrek: Il tempo. Vogliono che ci sbrighiamo.` },
+        { quando: 'turno', turno: 3, testo: `Maerin: Sentite? Adesso battono più forte.` },
+        { quando: 'scontro', chi: 'Sovrastante', con: 'maerin', testo: `Sovrastante: Hanno firmato tutti! Nove giorni!
+Maerin: Quando?
+Sovrastante: A maggio.` },
+        { quando: 'scontro', chi: 'Sorvegliante', testo: `Sorvegliante: Se quelli escono, sanno come mi chiamo!` },
+        { quando: 'cade', chi: 'Sovrastante', testo: `Sovrastante: La chiave è sotto il cappello. Quello buono. Non sciupatelo.` },
+      ],
+    },
+    ponte_ardreth: {
+      nome: 'La gamba destra', luce: 'tramonto', premio: 180, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['t..::..t', '.h.::...', 't..::..h', '...::...', '~~~==~~~', '~~~==~~~', '~~~==~~~', '...::...', '.F.::.F.', 't..::..t', '...::...', 'c..::..c'],
+      nemici: [
+        { classe: 'alfiere', nome: 'Capitana Ardreth', sprite: '@ardreth', liv: 19, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', nome: 'Soldato', liv: 16, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Soldato', liv: 16, x: 0, y: 1, ia: 'guardia' }, { classe: 'lanciere', nome: 'Soldato', liv: 16, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'lanciere', nome: 'Soldato', liv: 16, x: 4, y: 3, ia: 'guardia' }, { classe: 'alfiere', nome: 'Soldato', liv: 16, x: 3, y: 4 }, { classe: 'arciere', nome: 'Soldato', liv: 16, x: 0, y: 3, ia: 'guardia' }, { classe: 'arciere', nome: 'Soldato', liv: 16, x: 5, y: 0, ia: 'guardia' },
+        { classe: 'fuochista', nome: 'Soldato', liv: 16, x: 4, y: 5 }, { classe: 'alfiere', nome: 'Soldato', liv: 16, x: 1, y: 0, turno: 3 }, { classe: 'lanciere', nome: 'Soldato', liv: 16, x: 7, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Capitana Ardreth: Fermi al segnale. Nessuno passa, nessuno muore. In quest'ordine, se si può.
+Maerin: Ardreth, spostati!
+Capitana Ardreth: Mandali a casa, Maerin! Tutti e duemila! Hai ancora fino a stasera!` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Tiene i ragazzi dietro. Lei sta davanti a tutti. È sempre stata così.` },
+        { quando: 'turno', turno: 4, testo: `Capitana Ardreth: Tieni su lo scudo, Pellin! Più su! Così. Bravo.` },
+        { quando: 'scontro', chi: 'Capitana Ardreth', con: 'maerin', testo: `Capitana Ardreth: Te l'avevo detto. La destra.
+Maerin: Non ci riesco!
+Capitana Ardreth: Allora perdi.` },
+        { quando: 'scontro', chi: 'Capitana Ardreth', con: 'haldrek', testo: `Capitana Ardreth: Tu avresti fatto lo stesso, Haldrek.
+Haldrek: Sì. Vent'anni fa l'ho fatto.` },
+        { quando: 'scontro', chi: 'Capitana Ardreth', con: 'skarth', testo: `Capitana Ardreth: Tu!
+Skarth: Anche oggi, sì. Ci dispiace. Questa volta davvero.` },
+        { quando: 'scontro', chi: 'Soldato', testo: `Soldato: Signora, restate dietro! Restate dietro!` },
+        { quando: 'cade', chi: 'Capitana Ardreth', testo: `Capitana Ardreth: Basta così. Giù gli scudi. Siete stati bravi. Tutti.` },
+      ],
+    },
+    verita_notte: {
+      nome: 'Quelli che tornano', luce: 'notte', premio: 170, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 10]], obiettivo: { tipo: 'resisti', turni: 6 },
+      righe: ['.c.::.c.', '...::...', 'c..::..c', '...CC...', '.c.::.c.', '...FF...', '..t::t..', 'c..::..c', '...::...', '.c.::.c.', 't..::..t', '##.::.##'],
+      nemici: [
+        { classe: 'predone', nome: 'Uomo con la torcia', liv: 21, x: 0, y: 0 }, { classe: 'predone', nome: 'Uomo con la torcia', liv: 21, x: 2, y: 1 }, { classe: 'lanciere', nome: 'Donna con la falce', sprite: '@vicina', liv: 21, x: 4, y: 2 }, { classe: 'predone', nome: 'Uomo con la torcia', liv: 21, x: 5, y: 0 },
+        { classe: 'arciere', nome: 'Uomo con la torcia', liv: 21, x: 3, y: 0, ia: 'guardia' }, { classe: 'predone', nome: 'Bodrik', sprite: '@bodrik', liv: 23, x: 2, y: 3, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Ragazzo con la lancia', liv: 21, x: 0, y: 3 }, { classe: 'predone', nome: 'Uomo con la torcia', liv: 21, x: 6, y: 3, turno: 2 },
+        { classe: 'fuochista', nome: 'Uomo con la torcia', liv: 21, x: 7, y: 1, turno: 3 }, { classe: 'lanciere', nome: 'Donna con la falce', sprite: '@vicina', liv: 21, x: 1, y: 2, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Bodrik: Dacci la gabbia, Maerin! Dacci la gabbia e torna tutto com'era ieri!
+Maerin: Ieri lo sapevo solo io. È l'unica differenza.
+Haldrek: Non fategli male. Sono nostri. Sono ancora nostri.` },
+        { quando: 'turno', turno: 3, testo: `Haldrek: Piangono. Metà di loro sta piangendo, e tira lo stesso.` },
+        { quando: 'scontro', chi: 'Bodrik', con: 'maerin', testo: `Bodrik: Ho tagliato alberi per trent'anni! C'era qualcuno dentro? Dimmi di no!
+Maerin: …
+Bodrik: Dimmi di no!` },
+        { quando: 'scontro', chi: 'Ragazzo con la lancia', testo: `Ragazzo con la lancia: Me l'avete data voi, questa!` },
+        { quando: 'scontro', chi: 'Uomo con la torcia', testo: `Uomo con la torcia: E mio padre? E mio padre, allora, che cos'era?` },
+        { quando: 'cade', chi: 'Bodrik', testo: `Bodrik: Trent'anni. Fammi stare seduto. Trent'anni.` },
+        { quando: 'vittoria', testo: `Haldrek: È finita. Si sono seduti.` },
+      ],
+    },
+    silenzio_notte: {
+      nome: 'Non gliel’ha chiesto nessuno', luce: 'bruma', premio: 170, partenze: [[3, 9], [4, 9], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'tutti' },
+      righe: ['##.::.##', 'c..::..c', '...::...', '.c.::.c.', '..t::t..', '...::...', '...FF...', '.c.::.c.', '...::...', '...::...', 'c..::..c', '.c.::.c.'],
+      nemici: [
+        { classe: 'sciame', nome: 'Luce', sprite: '@luce', liv: 22, x: 5, y: 4, ia: 'quieto', conta: 'chiesto_niente' }, { classe: 'sciame', nome: 'Luce', sprite: '@luce', liv: 22, x: 3, y: 4, ia: 'quieto', conta: 'chiesto_niente' }, { classe: 'sciame', nome: 'Luce', sprite: '@luce', liv: 22, x: 4, y: 2, ia: 'quieto', conta: 'chiesto_niente' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 2, y: 2 },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 0, y: 2 }, { classe: 'spettro', nome: 'Spina vecchia', arma: 'fulmine', liv: 26, x: 5, y: 1, ia: 'guardia' }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 1, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 6, y: 5 },
+        { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 25, x: 7, y: 3, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 0, y: 8, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 2, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Haldrek: Quelle davanti camminano piano. Non hanno niente in mano.
+Maerin: La gente ha già cominciato. Non li fermo più.` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Maerin, che cosa facciamo?
+Maerin: Finiamo in fretta.` },
+        { quando: 'scontro', chi: 'Luce', testo: `Luce: È qui quella che dice la verità?` },
+        { quando: 'scontro', chi: 'Spina vecchia', con: 'maerin', testo: `Spina vecchia: Ci avevano detto che c'era una che lo raccontava. Siamo venuti a sentire.
+Maerin: Vi siete sbagliati.` },
+        { quando: 'scontro', chi: 'Spina', testo: `Spina: Non davanti ai piccoli! Non davanti ai piccoli!` },
+        { quando: 'cade', chi: 'Luce', testo: `Haldrek: Non era venuta a combattere.` },
+        { quando: 'cade', chi: 'Spina vecchia', testo: `Spina vecchia: Peccato. Ci tenevamo.` },
+      ],
+    },
+    porta_torre: {
+      nome: 'Il portone', luce: 'giorno', premio: 180, partenze: [[3, 11], [4, 11], [3, 10], [4, 10], [2, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['t..::..t', '...::...', '.t.::.t.', '...::...', '..x..x..', '...::...', '..x..x..', '..::::..', '..x..x..', '#______#', '#_F__F_#', '###__###'],
+      nemici: [
+        { classe: 'lanciere', nome: 'Capitano Strannoc', liv: 21, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'corazziere', nome: 'Guardia della torre', liv: 19, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia della torre', liv: 19, x: 0, y: 1, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia della torre', liv: 19, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'arciere', nome: 'Guardia della torre', liv: 19, x: 4, y: 3, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia della torre', liv: 19, x: 6, y: 4, ia: 'guardia' }, { classe: 'lanciere', nome: 'Guardia della torre', liv: 19, x: 0, y: 3 }, { classe: 'lanciere', nome: 'Guardia della torre', liv: 19, x: 3, y: 5 },
+        { classe: 'alfiere', nome: 'Guardia della torre', liv: 19, x: 1, y: 7, turno: 2 }, { classe: 'spadaccino', nome: 'Guardia della torre', liv: 19, x: 6, y: 6, turno: 3 }, { classe: 'corazziere', nome: 'Guardia della torre', liv: 19, x: 2, y: 0, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Capitano Strannoc: Quanti sono? Lasciate stare. Non ditemelo.
+Haldrek: Strannoc! Apri, e vai a casa!
+Capitano Strannoc: Non posso! Ho la chiave, ma non ho l'ordine!` },
+        { quando: 'inizio', se: 'rivolta_vero', testo: `Haldrek: Hai visto? Le luci stanno indietro. Aspettano di essere invitate.` },
+        { quando: 'inizio', se: 'rivolta_tace', testo: `Haldrek: Dietro spingono. Se cadiamo, ci passano sopra i nostri.` },
+        { quando: 'scontro', chi: 'Capitano Strannoc', con: 'haldrek', testo: `Capitano Strannoc: Mangi alla mia tavola per sei anni, e poi mi butti giù la porta!
+Haldrek: Si mangiava male, capitano.` },
+        { quando: 'scontro', chi: 'Capitano Strannoc', con: 'maerin', testo: `Capitano Strannoc: Tua madre l'ho vista salire, quella notte. Senza scialle. Ho pensato: avrà freddo. Non ho pensato altro.` },
+        { quando: 'scontro', chi: 'Guardia della torre', testo: `Guardia della torre: Mia sorella è là fuori con voi! La vedo! Ha la mia giacca!` },
+        { quando: 'cade', chi: 'Capitano Strannoc', testo: `Capitano Strannoc: La chiave. Prendila tu. Così io non ho aperto.` },
+      ],
+    },
+    cortile_rivolta: {
+      nome: 'Su per le scale', luce: 'interno', premio: 180, partenze: [[3, 13], [4, 13], [2, 13], [5, 13], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 1 },
+      righe: ['########', '#__FF__#', '#______#', '#_#__#_#', '#______#', '##_##_##', '#______#', '#_#__#_#', '#_F__F_#', '###__###', '#______#', '#_#__#_#', '#______#', '##____##'],
+      nemici: [
+        { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 18, x: 1, y: 3, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 18, x: 2, y: 1, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 18, x: 5, y: 5 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 18, x: 6, y: 3 },
+        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 18, x: 4, y: 3 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 18, x: 3, y: 6, ia: 'guardia' }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 18, x: 1, y: 6 }, { classe: 'fuochista', nome: 'Cancelliere Maelvorn', sprite: '@maelvorn', arma: 'fulmine', liv: 20, x: 5, y: 2, ia: 'guardia' },
+        { classe: 'arciere', nome: 'Guardia del consiglio', liv: 18, x: 3, y: 2, ia: 'guardia' }, { classe: 'ombra', nome: 'Servitore', liv: 18, x: 6, y: 6, turno: 3 }, { classe: 'ombra', nome: 'Servitore', liv: 18, x: 1, y: 8, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Cancelliere Maelvorn: Non si sale senza appuntamento!
+Maerin: Che cosa sta facendo il vecchio, lassù?
+Cancelliere Maelvorn: Quello che dovevamo fare trent'anni fa! Tenetela qui!` },
+        { quando: 'turno', turno: 2, testo: `Haldrek: Va' tu. Dritta. Agli altri ci penso io.` },
+        { quando: 'scontro', chi: 'Cancelliere Maelvorn', con: 'maerin', testo: `Cancelliere Maelvorn: Domani vi mancheremo! Chi terrà i conti? Chi?` },
+        { quando: 'scontro', chi: 'Cancelliere Maelvorn', con: 'thessik', testo: `Thessik: I conti li so fare anch'io. Ottanta uomini, zero stivali.` },
+        { quando: 'scontro', chi: 'Servitore', testo: `Servitore: Io servivo solo la minestra!` },
+        { quando: 'cade', chi: 'Cancelliere Maelvorn', testo: `Cancelliere Maelvorn: Il verbale. Qualcuno scriva il verbale.` },
+      ],
+    },
+    sala_rivolta: {
+      nome: 'La corda e la sedia', luce: 'interno', premio: 0, partenze: [[3, 9], [4, 9], [2, 9], [5, 9], [3, 10]], obiettivo: { tipo: 'capo' },
+      righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '#_x__x_#', '#______#', '#______#', '#_F__F_#', '#______#', '###__###'],
+      nemici: [
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', sprite: '@caldrecht', arma: 'spadone', liv: 28, x: 3, y: 1, ia: 'guardia', capo: true }, { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 26, x: 6, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 25, x: 4, y: 2, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 25, x: 2, y: 2, ia: 'guardia' },
+        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 5 }, { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 25, x: 6, y: 4 }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 25, x: 4, y: 4, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 8, turno: 2 },
+        { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 25, x: 1, y: 3, turno: 3 }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 25, x: 6, y: 6, turno: 4 },
+      ],
+      dialoghi: [
+        { quando: 'inizio', testo: `Il Reggente Caldrecht: Mi mancano quattro pagine, Maerin. Dammi un momento.
+Maerin: Fermate il vecchio, e le finisce.
+Il Reggente Caldrecht: Non posso fermarlo. Ci ho provato. Pesa come una piuma, e non si stacca.` },
+        { quando: 'turno', turno: 3, testo: `Primo Campanaro: Qualcuno mi dia una spinta! Una spinta sola!` },
+        { quando: 'scontro', chi: 'Il Reggente Caldrecht', con: 'maerin', se: 'rivolta_vero', testo: `Il Reggente Caldrecht: Glielo hai detto davvero? E sono venuti lo stesso?
+Maerin: Metà.
+Il Reggente Caldrecht: Metà. Dio mio. Metà.` },
+        { quando: 'scontro', chi: 'Il Reggente Caldrecht', con: 'maerin', se: 'rivolta_tace', testo: `Il Reggente Caldrecht: Quando glielo dirai?
+Maerin: Dopo.
+Il Reggente Caldrecht: Io sono il dopo di qualcun altro.` },
+        { quando: 'scontro', chi: 'Il Reggente Caldrecht', con: 'haldrek', testo: `Il Reggente Caldrecht: Haldrek. Alla fine lo scudo l'hai posato?
+Haldrek: Non ancora. Non da questa parte.` },
+        { quando: 'scontro', chi: 'Primo Campanaro', testo: `Primo Campanaro: Eravate in sessanta, e morivate di fame! Vi ho dato un tetto! Vi ho dato un rumore!` },
+        { quando: 'cade', chi: 'Primo Campanaro', testo: `Primo Campanaro: Che stanchezza. Tutta insieme.` },
+        { quando: 'cade', chi: 'Il Reggente Caldrecht', testo: `Il Reggente Caldrecht: Va bene. Il finale, me lo racconti tu.` },
+      ],
+    },
   },
   // Volti di chi parla soltanto nella storia.
   comparse: [{ nome: 'Consigliere anziano', classe: 'spettro', sprite: '@campanaro' }, { nome: 'Dunnel', classe: 'lanciere', sprite: '@lattaio' }, { nome: 'Donna', classe: 'lanciere', sprite: '@donna' }, { nome: 'Luce', classe: 'sciame', sprite: '@luce' }, { nome: 'Ottwin', classe: 'lanciere', sprite: '@ottwin' }, { nome: 'Griselka', classe: 'lanciere', sprite: '@griselka' }, { nome: 'Vecchio', classe: 'lanciere', sprite: '@hobrik' }, { nome: 'Tarrob', classe: 'lanciere', sprite: '@tarrob' }, { nome: 'Hanneth', classe: 'lanciere', sprite: '@hanneth' }, { nome: 'Nyssel', classe: 'spadaccino', sprite: '@nyssel' }, { nome: 'Morwick', classe: 'spadaccino', sprite: '@morwick' }, { nome: 'Soldato', classe: 'spadaccino' }, { nome: 'Durrag', classe: 'predone', sprite: '@durrag' }, { nome: 'Messo', classe: 'spadaccino', sprite: '@messo' }, { nome: 'Wenlow', classe: 'curatrice', sprite: '@wenlow' }, { nome: 'Anuun', classe: 'sciame', sprite: '@anuun' }],
@@ -1857,6 +2315,66 @@ Maerin: Quasi.` },
         { id: 'drusk', dice: [['', 'Drusk: Nyssel mi ha mandato la capra. Senza biglietto.\nMaerin: Che cosa vuol dire?\nDrusk: Che lei non viene. La tengo in camera. Ha mangiato il lucchetto.']] },
         { id: 'ghesk', dice: [['', 'Ghesk: Le ho fatto oliare le scale, signora. Il quarto gradino scricchiola lo stesso.\nMaerin: Va bene così.\nGhesk: Haldrek ha detto uguale. Stamattina, quando è salito a guardare la corda.']] },
         { nome: 'Cancelliere Maelvorn', sprite: '@maelvorn', dice: [['', 'Cancelliere Maelvorn: Ho preparato il discorso per domani. Comincia con «Finalmente».\nMaerin: E come finisce?\nCancelliere Maelvorn: Non finisce, Reggente. Nessuno l’ha mai chiesto.']] },
+      ] },
+      citta_porte: { nome: 'Aldervane, senza campana', sfondo: 'villaggio', gente: [
+        { id: 'haldrek', dice: [['', 'Haldrek: Ho provato a tagliare una pagnotta in quattro uguali.\nMaerin: E allora?\nHaldrek: Ne vengono tre e una discussione.']] },
+        { id: 'sirrel', dice: [['', 'Sirrel: Il bosco di Ellwen com’è venuto, sul foglio?\nMaerin: Verde. L’ho fatto con il tè.\nSirrel: Non ho chiesto il colore.']] },
+        { id: 'ulmgar', dice: [['', 'Ulmgar: Angrith mi ha visto e ha cambiato strada.\nMaerin: Glielo hai detto tu, del foglio firmato?\nUlmgar: Sì. Una porta alla volta. Ho pensato che valesse anche per me.']] },
+        { id: 'drusk', dice: [['', 'Drusk: Brannoth quando la fai?\nMaerin: Per ultima.\nDrusk: Ah. Le cose brutte si fanno per ultime.']] },
+        { id: 'kessrin', dice: [['', 'Kessrin: Se non si fa più la miscela, io che cosa so fare?\nMaerin: Il fuoco.\nKessrin: Il fuoco lo sa fare chiunque. Io facevo quello blu.']] },
+        { id: 'tibbolt', dice: [['', 'Tibbolt: Se la riga passa in mezzo a un uomo, quello dove va?\nMaerin: Dipende da che parte ha la testa.\nTibbolt: Ah, meno male. Allora io resto.']] },
+        { id: 'wenlow', dice: [['', 'Wenlow: Ci saranno donne di là che partoriscono di qua, e il contrario.\nMaerin: Che cosa facciamo?\nWenlow: Aggiungi un articolo. Scrivi: la levatrice passa.']] },
+        { id: 'grubbok', dice: [['', 'Grubbok: Una riga! Lo sai che cosa si mette, su una riga? Un gabelliere!\nMaerin: No, Grubbok.\nGrubbok: Uno piccolo. Metà di uno.']] },
+        { id: 'nevrin', dice: [['', 'Nevrin: I vasi pieni, da che parte vanno?\nMaerin: Vuoti, a destra. Quello che c’è dentro, a sinistra.\nNevrin: È la cosa più sensata che ho sentito in vent’anni.']] },
+        { id: 'ardreth', dice: [['', 'Ardreth: Non chiedermi se sono d’accordo.\nMaerin: Non te l’ho chiesto.\nArdreth: Lo so. Te ne sono grata.']] },
+        { id: 'ommu', dice: [['', 'Ommu: Noi siamo un po’ di qua e un po’ di là. Alcuni di noi stanno proprio sulla riga.\nMaerin: E stanno scomodi?\nOmmu: Si tengono per mano. Così è un ponte.']] },
+        { id: 'skarth', dice: [['', 'Skarth: Ci hanno dato una sedia. Si è bucata.\nMaerin: Te ne prendo un’altra.\nSkarth: No. Va bene così. È la prima che ci danno.']] },
+        { nome: 'Jorrin', sprite: '@jorrin', dice: [['', 'Jorrin: Ci ho appeso le calze, al gancio. Ti dispiace?\nMaerin: Asciugano bene?\nJorrin: Benissimo. Lassù c’è un vento che non avevo mai notato, con la campana.']] },
+      ] },
+      citta_guado: { nome: 'I due fuochi', sfondo: 'bosco', gente: [
+        { id: 'haldrek', dice: [['', 'Haldrek: Dormi. Sto sveglio io.\nMaerin: E tu quando dormi?\nHaldrek: Dopo la firma. Mi sono segnato il giorno.']] },
+        { id: 'sirrel', dice: [['', 'Sirrel: Di là cantano. Credo che sia per tenersi compagnia.\nMaerin: Che cosa dicono?\nSirrel: La stessa cosa che cantano di qua. Cambia solo chi è il cattivo.']] },
+        { id: 'ulmgar', dice: [['', 'Ulmgar: Ho portato bende per due parti. Il doppio, dunque.\nMaerin: Bastano?\nUlmgar: Non bastano mai. Ma stavolta so contarle tutte.']] },
+        { id: 'kessrin', dice: [['', 'Kessrin: Sei metri di buca. Se non la rivuole nessuno, bastano. Se la rivuole qualcuno, non bastano sessanta.']] },
+        { id: 'tibbolt', dice: [['', 'Tibbolt: Io domani tengo l’ombrello.\nMaerin: Per chi?\nTibbolt: Sul foglio. Se piove si scioglie la pace.']] },
+        { id: 'grubbok', dice: [['', 'Grubbok: Ho scritto anch’io un articolo. Leggi.\nMaerin: «Grubbok può passare.»\nGrubbok: È semplice. I migliori sono semplici.']] },
+        { id: 'wenlow', dice: [['', 'Wenlow: Stanotte, di là, è nata una luce. Mi hanno chiamata a vedere.\nMaerin: E come fanno?\nWenlow: Piano. E tutti intorno. Come noi, solo che nessuno urla.']] },
+        { id: 'nevrin', dice: [['', 'Nevrin: Ho rotto i miei attrezzi. Poi ne ho fatto un bicchiere. Uno normale, per l’acqua.\nMaerin: È storto.\nNevrin: Sì! Non è bellissimo?']] },
+        { id: 'drusk', dice: [['', 'Drusk: A Brannoth resta anche il pozzo?\nMaerin: Anche il pozzo.\nDrusk: Bene. Era quello che mi svegliava, la notte. La carrucola.']] },
+        { id: 'ardreth', dice: [['', 'Ardreth: Ho pensato a che cosa direbbe Ollin.\nMaerin: E che cosa direbbe?\nArdreth: Chiederebbe se le luci pungono. Aveva sette anni. Era tutto quello che voleva sapere.']] },
+        { id: 'ommu', dice: [['', 'Ommu: Domani non litigate, vero?\nMaerin: Un po’.\nOmmu: Un po’ va bene. Un po’ è quando dopo si mangia.']] },
+        { id: 'skarth', dice: [['', 'Skarth: Quella che è andata via. Ha lasciato qui un guanto.\nMaerin: Glielo rimando.\nSkarth: No. Lo teniamo asciutto noi.']] },
+        { id: 'thessik', dice: [['', 'Thessik: Ho ottanta famiglie che domani guardano la mia mano. Se trema, dillo che è il freddo.\nMaerin: È il freddo.\nThessik: Brava. Così.']] },
+        { nome: 'Anuun', sprite: '@anuun', dice: [['', 'Anuun: Hai un foglio nuovo.\nMaerin: Quello vecchio l’ha mangiato una capra.\nAnuun: Allora adesso c’è una capra che sa tutto. Va rispettata.']] },
+      ] },
+      citta_fuochi: { nome: 'Duemila fuochi', sfondo: 'bosco', gente: [
+        { id: 'haldrek', dice: [['', 'Haldrek: Ho messo le sentinelle. Ce n’erano già. Se le erano messe da soli.\nMaerin: È una buona cosa.\nHaldrek: Guardano tutte verso dentro.']] },
+        { id: 'sirrel', dice: [['', 'Sirrel: Quando cantano così, nel bosco scappa tutto. Anche i lupi.\nMaerin: Meglio.\nSirrel: Non per i lupi.']] },
+        { id: 'ulmgar', dice: [['', 'Ulmgar: Uno mi ha chiesto l’autografo. Sulla copia del foglio.\nMaerin: E tu?\nUlmgar: C’era già.']] },
+        { id: 'kessrin', dice: [['', 'Kessrin: Ho insegnato a duecento persone a tenere una lancia. Imparano in fretta.\nMaerin: È un bene, no?\nKessrin: Io ci ho messo anni, a imparare a posarla.']] },
+        { id: 'drusk', dice: [['', 'Drusk: Quando arriviamo alla torre voglio vedere la faccia di chi ha acceso Brannoth.\nMaerin: E poi?\nDrusk: E poi niente. Voglio vedere se è una faccia normale. Ho paura di sì.']] },
+        { id: 'tibbolt', dice: [['', 'Tibbolt: Mi hanno fatto capitano. Di trenta persone.\nMaerin: Complimenti!\nTibbolt: Non lo so. Prima mi chiamavano Tibbolt.']] },
+        { id: 'wenlow', dice: [['', 'Wenlow: Quattro donne incinte in prima fila. Le ho mandate in fondo. Sono tornate.\nMaerin: Che cosa ti hanno detto?\nWenlow: Che in fondo non si vede niente.']] },
+        { id: 'grubbok', dice: [['', 'Grubbok: Vendo pentole. Una settimana fa non le voleva nessuno.\nMaerin: Grubbok!\nGrubbok: Al prezzo di costo! Quasi. È la mia rivolta anche questa.']] },
+        { id: 'nevrin', dice: [['', 'Nevrin: I lampioni della strada li hanno rotti a sassate. Tutti.\nMaerin: Bene. No?\nNevrin: Sì. Però nessuno si è chiesto che cosa fosse, quello che volava via.']] },
+        { id: 'skarth', dice: [['', 'Skarth: Ci guardano. Uno ha chiesto se siamo un travestimento.\nMaerin: Che cosa gli hai risposto?\nSkarth: Sì. Era più breve.']] },
+        { id: 'ommu', dice: [['', 'Ommu: Ci hanno dato una pentola. Gentili. L’abbiamo nascosta.\nMaerin: Fai bene.\nOmmu: Ci abbiamo messo dentro dell’erba. Così sta zitta.']] },
+        { id: 'thessik', dice: [['', 'Thessik: Quando eravamo in ottanta sapevo i nomi. In duemila so solo da che parte vanno.\nMaerin: Ti preoccupa?\nThessik: No, no. È che oggi hanno cambiato strada due volte, e non gliel’avevo detto io.']] },
+      ] },
+      citta_soglia: { nome: 'Sotto la torre', sfondo: 'bosco', gente: [
+        { id: 'haldrek', dice: [['', 'Haldrek: Da ragazzo dormivo dietro quella finestra, la terza.\nMaerin: Com’era?\nHaldrek: Fredda. Da qui sembra calda.']] },
+        { id: 'sirrel', dice: [['', 'Sirrel: So entrare senza fare rumore. Ma credo che domani il rumore sia tutto quello che abbiamo.']] },
+        { id: 'ulmgar', dice: [['', 'Ulmgar: Mi hanno ridato la mano, oggi. Uno, da stringere.\nMaerin: Te lo meriti.\nUlmgar: No. Però l’ho stretta.'], ['rivolta_vero', 'Ulmgar: Una donna mi ha chiesto se davvero avevo firmato. Le ho detto di sì. Mi ha dato il bambino da visitare lo stesso.\nMaerin: E tu?\nUlmgar: Mi tremavano le mani. Ho visitato anche lei.']] },
+        { id: 'kessrin', dice: [['', 'Kessrin: Il portone è di quercia, otto dita. So dove mettere la carica.\nMaerin: Quanto fa male?\nKessrin: A una porta? Poco. A me ne basta una, ogni volta.']] },
+        { id: 'drusk', dice: [['', 'Drusk: Domani è finita, e poi si torna a Brannoth.\nMaerin: Drusk…'], ['rivolta_tace', 'Drusk: Ieri ne ho presi due, di quelli con le luci. Senza spine. Non scappavano.\nMaerin: Non dirmelo.\nDrusk: Perché? È una bella notizia.']] },
+        { id: 'tibbolt', dice: [['', 'Tibbolt: Ho perso undici dei miei trenta.\nMaerin: Feriti?\nTibbolt: Andati. Uno mi ha salutato. È stato gentile.'], ['rivolta_tace', 'Tibbolt: Adesso ne ho cinquanta. Non so come si chiamano, e uno mi ha dato una medaglia. L’ha fatta con un tappo.']] },
+        { id: 'wenlow', dice: [['', 'Wenlow: Mi porto dietro solo bende e fili. Le parole le lascio a te.']] },
+        { id: 'grubbok', dice: [['', 'Grubbok: Ho regalato le pentole. Tutte.\nMaerin: Regalato?\nGrubbok: Dopo quello che hai detto l’altra sera, a venderle mi veniva da tossire.'], ['rivolta_tace', 'Grubbok: Vendute tutte! Anche quella buona!\nMaerin: Bene.\nGrubbok: Lo dici come uno che ha mal di denti.']] },
+        { id: 'nevrin', dice: [['', 'Nevrin: In cima alla torre ci sono i miei vetri. Se li rompete, rompeteli voi. Io non ce la faccio.']] },
+        { id: 'skarth', dice: [['', 'Skarth: Domani entriamo dalla porta. Non l’avevamo mai fatto. Di solito passiamo sotto.']] },
+        { id: 'ommu', dice: [['', 'Ommu: Alcuni adesso ci salutano. Uno ci ha chiesto il nome. Glieli abbiamo detti tutti. Si è seduto.']] },
+        { id: 'thessik', dice: [['', 'Thessik: Domattina io do il passo. Se corrono, cado per terra apposta, e qualcuno dovrà fermarsi.']] },
+        { nome: 'Hanneth', sprite: '@hanneth', dice: [['', 'Hanneth: Ne ho quattro, a casa. Li ho lasciati alla Nonna.\nMaerin: Perché sei venuta?\nHanneth: Perché un giorno mi chiederanno dov’ero.'], ['rivolta_vero', 'Hanneth: Il più piccolo saluta la finestra. Domani, quando torno, la saluto anch’io.\nMaerin: E se non risponde nessuno?\nHanneth: Lui dice che bisogna aspettare. Ha quattro anni.']] },
       ] },
     },
     // Ogni frase vale se la storia ricorda quella parola ("!parola" = non la ricorda, "a e b" = tutte e due). Vince l'ultima valida.
@@ -5236,7 +5754,670 @@ Si riprende il registro e strappa una pagina bianca. In alto scrive due parole, 
 Ulmgar: Posso venire?
 Maerin: No. Sì. Non lo so. Cammina dietro, e non parlarmi.
 Ulmgar raccoglie la borsa. Caldrecht li lascia andare. Dalla finestra li guarda attraversare il cortile, e poi chiama il capo delle guardie.
-FINE: Il guado
+-> foglio_due
+
+=== foglio_due
+sfondo: bosco
+# Capitolo 5: Noi e noi
+Prima ora di luce, sulla strada che scende dalla torre. Maerin cammina con il foglio in mano. Sul foglio ci sono sempre due parole.
+Haldrek: Metà. Per ora hai scritto il titolo.
+Maerin: Devo capire dove passa la riga.
+Haldrek: E dove passa?
+Maerin guarda la valle. C'è un fiume che la taglia quasi nel mezzo, e un guado dove si incontrano tutte le strade.
+Maerin: Lì. A destra noi, a sinistra loro. Nessuno suona, nessuno spegne.
+Sirrel: E chi abita a sinistra?
+Maerin: È quello che devo andare a chiedere.
+-> (guerra) foglio_guerra
+-> foglio_drusk
+
+=== foglio_guerra
+Haldrek: Ti sei accorta che ti diranno di no tutti?
+Maerin: Finora mi hanno sempre detto di sì. E guarda dove siamo.
+-> foglio_drusk
+
+=== foglio_drusk
+-> (drusk_con_noi) foglio_drusk_qui
+-> foglio_guardie
+
+=== foglio_drusk_qui
+Drusk: A sinistra del fiume c'è Brannoth.
+Maerin: Lo so.
+Drusk: Volevo solo dirlo per primo.
+-> foglio_guardie
+
+=== foglio_guardie
+Dietro di loro, sulla strada, c'è un rumore di stivali. Tanti, e vanno di corsa.
+Sirrel: Il capo delle guardie. Caldrecht ci ha lasciati andare, ma non ha detto fin dove.
+Haldrek: Vuole il foglio?
+Sirrel: Vuole che non arrivi.
+-> guardie_strada
+
+=== guardie_strada
+sfondo: bosco
+Le guardie si ritirano verso la torre. Il capitano ha perso l'elmo, e torna indietro da solo a prenderlo. Nessuno glielo impedisce.
+Strannoc: Metà, eh? E io che metà sono?
+Maerin: Dove abita, capitano?
+Strannoc: A Dunmarrow. Al mulino vecchio.
+Maerin guarda il foglio. Il mulino sta giusto sulla riga.
+Maerin: Non lo so ancora.
+Strannoc: Quando lo sai, scrivimelo. A me non lo dice mai nessuno.
+-> foglio_ulmgar
+
+=== foglio_ulmgar
+Si fermano a bere. Ulmgar si è seduto lontano, sotto un altro albero. Ha tirato fuori il pane, e ne ha messo da parte una metà precisa.
+Haldrek: Posso portarglielo io, il resto.
+Maerin: No. Ci vado io.
+Va a sedersi vicino a lui. Per un po' mangiano tutti e due.
+Ulmgar: Non ti chiedo di perdonarmi.
+Maerin: Bene.
+Ulmgar: Ti chiedo solo dove vuoi che mi metta.
+* «Qui. Mi servi, e non mi va di fingere di no.» -> ulmgar_qui
+* «Un passo indietro. Finché non te lo dico io.» -> ulmgar_dietro
+
+=== ulmgar_qui
+~ ulmgar_vicino = si
+~ pieta + 1
+Ulmgar: Va bene. Allora ti dico subito che hai sbagliato il fiume. A novembre si sposta di trenta passi.
+Maerin tira fuori la matita.
+-> foglio_skarth
+
+=== ulmgar_dietro
+~ ulmgar_dietro = si
+Ulmgar annuisce. Raccoglie la borsa, e da quel momento cammina un passo indietro. Uno preciso. Lo misura.
+-> foglio_skarth
+
+=== foglio_skarth
+~ guado_ardreth = 0
+~ guado_skarth = 0
+-> (skarth_con_noi) coppia_lite
+-> (ardreth_con_noi) coppia_ardreth
+-> riva_loro
+
+=== coppia_lite
+-> (ardreth_con_noi) coppia_lite_due
+~ guado_skarth = si
+-> riva_loro
+
+=== coppia_lite_due
+La lite scoppia la sera, davanti al fuoco, per una cosa da niente: chi si siede dove.
+Ardreth: Ho camminato con lui fino alla torre perché era guerra. Questa come la chiami?
+Maerin: Pace. Quando sarà finita.
+Ardreth: Allora io alla pace mi devo sedere vicino a chi ha ucciso Ollin.
+Skarth: Non vogliamo starle vicino nemmeno noi. Lei ride mentre conta.
+Ardreth: Io non rido!
+Skarth: Lo sappiamo. È peggio.
+Nessuno dei due alza la voce. Haldrek toglie piano la pentola dal fuoco.
+Skarth: Ne porti uno, al tavolo. L'altro lo mandi a casa. Scegli tu, che scegli sempre.
+* «Ardreth, resta tu. Skarth, mi dispiace.» -> tiene_ardreth
+* «Skarth, resta tu. Ardreth, mi dispiace.» -> tiene_skarth
+
+=== tiene_ardreth
+~ guado_ardreth = si
+~ skarth_con_noi = 0
+~ skarth_partito = si
+Skarth: Ti dispiace. L'avevamo detto, che sono i peggiori.
+Si alza. Dove era seduto resta una spina sola, piantata dritta. Non è una minaccia. È dove stava.
+Ardreth: Non ti ringrazio.
+Maerin: Non l'ho fatto per te.
+-> riva_loro
+
+=== tiene_skarth
+~ guado_skarth = si
+~ ardreth_con_noi = 0
+~ ardreth_partita = si
+Ardreth si allaccia l'elmo. Le ci vuole un po', perché le mani non trovano la fibbia.
+Ardreth: Hai ragione tu. La pace si fa con quello che ti ha fatto del male. Io non sono capace.
+Maerin: Ardreth…
+Ardreth: Non è un rimprovero. Vado a casa. A guardare che nessuno ci entri.
+-> riva_loro
+
+=== coppia_ardreth
+~ guado_ardreth = si
+Ardreth: Quando ti siedi al tavolo con loro, io sto in piedi. Dietro. Con l'elmo.
+Maerin: Va bene.
+Ardreth: Se ce n'è uno con le spine, esco.
+-> riva_loro
+
+=== riva_loro
+sfondo: bosco
+Notte, sulla riva sinistra. Per parlare con la Bruma bisogna trovarla prima che lei trovi te. Maerin ha appeso un lume a un ramo, e aspetta.
+Sirrel: E se vengono quelli sbagliati?
+Maerin: Vengono sempre anche quelli sbagliati. Bisogna che resti qualcuno in piedi quando arrivano gli altri.
+-> lume_riva
+
+=== lume_riva
+sfondo: bosco
+Quando i lupi se ne sono andati, sul lume c'è una fila di luci piccole, sedute come passeri.
+In fondo alla fila ce n'è una più grande. Ha un cappello di paglia.
+Anuun: Togliti le scarpe, che bagni tutto.
+Maerin guarda per terra. Poi lei. Quella voce l'ha sentita prima di imparare a parlare.
+Maerin: Chi sei?
+Anuun: Siamo Anuun. La voce era di Elowis. Ce l'aveva prestata. Tu sei quella che voleva portarci su.
+Maerin: Sono sua figlia.
+Anuun: Sì. Hai le sue spalle. Hai mangiato?
+-> lume_meta
+
+=== lume_meta
+Maerin non riesce a rispondere subito. Apre il foglio, e lo mette vicino al lume.
+Maerin: Vi voglio dare metà.
+Anuun: Metà di che cosa?
+Maerin: Della valle.
+Le luci si parlano fra loro. Sembra il rumore di una cucina, sentito da un'altra stanza.
+Anuun: Tu entri in casa di uno, ci stai trecento anni, e poi gli offri il corridoio.
+Maerin: Lo so.
+Anuun: È gentile, eh. Nessuno ci aveva mai offerto il corridoio.
+* «È quello che posso farmi dare. Non è quello che è giusto.» -> lume_vero
+* «Se chiedo tutto, non mi danno niente.» -> lume_pratico
+
+=== lume_vero
+~ ascolto + 1
+~ detto_giusto = si
+Anuun: Ecco. Così va meglio. Non è giusto, e lo sappiamo tutti e due. Adesso possiamo parlare.
+-> lume_nona
+
+=== lume_pratico
+~ detto_pratico = si
+Anuun: Anche lei faceva i conti. Poi si arrabbiava, e li strappava. Tu non li strappi?
+Maerin: Io no.
+Anuun: Peccato. O per fortuna. Vedremo.
+-> lume_nona
+
+=== lume_nona
+Anuun: Noi vogliamo una cosa sola. La campana grande, sottoterra. Fonda.
+Maerin: E la gente vorrà una cosa sola anche lei: che non torniate di qua.
+Anuun: Allora siamo d'accordo. Non si fida nessuno.
+Maerin scrive. Sotto le due parole ce ne sono altre due: «campana, sepolta». È il primo articolo.
+Quando alza gli occhi, sul ramo è rimasta una luce sola. Tiene il cappello.
+Anuun: Copriti. E torna quando hai tutti i nomi.
+-> porta_prima
+
+=== porta_prima
+sfondo: villaggio
+# Capitolo 6: Una porta alla volta
+~ porte = 0
+Aldervane. Maerin comincia da casa sua, perché le sembra più facile. Si sbaglia.
+Mastra Angrith: Aldervane sta a destra. Quindi noi non diamo niente.
+Maerin: Voi date la campana.
+Mastra Angrith: Quale campana? Me l'hanno rubata!
+Maerin: Quando torna. Non la riappendete. Mai più.
+Nella bottega di Angrith c'è silenzio. Il martello è ancora in aria.
+Mastra Angrith: E se di notte viene uno con le spine?
+Maerin: Suoni la pentola. Quella serve solo per svegliare.
+Jorrin: E se il pane non basta?
+Maerin: Non basterà. I campi di là del fiume erano nostri.
+-> porta_jorrin
+
+=== porta_jorrin
+Jorrin: Quanto pane in meno?
+Maerin: Una pagnotta ogni quattro. Per sempre.
+Nonna Yrsel posa sul tavolo una pagnotta. La taglia in quattro. Prende un quarto e lo mette fuori dalla finestra, sul davanzale, dalla parte del bosco.
+Nonna Yrsel: Così ci abituiamo.
+Mastra Angrith: Io firmo per ultima. Se firmano tutti gli altri.
+Maerin: È quello che mi diranno tutti gli altri.
+-> citta_porte
+
+=== citta_porte
+sfondo: villaggio
+Sera ad Aldervane. Nel campanile il gancio è vuoto, e qualcuno ci ha appeso ad asciugare le calze.
+Domani tocca a Dunmarrow. Il mulino sta sulla riga: mezza macina di qua, mezza di là.
+-> mulino_riga
+
+=== mulino_riga
+sfondo: villaggio
+Il mulino è salvo. Le pale girano ancora, e buttano acqua da tutte e due le parti.
+Tarrob: Io ho campi a destra e casa a sinistra. O casa a destra e campi a sinistra, dipende da come tieni il foglio.
+Maerin: La casa la perdi. I campi restano tuoi.
+Tarrob: Ci sono nato, in quella casa. Mio padre c'è morto. Mia moglie ha dipinto le finestre di giallo, per farmi arrabbiare.
+Maerin: Sì.
+Tarrob: E in cambio che cosa mi dai?
+* «Niente. Tuo nipote dorme con la finestra aperta.» -> tarrob_niente
+* «Il mulino. Metà farina a te, metà sul davanzale.» -> tarrob_mulino
+
+=== tarrob_niente
+~ tarrob_niente = si
+~ ascolto + 1
+Tarrob: Non ho nipoti.
+Maerin: Hanneth ne ha quattro. Puoi prestarti.
+Tarrob si gratta la testa. Poi scrive il suo nome. Preme così forte che buca la carta.
+-> mulino_haldrek
+
+=== tarrob_mulino
+~ tarrob_mulino = si
+Tarrob: E loro che cosa se ne fanno, della farina?
+Maerin: Non lo so. Non gliel'ha mai chiesto nessuno. Magari gli piace.
+Tarrob: Magari gli piace.
+Lo ripete due volte, come se fosse una barzelletta che gli entra piano. Poi firma.
+-> mulino_haldrek
+
+=== mulino_haldrek
+~ porte + 1
+Haldrek: Due nomi, e un buco.
+Maerin: Il buco vale.
+La mattina dopo passano davanti alla casa di Tarrob. Sta staccando le finestre gialle dai cardini, una alla volta. Le porta via con sé.
+-> miniera_loro
+
+=== miniera_loro
+sfondo: monte
+La miniera sta tutta a sinistra. Quando arrivano, davanti all'ingresso c'è già una riga di picconi, e dietro i picconi c'è gente.
+Thessik: Prima di parlare, sai fare i conti? Qui siamo in ottanta. Senza miniera, siamo ottanta che non mangiano.
+Maerin: Lì dentro dormivano in migliaia.
+Thessik: Lo so. Ho visto i buchi. Li ho visti per undici anni, e la sera tornavo a casa e mangiavo.
+Haldrek: E allora perché i picconi?
+Thessik: Non sono per voi. Guardate là dietro.
+Dalla galleria escono degli uomini con la giacca del consiglio. Portano via le casse di bronzo, quelle buone. E qualcuno ha acceso una miccia.
+-> galleria_bassa
+
+=== galleria_bassa
+sfondo: monte
+La miccia si è spenta a due palmi dalla polvere. Thessik la tiene ancora in mano. Non riesce ad aprire le dita.
+Thessik: Volevano farla crollare. Con dentro i miei.
+Maerin: Così non se la prendeva nessuno.
+Thessik: Ecco come la pensa il consiglio. O tutta, o niente.
+Le apre le dita una alla volta. Poi, con la stessa mano, prende la matita.
+Thessik: Firmo. Ma l'ultima squadra esce con la testa alta e gli stivali ai piedi. Scrivilo.
+~ porte + 1
+Sul foglio finisce scritto «con gli stivali». È il quarto articolo.
+* Chiedile di venire con voi. -> thessik_viene
+* Lasciala alla sua gente. -> thessik_resta
+
+=== thessik_viene
+~ thessik_con_noi = si
+Thessik: A fare che cosa?
+Maerin: A dire quello che hai detto adesso. A me non credono: io non ho perso ancora niente.
+Thessik guarda la galleria. Poi si carica la scure in spalla.
+Thessik: Mia figlia mi ammazza. Va bene.
+-> porta_bosco
+
+=== thessik_resta
+~ thessik_rimasta = si
+Thessik: Vado a dirlo agli altri. Mi servirà tutto il giorno, e una bottiglia.
+Maerin: Mi dispiace.
+Thessik: Dillo a dicembre. A dicembre sarà più vero.
+-> porta_bosco
+
+=== porta_bosco
+sfondo: bosco
+La segheria sta sulla riga come il mulino. Bodrik ha già finito di leggere, e non ha ancora finito di arrabbiarsi.
+Bodrik: Il bosco resta in piedi. Tutto. E io con che cosa la mando avanti, una segheria? Con i rami caduti?
+Sirrel: Ne cadono tanti.
+Bodrik: Ah, lei lo sa. Lei ci vive.
+Sirrel: Non più. La mia casa sta a sinistra.
+Bodrik si ferma. Maerin guarda il foglio. È vero: il bosco di Ellwen è tutto dall'altra parte. Non ci aveva pensato.
+Maerin: Sirrel. Perché non me l'hai detto?
+Sirrel: Perché me lo avresti spostato, quel pezzo. E poi avresti dovuto spostarli tutti.
+-> bosco_firma
+
+=== bosco_firma
+~ sirrel_senza_casa = si
+~ porte + 1
+Bodrik guarda Sirrel a lungo. Prende la matita, che nelle sue mani sembra uno stecchino.
+Bodrik: Rami caduti. Che vergogna. Mio nonno mi viene a cercare di notte.
+Firma. Poi va nel magazzino, e torna con quattro assi piallate.
+Bodrik: Per la casa nuova. Due piani, se conti il ramo.
+Sirrel non dice niente. Le prende. Sono pesanti, e non si fa aiutare.
+-> porta_brannoth
+
+=== porta_brannoth
+sfondo: villaggio
+L'ultima è Brannoth. Sta a sinistra, tutta intera. Non c'è modo di girare il foglio.
+Fra le case bruciate hanno già rimesso su quattro muri. Si sente martellare. Qualcuno fischia.
+-> (drusk_con_noi) brannoth_drusk
+-> brannoth_nyssel
+
+=== brannoth_drusk
+Drusk si è fermato in mezzo alla strada. Guarda i muri. Uno è il suo.
+Drusk: La prima cosa che ti ho detto è stata: non mi mandi via anche tu. Te lo ricordi?
+Maerin: Sì.
+Drusk: E tu che cosa mi hai risposto?
+Maerin non dice niente, perché tutti e due lo sanno.
+* «Ho sbagliato a promettertelo. Te lo chiedo lo stesso.» -> drusk_chiesto
+* «Posso spostare la riga. Brannoth resta nostra.» -> drusk_riga
+
+=== drusk_chiesto
+~ drusk_con_noi = 0
+~ drusk_partito = si
+~ brannoth_data = si
+Drusk: Almeno lo dici in faccia.
+Si slega dalla cintura la scure, quella buona. La pianta nel muro nuovo, il suo, fino al manico.
+Drusk: Chi entra qui dopo, fosse anche una nuvola, sappia che c'era una casa.
+Se ne va lungo la strada senza voltarsi. Nyssel gli corre dietro per un pezzo, poi torna.
+-> brannoth_nyssel
+
+=== drusk_riga
+~ brannoth_nostra = si
+Maerin prende la matita, e la riga fa una curva. È brutta. Sembra un gomito.
+Sirrel guarda la curva. Poi guarda le quattro assi che porta in spalla, da ieri. Non dice niente nemmeno adesso.
+Drusk: Grazie. Io… grazie.
+Maerin: In cambio gli devo dare qualcos'altro. Le mele. Tutta la collina delle mele.
+Nyssel: Le mele!
+Drusk: Le mele si comprano.
+-> brannoth_mele
+
+=== brannoth_mele
+Nyssel: Le mele erano di tutti!
+Drusk la prende per mano. Lei lo segue, ma tiene l'altro braccio lungo, dalla parte della collina.
+~ porte + 1
+-> notte_inquieta
+
+=== brannoth_nyssel
+~ brannoth_data = si
+Nyssel: Quindi hanno ragione le nuvole, e noi torto?
+Maerin: No. Hanno ragione tutti e due. È per questo che fa così schifo.
+Nyssel: Hai detto schifo.
+Maerin: Sì.
+Nyssel ci pensa. Tira su la capra, che è cresciuta e non ci sta più in braccio.
+Nyssel: La capra non sa leggere. Se passa di là a mangiare, che cosa le fanno?
+Maerin: Le tolgono le scarpe.
+Nyssel: Non ha le scarpe!
+Maerin: Allora non c'è problema.
+Nyssel non ride. Però scrive il suo nome. Ci mette la capra, accanto, disegnata. È il nome più grande del foglio.
+~ porte + 1
+-> notte_inquieta
+
+=== notte_inquieta
+sfondo: villaggio
+Quella notte, a Brannoth, i cani cominciano ad abbaiare. Tutti dalla stessa parte: la strada del consiglio.
+Haldrek: Torce. E dall'altra parte del fiume, luci con le spine. Arrivano insieme?
+Sirrel: Arrivano uguali. Non è insieme.
+Maerin: Vogliono il foglio. Tutti e due.
+-> casa_nyssel
+
+=== casa_nyssel
+sfondo: villaggio
+La mattina ha un colore di latte. Per terra ci sono spine e torce, mescolate. Nessuno sa più chi ha acceso che cosa.
+Nyssel: Il foglio!
+Il foglio è a pezzi. Un angolo ce l'ha la capra. Lo sta masticando piano, con interesse.
+Haldrek: Era quello con le firme?
+Maerin: Sì.
+Prende un foglio nuovo. In alto scrive di nuovo due parole: «Noi». «Noi». Poi guarda la strada. Sono cinque porte.
+Maerin: Le rifacciamo. Tutte.
+Haldrek: E se questa volta dicono di no?
+Maerin: Questa volta sanno già dove firmare.
+-> due_parti
+
+=== due_parti
+sfondo: villaggio
+# Capitolo 7: Da due parti
+Al guado, nove giorni dopo. Le firme ci sono, su un foglio nuovo. Sono venute un po' più storte.
+In mezzo al fiume hanno costruito un tavolo. Sta su quattro pali. Metà è asciutto, metà è bagnato, e si sono messi d'accordo che va bene così.
+Haldrek: Domani arrivano tutti. Le due parti si siedono, tu leggi, loro firmano, e la nona va sottoterra.
+Maerin: Dove sta la nona, adesso?
+Haldrek: Sul carro del Reggente. Ha detto che la porta lui. Ha scritto: «Sono curioso.»
+-> due_ospiti
+
+=== due_ospiti
+-> (guado_skarth) ospite_skarth
+Hessur arriva la sera, da solo, camminando sull'acqua bassa. Le spine gli fanno intorno dei cerchi piccoli.
+Hessur: Siamo quelli che non firmano.
+Maerin: Lo so. Volete la torre, i campi, tutto.
+Hessur: Vogliamo che non ci sia una riga. Quando c'è una riga, si fa la guerra per spostarla.
+Maerin: E senza la riga?
+Hessur: Senza la riga la guerra si finisce.
+Se ne va com'è venuto. Dove ha camminato, l'acqua resta ferma per un pezzo.
+-> due_messo
+
+=== ospite_skarth
+Skarth: Stasera vengono i miei. Quelli che erano i miei. Hessur li ha contati, e gli bastano.
+Maerin: Per fare che cosa?
+Skarth: Per tornare indietro. Vogliono la valle di prima. Noi gli abbiamo detto: quella valle non c'è più, neanche per noi.
+Maerin: E lui?
+Skarth: Ha detto che parliamo come una donna di ferro. Era un insulto. Poi ci abbiamo pensato.
+-> due_messo
+
+=== due_messo
+Più tardi arriva anche un messo, a cavallo. Posa sul tavolo un biglietto, dalla parte asciutta.
+Messo: Il consiglio informa che chi firma domani è un traditore, da una parte e dall'altra.
+Maerin: Anche dall'altra?
+Messo: Hanno detto di scrivere così. È per essere giusti.
+-> citta_guado
+
+=== citta_guado
+sfondo: bosco
+Notte prima della firma. Sulle due rive ci sono dei fuochi. Quelli di là non sono proprio fuochi, ma tengono compagnia lo stesso.
+-> (thessik_con_noi) guado_thessik
+-> tavolo_acqua
+
+=== guado_thessik
+Thessik: Mia figlia mi ha dato il suo cucchiaio, da tenere nella tasca. Dice che porta fortuna a chi mangia fuori casa.
+-> tavolo_acqua
+
+=== tavolo_acqua
+sfondo: bosco
+Il tavolo ha una gamba sola in meno, e qualcuno l'ha sostituita con una lancia. Regge.
+Haldrek: Da quella parte erano i Rovi. Da quella parte le guardie. Per un momento si sono trovati faccia a faccia, e si sono guardati.
+Sirrel: E poi?
+Haldrek: Poi sono tornati tutti a colpire noi. Gli dev'essere sembrato più semplice.
+-> tavolo_ulmgar
+
+=== tavolo_ulmgar
+Ulmgar passa da un ferito all'altro. Fascia un soldato. Poi si inginocchia davanti a uno dei Rovi, e si ferma, con la benda in mano.
+Ulmgar: Non so dove si mette.
+Spina: Neanche noi. Mettila e basta.
+Maerin guarda la scena da lontano. Ha una mano sulla bocca, e non sa bene perché.
+-> (ulmgar_dietro) ulmgar_avanti
+-> tavolo_consiglio
+
+=== ulmgar_avanti
+Quando Ulmgar torna, si mette al suo posto: un passo indietro.
+Maerin: Ulmgar. Basta così.
+Ulmgar: Basta come?
+Maerin: Vieni avanti. Non riesco a parlarti, se sei sempre lì dietro.
+Lui fa il passo. È corto, e gli viene male, come quando si scende uno scalino che non c'è.
+-> tavolo_consiglio
+
+=== tavolo_consiglio
+Sirrel: Il carro della nona è fermo al ponte vecchio. Maelvorn ha tolto i cavalli. Ha detto che da lì non si muove.
+Haldrek: E il Reggente?
+Sirrel: È seduto sul carro. Lo hanno legato alla campana. Non sembra scontento: leggeva.
+Maerin: Senza la nona non firma nessuno. È il primo articolo.
+-> carro_nona
+
+=== carro_nona
+sfondo: bosco
+Caldrecht è ancora legato. Prima di farsi slegare finisce la pagina.
+Caldrecht: Il tuo trattato. Me ne hanno fatto avere una copia. All'articolo sei c'è una virgola che costerà una guerra, fra cent'anni.
+Maerin: La tolgo?
+Caldrecht: No. Lasciala. Fra cent'anni avranno bisogno di litigare per una virgola. È già un progresso.
+Haldrek taglia la corda. Caldrecht si massaggia i polsi. Dalla campana, dietro la sua schiena, bussano.
+-> caldrecht_vaso
+
+=== caldrecht_vaso
+Caldrecht: Ho sentito bussare tutta la notte. Ho provato a rispondere, a un certo punto. Tre colpi. Che cosa vuol dire?
+Maerin: Sono qui.
+Caldrecht: Ah. E io ho continuato a dirlo fino all'alba. Chissà che cosa ha pensato.
+Dal carro si vede la strada. Verso la torre c'è una carrozza piccola, chiusa, che si allontana in fretta. Dietro il vetro c'è un vecchio magrissimo.
+Maerin: Chi è?
+Caldrecht: Il consigliere anziano. Dice di avere fatto lui la prima riga, trecento anni fa. Era una battuta, credevo. Lui non fa battute.
+* Fermalo. -> vecchio_ferma
+* Lascialo andare. Domani si firma. -> vecchio_via
+
+=== vecchio_ferma
+~ vecchio_fermato = si
+La carrozza va piano, perché il vecchio vuole che il bicchiere non si rovesci. La raggiungono a piedi.
+Primo Campanaro: Voi siete quelli della metà. Io ne avevo proposto un terzo. Avevano detto di sì! Mi avevano dato anche il latte.
+Maerin: E poi?
+Primo Campanaro: Poi ho perso mia figlia nella nebbia, e ho battuto su una pentola per farmi sentire. Si sono spenti in venti. Il giorno dopo ne ho battuta una più grande.
+Maerin: E sua figlia?
+Primo Campanaro: È tornata da sola. La tenevano per mano. Non l'ho mai detto a nessuno.
+Beve l'ultimo sorso, guarda il bicchiere vuoto e glielo porge. Pesa più di quanto dovrebbe.
+-> firma_mattina
+
+=== vecchio_via
+~ vecchio_scappato = si
+La carrozza passa la curva. Sul bordo della strada ha lasciato un bicchiere, in piedi, ben pulito. Dentro c'è ancora un dito di luce.
+Sirrel lo prende, lo rovescia sull'erba, e aspetta. La luce resta lì un momento. Poi attraversa la strada, da sola, e va a sinistra.
+-> firma_mattina
+
+=== firma_mattina
+sfondo: bosco
+# Capitolo 8: Metà campo
+Al guado. Il tavolo è pronto. Piove un poco, da tutte e due le parti.
+Haldrek: Ci sono tutti. Anche quelli che dicevano di no. Soprattutto loro.
+A destra ci sono tre villaggi, con i cappelli in mano. A sinistra ci sono Anuun, un centinaio di luci, e uno spazio vuoto dove non è voluto venire nessuno.
+-> (guado_skarth) firma_skarth
+-> (guado_ardreth) firma_ardreth
+-> firma_buca
+
+=== firma_skarth
+Nello spazio vuoto va a mettersi Skarth. Solo. Occupa pochissimo posto.
+-> firma_buca
+
+=== firma_ardreth
+Ardreth sta in piedi dietro Maerin, con l'elmo, come aveva detto. Nello spazio vuoto non guarda mai.
+-> firma_buca
+
+=== firma_buca
+Maerin: Manca una cosa. La buca.
+Kessrin: Per la nona? L'ho misurata io. Sei metri. Là, in mezzo, sulla riga.
+Maerin: Kessrin! Che cosa ci fai qui?
+-> (kessrin_con_noi) buca_kessrin
+Kessrin: Mi hanno detto che c'era da rompere qualcosa. Poi ho visto che era da seppellire. Va bene anche quello.
+~ kessrin_con_noi = si
+-> buca_scavo
+
+=== buca_kessrin
+Kessrin: Scavo da stanotte. Non dormivo. Quando avrò finito, avrò messo sottoterra tutto quello che so fare. Fammi compagnia.
+-> buca_scavo
+
+=== buca_scavo
+Haldrek si è tolto lo spallaccio. Anche Bodrik scava, e Tarrob, e una fila di luci che sposta la terra un granello per volta.
+Sirrel: Fermi. Sentite?
+Non è un rumore. È che le luci si sono abbassate tutte, nello stesso momento, come erba.
+Haldrek: Dal ponte arriva il consiglio, con quello che gli resta. E dai monti…
+Maerin: E dai monti Hessur, con quello che gli resta. Finite di scavare. Non smettete, qualunque cosa succeda.
+-> buca_grande
+
+=== buca_grande
+sfondo: bosco
+Quando torna il silenzio, la buca è profonda sei metri e un palmo. Nessuno ha smesso.
+Le funi sono pronte. La nona dondola sopra il buco. Da dentro bussano, piano.
+Maerin: Aspettate.
+Appoggia la mano sul bronzo. Poi l'orecchio.
+Maerin: C'è qualcuno, qui dentro. Se la seppelliamo così…
+Kessrin: Si può forare. Un buco piccolo, in alto. Ma allora non è più intera, e nel patto c'è scritto «intera».
+Anuun: Chi l'ha scritto?
+Maerin: Io.
+Anuun: E allora scrivi meglio.
+* Fora il bronzo, davanti a tutti. -> nona_forata
+* Chiedi prima alle due rive. -> nona_chiesta
+
+=== nona_forata
+~ nona_forata = si
+Maerin toglie una parola dal foglio. Kessrin appoggia lo scalpello, e chiude gli occhi. Un colpo solo.
+-> nona_esce
+
+=== nona_chiesta
+~ nona_chiesta = si
+~ ascolto + 1
+Ci mettono un'ora. Alzano la mano, abbassano la mano, discutono. A destra qualcuno grida che è un trucco. A sinistra anche.
+Poi una mano piccola si alza, poi un'altra, poi delle luci. Non sono tutte. Sono una in più della metà.
+Kessrin appoggia lo scalpello. Un colpo solo.
+-> nona_esce
+
+=== nona_esce
+Dal buco esce una luce sola, stropicciata, come una che si è addormentata sul divano. Guarda in giro. Va da Maerin.
+Luce: Le avete dato la cena?
+Maerin: A chi?
+Luce: Alla bambina. Elowis ha detto: torno prima di cena.
+Maerin si siede per terra, nel fango. Haldrek guarda da un'altra parte. Ulmgar no: Ulmgar guarda, stavolta.
+Maerin: Sì. Me l'hanno data. Qualcuno me l'ha data.
+La luce sembra contenta. Va verso sinistra. A metà del fiume si ferma, torna indietro, e le sistema il colletto. Poi va.
+-> firma_vera
+
+=== firma_vera
+La nona scende. Ci mette molto. La terra le cade addosso, e lei suona un poco, a ogni palata, sempre più piano.
+Alla fine c'è solo terra. Una donna ci pianta un cavolo, per abitudine.
+Maerin legge il foglio ad alta voce. Sono undici articoli. Nessuno applaude.
+A destra firmano con la matita. A sinistra, una per una, le luci si posano sulla carta. Resta un segno tondo, un po' bruciato.
+-> firma_ultimo
+
+=== firma_ultimo
+Mancano due righe, in fondo: chi ha perso di più, da una parte e dall'altra.
+-> (guado_skarth) ultimo_skarth
+-> (guado_ardreth) ultimo_ardreth
+Per la destra firma Nonna Yrsel, che ha perso tre cognate e un campanile. Per la sinistra Anuun, che non dice che cosa ha perso.
+-> patto_notte
+
+=== ultimo_skarth
+Skarth si china. Ci mette molto, a trovare un punto dove la spina non buchi il foglio.
+Skarth: E la donna di ferro?
+Maerin: Non è venuta.
+Skarth: Lasciale la riga. Vuota. Noi facciamo così, con chi manca.
+-> patto_notte
+
+=== ultimo_ardreth
+Ardreth si toglie l'elmo. Guarda lo spazio vuoto, dall'altra parte del tavolo. Aspetta un momento, come se qualcuno potesse ancora arrivare.
+Ardreth: Non per perdonare. Scrivilo.
+Sul foglio finisce scritto «Non per perdonare». È il dodicesimo articolo. Ardreth firma sotto quello, e solo quello.
+-> patto_notte
+
+=== patto_notte
+sfondo: bosco
+Restano da mettere i sassi. Sono bianchi, e ce ne vogliono quattromila. Le due parti li portano a mano, ognuna dalla propria.
+Haldrek: Ultima notte che si può passare senza chiedere permesso.
+Sirrel: E ultima notte per chi non lo vuole chiedere.
+Dal buio, sulle due rive, si alzano insieme i torcioni e le spine. Non sono molti. Sono quelli a cui la guerra era rimasta tutta in mano.
+-> sassi_bianchi
+
+=== sassi_bianchi
+sfondo: bosco
+L'ultimo sasso lo mette Maerin. Poi si raddrizza, e si accorge che è dalla parte sbagliata: a sinistra.
+Haldrek: Devi chiedere permesso.
+Maerin: A chi?
+Anuun: A noi. Ti serve qualcosa?
+Maerin: Vorrei tornare a casa.
+Anuun: Passa pure. Copriti.
+Maerin scavalca il muretto. Le arriva al ginocchio. È la cosa più alta che abbia mai scavalcato.
+-> anno_meta
+
+=== anno_meta
+sfondo: villaggio
+Un anno dopo. Aldervane. Il pane è più piccolo. Il fornaio lo fa della stessa forma di prima, e la gente gli dice sempre: è più piccolo.
+Dei lampioni ne resta acceso uno, a olio, e puzza. Di notte si va a letto presto. Sono nati undici bambini.
+-> (brannoth_nostra) anno_mele
+-> anno_brannoth
+
+=== anno_mele
+A Brannoth hanno rifatto i tetti. In autunno, da sotto, si vedono le mele cadere sulla collina, dall'altra parte. Nessuno le raccoglie. Fanno un profumo che non finisce più.
+Drusk ha messo una panca, davanti a casa, girata dall'altra parte.
+-> anno_sirrel
+
+=== anno_brannoth
+A Brannoth c'è una scure piantata in un muro. Ci è cresciuta sopra dell'erba, chiara, che di notte fa un po' di luce. Il resto del villaggio non c'è più.
+-> anno_drusk
+
+=== anno_drusk
+-> (drusk_partito) anno_drusk_lettera
+-> anno_sirrel
+
+=== anno_drusk_lettera
+Drusk ha scritto una volta, dalla pianura. Una riga: «Qui la terra è grassa. Non è la mia.» Nyssel la tiene sotto il cuscino.
+-> anno_sirrel
+
+=== anno_sirrel
+Sirrel ha una casa nuova, con quattro assi piallate benissimo e tutto il resto storto. Dalla finestra vede il suo bosco. Non ci va mai. Dice: domani.
+Ulmgar cura chi viene, dalle due parti, in una stanza con due porte. La tisana la fa ancora. Maerin ogni tanto la beve.
+-> anno_lite
+
+=== anno_lite
+Al mercato c'è stata una lite per una capra che aveva mangiato di là. Si sono riuniti in sessanta. È durata due giorni. Alla fine la capra ha pagato con il latte.
+Mastra Angrith: Era meglio quando c'era la campana.
+Nonna Yrsel: Era meglio per chi?
+Mastra Angrith: Per la capra.
+-> anno_muro
+
+=== anno_muro
+sfondo: bosco
+Sera. Maerin fa il giro della riga, come tutte le sere, a controllare i sassi. Haldrek le cammina di fianco, dalla parte del fiume.
+Haldrek: Ne manca uno.
+Maerin: L'avrà preso qualche ragazzino.
+Più avanti, seduta sul muretto, c'è una bambina. Non è di Aldervane, Maerin non sa di chi è. Ha un sasso bianco in mano.
+Dall'altra parte, alla stessa altezza, c'è una luce. È piccola. Ha anche lei qualcosa in mano, o in quello che ha: una mela.
+Non parlano. Non si muovono. Si guardano, e basta. Ognuna sembra aspettare che l'altra faccia qualcosa.
+Haldrek: Dovremmo dirle di scendere. È contro l'articolo tre.
+Maerin: Sì.
+Si siedono sull'erba, un po' lontano. Aspettano. Nessuno dei due si alza a dirglielo.
+FINE: Metà campo
 
 === strada_rivolta
 ~ strada = rivolta
@@ -5249,7 +6430,562 @@ Jorrin: Maerin! Che cosa succede? È la Bruma?
 Maerin: No, Jorrin. Siamo noi.
 La piazza è piena. Ci sono Angrith, Nonna Yrsel, i bambini in coperta. Maerin alza il foglio alla luce del lampione.
 Maerin: Mi chiamo Maerin. Per nove anni ho suonato l'ottava campana. Adesso vi dico che cosa ho fatto.
-FINE: La rivolta
+-> piazza_notte
+
+=== piazza_notte
+sfondo: villaggio
+# Capitolo 5: Una pentola in piazza
+Il lampione fa un rumore piccolo. Maerin si accorge di averlo proprio sopra la testa, con quello che c'è dentro.
+Maerin: Questo foglio ha il timbro del consiglio. Dice che mia madre l'ha presa la Bruma.
+Mastra Angrith: Lo sappiamo, Maerin. Abbiamo cercato per tre giorni. C'era lo scialle.
+Maerin: Lo scialle l'hanno messo lì loro. Dopo. L'avevano portata alla torre, e le hanno fatto domande per tutta la notte.
+Nella piazza nessuno si muove. Una bambina chiede: e la mattina? Sua madre le mette una mano sulla testa.
+Ulmgar: È vero. Il foglio l'ho scritto io. Lo scialle l'ho portato io.
+Lo dice piano, ma lo sentono tutti. Nonna Yrsel, che gli deve la vita di tre nipoti, si sposta di un passo.
+-> piazza_perche
+
+=== piazza_perche
+Jorrin: Ma perché? Che cosa voleva sapere, il consiglio?
+Ecco la domanda. Maerin l'ha preparata per tutta la strada, e adesso che è arrivata le sembra diversa.
+Maerin: Aveva scoperto che ci mentono. Le campane le hanno rubate loro, i lampioni li hanno venduti loro. E la paura ce la fanno pagare.
+Mastra Angrith: E la Bruma?
+Haldrek guarda Maerin. Aspetta.
+Maerin: La Bruma dopo. Una cosa per volta.
+-> piazza_dopo
+
+=== piazza_dopo
+~ bruma_rimandata = si
+Mastra Angrith sale sul bordo della fontana. È la prima volta che qualcuno la vede alzarsi senza un attrezzo in mano.
+Mastra Angrith: Io a quelli là ho pagato la tassa sulla nebbia per ventisei anni. Ventisei! Quanto fa?
+Nonna Yrsel: Un tetto nuovo. E una mucca.
+Mastra Angrith: Rivoglio la mucca!
+Qualcuno ride. Poi non ride più nessuno, e il rumore resta lo stesso. È gente che va a casa a prendere le cose.
+-> (ardreth_con_noi) ardreth_piazza
+-> piazza_torce
+
+=== ardreth_piazza
+Ardreth è rimasta ferma, sotto il portico, con l'elmo sotto il braccio.
+Ardreth: Quelli che arriveranno domattina li ho addestrati io. So come si chiamano. Uno ha paura del buio.
+Maerin: Hanno ucciso mia madre, Ardreth.
+Ardreth: Loro no. Loro avevano nove anni.
+Maerin: E allora vieni con noi, e diglielo tu.
+Ardreth: Se mi vedono qui, qualcuno cambia parte e qualcuno no. Poi si ammazzano fra di loro. Io ho giurato di riportarli a casa. Tutti.
+Si mette l'elmo. Le riesce al primo tentativo, e sembra che le dispiaccia.
+~ ardreth_con_noi = 0
+~ ardreth_contro = si
+Ardreth: La prossima volta che ci vediamo, colpisci alla gamba. È la destra, quella che cede.
+-> piazza_torce
+
+=== piazza_torce
+~ ardreth_contro = si
+Il cielo comincia a schiarire. Sulla strada nord c'è una fila di torce che va al passo.
+Haldrek: Sono arrivati presto.
+Maerin: O qualcuno, qui, è corso ad avvisarli.
+Haldrek: Anche. Vuoi sapere chi?
+Maerin: No. Domani sarà arrabbiato anche lui.
+-> piazza_alba
+
+=== piazza_alba
+sfondo: villaggio
+I soldati si sono fermati. Il primo ha posato la lancia perché ha riconosciuto suo zio. Gli altri l'hanno posata perché l'aveva posata lui.
+Soldato: Ci hanno detto che eravate ammalati. Che era una cosa della nebbia, e che gridavate.
+Mastra Angrith: Io grido sempre. Entra, che c'è la zuppa.
+Entrano in undici. Altri tornano indietro, di corsa, e c'è chi vuole inseguirli.
+* «Lasciateli andare. Che lo raccontino.» -> soldati_andare
+* «Prendeteli. Non deve saperlo nessuno, non ancora.» -> soldati_presi
+
+=== soldati_andare
+~ pieta + 1
+~ soldati_andati = si
+Haldrek: Stasera alla torre sapranno tutto.
+Maerin: Bene. Così stanotte non dormono neanche loro.
+-> copie_scritte
+
+=== soldati_presi
+~ soldati_presi = si
+Li riportano in piazza legati con le corde del bucato. Uno piange. Avrà sedici anni.
+Haldrek: Dove li mettiamo?
+Maerin: Nel campanile. È vuoto.
+Appena l'ha detto le sembra strano, ma non riesce a capire che cosa.
+-> copie_scritte
+
+=== copie_scritte
+A mezzogiorno, in casa della Nonna, scrivono in quattordici. Copiano il foglio, e sotto aggiungono una riga: «Non è vero». Ulmgar le firma tutte.
+Nonna Yrsel: «Sorpresa nel sonno dalla nebbia». Elowis! Quella non dormiva mai. Bastava chiederlo a me.
+Ulmgar: Lo sapevo, quando l'ho scritto. Speravo che qualcuno se ne accorgesse.
+Jorrin: Sette paesi, sette copie. Le porto io! Corro veloce.
+Maerin: Le portiamo insieme. Sulla strada ci sarà già qualcuno che le vuole.
+-> copie_strada
+
+=== copie_strada
+sfondo: monte
+Le copie sono passate. Una l'ha presa un pastore, una il lattaio, che la legge ad alta voce alle mucche.
+Dunnel: «Non è vero». Ferma, Bianca. Non dico a te. È scritto qui.
+Sirrel: Ellwen l'ha già appesa a un albero. Al mulino l'hanno inchiodata sulla porta.
+Haldrek: E Brannoth?
+Sirrel: A Brannoth non c'è più una porta. L'hanno inchiodata a un muro.
+Dalla valle sale un suono. Non sono campane: le campane non ci sono più. Sono pentole. Prima una, poi dieci, poi non si contano.
+Maerin: Sono arrabbiati.
+Haldrek: Sì.
+Maerin: È bello.
+Haldrek non risponde subito. Ascolta le pentole. Ha già sentito quel rumore, una volta, dall'altra parte di un muro.
+-> rivolta_fucine
+
+=== rivolta_fucine
+sfondo: monte
+# Capitolo 6: Pentole
+Tre giorni dopo. In strada sono seicento. Hanno forconi, mattarelli, un'insegna di osteria. Uno ha portato una porta.
+Haldrek: Se arriva la cavalleria, ci passa in mezzo come un coltello.
+-> (kessrin_con_noi) fucine_kessrin
+Una donna con il cappuccio blu è seduta sul muretto. Guarda le armi dei contadini, e sembra che le facciano male.
+Kessrin: Con quella roba vi fate del male da soli. Io alla torre dirigevo le polveri.
+Maerin: E adesso?
+Kessrin: Adesso ho letto il tuo foglio. Era attaccato alla porta della mia officina, con un mio chiodo.
+~ kessrin_con_noi = si
+-> fucine_piano
+
+=== fucine_kessrin
+Kessrin guarda le armi dei contadini, e sembra che le facciano male.
+Kessrin: Mandarli così è come mandarli nudi.
+-> fucine_piano
+
+=== fucine_piano
+Kessrin: Alle fucine del consiglio ci sono quattrocento lance, tutte in fila, unte e pulite. Le ho contate io. Le guardie sono trenta.
+Haldrek: Prima delle lance potevano tornare a casa. Dopo, no.
+Maerin: Nessuno torna a casa, Haldrek. È questo il punto.
+-> fucine_consiglio
+
+=== fucine_consiglio
+sfondo: sala
+Aprono le rastrelliere. Fa uno strano effetto, vedere Tarrob con una lancia. La tiene come una zappa.
+Tarrob: Pesa di più di dietro. È fatta per stare ferma?
+Kessrin: È fatta per spingere.
+Un ragazzo ne prende due, una per mano. Ne prova una contro un sacco. Il sacco si apre da cima a fondo, e lui resta a guardarlo.
+* «Una a testa. E chi non la sa usare, no.» -> lance_poche
+* «Prendetele tutte.» -> lance_tutte
+
+=== lance_poche
+~ lance_poche = si
+~ pieta + 1
+Ne danno via centoventi. Le altre le buttano nel pozzo. Quelli rimasti senza borbottano, e uno dice: «Ma guarda che padrona.»
+-> fucine_dopo
+
+=== lance_tutte
+~ lance_tutte = si
+Finiscono in mezz'ora. Il ragazzo del sacco ne porta tre. Haldrek gliene toglie una, gli mostra come si tiene, e poi si pente di averglielo mostrato.
+-> fucine_dopo
+
+=== fucine_dopo
+Kessrin: Un tempo ero brava a fare le cose che scoppiano. Adesso le do in mano alla gente. È diverso?
+Maerin: Questa volta sanno per che cosa.
+Kessrin: Sanno quello che gli hai detto.
+-> miniera_sale
+
+=== miniera_sale
+sfondo: monte
+La miniera si apre da dentro. Escono in ottanta, neri, con gli occhi stretti. Uno ha il cappello buono.
+Tarrob: Quello è mio fratello! È mio fratello! Il cappello è ancora pulito!
+Thessik: Me lo teneva nell'armadio dei picconi. Ogni sera lo spazzolava.
+Maerin: E tu chi sei?
+Thessik: Quella che li faceva lavorare. Se devo andare nella fila di quelli da punire, dimmi qual è.
+* «Non c'è, quella fila. Ci serve chi sa comandare.» -> thessik_dentro
+* «Chiediamolo a loro.» -> thessik_voto
+
+=== thessik_dentro
+~ thessik_con_noi = si
+Thessik: Allora comando. Voi, in fila per quattro. No, non per punire. Per camminare.
+Uno dei minatori sputa per terra, quando lei passa. Però si mette in fila.
+-> sera_pentole
+
+=== thessik_voto
+~ thessik_votata = si
+Alzano la mano. Trentotto a favore, trentotto contro. Gli altri dormono in piedi.
+Manca il fratello di Tarrob. Ci pensa. Si toglie il cappello, e lo mette in testa a Thessik.
+~ thessik_con_noi = si
+~ ascolto + 1
+Tarrob: Che vuol dire?
+«Che lo spazzolo io,» dice suo fratello, «ma lo porta lei. Così se lo ricorda.»
+-> sera_pentole
+
+=== sera_pentole
+sfondo: bosco
+Quella sera, per la prima volta, l'accampamento fa un fumo che si vede dalla torre. Sono in duemila.
+Un bambino corre fra i fuochi con una pentola in testa. Ne batte una seconda con un cucchiaio. A ogni colpo, al bordo del bosco, qualcosa di chiaro si spegne.
+Nessuno se ne accorge. Solo Ulmgar si alza, va dal bambino, e gli dà una mela in cambio del cucchiaio.
+-> (ommu_con_noi) sera_ommu
+-> citta_fuochi
+
+=== sera_ommu
+Ommu: Fanno rumore perché sono contenti?
+Maerin: Sì.
+Ommu: Noi, quando sono contenti, perdiamo i piccoli.
+Maerin guarda il bambino. Poi guarda i fuochi, che sono tanti, e pensa che adesso è troppo tardi per girare a dirlo a tutti.
+-> citta_fuochi
+
+=== citta_fuochi
+sfondo: bosco
+Mattina. Davanti all'esercito c'è il ponte vecchio, e sul ponte c'è una fila di scudi, dritta come una riga.
+Haldrek: È lei.
+Maerin: Quanti sono?
+Haldrek: Cinquanta. Noi duemila. Li ha messi nell'unico punto dove duemila non serve.
+-> ponte_ardreth
+
+=== ponte_ardreth
+sfondo: bosco
+Ardreth è seduta sull'erba, con la gamba destra tesa. Il suo scudo è rimasto sul ponte, piantato in mezzo alle assi.
+Ardreth: Quarantasette. Tre feriti, nessun morto. Avevo detto che li riportavo a casa.
+Maerin: Vieni con noi, adesso. Hai fatto quello che dovevi.
+Ardreth: No. Io a casa ci porto anche te, se ci riesco. Senti come cantano?
+Maerin ascolta. Dietro di lei cantano in duemila. È una canzone nuova. Parla di torri, e di teste.
+Ardreth: Quella canzone, la scorsa settimana, parlava della Bruma. Hanno cambiato solo una parola.
+-> ardreth_addio
+
+=== ardreth_addio
+~ ardreth_via_sempre = si
+Si fa aiutare da due dei suoi, ragazzi. Uno è quello che ha paura del buio. Camminano verso valle, piano.
+Haldrek raccoglie lo scudo dal ponte. Pesa meno del suo. Lo appoggia contro la spalletta, dove si vede.
+Haldrek: Così sa dove tornare.
+-> veglia_torre
+
+=== veglia_torre
+sfondo: bosco
+# Capitolo 7: L'altra metà
+Sera, sotto la torre. Si vedono le finestre accese. Domani si attacca.
+-> (ommu_con_noi) veglia_ommu
+Le sentinelle portano una gabbia di ferro. Dentro c'è una luce. È entrata nell'accampamento da sola, camminando.
+Soldato: Una spia! L'abbiamo presa mentre bussava alla tenda dei feriti.
+Maerin: Bussava?
+Soldato: Tre volte. Poi aspettava.
+~ gabbia = si
+-> veglia_gente
+
+=== veglia_ommu
+Le sentinelle portano una gabbia di ferro. Dentro c'è Ommu. La giacca gli è rimasta fuori, impigliata in una sbarra.
+Soldato: Era con te? Non lo sapevamo! Bussava alla tenda dei feriti. Tre volte. E poi aspettava.
+Ommu: Uno aveva freddo. Volevamo chiedere se potevamo entrare.
+~ gabbia = si
+-> veglia_gente
+
+=== veglia_gente
+Intorno alla gabbia si è fatto un cerchio. Prima dieci persone, poi cento. Hanno le lance nuove.
+Mastra Angrith: Che si fa con questa? Domani si va alla torre, e non mi piace lasciarmene una dietro.
+Bodrik: Maerin, tu avevi detto: la Bruma dopo. È dopo?
+Maerin apre la bocca. Dietro la gente c'è la torre. Ulmgar sta in fondo al cerchio, in piedi, con la borsa stretta davanti.
+Haldrek: Se glielo dici adesso, domani mattina sono la metà.
+Maerin: E se non glielo dico?
+Haldrek: Domani mattina sono tutti.
+* «È dopo. Venite più vicino, che è lunga.» -> dice_vero
+* «Non ancora. Prima la torre.» -> dice_dopo
+
+=== dice_vero
+~ rivolta_vero = si
+~ ascolto + 1
+~ pieta + 1
+Maerin apre la gabbia. La luce non scappa. Le sale sulla manica, e lì si ferma.
+Maerin: Questa valle era loro. Siamo arrivati in sessanta, e ci hanno dato da mangiare. Poi abbiamo battuto su una pentola.
+Tarrob: Quando?
+Maerin: Trecento anni fa. E ieri. E ogni sera, alle sette. Quando suoni, loro si spengono. Muoiono, Tarrob. Io l'ho fatto 3288 volte.
+Il fuoco scoppietta. È l'unico rumore in tutto l'accampamento.
+-> vero_reazioni
+
+=== vero_reazioni
+Mastra Angrith: No.
+Maerin: Angrith…
+Mastra Angrith: No! Mia nonna suonava. Mia nonna era una brava donna. Mi hai portata fin qui per dirmi che mia nonna…
+Non finisce la frase. Posa la lancia e se ne va fra le tende. Con lei se ne vanno in cento. Poi altri cento.
+Bodrik: Ci avevi promesso un nemico solo. Uno! Era così semplice!
+Thessik: Io li ho visti, i buchi nella roccia. Lo sapevo. Lo sapevamo tutti, un po'. Siediti, Bodrik.
+Bodrik si siede. Poi si rialza, e se ne va anche lui.
+-> (drusk_con_noi) vero_brannoth
+-> vero_resta
+
+=== vero_brannoth
+Drusk: Quindi Brannoth non era mia.
+Maerin: Era tua. Era anche loro.
+Drusk: Non è una risposta! È la cosa che si dice quando non c'è, la risposta!
+Gli trema la barba. Prende la scure, poi la riposa. Poi la riprende.
+Drusk: Mi hai lasciato combattere per tre giorni. Potevi dirmelo il primo.
+~ drusk_con_noi = 0
+~ drusk_perso = si
+-> vero_resta
+
+=== vero_resta
+All'alba li contano. Novecento. Erano duemila.
+Maerin: Meno della metà.
+Haldrek: Sì. Ma questi, se domani chiedi una cosa, sanno che cosa chiedi.
+Ulmgar passa con la pentola del caffè. Ne versa una tazza a tutti, e la gente la prende. Qualcuno, a voce bassa, dice grazie.
+Dalla strada sale un rumore di passi. Sono quelli che erano andati via. Una parte sta tornando, e ha le torce accese.
+-> verita_notte
+
+=== verita_notte
+sfondo: bosco
+Alla fine restano seduti nel fango, da tutte e due le parti. Una donna restituisce la torcia che aveva in mano, come se se ne fosse accorta solo adesso.
+Hanneth: Volevo bruciare la gabbia. Era vuota. Ho dato fuoco a una gabbia vuota.
+Maerin: È andata via. Sta bene.
+Hanneth: Il mio più piccolo, da quando è nato, saluta la finestra. Tutte le sere. Io lo sgridavo.
+Si alza, si pulisce la gonna. Non dice se resta. Però va a sedersi vicino al fuoco di Thessik.
+-> vero_luci
+
+=== vero_luci
+E dal bosco, piano, arrivano loro. Sono tante. Si fermano al bordo, dove finisce la luce del fuoco.
+In testa ce n'è una con un cappello di paglia.
+Anuun: Abbiamo sentito una che diceva le cose come stanno. Ad alta voce. Non sapevamo che si potesse.
+Maerin: Mi hanno lasciata in tanti.
+Anuun: Sì. Quanti ne servono, per la torre?
+Maerin: Il doppio.
+Anuun: Allora mettiti le scarpe. Siamo il doppio.
+-> citta_soglia
+
+=== dice_dopo
+~ rivolta_tace = si
+Maerin: Non ancora. Prima la torre. Dopo parliamo di tutto.
+Mastra Angrith: E questa?
+Maerin guarda la gabbia. La luce, dentro, si alza e si abbassa. È vicina alle sbarre. Aspetta, come davanti a una porta.
+Maerin: Portatela lontano. E lasciatela lì.
+Mastra Angrith: Ma è una di loro!
+Maerin: Ho detto lontano.
+Il cerchio si scioglie. Qualcuno ha dato un calcio alla gabbia, passando. Haldrek non ha visto chi. O dice così.
+-> tace_ulmgar
+
+=== tace_ulmgar
+Più tardi Ulmgar entra nella tenda. Ha la borsa a tracolla, e la giacca abbottonata fino in cima.
+Ulmgar: Nove anni ho aspettato il momento giusto per dirtelo. Ce n'era sempre uno migliore dopo.
+Maerin: È diverso. Se lo dico adesso, perdiamo.
+Ulmgar: Sì. Anche io avevo una ragione. Era ottima.
+-> (ommu_con_noi) tace_ommu
+Ulmgar: Ho aperto la gabbia. L'accompagno a casa. Non so dov'è, ma lei sì.
+~ ulmgar_con_noi = 0
+~ ulmgar_lasciato = si
+-> tace_mattina
+
+=== tace_ommu
+Dietro di lui c'è Ommu. Si è rimesso la giacca. Una manica pende vuota.
+Ommu: Noi andiamo. Non siamo arrabbiati. È che qui, quando cantano, siamo sempre di meno.
+~ ommu_con_noi = 0
+~ ulmgar_con_noi = 0
+~ ulmgar_lasciato = si
+~ ommu_lasciato = si
+Ulmgar: La tisana è nel barattolo blu. Due cucchiai.
+Escono. Maerin sente i passi di uno solo.
+-> tace_mattina
+
+=== tace_mattina
+All'alba li contano. Duemila e quattrocento. Nella notte ne sono arrivati ancora.
+Haldrek: Sono tutti.
+Maerin: Sì.
+Haldrek: Tutti quelli che hai contato.
+Dalle sentinelle arriva un grido. Dal bosco stanno uscendo delle luci. Ce ne sono anche con le spine. La gente ha già le lance in mano, e non aspetta nessun ordine.
+-> silenzio_notte
+
+=== silenzio_notte
+sfondo: bosco
+Sull'erba ci sono delle spine, e in mezzo alle spine una polvere chiara, fine. C'è chi si toglie il cappello, e chi se ne riempie una tasca, per ricordo.
+Bodrik: Abbiamo vinto! Hai visto, Maerin? Anche contro la Bruma! Tutto in una volta!
+Maerin: Che cosa volevano?
+Bodrik: Chi?
+Maerin: Loro. Sono usciti dal bosco piano. Quelli davanti non avevano le spine. Che cosa volevano?
+Bodrik ci pensa davvero. È un uomo onesto.
+Bodrik: Non lo so. Non gliel'ha chiesto nessuno.
+Haldrek pulisce la lancia con l'erba. Ci mette più del solito. Alla fine butta via l'erba, e si guarda le mani.
+-> citta_soglia
+
+=== citta_soglia
+sfondo: bosco
+Ultima sera. Dalla torre arriva un messo, senza cavallo. L'hanno mandato a piedi perché i cavalli se li sono mangiati.
+Messo: Il Reggente vi offre metà del consiglio.
+Maerin: Quale metà?
+Messo: Quella che vuole lei. Ha detto di dire che lui, per sé, non chiede niente. Soltanto di finire un libro.
+Maerin: Digli che bussiamo domattina.
+-> torre_mattina
+
+=== torre_mattina
+sfondo: torre
+# Capitolo 8: Bussare
+Mattina. La torre, da vicino, è più piccola di come se la ricordava.
+-> (rivolta_vero) torre_vero
+Dietro Maerin ci sono duemilaquattrocento persone, e fanno un rumore solo. Lei alza la mano. Il rumore non smette.
+Haldrek: Non ti sentono.
+Maerin: Mi seguono.
+Haldrek: Non ho detto che non ti seguono.
+-> porta_torre
+
+=== torre_vero
+Dietro Maerin ci sono novecento persone. In mezzo a loro, a mezz'aria, delle luci. Tra una persona e l'altra c'è sempre un po' di spazio: nessuno si è ancora abituato.
+Un ragazzo tiene in mano una lancia. Una luce ci si è seduta in punta. Lui la tiene dritta, per non farla cadere, e gli tremano le braccia.
+Maerin alza la mano. Si fa silenzio.
+Maerin: Quelli lì dentro hanno paura. Ricordatevi com'è.
+-> porta_torre
+
+=== porta_torre
+sfondo: torre
+Il portone cede. Dietro c'è un cortile, dietro il cortile c'è una scala. Su ogni gradino ci sono due guardie, e nessuna ha voglia di essere la prima.
+-> (rivolta_vero) porta_vero
+La folla entra tutta insieme. Un arazzo passa sopra le teste, di mano in mano. Qualcuno ha trovato la dispensa. Qualcuno ha trovato una guardia.
+Maerin: Fermi! Quello si è arreso! Fermi!
+Haldrek ci arriva per primo, e ci mette lo scudo sopra. Ne prende sei, di calci, prima che si accorgano di chi è lo scudo.
+-> cortile_rivolta
+
+=== porta_vero
+Thessik: In fila per quattro! Chi si arrende si siede a destra. Chi non si arrende, a sinistra. Chi non lo sa, in mezzo!
+In mezzo si forma subito una folla.
+Una luce si ferma davanti a una guardia. La guardia trema. Bussa sul proprio elmo, tre volte, perché ha visto gli altri fare così. La luce si illumina.
+-> cortile_rivolta
+
+=== cortile_rivolta
+sfondo: sala
+L'ultima porta è aperta. In fondo alla sala c'è la nona, e il vecchio magrissimo sta attaccato alla corda con tutte e due le mani.
+Non riesce a tirarla. È troppo leggero. Si dondola appena, con i piedi che non toccano terra.
+Primo Campanaro: Aiutatemi! Un colpo solo! Un colpo, e vi ritrovate tutto com'era!
+-> (rivolta_vero) sala_vero_prima
+Mastra Angrith: Che cosa succede, se la suona?
+Maerin: Finisce la Bruma. Tutta, per sempre.
+Lo ha detto senza pensarci. Quando si gira, nella porta ci sono cento facce, e la guardano tutte allo stesso modo.
+-> sala_rivolta
+
+=== sala_vero_prima
+Hanneth: Che cosa succede, se la suona?
+Maerin: Muoiono tutti. Tutti quelli che ci sono qui fuori.
+Nella porta ci sono cento facce, e in mezzo delle luci. Nessuno fa un passo.
+Poi Hanneth si mette davanti alla luce che ha vicino. Con il corpo, senza pensarci, come con i suoi quattro.
+-> sala_rivolta
+
+=== sala_rivolta
+sfondo: sala
+Il Reggente è seduto per terra, contro il tavolo. Il libro è rimasto aperto, a quattro pagine dalla fine.
+-> (rivolta_vero) fine_vero
+-> fine_tace
+
+=== fine_vero
+Caldrecht: Gliel'hai detto. A tutti.
+Maerin: Sì.
+Caldrecht: E quanti sono rimasti?
+Maerin: Meno della metà.
+Caldrecht: Io pensavo: nessuno. Ho governato trent'anni, su quel «nessuno».
+Il vecchio si è staccato dalla corda. È seduto per terra, e guarda il suo bicchiere, dove non c'è più niente. Una luce gli si avvicina.
+-> vero_vecchio
+
+=== vero_vecchio
+Primo Campanaro: Voi mi avevate dato il latte.
+La luce si ferma accanto a lui. Il vecchio allunga un dito, e lo tira indietro.
+Primo Campanaro: Mia figlia era tornata. Ve l'ho mai detto? La tenevate per mano.
+Resta lì. Diventa sempre più leggero, e a un certo punto, sul pavimento, c'è un mantello con le scarpe sotto. Le scarpe sono allineate.
+-> vero_consiglio
+
+=== vero_consiglio
+Haldrek: E adesso? Chi si siede lì?
+Tutti guardano la sedia del Reggente. È comoda, si vede da come è consumata.
+Maerin: Nessuno. Portatela giù. Fa freddo, e siamo in tanti.
+La bruciano nel cortile. Scalda benissimo. Intorno si siedono tutti quelli che ci stanno, e discutono fino a mattina.
+-> vero_voto
+
+=== vero_voto
+sfondo: villaggio
+Ci mettono undici giorni. Votano con i sassi: bianco, si restituiscono i prati alti, il bosco di Ellwen, le gallerie. Nero, no.
+Prima di votare, uno per uno, si alzano e dicono perché. Qualcuno piange, qualcuno bestemmia. Hobrik si addormenta con il sasso in mano.
+Nonna Yrsel conta ad alta voce. Quattrocentoundici neri. Quattrocentosettantotto bianchi.
+Nonna Yrsel: È passato. Per sessantasette sassi.
+Non applaude nessuno. Uno dei neri tira il suo sasso contro il muro, e se ne va. Dietro di lui se ne vanno in tanti.
+-> vero_salita
+
+=== vero_salita
+sfondo: monte
+La prima mattina di neve portano le luci su, ai prati. Le portano nelle tasche, nei cappelli, in un secchio con un coperchio.
+Anuun apre i nidi, uno alla volta. Bussa, aspetta, entra. Da dentro si sente ridere.
+Anuun: Vi fermate a cena?
+Maerin guarda Haldrek. Guarda Thessik, Hanneth e i suoi quattro. Guarda quelli che sono saliti, che non sono molti.
+Maerin: Sì. Volentieri.
+-> (drusk_perso) vero_drusk_fine
+-> vero_angrith
+
+=== vero_drusk_fine
+In fondo al sentiero c'è un uomo grande, con la barba. Si è fermato dove comincia la neve. Tiene per mano una bambina, e la bambina tiene una capra.
+Nyssel sale di corsa. Lui no. Però aspetta. Quando fa buio è ancora lì.
+-> vero_angrith
+
+=== vero_angrith
+sfondo: villaggio
+Ad Aldervane Mastra Angrith ha rimesso il gancio al campanile. È vuoto. La sera ci va sotto, da sola, e resta un poco.
+Una volta Maerin la incontra per strada. Angrith cambia lato. Poi si ferma, e parla senza voltarsi.
+Mastra Angrith: Mia nonna suonava piano. Volevo che lo sapessi. Più piano che poteva.
+Maerin: Si sentiva lo stesso, Angrith.
+Mastra Angrith: Lo so.
+Se ne va. Sul muro della bottega, da una settimana, c'è una luce piccola. Angrith non l'ha mandata via. Dice a tutti che non l'ha vista.
+FINE: La terra resa
+
+=== fine_tace
+Caldrecht: Non gliel'hai detto. L'ho capito da come cantano.
+Maerin: Glielo dico dopo.
+Caldrecht: Certo.
+Si alza, e si toglie il mantello. Guarda da che parte darglielo. Ma dalla porta stanno già entrando gli altri.
+Mastra Angrith: Viva Maerin! Viva l'ottava campana!
+Il vecchio è scivolato dalla corda. Si è seduto al suo posto, in fondo al tavolo. Nella confusione non lo nota nessuno.
+-> tace_bodrik
+
+=== tace_bodrik
+Bodrik: Ci vuole qualcuno che comandi! Solo per un po'! Finché ci si organizza!
+Il nome di Maerin rimbalza da una parete all'altra, finché non sembra più un nome.
+Maerin: No. Io no.
+È la cosa giusta. L'ha detta in fretta, e forse un po' troppo forte. Si fa silenzio. Poi qualcuno, dal fondo, grida un altro nome.
+Tarrob: Angrith! È Angrith che ha chiesto indietro la mucca!
+Mastra Angrith diventa rossa. Si guarda le mani, che sono sporche di grasso. Se le pulisce sul grembiule. Poi sale sulla pedana, e prova la sedia.
+Mastra Angrith: Però. È comoda.
+-> tace_festa
+
+=== tace_festa
+sfondo: villaggio
+La festa dura nove giorni. Hanno abolito la tassa sulla nebbia. Hanno riaperto le dispense, e buttato giù la statua del Reggente, e con il bronzo faranno qualcosa di bello.
+Haldrek: Con che cosa la chiami, una così?
+Maerin: Una vittoria.
+Haldrek: Sì. È quello che c'è scritto sullo striscione.
+-> tace_parla
+
+=== tace_parla
+La nona sera Maerin va dalla nuova Reggente. C'è ancora l'odore della festa. Sul tavolo ci sono delle carte, e una penna.
+Maerin: Angrith, c'è una cosa che devo dirti. Sulla Bruma.
+Le dice tutto. Ci mette poco. L'aveva preparata tanto tempo prima.
+Mastra Angrith non grida. È questo che fa paura. Si alza, e chiude la porta.
+Mastra Angrith: Chi altro lo sa?
+Maerin: Haldrek. Sirrel. Quelli che sono andati via.
+Mastra Angrith: Maerin. Hanno appena finito di piangere. Hanno i campi, hanno vinto. Se glieli tolgo adesso, mi bruciano la casa. Lo diremo. Al momento giusto.
+-> tace_foglio
+
+=== tace_foglio
+Maerin guarda le carte sul tavolo. La prima è un ordine. Riguarda un vecchio medico, che gira per i paesi con una luce in una gabbia aperta, e racconta delle storie.
+Dice che va fermato. Con ogni mezzo.
+In fondo c'è posto per una firma. La penna è già bagnata.
+Mastra Angrith: Era solo un'idea. L'ha scritta il consigliere anziano. È molto pratico, quel vecchio.
+* Strappa il foglio. -> foglio_strappa
+* Esci senza dire niente. -> foglio_esce
+
+=== foglio_strappa
+~ foglio_strappato = si
+Maerin lo strappa in quattro, poi in otto. Angrith non la ferma.
+Mastra Angrith: Va bene. Hai ragione. Non lo firmo.
+Quando Maerin è sulla porta, sente aprire un cassetto. Poi una penna, che ricomincia.
+-> tace_campana
+
+=== foglio_esce
+~ foglio_lasciato = si
+Maerin chiude la porta piano. Nel corridoio c'è il vecchio magrissimo. Le fa un inchino, piccolo, da collega.
+-> tace_campana
+
+=== tace_campana
+sfondo: villaggio
+Hanno rimesso le campane al loro posto, tutte e otto. Le hanno lucidate, e su ognuna hanno inciso la data della vittoria.
+Aldervane, sera. Jorrin ha sistemato la corda. La piazza è piena, con le bandierine. Aspettano lei.
+Jorrin: Dai, Maerin! Come una volta! Però adesso è diverso!
+Maerin: Che cosa è diverso?
+Jorrin ci pensa. Guarda le bandierine, la piazza, lo striscione.
+Jorrin: Adesso è nostra.
+-> tace_sette
+
+=== tace_sette
+Maerin gira la corda attorno al polso. Dal bosco viene un po' di nebbia, bassa. Dentro ci sono delle luci piccole. Vengono avanti piano, a bussare.
+Haldrek è in fondo alla piazza, vicino al lampione. Non applaude. La guarda, e basta. Poi guarda per terra.
+Sono le sette.
+Tira con le gambe.
+Tremiladuecentottantanove.
+FINE: Un altro nome
 
 === strada_nona
 ~ strada = nona

@@ -254,24 +254,40 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 5. Maerin propone l'impossibile: restituire metà della valle.
 6. Convince un villaggio alla volta. Ognuno deve rinunciare a qualcosa di vero.
 7. I Rovi e il consiglio attaccano insieme, da due lati, chi vuole la pace.
-8. Il patto si firma sotto la nona, che viene interrata.
+8. Il patto si firma sotto la nona, che viene interrata. **Scritto e giocabile**, sotto i dettagli. La strada è completa.
 **Perdi:** Skarth oppure Ardreth, che non accettano di sedersi con l'assassino. E Drusk, se la metà ceduta comprende Brannoth.
 **Finale, «Metà campo»:** cinquanta e cinquanta. Meno pane, meno luce, un confine di sassi bianchi. Nessuno è contento e nessuno muore. Un bambino e una luce si guardano dalle due parti del muro.
+
+#### Capitoli 5–8, strada II
+**5. Noi e noi:** le guardie sulla strada · il lume sulla riva. **6. Una porta alla volta:** *Aldervane* · il mulino · la galleria · la casa di Nyssel. **7. Da due parti:** *i due fuochi* · il tavolo in mezzo al fiume · il carro della nona. **8. Metà campo:** la buca · i sassi bianchi.
+**La domanda:** quanto deve costare una pace perché sia vera? Ogni firma ha un prezzo preciso, detto prima.
+**Che cosa dà ogni villaggio** ◆: Aldervane la campana e un quarto del pane · Tarrob la casa · i minatori la miniera · Bodrik gli alberi in piedi · Sirrel il suo bosco, senza dirlo · Brannoth sé stesso, oppure la collina delle mele.
+**La prima parola del patto** ◆: Anuun chiede solo che la nona vada sottoterra. Non è giusto, e lo sanno tutti e due.
+**Chi bussava nella nona** esce da un foro: qui Maerin deve togliere una parola dal suo stesso patto.
+**Scelte:** Ulmgar (`ulmgar_vicino`, `ulmgar_dietro`) · Skarth o Ardreth (`guado_skarth`, `guado_ardreth`) · con Anuun (`detto_giusto`, `detto_pratico`) · Tarrob (`tarrob_niente`, `tarrob_mulino`) · Thessik · Brannoth (`brannoth_data`, `brannoth_nostra`, `drusk_partito`) · il vecchio (`vecchio_fermato`, `vecchio_scappato`) · la nona (`nona_forata`, `nona_chiesta`).
 
 ### Strada III. La rivolta: chi la guida?
 5. Maerin dice alla piazza che il consiglio mente e ha ucciso sua madre.
 6. I villaggi insorgono. Kessrin arma gli operai.
 7. **Il bivio interno:** raccontare anche la verità sulla Bruma, e perdere metà dell'esercito, oppure tacerla e vincere più in fretta.
-8. La presa della torre.
+8. La presa della torre. **Scritto e giocabile**, sotto i dettagli. La strada è completa.
 **Perdi:** Ardreth sempre. Se taci sulla Bruma, anche Ommu e Ulmgar. Se parli, Drusk e molti dei tuoi.
 **Finale A, «La terra resa»** (hai parlato): il popolo rovescia il consiglio e restituisce i prati alti. Parte della valle non lo perdonerà.
 **Finale B, «Un altro nome»** (hai taciuto): festa in piazza, un nuovo Reggente, la stessa bugia. La campana suona ancora.
+
+#### Capitoli 5–8, strada III
+**5. Una pentola in piazza:** le torce del mattino · le sette copie. **6. Pentole:** le fucine · la miniera · *duemila fuochi* · il ponte di Ardreth. **7. L'altra metà:** quelli che tornano (se parli) oppure nessuno gliel'ha chiesto (se taci) · *sotto la torre*. **8. Bussare:** il portone · le scale · la corda e la sedia.
+**La domanda:** quando è «dopo»? Maerin rimanda la verità sulla Bruma già la prima notte, davanti a tutti.
+**Il segnale** ◆: le pentole della festa spengono le luci piccole ai bordi del campo. Se ne accorge solo Ulmgar.
+**Ardreth** ◆ non tradisce nessuno: tiene il ponte per riportare a casa i suoi ragazzi, e ci riesce.
+**Se parli:** da duemila a novecento, e arrivano le luci. Undici giorni di discussione, e i prati si restituiscono per 67 sassi. **Se taci:** l'esercito attacca chi era venuto ad ascoltare. La nuova Reggente è Mastra Angrith ◆, brava persona. Maerin suona la sera numero 3289.
+**Scelte:** i soldati (`soldati_andati`, `soldati_presi`) · le lance (`lance_poche`, `lance_tutte`) · Thessik (`thessik_votata`) · **il bivio** (`rivolta_vero`, `rivolta_tace`) · l'ultimo foglio (`foglio_strappato`, `foglio_lasciato`).
 
 ### Strada IV. La nona campana: il Reggente (malvagia)
 5. Caldrecht le offre la verità intera e un posto accanto a lui. Maerin accetta «per proteggere la gente». **Scritto e giocabile**, sotto i dettagli.
 6. Recupera le campane e fa bruciare un nido. Ogni passo ha una buona ragione.
 7. Sirrel, Kessrin e Ulmgar si ribellano: li affronti uno dopo l'altro. Caldrecht cade, e il seggio è suo.
-8. La nona è pronta. Davanti alla corda c'è **Haldrek**.
+8. La nona è pronta. Davanti alla corda c'è **Haldrek**. **Scritto e giocabile**, sotto i dettagli. La strada è completa.
 **Perdi:** quasi tutti. Restano Drusk, che ha paura, e Ardreth, che ci crede.
 **Finale, «Che bel silenzio»:** cieli limpidi, raccolti ricchi, discorsi. L'anno dopo nei campi non nasce niente. Maerin, Reggente, spiega al popolo che è colpa di qualcuno.
 
@@ -286,13 +302,22 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **Scelte:** `giuramento`, `registri_letti` · la prima firma (`medicine_gratis`, `miniera_libera`) · che cosa lasciare ai minatori (`lampade_date`, `campana_data`: la suona la figlia di Thessik, otto anni) · il miele (`miele_mangiato`, `miele_rifiutato`) · i sassi (`sassi_a_posto`, `sassi_lasciati`). In più, `quieti_spenti` e `ommu_spento`.
 **In sospeso per il capitolo 6:** alla nona manca il bronzo di sette campane, forse otto, compresa quella appena riportata a casa · Maerin ha detto «domani» a Jorrin · la campana al passo suona ancora ogni quarto d'ora · Sirrel, Kessrin e Ulmgar guardano · il vecchio ha preso Vhorr nel bicchiere.
 
+#### Capitoli 6–8, strada IV
+**6. Un prestito:** i forconi di Brannoth · *il mulino* · il carro che suona · il nido. **7. Quelli che mancano:** Sirrel · la fonderia fredda · *la sala* · i tappi · il seggio. **8. L'ultima sera:** il portone · *l'ultima sera* · le scale · la corda.
+**La domanda:** chi te lo dice, quando non c'è più nessuno? Haldrek resta proprio per questo, e lo dice.
+**Il prestito** ◆: Caldrecht rimanda a casa le campane, così è Maerin a doverle chiedere. Il conto della gente ferita è `contadini_feriti`.
+**Il nido** ◆: centosessanta case a valle, e il giorno dopo una torta ancora calda. Sirrel se ne va senza la corda dell'arco.
+**Caldrecht** ◆ scopre che la nona raccoglie le luci invece di spegnerle e prova a fermarla. Maerin lo sa, e va avanti.
+**Scelte:** Jorrin (`jorrin_vero`, `jorrin_falso`) · la torcia (`fuoco_mio`, `fuoco_ordinato`) · Sirrel (`sirrel_libera`, `sirrel_presa`) · il foglio firmato in bianco di Ulmgar (`foglio_bruciato`, `foglio_in_tasca`) · Caldrecht (`caldrecht_cella`, `caldrecht_tavolo`) · il bicchiere. Alla corda: `fermata`, `colpi_dati`, `haldrek_caduto`.
+
 ## La scena di Haldrek: il punto di non ritorno
 
 Capitolo 8, strada IV. Un corridoio, la corda della nona, Haldrek. Nessun altro.
 
 - Posa lo scudo a terra. Non attacca e non risponde ai colpi.
 - L'unico comando è «Attacca». «Fermati» compare solo se il giocatore cambia bersaglio o aspetta: nessuno gli suggerisce che può farlo.
-- La clessidra non funziona. La musica si ferma.
+- La clessidra non funziona, e ogni colpo resta salvato. (Il gioco non ha musica, quindi non c'è niente da fermare.)
+- Al sesto colpo cade. Scritta e giocabile: `corda: true` nella mappa.
 - Dopo ogni colpo, Haldrek parla.
 
 Traccia delle battute ◆:
@@ -326,6 +351,6 @@ Traccia delle battute ◆:
 ## Quanto è grande
 
 - **Per partita:** 8 capitoli, 5 incontri ciascuno: **40 battaglie**.
-- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 46.
+- **Da costruire:** 20 mappe comuni e 20 luoghi condivisi, giocati da lati diversi. Le mappe sono circa **40**, le situazioni circa **100**. Oggi le mappe sono 75: tutte le strade arrivano ai loro finali, e una partita ha fra 29 e 40 battaglie.
 - **Crescita:** la promozione ora arriva al livello 5, cioè subito dopo il capitolo 1. Da rialzare man mano che si aggiungono battaglie.
 - **Si può giocare a pezzi:** i capitoli 1–4 sono già un gioco completo fino alla rivelazione. Poi si aggiunge una strada alla volta.
