@@ -164,9 +164,10 @@ function Battaglia(camp, st, fine, salva, prova) {
   const barra = (u, poi) => { const f = u.pv / u.stat.pv, p = poi === undefined ? f : poi / u.stat.pv; return el('div', { className: 'barra-vita' + (f <= .3 ? ' poca' : f <= .6 ? ' media' : '') }, el('i', { className: 'persa', style: `width:${Math.max(0, f * 100)}%` }), el('i', { style: `width:${Math.max(0, p * 100)}%` })); };
   const dato = (icona, nome, val) => el('span', { className: 'dato' }, icona && Arte.icona(icona), nome && el('small', {}, nome), el('b', {}, String(val)));
   const azione = (icona, testo, fn, classe) => el('button', { type: 'button', className: 'az ' + (classe || ''), onclick: fn }, icona && Arte.icona(icona), el('span', {}, testo));
+  let toccata = -1e3; // quando si è toccata la mappa: il pannello può salire sotto il dito, e quel tocco non è per lui
   function riga(u) {
     const w = R.arma(u) || R.ARMI[u.armi[0]], magico = w.tipo === 'magia' || w.tipo === 'cura', loro = u.lato === 'loro', cl = R.CLASSI[u.classe].nome;
-    return el('button', { type: 'button', className: 'unita ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => scheda(u) }, loro && busto(u), el('span', { className: 'chi' },
+    return el('button', { type: 'button', className: 'unita ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => { if (performance.now() - toccata > 400) scheda(u); } }, loro && busto(u), el('span', { className: 'chi' },
       el('span', { className: 'targa' }, el('b', { className: 'px' }, nome(u)), el('span', { className: 'grado' }, D.bollo(R.segno(u), u.lato, 'Segno: ' + R.SEGNI[R.segno(u)].nome), `${cl !== nome(u) ? cl + ', l' : 'L'}iv. ${u.liv}`)),
       el('span', { className: 'pv' }, barra(u), el('b', {}, `${u.pv} su ${u.stat.pv}`), dato(magico ? 'magia' : 'spada', '', u.stat[magico ? 'mag' : 'for']), dato('scudo', '', u.stat.dif), dato('piede', '', R.CLASSI[u.classe].mov))));
   }
@@ -193,7 +194,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     const poi = () => { const i = noi.indexOf(sel), dopo = [...noi.slice(i + 1), ...noi.slice(0, i + 1)].find(u => !u.fatto && u !== sel); if (dopo) prendi(dopo); };
     const su = fila.firstChild ? [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] : [0, 0]; fila.replaceChildren(el('div', {}, noi.map(u => {
       const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), D.bollo(R.segno(u), 'noi'), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#4f8a4a' : f > .3 ? '#cf8a1d' : '#c22f1f'}` }));
-      let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; scheda(u); }, 450); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
+      let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; prendi(u); scheda(u); }, 650); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
     })), Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, Arte.icona('prossimo')), { disabled: !mio || !pronti.some(u => u !== sel) })); [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] = su;
   }
   function prendi(u) {
@@ -505,8 +506,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   const alza = (e, valido) => {
     if (!dita.delete(e.pointerId)) return; const t = giu;
     if (pizzico) { if (dita.size < 2) { pizzico = null; Mem.scrivi('opzioni', Opz); } if (dita.size === 1) { const [id, p] = [...dita][0]; presa(p, id, true); } return; } // il dito rimasto trascina, non tocca
-    if (!t || t.id !== e.pointerId) return; giu = null; if (t.tira || !valido) return; const p = qui(e); tocca(Math.floor((p.x + cam.x) / lato), Math.floor((p.y + cam.y) / lato));
+    if (!t || t.id !== e.pointerId) return; giu = null; if (t.tira || !valido) return; toccata = performance.now(); const p = qui(e); tocca(Math.floor((p.x + cam.x) / lato), Math.floor((p.y + cam.y) / lato));
   };
+  tela.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // niente clic di riporto su quello che compare sotto il dito
   tela.onpointerup = e => alza(e, true); tela.onpointercancel = e => alza(e, false);
   tela.addEventListener('wheel', e => { e.preventDefault(); const p = qui(e); ingrandisci(lato * Math.exp(-e.deltaY * .0015), p.x, p.y); }, { passive: false });
 
