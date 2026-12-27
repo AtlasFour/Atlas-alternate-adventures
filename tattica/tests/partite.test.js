@@ -38,10 +38,10 @@ const gradi = punti => Object.fromEntries(Object.entries(punti).map(([k, n]) => 
 function simula(id, squadra, seme, vars, legami) {
   const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars, legami });
   for (let g = 0; g < 80 && !st.esito; g++) {
-    for (const uid of R.inTurno(st)) {
+    const turno = R.inTurno(st); for (const uid of turno) {
       const u = R.trova(st, uid); if (!u || st.esito || u.fatto) continue;
       const vicino = st.unita.find(o => R.convincibile(st, u, o)); if (vicino) { R.parla(st, u, vicino); continue; }
-      R.esegui(st, u, R.decidi(st, u));
+      if (R.esegui(st, u, R.decidi(st, u)).some(e => e.tipo === 'ancora')) turno.push(uid);
     }
     if (!st.esito) R.passa(st);
   }

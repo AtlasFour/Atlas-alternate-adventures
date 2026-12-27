@@ -118,21 +118,27 @@
     mani: { nome: 'Mani lunghe', testo: 'Cura anche a due caselle di distanza.' },
     ardore: { nome: 'Ardore', testo: 'Le magie fanno 3 danni in più.' },
     agile: { nome: 'Agile', testo: 'Schiva il 15% dei colpi in più.' },
+    // Questi fanno in piccolo la mossa di un capo, come il pegno scritto in "fa". Pegno e talento uguali non si sommano.
+    rintocchi: { nome: 'Al rintocco', fa: 'batacchio', testo: 'Nei turni 3, 6, 9 e così via fa 5 danni in più.' },
+    rincorsa: { nome: 'Rincorsa', fa: 'sperone', testo: 'Più lontano parte, più colpisce forte: +1 danno a casella, fino a 4.' },
+    sbarramento: { nome: 'Di qui non si passa', fa: 'gettone', testo: 'I nemici che gli arrivano accanto si fermano lì.' },
+    breccia: { nome: 'Breccia', fa: 'piccone', testo: 'Boschi, colline e muri di scudi non proteggono chi colpisce.' },
+    rovi: { nome: 'Rovi', fa: 'rovo', testo: 'Chi lo colpisce da vicino perde 3 di vita. Non uccide.' },
     luce: { nome: 'Contro la Bruma', testo: 'Potenza aumentata di metà contro lupi e spettri della Bruma.' },
   };
   // [classe di partenza, id, nome, talento, bonus ai valori, extra]
   const V = (pv, fo, mag, abi, vel, fort, dif, res) => [pv, fo, mag, abi, vel, fort, dif, res];
   [
     ['campanara', 'bronzo', 'Voce di bronzo', 'eco', V(3, 1, 3, 1, 1, 2, 1, 3), { armi: ['spada', 'cura'], dono: 'rintocco' }],
-    ['campanara', 'rintoccante', 'Lama che rintocca', 'solitario', V(3, 3, 0, 3, 2, 0, 1, 1), { armi: ['spada'], mov: 5 }],
+    ['campanara', 'rintoccante', 'Lama che rintocca', 'rintocchi', V(3, 3, 0, 3, 2, 0, 1, 1), { armi: ['spada'], mov: 5 }],
     ['spadaccino', 'duellante', 'Duellante', 'solitario', V(3, 2, 0, 3, 2, 1, 1, 1), {}],
     ['spadaccino', 'errante', 'Lama errante', 'passo', V(3, 2, 0, 2, 2, 1, 2, 1), { mov: 5 }],
     ['lanciere', 'alfiere', 'Alfiere', 'scudo', V(4, 2, 0, 1, 1, 2, 2, 2), { armi: ['lancia', 'spada'], dono: 'lama' }],
-    ['lanciere', 'picchiere', 'Picchiere', 'furia', V(4, 3, 0, 2, 2, 0, 1, 0), {}],
-    ['predone', 'spaccamonti', 'Spaccamonti', 'passo', V(5, 3, 0, 1, 1, 1, 2, 0), { mov: 5 }],
+    ['lanciere', 'picchiere', 'Picchiere', 'sbarramento', V(4, 3, 0, 2, 2, 0, 1, 0), {}],
+    ['predone', 'spaccamonti', 'Spaccamonti', 'breccia', V(5, 3, 0, 1, 1, 1, 2, 0), { mov: 5 }],
     ['predone', 'furente', 'Furente', 'furia', V(4, 4, 0, 2, 2, 0, 0, 0), {}],
     ['corazziere', 'bastione', 'Bastione', 'scudo', V(5, 1, 0, 1, 0, 1, 4, 3), {}],
-    ['corazziere', 'ariete', 'Ariete', 'furia', V(4, 4, 0, 2, 2, 0, 1, 0), { mov: 4 }],
+    ['corazziere', 'ariete', 'Ariete', 'rincorsa', V(4, 4, 0, 2, 2, 0, 1, 0), { mov: 4 }],
     ['arciere', 'falco', 'Occhio di falco', 'falco', V(3, 2, 0, 3, 1, 1, 1, 1), {}],
     ['arciere', 'battitore', 'Battitore', 'passo', V(4, 2, 0, 1, 3, 1, 2, 1), { armi: ['arco', 'spada'], dono: 'lama', mov: 5 }],
     ['ombra', 'notturno', 'Lama notturna', 'solitario', V(2, 3, 0, 3, 1, 1, 0, 1), {}],
@@ -143,7 +149,7 @@
     ['curatrice', 'esorcista', 'Esorcista', 'luce', V(3, 0, 4, 3, 1, 1, 1, 2), {}],
     ['sciame', 'costellazione', 'Costellazione', 'eco', V(4, 0, 2, 1, 1, 2, 2, 3), {}],
     ['sciame', 'bufera', 'Bufera di luci', 'agile', V(3, 0, 3, 2, 2, 1, 1, 1), {}],
-    ['spettro', 'roveto', 'Roveto', 'furia', V(4, 3, 3, 1, 1, 0, 2, 1), {}],
+    ['spettro', 'roveto', 'Roveto', 'rovi', V(4, 3, 3, 1, 1, 0, 2, 1), {}],
     ['spettro', 'spina', 'Spina', 'solitario', V(3, 2, 2, 3, 3, 0, 1, 1), { mov: 4 }],
   ].forEach(([da, id, nome, talento, bonus, x]) => {
     const c = CLASSI[da];
@@ -177,22 +183,34 @@
     bottone: { nome: 'Bottone di Emmerel', gruppo: 'Difesa', testo: 'Una volta a battaglia, un colpo mortale ti lascia con 1 di vita.' },
     scaglia: { nome: 'Scaglia di bronzo', gruppo: 'Difesa', testo: '−3 danni dagli attacchi a distanza.' },
     specchietto: { nome: 'Specchietto', gruppo: 'Difesa', testo: 'Rimanda un terzo del danno a chi ti colpisce con la magia. Non uccide.' },
-    campanello: { nome: 'Campanello muto', gruppo: 'Difesa', testo: 'Nessuno può colpirti con un critico.' },
+    campanello: { nome: 'Campanello muto', gruppo: 'Difesa', testo: 'Nessuno può colpirti con un critico, e il rintocco dei capi non ti ferisce.' },
     suole: { nome: 'Suole di feltro', gruppo: 'Movimento', testo: '+1 passo.' },
-    fune: { nome: 'Fune da carro', gruppo: 'Movimento', testo: 'Dopo aver attaccato puoi spostarti ancora di 2 caselle.' },
-    mantello: { nome: 'Mantello del guado', gruppo: 'Movimento', testo: 'Boschi, colline e paludi costano un passo solo.' },
+    fune: { nome: 'Fune da carro', gruppo: 'Movimento', testo: 'Dopo aver attaccato puoi spostarti ancora di 2 caselle. Dalle buche esci subito.' },
+    mantello: { nome: 'Mantello del guado', gruppo: 'Movimento', testo: 'Boschi, colline e paludi costano un passo solo, e le spine non ti feriscono.' },
     fischietto: { nome: 'Fischietto', gruppo: 'Movimento', testo: 'I compagni accanto a te a inizio turno hanno +1 passo.' },
     nastro: { nome: 'Nastro della festa', gruppo: 'Squadra', testo: 'I compagni accanto a te hanno +10 alla mira.' },
     tazza: { nome: 'Tazza sbeccata', gruppo: 'Squadra', testo: 'Cure e pozioni ti rendono la metà in più.' },
     quaderno: { nome: 'Quaderno a righe', gruppo: 'Squadra', testo: '+50% di esperienza.' },
     lanterna: { nome: 'Lanterna cieca', gruppo: 'Squadra', testo: '+3 danni contro la Bruma, ma le sue creature cercano te.' },
+    // Presi ai capi: ognuno fa in piccolo la mossa di chi lo portava.
+    gettone: { nome: 'Gettone del pedaggio', gruppo: 'Difesa', testo: 'I nemici che ti arrivano accanto si fermano lì.' },
+    sperone: { nome: 'Sperone', gruppo: 'Attacco', testo: 'Più lontano parti, più colpisci forte: +1 danno a casella, fino a 4.' },
+    piccone: { nome: 'Piccone corto', gruppo: 'Attacco', testo: 'Boschi, colline e muri di scudi non proteggono chi colpisci.' },
+    rovo: { nome: 'Ramo di rovo', gruppo: 'Difesa', testo: 'Chi ti colpisce da vicino perde 3 di vita. Non uccide.' },
+    tizzone: { nome: 'Tizzone', gruppo: 'Attacco', testo: 'Chi colpisci brucia, e a fine turno perde 3 di vita. Non uccide. Il fuoco non ti ferisce.' },
+    borchia: { nome: 'Borchia di scudo', gruppo: 'Difesa', testo: 'Con un compagno accanto, −3 danni dai colpi che non sono incanti.' },
+    sigillo: { nome: 'Sigillo del Reggente', gruppo: 'Attacco', testo: 'Una volta a battaglia, se attacchi e abbatti qualcuno puoi agire ancora.' },
+    canto: { nome: 'Foglio del coro', gruppo: 'Squadra', testo: 'I compagni accanto a te fanno 2 danni in più.' },
+    penna: { nome: 'Penna rossa', gruppo: 'Attacco', testo: 'Chi colpisci fa 3 danni in meno fino alla fine del suo prossimo turno.' },
+    fazzoletto: { nome: 'Fazzoletto annodato', gruppo: 'Difesa', testo: 'Una volta a battaglia, con un compagno accanto, un colpo non ti fa danno.' },
+    batacchio: { nome: 'Batacchio spaiato', gruppo: 'Attacco', testo: 'Nei turni 3, 6, 9 e così via fai 5 danni in più.' },
   };
   // I pegni di coppia nascono da un legame di terzo grado. Li porta uno dei due; se stanno entro due caselle valgono per tutti e due.
   // "fa": gli effetti, con i nomi dei pegni qui sopra o di quelli nuovi (ristoro, filo, lume). "piu": punti in più nello scontro.
   const VICINI = 'Entro due caselle vale per tutti e due.';
   const coppia = (a, b, nome, testo, fa, piu) => ({ nome, gruppo: 'Coppia', testo, coppia: [a, b], fa: fa || [], piu: piu || {} });
   Object.assign(PEGNI, {
-    cinghia: coppia('haldrek', 'maerin', 'Cinghia dello scudo', '−2 danni subiti, e nessun critico contro di te.', ['campanello'], { difesa: 2 }),
+    cinghia: coppia('haldrek', 'maerin', 'Cinghia dello scudo', '−2 danni subiti. Nessun critico contro di te, e il rintocco dei capi non ti ferisce.', ['campanello'], { difesa: 2 }),
     foglia: coppia('maerin', 'sirrel', 'Sasso con la foglia', '+4 danni al primo colpo su chi ha la vita piena, e +10 alla mira.', ['sasso'], { mira: 10 }),
     chiave: coppia('haldrek', 'ulmgar', 'Chiave della locanda', 'A inizio turno recuperi 4 di vita.', ['ristoro']),
     benda: coppia('ulmgar', 'sirrel', 'Benda annodata', 'Una volta a battaglia, un colpo mortale ti lascia con 1 di vita.', ['bottone']),
@@ -200,21 +218,22 @@
     fibbia: coppia('haldrek', 'kessrin', 'Fibbia rifusa', '−1 danno subito, e altri −3 dagli attacchi a distanza.', ['scaglia'], { difesa: 1 }),
     gavetta: coppia('ardreth', 'haldrek', 'Gavetta calda', 'Cure e pozioni ti rendono la metà in più, e subisci 1 danno in meno.', ['tazza'], { difesa: 1 }),
     tondo: coppia('maerin', 'ommu', 'Bottone tondo', '+15 a schivare.', [], { schiva: 15 }),
-    scheggia: coppia('ardreth', 'ommu', 'Scheggia dei due passi', 'Dopo aver attaccato puoi spostarti ancora di 2 caselle.', ['fune']),
-    fiore: coppia('haldrek', 'tibbolt', 'Fiore nell’elmo', '+10 alla mira, e nessun critico contro di te.', ['campanello'], { mira: 10 }),
+    scheggia: coppia('ardreth', 'ommu', 'Scheggia dei due passi', 'Dopo aver attaccato puoi spostarti ancora di 2 caselle. Dalle buche esci subito.', ['fune']),
+    fiore: coppia('haldrek', 'tibbolt', 'Fiore nell’elmo', '+10 alla mira. Nessun critico contro di te, e il rintocco dei capi non ti ferisce.', ['campanello'], { mira: 10 }),
     ricevuta: coppia('grubbok', 'tibbolt', 'Ricevuta numero uno', '+50% di esperienza e +10 al critico.', ['quaderno'], { crit: 10 }),
     rocchetto: coppia('wenlow', 'ulmgar', 'Rocchetto buono', 'Le cure che fai rendono 5 in più.', ['filo']),
     vasetto: coppia('nevrin', 'kessrin', 'Vasetto storto', '+10 alla mira, e rimanda un terzo del danno a chi ti colpisce con la magia.', ['specchietto'], { mira: 10 }),
-    multa: coppia('maerin', 'grubbok', 'Multa stracciata', 'Annulla lo svantaggio contro la classe che ti batte.', ['medaglia']),
+    multa: coppia('maerin', 'grubbok', 'Multa stracciata', 'Annulla lo svantaggio contro la classe che ti batte, e nessuno può multarti.', ['medaglia', 'esente']),
     lampada: coppia('maerin', 'thessik', 'Lampada da fronte', '+3 danni contro la Bruma e +10 alla mira.', ['lume'], { mira: 10 }),
     cucchiaio: coppia('ghesk', 'haldrek', 'Cucchiaio con il nome', 'I compagni accanto a te a inizio turno hanno +1 passo.', ['fischietto']),
-    giacca: coppia('maerin', 'skarth', 'Giacca senza strappi', 'Boschi, colline e paludi costano un passo solo, e +10 a schivare.', ['mantello'], { schiva: 10 }),
+    giacca: coppia('maerin', 'skarth', 'Giacca senza strappi', 'Boschi, colline e paludi costano un passo solo, le spine non ti feriscono, e +10 a schivare.', ['mantello'], { schiva: 10 }),
   });
   const puoPortare = (eroe, p) => !PEGNI[p].coppia || PEGNI[p].coppia.includes(eroe);
   // I pegni di coppia che un compagno vicino divide con u in questo momento.
   const insieme = (st, u) => !st || !st.unita || !u.eroe || u.lato !== 'noi' || u.multa ? [] : st.unita.filter(o => o.id !== u.id && o.eroe && o.lato === 'noi' && o.pegno && !o.multa && o.pegno !== u.pegno && (PEGNI[o.pegno].coppia || []).includes(u.eroe) && PEGNI[o.pegno].coppia.includes(o.eroe) && dist(o, u) <= 2).map(o => o.pegno);
   const suoi = (u, st) => [...(PEGNI[u.pegno] && !u.multa ? [u.pegno] : []), ...insieme(st, u)];
   const ha = (u, p, st) => suoi(u, st).some(k => k === p || (PEGNI[k].fa || []).includes(p));
+  const sa = (u, p, st) => ha(u, p, st) || TALENTI[CLASSI[u.classe].talento || 'eco'].fa === p; // dal pegno o dalla classe
   const piu = (u, k, st) => suoi(u, st).reduce((s, p) => s + ((PEGNI[p].piu || {})[k] || 0), 0);
   // Le armi nate da un legame colpiscono più forte (o curano di più) con l'altro vicino.
   const inCoppia = (st, u, w) => !!(w && w.con && st && st.unita && st.unita.some(o => o.eroe === w.con && o.lato === u.lato && dist(o, u) <= 2));
@@ -259,7 +278,7 @@
   function scambia(st, u, x, y) { // va su una casella di partenza; chi c'era prende il suo posto
     if (!(st.schiera || []).some(p => p[0] === x && p[1] === y) || !st.schiera.some(p => p[0] === u.x && p[1] === u.y)) return false;
     const o = st.unita.find(k => k.x === x && k.y === y); if (o && (o === u || o.lato !== 'noi' || o.guida)) return false;
-    if (o) { o.x = u.x; o.y = u.y; } u.x = x; u.y = y; return true;
+    if (o) { o.x = u.x; o.y = u.y; o.da = [o.x, o.y]; } u.x = x; u.y = y; u.da = [x, y]; return true;
   }
   function creaBattaglia(camp, idMappa, squadra, opz) {
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
@@ -268,7 +287,7 @@
       unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], presi: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, Math.min(COSTANTI.inCampo, m.partenze.length)).forEach((e, i) => {
-      const u = copia(e); delete u.multa;
+      const u = copia(e); for (const k of ['multa', 'fiacco', 'brucia', 'parato', 'bis', 'cucito', 'da']) delete u[k];
       Object.assign(u, { lato: 'noi', x: m.partenze[i][0], y: m.partenze[i][1], pv: u.stat.pv, fatto: false });
       u.arma = Math.max(0, u.arma || 0);
       st.unita.push(u);
@@ -293,7 +312,8 @@
     fischia(st); return st;
   }
   // Il fischietto vale per tutto il turno di chi, all'inizio, ce l'aveva accanto.
-  function fischia(st) { for (const u of st.unita) if (u.lato === st.fase && !u.guida && (st.unita.some(o => o.id !== u.id && o.lato === u.lato && ha(o, 'fischietto', st) && dist(o, u) === 1) || (!ha(u, 'suole') && ha(u, 'suole', st)))) u.fischio = 1; else delete u.fischio; }
+  // "da": dove comincia il turno, per chi colpisce di rincorsa.
+  function fischia(st) { for (const u of st.unita) if (u.lato === st.fase) u.da = [u.x, u.y]; else delete u.da; for (const u of st.unita) if (u.lato === st.fase && !u.guida && (st.unita.some(o => o.id !== u.id && o.lato === u.lato && ha(o, 'fischietto', st) && dist(o, u) === 1) || (!ha(u, 'suole') && ha(u, 'suole', st)))) u.fischio = 1; else delete u.fischio; }
   const armaBase = cl => Object.keys(ARMI).find(a => CLASSI[cl].armi.includes(ARMI[a].tipo) && ARMI[a].tipo !== 'cura');
 
   const terreno = (st, x, y) => TERRENI[(st.righe[y] || '')[x]] || TERRENI.M;
@@ -320,9 +340,9 @@
   const ECHI = 4; // quanti spettri può chiamare un coro in tutta la battaglia
   const PUNGE = 3, brumoso = u => (CLASSI[u.classe].tag || []).includes('bruma');
   const segnoIn = (st, x, y) => (st.segni || []).find(s => s.x === x && s.y === y);
-  const ignifugo = u => u.mossa === 'fuoco' || ['fuochista', 'piromante', 'lanternaio'].includes(u.classe);
+  const ignifugo = u => u.mossa === 'fuoco' || ha(u, 'tizzone') || ['fuochista', 'piromante', 'lanternaio'].includes(u.classe);
   // Le spine sono di Bruma, e la Bruma ci passa in mezzo. Il fuoco non guarda da che parte stai, ma chi lo maneggia per mestiere non si brucia.
-  const colpibile = (u, tipo) => !u.guida && (tipo === 'fuoco' ? !ignifugo(u) && u.ia !== 'quieto' : u.lato === 'noi' && !(tipo === 'spine' && brumoso(u)));
+  const colpibile = (u, tipo) => !u.guida && (tipo === 'fuoco' ? !ignifugo(u) && u.ia !== 'quieto' : u.lato === 'noi' && !(tipo === 'spine' && (brumoso(u) || ha(u, 'mantello'))) && !(tipo === 'rintocco' && ha(u, 'campanello')));
   const scotta = s => s && (s.tipo === 'spine' || s.tipo === 'fuoco');
   const protetto = (st, u) => !!u.difeso && u.lato === 'loro' && st.unita.some(o => o.id === u.difeso && o.lato === 'loro');
   // Da una casella all'altra, senza muri né casse in mezzo. L'acqua non copre.
@@ -392,7 +412,7 @@
       const uno = p[0], due = n > 1 && p.find(q => uno && dist(q.p, uno.p) >= 2); return uno ? { tipo: 'coro', danno: 0, celle: [uno, due].filter(Boolean).map(q => [q.p.x, q.p.y]) } : null;
     }
     if (u.mossa === 'multa') {
-      const multe = noi.filter(o => !o.multa && dist(o, u) <= UFFICIO + 2).sort((a, b) => !!b.pegno - !!a.pegno).slice(0, u.svolta ? 2 : 1).map(o => o.id);
+      const multe = noi.filter(o => !o.multa && !ha(o, 'esente', st) && dist(o, u) <= UFFICIO + 2).sort((a, b) => !!b.pegno - !!a.pegno).slice(0, u.svolta ? 2 : 1).map(o => o.id);
       return multe.length ? { tipo: 'multa', danno: 0, multe, celle: sgombre(st).filter(([x, y]) => dist({ x, y }, u) <= UFFICIO) } : null;
     }
     if (u.mossa === 'rintocco') return { tipo: 'rintocco', danno, celle: sgombre(st).filter(([x, y]) => !(x === u.x && y === u.y) && siVedono(st, u, { x, y })) };
@@ -469,7 +489,7 @@
         if (f) { u.x = f[0][0]; u.y = f[0][1]; ev.push({ tipo: 'corre', id: u.id, strada }); }
       }
       for (const [x, y] of vive) {
-        const o = unitaIn(st, x, y); if (o && colpibile(o, a.tipo) && !presi.has(o.id)) { presi.add(o.id); const d = ferisce(o, quanto(o, a)); ev.push({ tipo: 'urto', id: o.id, danno: d, ferma: a.tipo === 'carica' && segno(o) === 'scudo' }); if (a.tipo === 'scavo') o.sepolto = 1; }
+        const o = unitaIn(st, x, y); if (o && colpibile(o, a.tipo) && !presi.has(o.id)) { presi.add(o.id); const d = ferisce(o, quanto(o, a)); ev.push({ tipo: 'urto', id: o.id, danno: d, ferma: a.tipo === 'carica' && segno(o) === 'scudo' }); if (a.tipo === 'scavo' && !ha(o, 'fune', st)) o.sepolto = 1; }
         if (a.tipo === 'spine' || a.tipo === 'scavo' || a.tipo === 'fuoco' || (a.tipo === 'sbarra' && !o)) { st.segni = st.segni.filter(s => s.x !== x || s.y !== y); st.segni.push({ x, y, tipo: a.tipo, fino: st.turno + (a.tipo === 'fuoco' ? 2 : 1) }); }
       }
       const via = (o, p) => (p.x - o.x) * (o.x - u.x) + (p.y - o.y) * (o.y - u.y); // dritto all'indietro, se si può
@@ -502,7 +522,7 @@
     return n;
   }
   // Vero se restare qui vuol dire cadere in una buca, e saltare il turno dopo.
-  const inBuca = (st, u, x, y) => u.lato === 'noi' && !u.guida && st.unita.some(o => o.avviso && o.avviso.tipo === 'scavo' && o.avviso.celle.some(c => c[0] === x && c[1] === y));
+  const inBuca = (st, u, x, y) => u.lato === 'noi' && !u.guida && !ha(u, 'fune', st) && st.unita.some(o => o.avviso && o.avviso.tipo === 'scavo' && o.avviso.celle.some(c => c[0] === x && c[1] === y));
   // Chi muove nel turno nemico, in ordine: chi ha ricevuto un ordine compare due volte.
   const inTurno = st => st.unita.filter(u => u.lato === st.fase && !u.fatto).flatMap(u => u.doppio ? [u.id, u.id] : [u.id]);
 
@@ -515,7 +535,8 @@
   }
 
   // Dijkstra. Si attraversano i compagni ma non i nemici. Ritorna { 'x,y': {x,y,c,da,libera} }
-  function cammini(st, u, max, ignora) {
+  function cammini(st, u, max, ignora, ferma) {
+    const ganci = ferma ? st.unita.filter(o => o.lato !== u.lato && sa(o, 'gettone', st)) : []; // accanto a loro ci si ferma
     const res = {}, coda = [{ x: u.x, y: u.y, c: 0, da: null }];
     while (coda.length) {
       let k = 0;
@@ -524,7 +545,7 @@
       if (res[key]) continue;
       const chi = unitaIn(st, n.x, n.y);
       n.libera = !chi || chi.id === u.id;
-      res[key] = n;
+      res[key] = n; if (n.da && ganci.some(o => dist(o, n) === 1)) continue;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const x = n.x + dx, y = n.y + dy;
         if (!dentro(st, x, y) || res[x + ',' + y]) continue;
@@ -536,7 +557,7 @@
     }
     return res;
   }
-  const raggiungibili = (st, u) => cammini(st, u, passi(u));
+  const raggiungibili = (st, u) => cammini(st, u, passi(u), false, true);
   function percorso(mappa, x, y) {
     const p = []; let k = x + ',' + y;
     while (k && mappa[k]) { p.unshift([mappa[k].x, mappa[k].y]); k = mappa[k].da; }
@@ -565,26 +586,27 @@
   const intesa = (st, u) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1) ? COSTANTI.intesa : 0;
 
   function colpoDi(st, a, d, wa, wd) {
-    const t = terreno(st, d.x, d.y), tri = vantaggio(a, d, st), magia = wa.tipo === 'magia';
+    const buca = sa(a, 'piccone', st), t = buca ? { dif: 0, schiva: 0 } : terreno(st, d.x, d.y), tri = vantaggio(a, d, st), magia = wa.tipo === 'magia';
     const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
     const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
     const forza = (magia ? a.stat.mag : a.stat.for) + Math.round(potenza(a, wa) * (eff ? COSTANTI.efficace : 1)) + (tri > 0 ? COSTANTI.triDanno : tri * COSTANTI.triMeno)
-      + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0) + ((ha(a, 'lanterna', st) || ha(a, 'lume', st)) && tagD.includes('bruma') ? 3 : 0) + (inCoppia(st, a, wa) ? COSTANTI.coppia : 0) + (a.furore || 0) - (a.multa ? PENALE : 0);
-    const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0) + (ha(d, 'scaglia', st) && dist(a, d) > 1 ? 3 : 0) + piu(d, 'difesa', st);
+      + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0) + ((ha(a, 'lanterna', st) || ha(a, 'lume', st)) && tagD.includes('bruma') ? 3 : 0) + (inCoppia(st, a, wa) ? COSTANTI.coppia : 0) + (a.furore || 0) - (a.multa || a.fiacco ? PENALE : 0)
+      + (sa(a, 'batacchio', st) && st.turno % 3 === 0 ? 5 : 0) + (a.da && sa(a, 'sperone', st) ? Math.min(4, dist(a, { x: a.da[0], y: a.da[1] })) : 0) + (st.unita.some(o => o.id !== a.id && o.lato === a.lato && ha(o, 'canto', st) && dist(o, a) === 1) ? 2 : 0);
+    const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0) + (ha(d, 'scaglia', st) && dist(a, d) > 1 ? 3 : 0) + (!magia && ha(d, 'borchia', st) && accanto(st, d) ? 3 : 0) + piu(d, 'difesa', st);
     const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo + piu(a, 'mira', st) - (ha(a, 'dado', st) ? 10 : 0) + (st.unita.some(o => o.id !== a.id && o.lato === a.lato && ha(o, 'nastro', st) && dist(o, a) === 1) ? 10 : 0);
     const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d) + ld * 5 + (talento(d, 'agile') ? 15 : 0) + piu(d, 'schiva', st);
-    const netto = forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo, muro = !magia && nelMuro(st, d), salvo = protetto(st, d), mezzo = n => salvo ? 0 : Math.max(1, muro ? Math.ceil(n / 2) : n), danno = mezzo(netto + (ha(a, 'sasso', st) && d.pv >= d.stat.pv ? 4 : 0));
+    const netto = forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo, muro = !magia && !buca && nelMuro(st, d), salvo = protetto(st, d), mezzo = n => salvo ? 0 : Math.max(1, muro ? Math.ceil(n / 2) : n), danno = mezzo(netto + (ha(a, 'sasso', st) && d.pv >= d.stat.pv ? 4 : 0));
     return {
       danno, primo: danno - mezzo(netto), // "primo": la parte che vale solo finché la vita è piena
       mira: limita(mira - schiva, 0, 100),
       crit: ha(d, 'campanello', st) ? 0 : limita(wa.crit + Math.floor(a.stat.abi / 2) + solo + (ha(a, 'dado', st) ? 15 : 0) + piu(a, 'crit', st) - d.stat.fort, 0, 100),
-      tri, eff: !!eff, legame: la, muro, salvo,
+      tri, eff: !!eff, legame: la, muro, salvo, para: !salvo && ha(d, 'fazzoletto', st) && !d.parato && accanto(st, d),
       volte: velocita(a, wa) - velocita(d, wd) >= (ha(a, 'laccio', st) ? 2 : COSTANTI.doppio) ? 2 : 1,
     };
   }
   // Danno di tutti i colpi, se vanno a segno. "resto": la vita che rimane a chi li prende.
-  const totale = c => c ? c.danno * c.volte - (c.volte > 1 ? c.primo : 0) : 0;
-  const resto = (u, c, st) => { const r = u.pv - totale(c); return r > 0 ? r : salvabile(u, st) && (c.volte < 2 || c.danno < u.pv) ? 1 : 0; };
+  const totale = c => c ? c.para ? (c.volte > 1 ? c.danno : 0) : c.danno * c.volte - (c.volte > 1 ? c.primo : 0) : 0;
+  const resto = (u, c, st) => { const r = u.pv - totale(c); return r > 0 ? r : salvabile(u, st) && (c.volte < 2 || c.para || c.danno < u.pv) ? 1 : 0; };
   const salvabile = (u, st) => ha(u, 'bottone', st) && !u.cucito;
   // Che cosa succede se `a` attacca `d` da dove si trova ora (o da pos).
   // Chi ha in mano un'arma che tira e il bersaglio accanto passa a quella da vicino, se ce l'ha: la più utile. -1 se non c'è niente da cambiare.
@@ -641,11 +663,15 @@
       const colpito = (caso(st) + caso(st)) * 50 < c.mira;
       const critico = colpito && caso(st) * 100 < c.crit;
       let danno = colpito ? Math.min(y.pv, (c.danno - (y.pv < y.stat.pv ? c.primo : 0)) * (critico ? COSTANTI.critico : 1)) : 0;
+      const parato = colpito && c.para && !y.parato; if (parato) { danno = 0; y.parato = 1; }
       const tiene = danno >= y.pv && salvabile(y, st); if (tiene) { danno = y.pv - 1; y.cucito = 1; }
       if (danno && y.finto) y.pv = danno; // il falso svanisce al primo colpo
       y.pv -= danno; danni[x.id] = (danni[x.id] || 0) + danno;
-      ev.push({ tipo: 'colpo', da: x.id, a: y.id, colpito, critico, danno, pv: y.pv }); if (tiene) ev.push({ tipo: 'tiene', id: y.id });
+      ev.push({ tipo: 'colpo', da: x.id, a: y.id, colpito, critico, danno, pv: y.pv }); if (tiene) ev.push({ tipo: 'tiene', id: y.id }); if (parato) ev.push({ tipo: 'parato', id: y.id });
       if (danno && ha(y, 'specchietto', st) && (x === a ? p.armaA : p.armaD).tipo === 'magia') { const q = Math.min(x.pv - 1, Math.max(1, Math.floor(danno / 3))); x.pv -= q; if (q) ev.push({ tipo: 'riflesso', id: x.id, danno: q, pv: x.pv }); }
+      if (danno && dist(x, y) === 1 && sa(y, 'rovo', st)) { const q = ferisce(x, PUNGE); if (q) ev.push({ tipo: 'riflesso', cosa: 'rovo', id: x.id, danno: q, pv: x.pv }); }
+      if (danno && y.pv > 0 && ha(x, 'penna', st)) { if (!y.fiacco) ev.push({ tipo: 'segnato', cosa: 'fiacco', id: y.id }); y.fiacco = y.lato === st.fase ? 2 : 1; } // chi sta già giocando lo porta anche nel turno dopo
+      if (danno && y.pv > 0 && ha(x, 'tizzone', st) && !ignifugo(y) && !y.brucia) { y.brucia = 1; ev.push({ tipo: 'segnato', cosa: 'brucia', id: y.id }); }
     }
     for (const [x, y] of [[a, d], [d, a]]) {
       if (x.lato !== 'noi' || x.pv <= 0) continue;
@@ -655,12 +681,12 @@
     }
     for (const u of [a, d]) if (u.pv <= 0) { ev.push({ tipo: 'cade', id: u.id }); togli(st, u); }
     for (const [x, y] of [[a, d], [d, a]]) if (y.pv <= 0 && x.pv > 0 && ha(x, 'dente', st)) { const q = Math.min(5, x.stat.pv - x.pv); x.pv += q; if (q) ev.push({ tipo: 'cura', da: x.id, a: x.id, quanto: q }); }
-    a.fatto = true;
-    controlla(st); if (!st.esito) ev.push(...svolte(st));
+    a.fatto = true; if (d.pv <= 0 && a.pv > 0 && !a.bis && ha(a, 'sigillo', st)) { a.bis = 1; a.fatto = false; a.da = [a.x, a.y]; }
+    controlla(st); if (!st.esito) { if (!a.fatto) ev.push({ tipo: 'ancora', id: a.id }); ev.push(...svolte(st)); }
     return ev;
   }
   // Con la fune da carro, dopo l'attacco restano due passi.
-  const puoScostarsi = (st, u) => !st.esito && ha(u, 'fune', st) && u.pv > 0 && u.ia !== 'fermo';
+  const puoScostarsi = (st, u) => !st.esito && !(u.bis && !u.fatto) && ha(u, 'fune', st) && u.pv > 0 && u.ia !== 'fermo';
   function scosta(st, u, x, y) { u.x = x; u.y = y; controlla(st); return []; }
   const lascia = (st, u) => { if (u.pegno && u.daDove && !u.finto) { (st.presi = st.presi || []).push({ pegno: u.pegno, da: u.daDove, chi: u.nome }); delete u.pegno; } };
   function togli(st, u) {
@@ -758,7 +784,7 @@
   // Passa la mano. Ritorna gli eventi d'inizio fase (cure del terreno, rinforzi).
   function passa(st) {
     const ev = [];
-    st.unita.forEach(u => { u.fatto = !!u.guida; });
+    for (const u of st.unita) { u.fatto = !!u.guida; if (u.fiacco && u.lato === st.fase && !--u.fiacco) delete u.fiacco; if (u.brucia) { delete u.brucia; const d = ferisce(u, PUNGE); if (d) ev.push({ tipo: 'urto', id: u.id, danno: d }); } }
     if (st.fase === 'noi') {
       if (st.obiettivo.tipo === 'scorta') { ev.push(...avanza(st)); if (st.esito) return ev; }
       const noi = st.unita.filter(u => u.lato === 'noi' && u.eroe);
@@ -821,8 +847,8 @@
         if (!aTiro(u, w, k)) return;
         const f = previsione(st, u, d, i, { x: p.x, y: p.y, arma: i }), m = f.a.mira / 100;
         if (f.a.salvo) return; // colpirlo non serve: prima chi gli fa da scudo
-        const att = totale(f.a) * m, sub = f.d ? f.d.danno * f.d.mira / 100 * f.d.volte : 0;
-        const uccide = f.a.danno >= d.pv ? 25 * m : f.a.danno * f.a.volte >= d.pv ? 15 * m * m : 0;
+        const att = totale(f.a) * m, sub = !f.d ? 0 : (f.d.para ? totale(f.d) : f.d.danno * f.d.volte) * f.d.mira / 100;
+        const uccide = f.a.para ? (totale(f.a) >= d.pv ? 15 * m * m : 0) : f.a.danno >= d.pv ? 25 * m : f.a.danno * f.a.volte >= d.pv ? 15 * m * m : 0;
         const rischio = u.lato === 'noi' && u.capo ? 1.2 : 0.4;
         prova(att + uccide - sub * rischio + (d.capo ? 3 : d.guida ? 9 : 0) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i, rischia: u.lato === 'noi' ? pericolo(st, u, p.x, p.y) * .6 + (inBuca(st, u, p.x, p.y) ? 7 : 0) : scotta(segnoIn(st, p.x, p.y)) && colpibile(u, segnoIn(st, p.x, p.y).tipo) ? 2 : 0 });
       });
@@ -916,5 +942,5 @@
     return err;
   }
 
-  return { MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

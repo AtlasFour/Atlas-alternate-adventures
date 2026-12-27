@@ -165,14 +165,15 @@ function pegni(torna) {
 }
 function pegnoDi(id, torna) {
   const e = eroeInCorsa(id), altri = eroiDisponibili().filter(o => o.id !== id && o.pegno && o.pegno !== e.pegno && R.puoPortare(id, o.pegno)), suoi = (corsa.pegni || []).filter(p => p !== e.pegno && R.puoPortare(id, p)), via = () => { salvaCorsa(); Suono.fai('unito', .4); pegni(torna); };
-  const voce = (p, sotto, fn) => el('button', { type: 'button', className: 'voce scegli', onclick: fn }, segnoPegno(p, sotto));
+  const doppione = p => (R.TALENTI[R.CLASSI[e.classe].talento] || {}).fa === p;
+  const voce = (p, sotto, fn) => el('button', { type: 'button', className: 'voce scegli', onclick: fn }, segnoPegno(p, doppione(p) ? 'Non serve: la sua classe fa già lo stesso.' : sotto));
   foglio(`Pegno di ${e.nome}`, e.pegno ? segnoPegno(e.pegno) : el('p', { className: 'tenue', style: 'margin:0' }, 'Non porta niente.'), e.pegno && btn('Rimetti nella borsa', () => { ricevi(e.pegno); delete e.pegno; via(); }),
     el('h3', {}, 'Scegli'), el('div', { className: 'elenco' }, contati(suoi).map(([p]) => voce(p, '', () => { corsa.pegni.splice(corsa.pegni.indexOf(p), 1); if (e.pegno) ricevi(e.pegno); e.pegno = p; via(); })),
       altri.map(o => voce(o.pegno, `Lo porta ${o.nome}. ${R.PEGNI[o.pegno].testo}`, () => { const x = eroeInCorsa(o.id), p = x.pegno; delete x.pegno; if (e.pegno && R.puoPortare(x.id, e.pegno)) x.pegno = e.pegno; else if (e.pegno) ricevi(e.pegno); e.pegno = p; via(); if (x.pegno) avviso(`${x.nome} prende: ${R.PEGNI[x.pegno].nome}`); }))),
     !altri.length && !suoi.length && el('p', { className: 'tenue', style: 'margin:0' }, 'Nella borsa non c’è altro che possa portare.'), btn('Indietro', () => pegni(torna), 'no'));
 }
 // Partita cominciata prima dei pegni, o da un capitolo più avanti: nella borsa c'è quello che a quel punto si sarebbe trovato.
-function borsaIniziale(cap) { corsa.pegni = (camp.pegniPronti || []).slice(0, [0, 0, 3, 6, 10, 13, 15, 17, 18][cap] || 0); corsa.avuti = corsa.avuti || {}; }
+function borsaIniziale(cap) { corsa.pegni = (camp.pegniPronti || []).slice(0, [0, 0, 3, 6, 11, 17, 20, 25, 29][cap] || 0); corsa.avuti = corsa.avuti || {}; }
 // Chi si è appena unito parte vicino al livello degli altri, e il gioco lo annuncia.
 function arrivi() {
   const ora = eroiDisponibili(), noti = corsa.noti || ora.map(e => e.id), nuovi = ora.filter(e => !noti.includes(e.id)), vecchi = ora.filter(e => noti.includes(e.id));

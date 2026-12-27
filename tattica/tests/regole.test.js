@@ -197,6 +197,41 @@ prova('pegni: suole, mantello, fischietto e fune cambiano i passi', () => {
   st.unita.push(Object.assign(R.copia(a), { id: 'z', x: 1, y: 0, pegno: 'fischietto' })); a.pegno = ''; R.fischia(st); assert.equal(R.passi(a), R.CLASSI[a.classe].mov + 1); a.x = 5; R.fischia(st); assert.equal(R.passi(a), R.CLASSI[a.classe].mov);
   const f = duo({ pegno: 'fune' }), n = f.a; assert.ok(R.puoScostarsi(f.st, n)); f.d.stat.pv = f.d.pv = 90; const ev = R.esegui(f.st, n, { x: 2, y: 0, bersaglio: f.d.id, arma: 0 }); assert.ok(ev.some(e => e.tipo === 'scosta')); assert.ok(R.dist(n, f.d) > 1);
 });
+prova('pegni dei capi: rincorsa, rintocco, piccone, borchia, coro e penna cambiano il danno', () => {
+  const b = duo().p.a.danno, con = (pa, pd, extra) => duo(pa, pd, extra).p.a.danno;
+  assert.equal(con({ pegno: 'sperone', da: [2, 2] }), b + 2); assert.equal(con({ pegno: 'sperone', da: [6, 2] }), b + 4); assert.equal(con({ da: [6, 2] }), b);
+  const q = duo({ pegno: 'sperone' }); assert.equal(R.previsione(Object.assign(q.st), Object.assign(q.a, { da: [0, 0] }), q.d, 0, { x: 2, y: 0 }).a.danno, b + 2);
+  const turno = (t, p) => con({ pegno: p }, {}, st => { st.turno = t; }); assert.deepEqual([1, 2, 3, 4, 6].map(t => turno(t, 'batacchio') - b), [0, 0, 5, 0, 5]); assert.equal(turno(3, ''), b);
+  const bosco = p => { const x = duo({ pegno: p }, {}, st => { st.righe[0] = '...t...'; }).p.a; return [x.danno, x.mira]; }; assert.ok(bosco('')[1] < bosco('piccone')[1]); assert.ok(bosco('')[0] <= bosco('piccone')[0]); assert.equal(bosco('piccone')[0], b);
+  const vicino = (lato, x, p, chi) => duo(chi === 'a' ? { pegno: p } : {}, chi === 'd' ? { pegno: p } : {}, (st, a, d) => { st.unita.push(Object.assign(R.copia(lato === 'noi' ? a : d), { id: 'z', x, y: x === 2 ? 1 : 0, pegno: chi === 'z' ? p : '' })); }).p.a.danno;
+  assert.equal(vicino('noi', 1, 'canto', 'z'), vicino('noi', 1, '', '') + 2); assert.equal(vicino('noi', 1, 'canto', 'a'), vicino('noi', 1, '', '')); // aiuta gli altri, non chi lo porta
+  assert.equal(vicino('loro', 4, 'borchia', 'd'), Math.max(1, vicino('loro', 4, '', '') - 3)); assert.equal(con({}, { pegno: 'borchia' }), b);
+  const p = duo({ pegno: 'penna' }, {}, (st, a, d) => { a.stat.abi = 99; d.stat.pv = d.pv = 90; d.stat.for = 30; }), prima = R.previsione(p.st, p.d, p.a).a.danno; const ev = R.attacca(p.st, p.a, p.d); assert.ok(tipi(ev).includes('segnato'));
+  assert.equal(R.previsione(p.st, p.d, p.a).a.danno, prima - 3); R.passa(p.st); assert.ok(p.d.fiacco); R.passa(p.st); assert.ok(!p.d.fiacco); // vale nel suo turno, poi passa
+});
+prova('pegni dei capi: rovo, tizzone, fazzoletto e sigillo agiscono durante lo scontro', () => {
+  const certo = (st, a, d) => { a.stat.abi = 99; a.stat.for = 30; a.stat.vel = d.stat.vel; a.stat.pv = a.pv = 60; d.stat.abi = 0; d.stat.pv = d.pv = 200; d.ia = 'quieto'; };
+  let q = duo({}, { pegno: 'rovo' }, certo), ev = R.attacca(q.st, q.a, q.d); assert.equal(q.a.pv, 57); assert.equal(ev.find(e => e.tipo === 'riflesso').cosa, 'rovo');
+  q = duo({ classe: 'arciere', armi: ['arco'], arma: 0, x: 1 }, { pegno: 'rovo' }, certo); R.attacca(q.st, q.a, q.d); assert.equal(q.a.pv, 60); // da lontano non punge
+  q = duo({ pegno: 'tizzone' }, {}, certo); R.attacca(q.st, q.a, q.d); const pv = q.d.pv; assert.ok(q.d.brucia); R.passa(q.st); assert.equal(q.d.pv, pv - 3); R.passa(q.st); assert.equal(q.d.pv, pv - 3);
+  q = duo({ pegno: 'tizzone' }, { classe: 'fuochista', armi: ['brace'] }, certo); R.attacca(q.st, q.a, q.d); assert.ok(!q.d.brucia); // chi lavora col fuoco non si brucia
+  const amico = (st, a, d) => { certo(st, a, d); st.unita.push(Object.assign(R.copia(d), { id: 'z', x: 4, y: 0, pegno: '' })); };
+  q = duo({}, { pegno: 'fazzoletto' }, amico); assert.ok(q.p.a.para); assert.equal(R.totale(q.p.a), 0); assert.equal(R.totale({ danno: 9, volte: 2, primo: 4, para: true }), 9); ev = R.attacca(q.st, q.a, q.d); assert.equal(q.d.pv, 200); assert.ok(tipi(ev).includes('parato')); R.attacca(q.st, q.a, q.d); assert.ok(q.d.pv < 200); // una volta sola
+  assert.ok(!duo({}, { pegno: 'fazzoletto' }).p.a.para); // da solo non funziona
+  q = duo({ pegno: 'sigillo' }, {}, (st, a, d) => { certo(st, a, d); d.pv = 1; }); ev = R.attacca(q.st, q.a, q.d); assert.ok(tipi(ev).includes('ancora') && !q.a.fatto); const l = q.st.unita.find(u => u.classe === 'lupo'); Object.assign(l, { x: 2, y: 1, pv: 1 }); R.attacca(q.st, q.a, l); assert.ok(q.a.fatto);
+});
+prova('pegni dei capi: il gettone ferma chi arriva accanto, e i pegni vecchi proteggono dalle mosse', () => {
+  const passa = p => { const { st, a, d } = duo({ x: 0, y: 1 }, { x: 3, y: 0, pegno: p }); st.unita = [a, d]; return R.raggiungibili(st, Object.assign(a, { stat: a.stat })); };
+  assert.ok(passa('')['4,1']); const g = passa('gettone'); assert.ok(g['3,1']); assert.ok(!g['4,1']); // si arriva accanto, non oltre
+  const { st, a } = duo({ x: 2, y: 1 }, { x: 3, y: 1, pegno: 'gettone' }); assert.ok(R.raggiungibili(st, a)['1,1']); // chi parte già accanto si può allontanare
+  const colpito = (mossa, p) => { const t = capo(mossa, Array(6).fill('.......')); t.io.pegno = p; Object.assign(t.io, { x: 3, y: 2 }); t.u.avviso = { tipo: mossa, danno: 6, celle: [[3, 2]] }; R.passa(t.st); return [40 - t.io.pv, !!t.io.sepolto]; };
+  assert.equal(colpito('rintocco', '')[0], 6); assert.equal(colpito('rintocco', 'campanello')[0], 0); assert.equal(colpito('spine', 'mantello')[0], 0); assert.ok(colpito('spine', '')[0]); assert.deepEqual([colpito('scavo', '')[1], colpito('scavo', 'fune')[1]], [true, false]); assert.equal(colpito('fuoco', 'tizzone')[0], 0);
+});
+prova('promozioni: cinque classi fanno in piccolo la mossa di un capo, e il pegno uguale non si somma', () => {
+  for (const [c, p] of [['rintoccante', 'batacchio'], ['picchiere', 'gettone'], ['spaccamonti', 'piccone'], ['ariete', 'sperone'], ['roveto', 'rovo']]) { const u = { classe: c, lato: 'noi' }; assert.ok(R.sa(u, p) && !R.ha(u, p)); assert.ok(R.PEGNI[p]); }
+  const b = R.copia(duo({ classe: 'ariete', armi: ['lancia'], arma: 0, da: [2, 2] }).p.a), c = duo({ classe: 'ariete', armi: ['lancia'], arma: 0, da: [2, 2], pegno: 'sperone' }).p.a, z = duo({ classe: 'ariete', armi: ['lancia'], arma: 0, da: [2, 0] }).p.a; assert.equal(b.danno, z.danno + 2); assert.equal(c.danno, b.danno);
+  for (const cl in R.CLASSI) if (R.CLASSI[cl].da) assert.ok(R.TALENTI[R.CLASSI[cl].talento], cl);
+});
 prova('pegni: chi cade tra i nemici lo lascia, e una battaglia rigiocata non lo raddoppia', () => {
   const camp = mini(['.....', '.....'], [{ classe: 'spadaccino', x: 1, y: 0, pegno: 'suole' }, { classe: 'lupo', x: 4, y: 1 }]), st = R.creaBattaglia(camp, 'm', [eroe()]), a = st.unita.find(u => u.lato === 'noi'), d = st.unita.find(u => u.pegno); Object.assign(a, { x: 0, y: 0 }); a.stat.for = a.stat.abi = 99; R.attacca(st, a, d);
   assert.deepEqual(st.presi.map(x => [x.pegno, x.da]), [['suole', 'm:0']]); assert.ok(!R.creaBattaglia(camp, 'm', [eroe()], { avuti: { 'm:0': 1 } }).unita.some(u => u.pegno));
