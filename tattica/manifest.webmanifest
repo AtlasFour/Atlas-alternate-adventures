@@ -1,5 +1,5 @@
 {
-  "id": "./", "name": "La nona campana", "short_name": "Nona campana",
+  "id": "./", "name": "Le cronache di Aldervane: La nona campana", "short_name": "Aldervane",
   "description": "Gioco tattico a turni con storia a bivi ed editor.",
   "lang": "it", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#24414b", "theme_color": "#24414b", "categories": ["games"],

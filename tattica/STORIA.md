@@ -281,7 +281,7 @@ Un rifiuto non chiude la porta: chi è stato mandato via resta in città e si pu
 **La domanda:** quando è «dopo»? Maerin rimanda la verità sulla Bruma già la prima notte, davanti a tutti.
 **Il segnale** ◆: le pentole della festa spengono le luci piccole ai bordi del campo. Se ne accorge solo Ulmgar.
 **Ardreth** ◆ non tradisce nessuno: tiene il ponte per riportare a casa i suoi ragazzi, e ci riesce.
-**Se parli:** da duemila a novecento, e arrivano le luci. Undici giorni di discussione, e i prati si restituiscono per 67 sassi. **Se taci:** l'esercito attacca chi era venuto ad ascoltare. La nuova Reggente è Mastra Angrith ✔, brava persona. Maerin suona la sera numero 3289.
+**Se parli:** da duemila a novecento, e arrivano le luci. Undici giorni di discussione, e i prati si restituiscono per 67 sassi. **Se taci:** l'esercito attacca chi era venuto ad ascoltare. La nuova Reggente è Mastra Angrith ✔, brava persona. Maerin suona la sera numero 3288.
 **Scelte:** i soldati (`soldati_andati`, `soldati_presi`) · le lance (`lance_poche`, `lance_tutte`) · Thessik (`thessik_votata`) · **il bivio** (`rivolta_vero`, `rivolta_tace`) · l'ultimo foglio (`foglio_strappato`, `foglio_lasciato`).
 
 ### Strada IV. La nona campana: il Reggente (malvagia)

@@ -282,18 +282,23 @@ function Battaglia(camp, st, fine, salva, prova) {
     const voci = d => E.parse('=== d\n' + d.testo).story.scenes.d.items.filter(i => i.type === 'text'), manca = it => it.speaker && !trova(it.speaker) && noti.some(u => R.chiamato(u, it.speaker));
     const d = vivo && R.battuta(st, camp, ev, d => { const l = voci(d); return l.length && !manca(l[0]); }); if (!d) return;
     const prima = occupato; occupato = true; guarda = null; zone = vuota(); ui(); let salta = false;
-    for (const it of voci(d).filter(i => !manca(i))) { if (salta || !vivo) break; await dice(it, it.speaker && trova(it.speaker), () => { salta = true; }); }
-    parlante = prosegui = null; occupato = prima; if (vivo) ui();
+    const dette = voci(d).filter(i => !manca(i)); let i = 0;
+    for (const it of dette) { if (salta || !vivo) break; await dice(it, it.speaker && trova(it.speaker), () => { salta = true; }, trattoDi(dette, i++)); }
+    parlante = prosegui = riquadro = null; occupato = prima; if (vivo) ui();
   }
-  function dice(it, u, basta) {
+  // Il riquadro resta lo stesso finché parla la stessa persona: cambia solo il testo, e il segno dice se continua lei.
+  let riquadro = null, viaOra = null;
+  function dice(it, u, basta, tratto) {
     return new Promise(fine => {
-      parlante = u || null; if (u) { centra(v(u).x, v(u).y, true); } let n = FERMO ? it.text.length : 0; const testo = el('span', { className: 'detto', 'aria-hidden': 'true' }), giu = el('span', { className: 'giu', 'aria-hidden': 'true' }, '▼');
-      const scrivi = () => { testo.replaceChildren(it.text.slice(0, n), el('span', { style: 'opacity:0' }, it.text.slice(n))); giu.style.visibility = n >= it.text.length ? '' : 'hidden'; }; scrivi();
-      const orologio = setInterval(() => { if (!vivo) { clearInterval(orologio); return fine(); } if (n < it.text.length) { n = Math.min(it.text.length, n + 1 + (Opz.veloce ? 2 : 0)); scrivi(); } }, 24);
-      const via = () => { clearInterval(orologio); prosegui = null; fine(); };
-      prosegui = () => { if (n < it.text.length) { n = it.text.length; scrivi(); } else via(); };
-      const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, b = el('button', { type: 'button', className: 'parlato ' + (u ? u.lato : 'nessuno'), 'aria-label': (chi ? chi + ': ' : '') + it.text, onclick: () => prosegui && prosegui() }, u && busto(u, 42, 42), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), testo), giu);
-      pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); via(); }))); if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
+      parlante = u || null; if (u) centra(v(u).x, v(u).y, true);
+      const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, stesso = riquadro && riquadro.isConnected && riquadro.chi === (it.speaker || '') && it.speaker;
+      const b = stesso ? riquadro : el('button', { type: 'button', className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui() }, u && busto(u, 46, 46), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
+      b.chi = it.speaker || ''; b.setAttribute('aria-label', (chi ? chi + ': ' : '') + it.text); b.classList.remove('finita'); b.lastChild.replaceWith(segnoDi(tratto || [1, 1]));
+      const scritto = scrittura(b.querySelector('.detto'), it.text, () => b.classList.add('finita'), it.speaker, () => { const c = b.querySelector('.busto'); if (c) { c.classList.remove('scossa'); void c.offsetWidth; c.classList.add('scossa'); } }), orologio = setInterval(() => { if (!vivo) via(); }, 200);
+      const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
+      prosegui = () => { if (!scritto.finito()) scritto.completa(); else via(); };
+      if (!stesso) { riquadro = b; pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); if (viaOra) viaOra(); }))); }
+      if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
     });
   }
   function riletti() { // i dialoghi già sentiti in questa battaglia
@@ -427,7 +432,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (occupato) return;
     const interr = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; Mem.scrivi('opzioni', Opz); } }), t);
     const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; Mem.scrivi('opzioni', Opz); if (k === 'fila') { disponi(); misura(); ui(); } } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
-    foglio('Menu', el('div', { className: 'due' }, scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Squadra', 'fila', { basso: 'In basso', lato: 'Di lato' })), interr('Animazioni veloci', 'veloce'), interr('Passa il turno da solo quando hanno agito tutti', 'passa'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
+    foglio('Menu', el('div', { className: 'due' }, scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Squadra', 'fila', { basso: 'In basso', lato: 'Di lato' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' })), interr('Animazioni veloci', 'veloce'), interr('Passa il turno da solo quando hanno agito tutti', 'passa'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
       el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); }), btn('Chiudi', chiudi, 'no')));
   }
 

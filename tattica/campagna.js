@@ -3,7 +3,7 @@
 (function (root, dati) {
   if (typeof module === 'object' && module.exports) module.exports = dati; else root.CAMPAGNA = dati;
 })(typeof self !== 'undefined' ? self : this, {
-  id: 'nona-campana', titolo: 'La nona campana',
+  id: 'nona-campana', titolo: 'Le cronache di Aldervane',
   descrizione: 'Otto campane tengono lontana la Bruma. La nona non ha mai suonato. Una sera ne manca una, ed era il turno di Maerin.',
   continua: {}, // che cosa si legge ai finali provvisori: adesso non ce ne sono più
   compiuti: {
@@ -2471,71 +2471,104 @@ sfondo: villaggio
 # Capitolo 1: Sette rintocchi
 Campi bassi, a mezz'ora da Aldervane. È la sera della festa del raccolto.
 Haldrek: Ancora un ballo e mi cade una gamba.
+Haldrek: La sinistra. La destra è caduta al secondo giro, e nessuno ha avuto il cuore di dirmelo.
 Maerin: Ancora uno. È la mia prima sera libera da nove anni.
-Haldrek: E chi suona la campana, stasera?
-Maerin: Jorrin. Gli ho chiesto il cambio. Ha promesso di non addormentarsi.
+Maerin: Nove anni che a quest'ora ho una corda in mano. Stasera ho un bicchiere, e non so nemmeno come si tiene.
+Haldrek: Si tiene dal basso. E chi suona la campana, stasera?
+Maerin: Jorrin. Gli ho chiesto il cambio, e ha promesso di non addormentarsi.
+Maerin: Gliel'ho fatto provare tre volte, ieri. Alla terza gli tremavano le braccia e rideva. Andrà bene.
 Il sole tocca i monti. I musicisti smettono da soli: a quest'ora si ascoltano le campane.
 Sono otto, una per ogni paese della valle. Suonano insieme al tramonto, e finché suonano la Bruma resta oltre i monti.
 Maerin: Sentile. Una, due, tre... Jorrin entra per ultimo, tocca a lui l'ottava.
 Haldrek: Le conti anche quando sei in festa?
-Maerin: Non riesco a smettere. Cinque, sei, sette.
+Maerin: Non riesco a smettere. Conto anche i gradini di casa, e sono sempre quattordici.
+Maerin: Cinque, sei, sette.
 Maerin aspetta. L'ottava non arriva.
 Haldrek: Si sarà addormentato.
 Maerin: Jorrin? No. Ha troppa paura di me.
+Maerin: E poi anche da addormentato un colpo lo dà. Male, in ritardo, ma lo dà. Questo è proprio niente.
 Haldrek: Allora che cosa può essere?
-Maerin: Non lo so. Ma con sette campane la valle ha una porta aperta, e quella porta è casa nostra. Andiamo.
+Maerin: Non lo so. La corda marcia l'ho cambiata a primavera. Il ceppo l'ho ingrassato ieri.
+Maerin: So solo che con sette campane la valle ha una porta aperta, e quella porta è casa nostra. Andiamo.
+Haldrek: Hmpf. Con quel vestito?
+Maerin: Con quello che ho. Tu hai lo scudo?
+Haldrek: Sono venuto a una festa con lo scudo. Lo so, lo so. Stasera però non ridere.
 Sulla strada, tra loro e Aldervane, il grano si muove. E non c'è un filo di vento.
 
 === campi
 sfondo: villaggio
 L'ultimo lupo non cade. Si sfilaccia. Dove stava restano dei puntini di luce, che si spengono uno dopo l'altro.
+Haldrek: Fatto. Fammi vedere il braccio.
+Haldrek: Niente, è solo fango. Però giri ancora il polso verso fuori, quando affondi. Così la lama ti scappa.
+Maerin: Me lo dici adesso?
+Haldrek: Te lo dico da quattro anni. Adesso almeno hai visto perché.
 Maerin: Quelle luci mi fanno venire i brividi. Jorrin dice che sono la gente che la Bruma si è portata via.
-Haldrek: Jorrin dice tante cose. Però non le toccare.
-Maerin: Non ci penso neanche. Con otto campane, i lupi non erano mai scesi fin qui.
-Haldrek: E con sette ne sono arrivati quattro. Andiamo a vedere che cosa è successo alla tua.
+Maerin: Dice che se le guardi a lungo ne riconosci qualcuna. Io non le guardo.
+Haldrek: Jorrin dice tante cose. Dice anche che il formaggio di sua zia cura la tosse. Però non le toccare.
+Maerin: Non ci penso neanche.
+Maerin: Con otto campane i lupi non erano mai scesi fin qui. Mai, Haldrek. Io in questi campi ci venivo a dormire, d'estate.
+Haldrek: E con sette ne sono arrivati quattro, in una sera sola.
+Haldrek: Io ho fatto la guardia per sei anni e un lupo di Bruma così vicino alle case non l'avevo mai visto.
+Haldrek: Tieniti dietro lo scudo, che è largo apposta. Andiamo a vedere che cosa è successo alla tua.
 
 === casa
 sfondo: torre
 Aldervane, notte. In cima al campanile la corda è tagliata, e il gancio dondola vuoto.
 Maerin: Non c'è. Haldrek, non è rotta: non c'è proprio più.
+Maerin: Pesa quanto tre uomini. Non è una cosa che si porta via sotto il braccio.
 Jorrin: Maerin? Sono qui dietro. Mi slegate, per favore?
-Maerin: Jorrin! Chi è stato?
+Jorrin: Scusa. Scusa, lo so che dovevo suonare. Ero già su, avevo già le mani sulla corda, giuro.
+Maerin: Jorrin! Stai fermo, che taglio. Chi è stato?
 Jorrin: Quattro uomini con lo stemma del Reggente. L'hanno calata con le corde e messa su un carro.
+Jorrin: Erano anche gentili, all'inizio. Uno mi ha chiesto se pesava. Poi ho detto che andavo a chiamare qualcuno, e mi sono svegliato qui.
 Haldrek: Il Reggente ha giurato di difendere le campane. Sei sicuro che fossero i suoi?
 Jorrin: Avevano un foglio con il timbro. Me l'hanno perfino fatto firmare.
+Jorrin: Ho firmato, sì. Avevo le mani legate davanti, a quel punto. È venuta una firma bruttissima.
 Maerin: E non ti hanno detto perché la volevano?
 Jorrin: No. Però mi hanno fatto una domanda strana. Se avevo mai visto un batacchio di ferro, lungo un braccio.
-Maerin: I nostri sono corti, e di bronzo. Che cosa se ne fanno di uno così?
+Maerin: I nostri sono corti, e di bronzo. Un batacchio di ferro la campana te la crepa al primo inverno.
+Maerin: Che cosa se ne fanno di uno così?
 Un vecchio con una borsa di erbe si è fermato in cima alle scale. A quella parola smette di cercare le bende.
 Ulmgar: Un batacchio di ferro. Hanno detto proprio così?
 Jorrin: Proprio così. Perché, Ulmgar, lo conosci?
-Ulmgar: No. Fammi vedere quella testa.
+Ulmgar: Mh. No. Fammi vedere quella testa.
+Ulmgar: Ecco, è qui. Un bel bozzo, niente di rotto. Stanotte dormi seduto, e se ti viene da vomitare mi mandi a chiamare. A qualunque ora.
 Maerin: Da che parte è andato il carro?
 Jorrin: Verso il ponte. Ma con quel peso va piano: non ci arriva prima dell'alba.
-Maerin: Allora all'alba ci siamo anche noi. Quella campana l'hanno affidata a me, e l'unica sera in cui non c'ero se la sono presa. La riporto indietro io.
-Haldrek: La riportiamo.
-Ulmgar: Tre, allora. A voi serve qualcuno che sappia ricucire, e io voglio capire che cosa ci fanno con un batacchio di ferro.
+Jorrin: L'ho sentito dalle ruote. Cigolava la sinistra, dietro. Lo riconoscete subito.
+Maerin: Allora all'alba ci siamo anche noi.
+Maerin: Quella campana l'hanno affidata a me. Nove anni, ogni sera, anche con la febbre. E l'unica sera in cui non c'ero se la sono presa.
+Maerin: La riporto indietro io.
+Haldrek: La riportiamo. Io da solo, a casa, a guardare un gancio vuoto, non ci resto.
+Ulmgar: Tre, allora. A voi serve qualcuno che sappia ricucire, e alla mia età si dorme poco comunque.
+Ulmgar: E poi voglio capire che cosa ci fanno con un batacchio di ferro. È una curiosità che non mi piace, e non so dirvi di più.
 ~ ulmgar_con_noi = si
 ~ rintocchi + 40
 
 === citta_casa
 sfondo: bosco
 Poco prima dell'alba, sulla strada del ponte. Una ragazza con un arco sbarra il sentiero.
-Sirrel: Se siete con quelli del carro, tornate indietro.
+Sirrel: Fermi lì. Se siete con quelli del carro, tornate indietro.
 Maerin: Quelli del carro mi hanno rubato la campana. Li stiamo inseguendo.
-Sirrel: A me hanno rubato il bosco. Hanno abbattuto gli alberi per farci passare le ruote.
+Sirrel: A me hanno rubato il bosco.
+Sirrel: Hanno abbattuto gli alberi per farci passare le ruote. Faggi di cent'anni, e li hanno tagliati alti così, al ginocchio, perché facevano prima.
 Haldrek: Hanno aperto una strada apposta? Allora è un pezzo che lo preparano.
 Sirrel: Una settimana. Li ho contati, gli alberi. Ho smesso a trecento.
-Ulmgar: Maerin, questa è Sirrel. Mi porta le radici per le medicine. In quel bosco ci vive.
+Sirrel: Ho smesso perché al trecentuno c'era quello con l'altalena. L'avevo fatta io, a dieci anni.
+Ulmgar: Maerin, questa è Sirrel. Mi porta le radici per le medicine, e non sbaglia mai pianta. In quel bosco ci vive.
 Sirrel: Ci vivevo.
 Maerin: Allora cerchiamo le stesse persone. Conosci una via più corta per il ponte?
-Sirrel: Sì, ma in cambio voglio una promessa: dopo il ponte venite con me a fermare chi taglia. Io ci ho provato da sola, e si sono messi a ridere.
+Sirrel: Sì. Ma in cambio voglio una promessa: dopo il ponte venite con me a fermare chi taglia.
+Sirrel: Io ci ho provato da sola. Mi sono messa davanti a un albero con l'arco teso, e si sono messi a ridere. Uno mi ha offerto del pane.
 Maerin: D'accordo. Prima il ponte, poi il tuo bosco.
 Sirrel: Seguitemi. E non pestate le foglie: vi sentono da qui.
+Sirrel: Si passa dal greto. È bagnato, è scomodo, e si arriva mezz'ora prima di loro.
+Sirrel: Tu, quello grosso con lo scudo. Soprattutto tu.
 ~ sirrel_con_noi = si
 Al ponte, intanto, il carro è appena passato. Grubbok il Gabelliere guarda la strada da cui è venuto.
 Soldato: Grubbok, arriva gente da Aldervane. Sono in quattro, e hanno fretta.
 Grubbok: Di già? Mi hanno ordinato di tenere chiuso il ponte finché il carro non è nel bosco. Mi basta un'ora.
+Grubbok: Un'ora. Io sono un gabelliere, faccio pagare le capre. Non mi hanno mai chiesto di tenere chiuso niente.
 Soldato: E se non si fermano?
 Grubbok: Prima gli facciamo la multa. Poi li fermiamo.
 
@@ -2544,14 +2577,17 @@ sfondo: monte
 Alba, al ponte. Grubbok si siede sulle assi e si toglie l'elmo. Del carro restano soltanto i solchi.
 Maerin: Dove portano la mia campana?
 Grubbok: Alla torre del Reggente. Gli serve il bronzo.
-Ulmgar: Per farne che cosa?
+Grubbok: Io l'ho solo fatta passare. C'era il timbro, e con il timbro non si paga. È il regolamento.
+Ulmgar: Il bronzo per farne che cosa?
 Grubbok: Non me l'hanno detto. Dicono solo che, quando sarà pronta, la Bruma non tornerà più.
-Maerin: Ma se ci toglie le campane, la Bruma torna subito! Stanotte ho trovato i lupi nei campi, a mezz'ora da casa. Quanti ne arriveranno domani?
+Maerin: Ma se ci toglie le campane, la Bruma torna subito!
+Maerin: Stanotte ho trovato i lupi nei campi, a mezz'ora da casa. Quattro. Quanti ne arriveranno domani?
 Grubbok: Gliel'ho detto anch'io. Mi hanno risposto che è un sacrificio temporaneo.
+Grubbok: Io abito ad Aldervane, sapete? Dietro il forno. Temporaneo l'ho capito benissimo.
 Haldrek: Da qui alla torre ci sono due giorni di strada. Con quel peso, tre.
 Sirrel: Non sulla strada nuova. Quella taglia dritto in mezzo al mio bosco.
 Maerin: Allora passiamo di lì. E con lui che cosa facciamo? Se lo lasciamo andare, avvisa gli altri.
-Grubbok: Se mi legate, qui, stanotte arriva la Bruma.
+Grubbok: Se mi legate, qui, stanotte arriva la Bruma. E io corro piano anche da slegato.
 ~ grubbok_parla = si
 * Lascialo andare -> grubbok_libero
 * Legalo al ponte -> grubbok_legato
@@ -2560,16 +2596,19 @@ Grubbok: Se mi legate, qui, stanotte arriva la Bruma.
 ~ pieta + 1
 ~ grubbok_a_casa = si
 Maerin: Vai. Ma torna a casa, non alla torre.
-Grubbok: Se torno a casa, perdo il posto.
+Maerin: E l'elmo lascialo qui. Con quello in testa sembri uno che ha ancora degli ordini.
+Grubbok: Se torno a casa, perdo il posto. Dodici anni di ponte, e mai un'assenza.
 Maerin: Se resti qui, perdi di peggio. Hai sentito quante campane suonavano ieri?
 Grubbok conta sulle dita, si ferma a sette e si incammina verso casa.
 Haldrek: Pensi che non dirà niente?
 Maerin: Penso che abbia paura quanto noi.
+Maerin: E che abbia qualcuno, dietro quel forno. Uno che conta così sulle dita ha qualcuno a casa.
 -> dopo_ponte
 
 === grubbok_legato
 Maerin: Legalo. Ma lento, che per stasera riesca a liberarsi.
 Haldrek: Così ci mette mezza giornata.
+Haldrek: Tieni i polsi larghi, gabelliere. Più larghi. Ecco. Quando hai sete tiri di qua, e viene via.
 Grubbok: Mezza giornata? E se arriva qualcuno a pagare il pedaggio?
 Sirrel: Gli dici che oggi è gratis.
 -> dopo_ponte
@@ -2580,11 +2619,14 @@ Mattina. Oltre il ponte comincia la strada nuova: larga, dritta, e ai lati solta
 Sirrel: Questo era il mio bosco.
 Maerin: Tutto? In una settimana?
 Sirrel: Prima tagliano gli alberi grandi. Quelli piccoli, senza ombra, si seccano da soli.
+Sirrel: Qui c'era un rovo di more che ci mettevo un pomeriggio a girargli intorno. Là dormivano i ghiri. Adesso da qui vedo il ponte.
 Haldrek: La valle ha bisogno di legna, Sirrel. L'inverno scorso a Brannoth hanno bruciato le porte.
-Sirrel: Lo so, e per quello non ho mai fermato nessuno. Ma guarda: i tronchi li hanno lasciati qui a marcire. Non volevano la legna, volevano la strada.
+Sirrel: Lo so, e per quello non ho mai fermato nessuno. Ho anche mostrato io dove tagliare, certi anni.
+Sirrel: Tsk. Guarda. I tronchi li hanno lasciati qui a marcire. Non volevano la legna, volevano la strada.
 Ulmgar: Zitti un momento. Sentite?
 Più avanti battono le scuri. E in cima alla salita, tra gli uomini, c'è un carro fermo.
 Maerin: Eccolo! Ha una ruota rotta. È la nostra occasione.
+Maerin: Vedo il telo. Sotto c'è qualcosa di grosso, e nessuno lo sta guardando.
 Sirrel: E quelli sono i boscaioli. Avevi promesso.
 Maerin: E mantengo. Andiamo a prendere tutti e due.
 
@@ -2592,24 +2634,31 @@ Maerin: E mantengo. Andiamo a prendere tutti e due.
 sfondo: bosco
 Sotto il telo la campana non c'è. Ci sono casse piene di paglia e, nella paglia, file di barattoli di vetro vuoti.
 Maerin: Non è il carro giusto.
-Bodrik: Ve l'avevo detto. La campana è passata prima. Due soldati spingevano, uno bestemmiava.
+Maerin: Dovevo capirlo dai solchi. Erano troppo leggeri.
+Bodrik: Ve l'avevo detto. Ve l'ho gridato, anche, ma avevate già cominciato.
+Bodrik: La campana è passata prima. Due soldati spingevano, uno bestemmiava.
 Haldrek: Verso la torre?
 Bodrik: No, su per la cappella vecchia. Si fermano lì fino a stanotte, stanno cercando qualcosa.
+Bodrik: Hanno chiesto la strada a me. Io gliel'ho detta, che cosa dovevo fare? Hanno il timbro.
 Maerin: Un batacchio di ferro?
-Bodrik: Questo non lo so. So che si sono portati le pale.
+Bodrik: Questo non lo so. So che si sono portati le pale. E che a noi non hanno voluto dire niente, che siamo qui da una settimana a fargli la strada.
 Sirrel, intanto, si rigira un barattolo tra le mani.
-Sirrel: I coperchi sono tutti bucati. Perché bucare il coperchio di un barattolo?
+Sirrel: I coperchi sono tutti bucati.
+Sirrel: Bucati bene, con il punteruolo. Sei buchi per coperchio, tutti uguali.
+Sirrel: Qualcuno ci ha perso delle giornate. Perché bucare il coperchio di un barattolo?
 Ulmgar: Per far passare l'aria.
 Sirrel: E a che cosa serve l'aria, in un barattolo?
 Ulmgar non risponde. Bodrik raccoglie da terra una borsa e la stringe.
-Bodrik: Per oggi abbiamo chiuso, contenta? Ma questa è la paga della squadra. Sessanta rintocchi. Non prendetevi anche quella.
+Bodrik: Per oggi abbiamo chiuso, contenta? Con tre uomini che zoppicano non taglio più niente.
+Bodrik: Ma questa è la paga della squadra. Sessanta rintocchi, per sette giorni e undici persone. Non prendetevi anche quella.
 * Lascia la paga ai boscaioli -> paga_lasciata
 * Prendila: serve per ritrovare la campana -> paga_presa
 
 === paga_lasciata
 ~ pieta + 1
 Maerin: Tenetela. Però qui non si taglia più.
-Bodrik: Qui no. Ma domani mi mandano da un'altra parte, e io ci vado. Ho tre figli.
+Bodrik: Qui no. Ma domani mi mandano da un'altra parte, e io ci vado.
+Bodrik: Ho tre figli. Il grande ha già le mani buone per la sega, e io non so se esserne contento.
 Sirrel: E quando avranno la tua età, dove li manderanno?
 Bodrik non sa che cosa rispondere. Carica le scuri in spalla e chiama i suoi.
 -> ritorno
@@ -2620,6 +2669,7 @@ Bodrik non sa che cosa rispondere. Carica le scuri in spalla e chiama i suoi.
 Maerin: È denaro del Reggente, e il Reggente mi deve una campana.
 Bodrik: Al Reggente non mancherà. Mancherà a mio figlio.
 Maerin: Se stanotte la Bruma arriva a casa tua, a tuo figlio mancherà ben altro.
+Maerin: Mi dispiace. Ma devo comprare da mangiare per quattro, e una campana non si insegue a stomaco vuoto.
 Bodrik le lascia la borsa. Mentre scendono, nessuno parla per un pezzo.
 -> ritorno
 
@@ -2627,9 +2677,13 @@ Bodrik le lascia la borsa. Mentre scendono, nessuno parla per un pezzo.
 sfondo: villaggio
 Mezzogiorno. La strada per la cappella passa da Aldervane, e si fermano un'ora a riposare.
 Haldrek: Mangiamo, sistemiamo le armi e saliamo. Arriveremo al tramonto.
-Maerin: Proprio alla cappella vecchia. Di tutti i posti che ci sono.
+Haldrek: E tu cambiati le scarpe, almeno. Quelle sono da ballo. Hai già una vescica, cammini storta da stamattina.
+Maerin: Non ho tempo di passare da casa.
+Maerin: Proprio alla cappella vecchia, poi. Di tutti i posti che ci sono.
 Sirrel: Perché? Che posto è?
-Maerin: È dove è morta mia madre. Suonava la quinta campana. Una notte è salita lassù, e la Bruma l'ha presa.
+Maerin: È dove è morta mia madre.
+Maerin: Suonava la quinta campana. Una notte è salita lassù, e la Bruma l'ha presa. Io avevo dodici anni.
+Maerin: Hanno trovato lo scialle. Il giorno dopo mi hanno dato una corda in mano, perché una campanara ci voleva.
 Sirrel: E che cosa ci faceva, lassù, di notte?
 Maerin: Non l'ho mai saputo.
 Haldrek: Magari non c'è niente da sapere.
@@ -2641,49 +2695,63 @@ In piazza hanno acceso un lampione nuovo, in pieno giorno. La sua luce trema un 
 sfondo: monte
 Tramonto, sulla salita della cappella. Le campane cominciano, laggiù. Maerin si ferma ad ascoltare.
 Maerin: Sette. Anche stasera.
-Ulmgar: Tua madre diceva che da qui si sentono tutte insieme.
+Maerin: Ieri a quest'ora ballavo. Sembra un mese fa.
+Maerin: La quinta è in ritardo di mezzo fiato. Chi la suona adesso ha le braccia corte.
+Ulmgar: Tua madre diceva che da qui si sentono tutte insieme. Che è l'unico punto della valle dove nessuna arriva prima.
 Maerin: Non sapevo che la conoscessi così bene.
-Ulmgar: Le curavo le mani. Chi suona ha sempre le mani rovinate.
+Ulmgar: Le curavo le mani. Chi suona ha sempre le mani rovinate, lo sai meglio di me, ragazza mia.
+Ulmgar: Le davo lo stesso unguento che do a te. Lei diceva che puzzava di capra. Anche tu lo dici.
 Maerin: E sapeva di questo posto? Sapeva che cosa ci veniva a fare?
 Ulmgar: Maerin, guarda. Alla cappella c'è luce.
 Sirrel: E gente che scava. Ne conto cinque, sono soldati.
+Sirrel: Scavano male. Buttano la terra a monte, e gli ricade dentro.
 Haldrek: Del Reggente. Il carro è lì dietro, però è vuoto.
 Maerin: Allora la campana è già ripartita. Ma loro sanno dove. Entriamo.
 Dentro la cappella, un soldato pianta la pala e si asciuga la fronte.
 Soldato: Sergente, qui sotto c'è solo terra.
 Ghesk: Scava lo stesso. Il Reggente è sicuro che lei l'abbia sepolto quassù, dove veniva di notte.
 Soldato: Lei chi?
-Ghesk: Una che è morta. Meno sai e meglio dormi. Scava.
+Ghesk: Una che è morta. Meno sai e meglio dormi.
+Ghesk: Io so parecchio, e guardami le occhiaie. Scava.
 
 === cappella
 sfondo: sala
 Il Sergente Ghesk fa segno ai suoi di posare le armi. Dietro l'altare c'è una buca profonda. Dentro non c'è niente.
 Maerin: Dov'è la mia campana?
 Ghesk: Partita a mezzogiorno, con i cavalli buoni. Domani sera sarà alla torre.
+Ghesk: Non fare quella faccia, campanara. Io l'ho solo vista passare. Era ben legata, se ti consola.
 Maerin: E voi siete rimasti a scavare. Per un batacchio.
 Ghesk: Il Reggente lo cerca da nove anni. Dice che senza quello la campana nuova non può suonare.
+Ghesk: Io scavo dove mi dicono. Ho scavato in un pollaio, il mese scorso. Stesso risultato, più galline.
 Haldrek: Quale campana nuova?
 Ghesk: Tu lo sai meglio di me, Haldrek. Alla torre c'eri anche tu.
 Ghesk raduna i soldati e se ne va giù per il sentiero. Maerin aspetta che i passi siano lontani.
 Maerin: Haldrek. Che cosa voleva dire?
-Haldrek: Che per sei anni ho fatto la guardia a una porta. Dietro c'era una forgia sempre accesa. Ho chiesto una volta a che cosa serviva, e mi hanno spostato al cancello.
-Maerin: E non me l'hai mai raccontato?
+Haldrek: Che per sei anni ho fatto la guardia a una porta.
+Haldrek: Dietro c'era una forgia sempre accesa. La sentivi dal caldo sotto gli stivali, anche a gennaio.
+Haldrek: Ho chiesto una volta a che cosa serviva, e mi hanno spostato al cancello. Dopo un po' me ne sono andato. Tutto qui.
+Maerin: E non me l'hai mai raccontato? Ti conosco da quando sei arrivato in paese con un piede fasciato.
 Haldrek: Te lo sto raccontando adesso.
 Sirrel: Scusate. Qui sul muro c'è qualcosa. Era dietro l'altare.
 Sulla pietra ci sono tre tacche. Poi altre tre, e altre tre ancora, fino a terra. In fondo c'è un nome.
 Maerin: Elowis.
 Sirrel: Chi è Elowis?
 Maerin: Mia madre. È la sua scrittura.
-Sirrel: Queste tacche non le ha fatte in una notte sola. Ci saranno volute settimane.
-Maerin: Allora non è salita qui una volta. Ci veniva sempre. Ma a fare che cosa?
+Maerin: Fa la esse così, coricata. La maestra la sgridava, e lei ha continuato a farla coricata tutta la vita.
+Sirrel: Queste tacche non le ha fatte in una notte sola. Guarda le prime, in alto: ci è già cresciuto il muschio dentro.
+Sirrel: Ci saranno volute settimane. Mesi, forse.
+Maerin: Allora non è salita qui una volta. Ci veniva sempre.
+Maerin: Io la sentivo uscire, certe notti. Pensavo andasse a controllare la corda. Ma a fare che cosa, qui?
 Ulmgar: Maerin, lo chiederemo domani. Guarda fuori: la Bruma sta scendendo.
 
 === primanotte
 sfondo: bruma
 Alba. La Bruma si ritira tra i sassi, piano, come acqua che trova uno scolo.
 Haldrek: Li abbiamo cacciati.
+Haldrek: Sedetevi un momento. Tutti. Bevete, anche se non avete sete.
 Sirrel: Per oggi. Stanotte ritornano, e magari non qui: in paese.
-Haldrek: Finché manca la campana, sarà così ogni notte. Muoviamoci.
+Sirrel: Io di notte nel bosco li sentivo passare lontano. Mai così tanti, e mai così in basso.
+Haldrek: Finché manca la campana, sarà così ogni notte. Finite l'acqua e muoviamoci.
 -> (suonate >= 1) semi_spenti
 -> luce
 
@@ -2691,8 +2759,10 @@ Haldrek: Finché manca la campana, sarà così ogni notte. Muoviamoci.
 Maerin: Aspettate. Che cos'è questa roba, attorno ai campanelli?
 Nell'erba c'è una polvere grigia, sottile. Maerin allunga una mano.
 Ulmgar: Non toccarla! È quello che resta della Bruma. Fa venire la febbre.
-Maerin: Ce n'è dappertutto. Vuol dire che i campanelli funzionano.
-Ulmgar: Sì. Funzionano. Adesso lavati le mani, per favore.
+Maerin: Ce n'è dappertutto. Qui, e anche là, fino al muro.
+Maerin: Vuol dire che i campanelli funzionano. Li ho suonati, ed è venuta giù come farina.
+Ulmgar: Sì. Funzionano.
+Ulmgar: Adesso lavati le mani, per favore. Con il sapone, e fin sopra il polso.
 -> luce
 
 === luce
@@ -2712,6 +2782,7 @@ Maerin chiude la mano e stringe. Non sente niente, nemmeno un pizzico.
 Maerin: No. Ce n'era ancora una.
 Haldrek: L'hai presa?
 Maerin: Sì.
+Maerin: Per mia madre. Una sola, ma l'ho presa.
 Si pulisce il palmo sul vestito della festa. Resta un segno grigio, e a sfregarlo si allarga.
 -> verso_crinale
 
@@ -2719,7 +2790,8 @@ Si pulisce il palmo sul vestito della festa. Resta un segno grigio, e a sfregarl
 Maerin soffia forte, per togliersela di dosso. La luce sbanda, prende quota e se ne va verso i monti.
 Maerin: Un pezzo di Bruma. L'ho mandato via.
 Haldrek: Potevi schiacciarlo.
-Maerin: Non volevo toccarlo. Andiamo, qui fa freddo.
+Maerin: Non volevo toccarlo. Mi era già addosso, e mi è bastato.
+Maerin: Andiamo, qui fa freddo.
 -> verso_crinale
 
 === luce_nascosta
@@ -2728,16 +2800,21 @@ Maerin: Non volevo toccarlo. Andiamo, qui fa freddo.
 Maerin fa scivolare la luce nella tasca del vestito e chiude il bottone. Se è vero quello che dice Jorrin, vuole saperlo.
 Maerin: No, niente. Mi riposavo.
 Haldrek: Hai la mano in tasca. Ti sei fatta male?
-Maerin: Ho solo freddo alle dita.
+Maerin: Ho solo freddo alle dita. È questo vestito, non tiene niente.
+Haldrek: Ti do i miei guanti. Sono grandi, ma sono asciutti.
+Maerin: Dopo. Dammeli dopo.
 Non è vero. Tiene una mano sul bottone, perché quella cosa non scappi. Se gli altri lo sapessero, la farebbero buttare.
 -> verso_crinale
 
 === verso_crinale
 sfondo: monte
 Maerin: Ghesk ha detto che la campana arriva alla torre domani sera. Se partiamo subito, la prendiamo per strada.
-Haldrek: Passiamo dal crinale. Da lassù si vede tutta la valle.
+Haldrek: Passiamo dal crinale. È più lunga di un'ora, ma da lassù si vede tutta la valle e nessuno ci arriva alle spalle.
+Haldrek: E mangiamo camminando. Ho ancora del pane della festa. È duro, ma è pane. Ne prendi metà, e basta.
 Sirrel: E il batacchio che cercano?
-Maerin: Se mia madre l'ha nascosto, non voleva che lo trovassero. Finché non so perché, non lo cerco nemmeno io.
+Maerin: Se mia madre l'ha nascosto, non voleva che lo trovassero.
+Maerin: Era una che metteva via le cose con cura. Il sale in alto, i coltelli in basso. Se ha sepolto un ferro lungo un braccio, un motivo c'era.
+Maerin: Finché non so qual è, non lo cerco nemmeno io.
 
 === capitolo_due
 sfondo: monte
@@ -2747,30 +2824,44 @@ Soldato: Caporale, c'è gente sul sentiero. Faccio il segnale al carro?
 Tibbolt: Quanti sono?
 Soldato: Quattro. Una ha il vestito della festa.
 Tibbolt: Allora è la campanara. L'ordine dice: se la vedi, avvisa il carro e poi fermala.
+Tibbolt: Avvisa e ferma. In quest'ordine. Chi l'ha scritto non è mai stato su una torretta con tre reclute e uno specchio.
 Soldato: Caporale, lo specchio è girato verso il muro.
 Tibbolt: E tu giralo, no? Intanto li fermo io.
+Tibbolt: Piano, con quello specchio. L'ultimo l'ho pagato io.
 
 === crinale
 sfondo: monte
 Tibbolt posa l'elmo sull'erba e si siede. I suoi si siedono con lui, sollevati.
 Maerin: Il carro con la mia campana. Quando è passato?
+Maerin: È una campana grossa, con un otto sul bordo. Ci vogliono sei bestie per tirarla. Non potete non averla vista.
 Tibbolt: Stanotte. Sei buoi e un telo grigio. Va piano, verso il passo e poi alla torre.
+Tibbolt: Ci hanno svegliati per farlo passare. Nemmeno un saluto.
+Tibbolt: Uno dei buoi zoppicava, e l'ho detto, e mi hanno risposto di guardare il mio specchio.
 Haldrek: Allora è vicino. Prima di sera lo prendiamo.
+Haldrek: Sei buoi fanno una lega ogni due ore, in salita meno. Noi il doppio, se nessuno si lamenta dei piedi.
 Tibbolt: Io, se fossi in voi, correrei a casa. Stasera ne suoneranno sei.
 Maerin: Sette. Ne manca una sola, la mia.
+Maerin: Le ho contate ieri dalla salita della cappella. Sette, e la quinta in ritardo.
 Tibbolt: Sei. Ieri, dopo il tramonto, hanno staccato anche quella di Brannoth.
+Tibbolt: Mi dispiace dirtelo io. Di solito le brutte notizie le porta uno con più gradi.
 Maerin si volta verso la valle, a cercare Brannoth con gli occhi. Non fa fatica a trovarlo.
 
 === incrocio
 sfondo: bosco
 Mezzogiorno. Dal crinale si vedono due colonne di fumo. Una nera e larga, su Brannoth. Una sottile, sulla strada della torre.
 Sirrel: Quello nero non è un camino. A Brannoth stanno bruciando qualcosa.
-Ulmgar: La paglia. Quando non hai una campana, per tenere lontana la Bruma accendi i fuochi. Con questo vento è una pazzia.
+Sirrel: Qualcosa di secco. Guarda come sale dritto e poi si piega tutto insieme: è roba che prende in fretta.
+Ulmgar: La paglia. Quando non hai una campana, per tenere lontana la Bruma accendi i fuochi. Lo facevano i nonni dei nostri nonni.
+Ulmgar: Con questo vento è una pazzia. Ma prova tu a dirlo a uno che ha i figli in casa e il campanile vuoto.
 Maerin: E quello sottile?
-Haldrek: Il carro. Si sono fermati a mangiare. Se lo lasciamo andare, domani la tua campana è alla torre e non la riprendi più.
+Haldrek: Il carro. Si sono fermati a mangiare. Fumo bianco, legna verde: gente che non ha fretta.
+Haldrek: Se lo lasciamo andare, domani la tua campana è alla torre e non la riprendi più.
+Haldrek: Lì dentro ci sono duecento uomini, Maerin. Li ho contati per sei anni.
 Maerin: Ma stanotte la Bruma scende, e a Brannoth hanno soltanto quei fuochi.
-Sirrel: Non possiamo fare tutte e due le cose?
-Ulmgar: Una strada va a destra e una a sinistra, ragazza. Maerin, dicci tu.
+Maerin: Fuochi di paglia. Durano un'ora, e poi?
+Sirrel: Non possiamo fare tutte e due le cose? Io corro. Posso arrivare al carro, rallentarli, e voi intanto...
+Ulmgar: Una strada va a destra e una a sinistra, ragazza. E tu da sola contro sei buoi e una scorta non rallenti niente.
+Ulmgar: Maerin, dicci tu. Qualunque cosa dici, io le gambe per farla ce le ho ancora.
 * Difendi il villaggio -> verso_granaio
 * Insegui il carro -> verso_carro
 
@@ -2779,9 +2870,12 @@ sfondo: villaggio
 ~ pieta + 1
 Maerin: Prima le persone. La campana non brucia.
 Haldrek: E se domani non la ritroviamo?
+Haldrek: Lo chiedo una volta sola. Poi vengo dove vai tu, lo sai.
 Maerin: Allora domani sarò arrabbiata con me stessa. Stanotte no.
+Maerin: A Brannoth ci andavo con mia madre, a comprare le mele. C'è una donna che ti fa sempre il peso buono. Non so nemmeno come si chiama.
 Arrivano che è già buio. Il vento ha portato i fuochi sul tetto del granaio, e tra le case scendono i lupi.
 Davanti alla porta c'è un uomo solo, con una scure. Non lascia avvicinare nessuno, né lupi né persone.
+Haldrek: Quello non distingue più. Se gli vai vicino con una lama in mano, te la dà in testa.
 Maerin: Lasciatelo a me. Se riesco ad arrivargli accanto, gli parlo.
 
 === granaio
@@ -2789,41 +2883,55 @@ sfondo: villaggio
 ~ villaggio_salvo = si
 Alba. La Bruma si ritira tra le case, e i fuochi si spengono uno alla volta. Il granaio non ha più il tetto. La gente c'è ancora.
 -> (drusk_con_noi) granaio_zeno
-Ulmgar: Quello con la scure è ferito, ma se la cava. Non ha voluto dirmi il suo nome.
+Ulmgar: Quello con la scure è ferito, ma se la cava. Un taglio lungo sull'avambraccio, e due dita che domani non chiuderà.
+Ulmgar: Non ha voluto dirmi il suo nome. Si è fatto fasciare in piedi, guardando la strada, e poi è tornato a spalare la cenere.
 -> granaio_alba
 
 === granaio_zeno
-Drusk: L'altra sera sono venuti in quattro a staccare la campana. Ho chiesto: e stanotte? Mi hanno detto di stare tranquillo.
+Drusk: L'altra sera sono venuti in quattro a staccare la campana.
+Drusk: Io tenevo la scala. Me l'hanno chiesto per piacere, e io l'ho tenuta. Ho chiesto: e stanotte? Mi hanno detto di stare tranquillo.
 Maerin: E sei stato tranquillo?
 Drusk: Ho dato fuoco alla paglia. Il resto l'ha fatto il vento.
+Drusk: Un covone solo, in mezzo alla strada. Lontano dai muri. L'ho misurato a passi.
 Ulmgar: Hai bruciato il granaio per paura dei lupi?
-Drusk: Ho bruciato il tetto di tutti per paura dei lupi. Se cercate qualcuno con cui prendervela, sono qui.
+Drusk: Ho bruciato il tetto di tutti per paura dei lupi. Il grano di un anno. La casa dei Vennar, che avevano appena rifatto le travi.
+Drusk: Se cercate qualcuno con cui prendervela, sono qui. Non mi sposto.
 Maerin: Cerco qualcuno che mi aiuti a riprendere due campane, la tua e la mia.
+Maerin: E che sappia tenere una porta da solo per mezza notte. Ti ho visto. Non hai fatto un passo indietro.
 Drusk: Questo lo so fare. Mi chiamo Drusk.
 -> granaio_alba
 
 === granaio_alba
 Da un tetto scende una bambina, con una capra in braccio e la faccia nera di fumo.
-Nyssel: Io li ho contati tutti, i lupi. Sono passati davanti alla mia finestra e non l'hanno nemmeno guardata.
+Nyssel: Io li ho contati tutti, i lupi. Diciannove.
+Nyssel: Sono passati davanti alla mia finestra e non l'hanno nemmeno guardata. E io ero lì, con la candela e tutto.
 Sirrel: E dove andavano?
 Nyssel: Al campanile. Ma la campana non c'è più, e allora giravano in tondo. Come la capra quando le sposti la ciotola.
-Ulmgar: Vieni qui, piccola. Ti sei scottata le mani. Il resto lo racconti dopo.
+Nyssel: Lei poi si arrabbia e morde. Anche loro.
+Ulmgar: Vieni qui, piccola. Ti sei scottata le mani. Apri, fammi vedere. Brava.
+Ulmgar: Il resto lo racconti dopo. Adesso conta fino a venti, che questa brucia un poco.
 Maerin: Solo una cosa. Hai visto un carro, con un telo grigio?
 Nyssel: Quello è per finta. La campana grossa l'hanno messa su una zattera, due notti fa. Sul bordo aveva un otto.
 Maerin: È la mia. L'hanno mandata per fiume.
+Maerin: Un otto storto, con la pancia di sotto più larga? L'ha inciso mio nonno, e non sapeva scrivere.
+Nyssel: Storto, sì. Sembrava un pupazzo di neve.
 Haldrek: Per fiume, alla torre si arriva in un giorno. Sarà già là.
 Maerin non risponde subito. Conta i tetti che mancano, poi le persone sedute in strada.
-Maerin: Allora la campana aspetterà. Questa gente no. Da noi ci sono delle mura: venite tutti ad Aldervane.
+Maerin: Allora la campana aspetterà. Questa gente no.
+Maerin: Da noi ci sono delle mura, e una cantina grande sotto la locanda. Venite tutti ad Aldervane. Chi non cammina sale sul carro del fieno.
 -> sosta
 
 === verso_carro
 sfondo: monte
 Maerin: Senza la campana la Bruma scenderà anche su Aldervane, e non per una notte sola. Andiamo al carro.
 Sirrel: E Brannoth?
+Sirrel: Il fumo è raddoppiato da quando siamo qui. L'ho guardato io, mentre parlavate.
 Maerin: Se facciamo in fretta, ci arriviamo prima di notte.
+Maerin: Il carro è a due ore. Lo fermiamo, giriamo i buoi, scendiamo. Si può fare.
 Sirrel: Lo stai dicendo a me o a te?
 Nel pomeriggio raggiungono il passo. Il carro è fermo in cima, con i soldati tutti attorno.
-Sirrel: Quella con il fuoco in mano la conosco. È Kessrin, siamo cresciute insieme. Non è lì perché le piace.
+Sirrel: Quella con il fuoco in mano la conosco. È Kessrin, siamo cresciute insieme.
+Sirrel: Mi ha insegnato lei ad accendere il fuoco con il legno bagnato. Non è lì perché le piace, Maerin. Glielo vedo dalle spalle.
 Maerin: Allora devo arrivarle accanto, prima che ci arrivi una freccia.
 
 === carro
@@ -2833,16 +2941,19 @@ Maerin tira via il telo. La campana è piccola, e sul bordo non c'è un otto. C'
 Maerin: Non è la mia.
 -> (kessrin_con_noi) carro_selce
 Capocarro: Certo che no. La tua è partita stanotte, per fiume. Questa strada la facciamo vedere apposta a chi ci segue.
+Capocarro: Sei buoi, il telo, il fumo a mezzogiorno. Tutto perché ci veniste dietro. Niente di personale, ragazza.
 Maerin: E questa di chi è?
 Capocarro: Di Brannoth. L'abbiamo staccata ieri sera.
 -> carro_discesa
 
 === carro_selce
 Kessrin: La tua è partita stanotte, per fiume. Questa strada la fanno vedere apposta a chi li segue.
+Kessrin: Io ero il fumo. Mi hanno detto: accendi a mezzogiorno, legna verde, che si veda dal crinale. L'ho fatto venire bene, eh? Dritto come un palo.
 Maerin: E questa di chi è?
 Kessrin: Di Brannoth. Mi avevano detto che gliene mandavano subito una nuova.
 Sirrel: E tu ci hai creduto?
-Kessrin: Mi avevano anche promesso un forno per il pane. Se mi volete, vengo con voi. Ho finito le cose a cui credere.
+Kessrin: Mi avevano anche promesso un forno per il pane. Un forno mio, con la volta di mattoni. Tre anni fa.
+Kessrin: Se mi volete, vengo con voi. So accendere, so spegnere, e ho finito le cose a cui credere.
 -> carro_discesa
 
 === carro_discesa
@@ -2850,7 +2961,9 @@ sfondo: torre
 Haldrek: Per fiume, alla torre si arriva in un giorno. La tua non la riprendiamo più, Maerin. Non oggi.
 Maerin non lo ascolta. In fondo alla valle il sole è sceso, e il fumo nero adesso è rosso.
 Haldrek: Brannoth. Stanotte non avevano né la campana né noi.
-Maerin: Ce l'abbiamo noi, la loro campana. Girate questo carro. Andiamo!
+Haldrek: Ho detto io di venire al carro. Ricordatelo, dopo, quando cerchi con chi prendertela.
+Maerin: Ce l'abbiamo noi, la loro campana.
+Maerin: Girate questo carro. Sirrel, davanti, con una torcia. Haldrek, il freno. Andiamo!
 Scendono per tutta la notte. Quando arrivano è l'alba, e i fuochi si sono spenti da soli.
 -> granaio_spento
 
@@ -2858,15 +2971,19 @@ Scendono per tutta la notte. Quando arrivano è l'alba, e i fuochi si sono spent
 sfondo: villaggio
 A Brannoth le case non hanno più il tetto. C'è soltanto una bambina, seduta davanti al campanile, con una capra.
 Maerin: Dove sono tutti?
-Nyssel: Nel bosco. Siamo scappati quando il vento ha portato il fuoco sulle case. Io sono tornata a prendere la capra.
+Maerin: Ehi, piccola. Sei ferita? Guardami.
+Nyssel: Nel bosco. Siamo scappati quando il vento ha portato il fuoco sulle case.
+Nyssel: Io sono tornata a prendere la capra. Era legata. Nessuno si ricorda mai di slegarla.
 Sirrel: E i lupi?
-Nyssel: Mi sono passati davanti e non mi hanno nemmeno guardata. Andavano al campanile. Ma era vuoto, e allora giravano in tondo.
-Ulmgar: Vieni qui, piccola. Ti sei scottata le mani.
-Nyssel: Mio fratello dice che ieri quattro persone hanno visto il fumo, dal crinale, e sono andate dall'altra parte. È partito a cercarle con la scure.
+Nyssel: Mi sono passati davanti e non mi hanno nemmeno guardata. Diciannove. Andavano al campanile.
+Nyssel: Ma era vuoto, e allora giravano in tondo. Come lei quando le sposti la ciotola.
+Ulmgar: Vieni qui, piccola. Ti sei scottata le mani. Apri, fammi vedere.
+Nyssel: Mio fratello dice che ieri quattro persone hanno visto il fumo, dal crinale, e sono andate dall'altra parte.
+Nyssel: È partito a cercarle con la scure. Lui non si arrabbia mai. Ieri sì.
 Maerin: Eravamo noi.
 Nyssel: Lo so. Vi ho visti dal tetto.
 Maerin guarda la campana sul carro. Non c'è più un campanile a cui appenderla.
-Maerin: Vieni con noi ad Aldervane. Tu, la capra e gli altri.
+Maerin: Vieni con noi ad Aldervane. Tu, la capra e gli altri. C'è posto, ci sono le mura.
 Nyssel: No. Io aspetto mio fratello. Voi andate, che siete bravi ad andare.
 Le lasciano il pane e le bende. La campana torna sotto il telo, e nessuno sale sul carro: camminano tutti.
 -> sosta
@@ -2875,13 +2992,16 @@ Le lasciano il pane e le bende. La campana torna sotto il telo, e nessuno sale s
 sfondo: bosco
 Metà mattina. Sulla via di casa si fermano in riva al fiume. Nessuno ha dormito.
 Haldrek: Un'ora, non di più. Dobbiamo passare il ponte della segheria: è l'unico che regge un carro.
+Haldrek: Toglietevi gli stivali e mettete i piedi nell'acqua. Non è un consiglio. Chi ha le vesciche domani non cammina, e basta.
 Maerin: Un'ora. Poi, a casa.
+Maerin: Ho ancora addosso il vestito della festa. Tre giorni. Se mia madre mi vedesse, non mi farebbe entrare.
 -> citta_fiume
 
 === citta_fiume
 sfondo: bosco
 Mezzogiorno. Le seghe si sentono prima ancora di vedere il ponte.
 Sirrel: Quello è il bosco di Ellwen, l'ultimo. Casa mia è là dentro, sul faggio più alto.
+Sirrel: Una piattaforma, quattro assi e un telo cerato. Ci sale solo chi sa dove mettere i piedi.
 Maerin: La vedo da qui.
 Sirrel: Appunto. Fino a ieri, da qui, non si vedeva.
 Bodrik li aspetta davanti al ponte, con le braccia incrociate.
@@ -2889,20 +3009,25 @@ Bodrik li aspetta davanti al ponte, con le braccia incrociate.
 -> bodrik_amico
 
 === bodrik_amico
-Bodrik: La campanara! L'altro giorno la mia squadra ha avuto la paga, grazie a te. Perciò ti parlo chiaro, invece di gridare.
+Bodrik: La campanara! L'altro giorno la mia squadra ha avuto la paga, grazie a te.
+Bodrik: Mia moglie ha fatto la minestra con il lardo. Perciò ti parlo chiaro, invece di gridare.
 -> bodrik_patto
 
 === bodrik_rancore
 Bodrik: La campanara. L'altro giorno mio figlio mi ha chiesto perché non c'era la cena. Gli ho detto che eri passata tu.
 Maerin: Mi dispiace, Bodrik.
-Bodrik: Il dispiacere non si mangia. Ma oggi ho un guaio più grosso di te.
+Bodrik: Il dispiacere non si mangia.
+Bodrik: Undici uomini, sette giorni. Me li sono trovati tutti sulla porta, la sera. Ma oggi ho un guaio più grosso di te.
 -> bodrik_patto
 
 === bodrik_patto
 Bodrik: Stanotte la Bruma è uscita da quegli alberi. Mancano due dei miei.
+Bodrik: Durrag e il ragazzo nuovo. Erano di turno alle cataste. Stamattina il fuoco era ancora acceso, e loro no.
 Ulmgar: Mancano come?
-Bodrik: Abbiamo trovato gli stivali. Tra poche ore è di nuovo buio. Se buttiamo giù il bosco, non ha più da dove uscire.
-Sirrel: Se lo buttate giù, in tutta la valle non resta più un bosco.
+Ulmgar: Feriti, scappati? Se c'è del sangue voglio vederlo, capomastro. Dal sangue si capisce parecchio.
+Bodrik: Abbiamo trovato gli stivali. Due paia, in fila, come davanti a un letto.
+Bodrik: Tra poche ore è di nuovo buio. Se buttiamo giù il bosco, la Bruma non ha più da dove uscire.
+Sirrel: Se lo buttate giù, in tutta la valle non resta più un bosco. Questo è l'ultimo, Bodrik. Dopo ci sono i sassi.
 Bodrik: Ma restiamo noi, ragazza.
 Maerin guarda Sirrel, poi gli uomini di Bodrik. Qualcuno ha l'età di Jorrin.
 * Aiutali ad abbattere il bosco -> bosco_taglia
@@ -2914,7 +3039,9 @@ Maerin guarda Sirrel, poi gli uomini di Bodrik. Qualcuno ha l'età di Jorrin.
 Maerin: Due uomini non sono tornati. Non posso dire agli altri di aspettare il terzo.
 Sirrel: È casa mia, Maerin.
 Maerin: Lo so. Ad Aldervane ce n'è una anche per te.
-Sirrel: Non è la stessa cosa, e lo sai. Dammi una scure. Se il mio faggio deve cadere, lo butto giù io.
+Maerin: C'è la stanza sopra la mia, quella con la finestra sull'orto. È vuota da anni.
+Sirrel: Non è la stessa cosa, e lo sai.
+Sirrel: Dammi una scure. Se il mio faggio deve cadere, lo butto giù io. So da che parte pende.
 Cadono i primi alberi. Poi dal bosco, in pieno giorno, comincia a uscire la nebbia.
 -> segheria
 
@@ -2922,11 +3049,14 @@ Cadono i primi alberi. Poi dal bosco, in pieno giorno, comincia a uscire la nebb
 ~ difesa_bosco = si
 ~ ascolto + 1
 Maerin: No. Questo lo lasciate in piedi.
+Maerin: Ho promesso a lei, tre giorni fa, e intanto il suo bosco l'hanno tagliato lo stesso. Questo no.
 Bodrik: E stanotte, ai miei uomini, che cosa dico?
 Maerin: Di venire ad Aldervane. Dietro le mura c'è posto.
 Bodrik: E con quale paga? Se stasera il bosco è ancora lì, il Reggente non ci dà un soldo.
+Bodrik: Tu dici mura. Io dico pane. Non stiamo parlando della stessa notte.
 Sirrel: Maerin, si sono fermati. Stanno posando le seghe.
 Haldrek: Posano le seghe, sì. E prendono le scuri.
+Haldrek: Dietro di me, tutte e due. E tu, Maerin: il polso.
 -> segheria
 
 === bosco_chiedi
@@ -2934,11 +3064,14 @@ Haldrek: Posano le seghe, sì. E prendono le scuri.
 ~ ascolto + 1
 Maerin: Questo bosco è qui da sempre. Perché lo tagliate proprio adesso?
 Bodrik: C'è scritto sul contratto. «Abbattere il bosco di Ellwen, perché la Bruma non vi trovi riparo.» Con il timbro.
+Bodrik: Tieni, leggi. Io lo so a memoria, l'ho letto alla squadra due volte.
 Maerin: E sotto il timbro c'è una data. È di un mese fa.
 Bodrik: E allora?
-Maerin: Un mese fa le campane erano otto, e la Bruma stava oltre i monti. Come faceva il Reggente a sapere che sarebbe arrivata qui?
+Maerin: Un mese fa le campane erano otto, e la Bruma stava oltre i monti.
+Maerin: Io suonavo ogni sera, Bodrik. Non mancava niente. Come faceva il Reggente a sapere che sarebbe arrivata qui?
 Bodrik rilegge il foglio, due volte. Dietro di lui un uomo vestito di grigio chiude un registro.
-Pellwick: I contratti non si leggono, capomastro. Si eseguono. Soldati, a me!
+Pellwick: I contratti non si leggono, capomastro. Si eseguono.
+Pellwick: La data è una questione d'ufficio, e l'ufficio sono io. Soldati, a me!
 -> segheria
 
 === segheria
@@ -2952,9 +3085,11 @@ sfondo: bosco
 ~ rintocchi + 100
 Il faggio di Sirrel cade per ultimo. Dentro il tronco cavo ci sono centinaia di fili grigi, intrecciati come un nido.
 Maerin: Che cos'è?
-Ulmgar: Un vespaio vecchio. Lascia stare.
+Ulmgar: Mh. Un vespaio vecchio. Lascia stare.
 Sirrel: Ci ho dormito accanto per otto anni. Non erano vespe.
+Sirrel: Le vespe le sento. Qui dentro non ha mai ronzato niente. D'inverno il tronco era tiepido, e io pensavo che fosse il mio fiato.
 Bodrik: Stanotte i miei dormono. Tieni, cento rintocchi: ve li siete guadagnati. E il ponte è vostro.
+Bodrik: Ragazza. Per l'albero. Lo so che era tuo.
 Sirrel raccoglie dall'erba una tazza, l'unica cosa rimasta intera. La mette nello zaino e passa il ponte per prima.
 -> verso_ceneri
 
@@ -2962,11 +3097,14 @@ Sirrel raccoglie dall'erba una tazza, l'unica cosa rimasta intera. La mette nell
 ~ bosco_salvo = si
 Bodrik si siede su un tronco. I suoi uomini non guardano né lui né Maerin.
 Maerin: Venite con noi. Dicevo davvero, delle mura.
+Maerin: C'è la cantina della locanda. Ci stanno in cinquanta, e Nonna Yrsel non ha mai mandato via nessuno.
 Bodrik: E domani? Tu difendi gli alberi e poi vai a casa. Io, a casa, ci devo portare la paga.
+Bodrik: Mi hai rotto il naso a un ragazzo di sedici anni, oggi. È bravo. Voleva solo finire la giornata.
 Maerin: Che cosa posso fare?
 Bodrik: Oggi hai già fatto. Passa, il ponte è aperto.
 Sirrel aspetta di essere dall'altra parte, prima di parlare.
 Sirrel: Nessuno l'aveva mai fatto, per quegli alberi. Volevo dirtelo.
+Sirrel: Non so dirlo meglio. Di solito sono io quella davanti al tronco, e gli altri ridono.
 Maerin: Dimmelo domattina, se quegli uomini ci sono ancora.
 -> verso_ceneri
 
@@ -2974,6 +3112,7 @@ Maerin: Dimmelo domattina, se quegli uomini ci sono ancora.
 ~ bosco_salvo = si
 ~ data_contratto = si
 Bodrik: Un mese. E io a cercare la Bruma dietro ogni albero.
+Bodrik: Ho fatto fare i turni di notte. Ho messo Durrag alle cataste io, con le mie mani.
 Maerin: Il Reggente sapeva che sarebbe scesa. È lui che toglie le campane.
 Haldrek: Attenta. Questa è un'accusa.
 Maerin: No. È una data.
@@ -2987,9 +3126,13 @@ sfondo: villaggio
 ~ sei_campane = si
 Tramonto. Oltre il ponte c'erano i pascoli. Adesso è tutto nero, e la cenere è ancora calda.
 Haldrek: Questo non è un incendio. I bordi sono dritti: hanno bruciato con ordine.
+Haldrek: Si fa con due squadre e una fila di secchi. L'ho visto fare una volta, attorno a un campo di malati. Ci vuole un ufficiale.
 Sirrel: Un altro posto dove la Bruma non deve trovare riparo.
+Sirrel: Qui veniva il trifoglio alto fino al ginocchio. Le lepri ci facevano le gallerie.
 Da lontano cominciano le campane. Nessuno parla, finché non finiscono.
 Maerin: Sei. Quattro giorni fa erano otto.
+Maerin: Manca quella di Brannoth. Aveva la voce più alta di tutte, entrava per seconda.
+Maerin: A casa, a quest'ora, Jorrin sale lo stesso. Lo conosco. Sale, guarda il gancio e ridiscende.
 Ulmgar: Maerin. Guarda la cenere.
 La cenere si muove. E non c'è un filo di vento.
 -> ceneri
@@ -2998,15 +3141,19 @@ La cenere si muove. E non c'è un filo di vento.
 sfondo: villaggio
 Oltre la collina c'è una casa sola, con la luce accesa. Un vecchio apre la porta prima che bussino.
 Morwick: Venite dentro. Quelli girano da ieri, da quando i soldati hanno bruciato i pascoli.
+Morwick: Pulitevi i piedi, che la cenere non va più via. C'è del latte caldo. È di pecora, a qualcuno non piace.
 Maerin: I lupi? E voi state bene?
 Morwick: Io e trenta pecore. Non hanno mai nemmeno bussato.
+Morwick: Li sento passare. Girano attorno al recinto, annusano, e vanno su. Le pecore non belano neanche più.
 Sirrel: Come a Brannoth. Passano davanti alle case e tirano dritto.
 Haldrek: Vanno dove c'è una campana. O dove c'era.
-Maerin: Ha senso. Le campane li fermano. Se vuoi prendere una valle, prima togli di mezzo chi ti ferma.
+Maerin: Ha senso. Le campane li fermano.
+Maerin: Se vuoi prendere una valle, prima togli di mezzo chi ti ferma. Farei così anch'io.
 Sirrel: Allora sono in due, a togliere le campane. La Bruma e il Reggente.
 Per un momento si sente soltanto il fuoco nel camino.
 Haldrek: Vuoi dire che sono d'accordo?
 Sirrel: Voglio dire che vanno a prendere le stesse cose.
+Sirrel: Se trovo due volpi sulla stessa pista, non mi chiedo se si sono parlate. Guardo dove porta la pista.
 Ulmgar: E gli uomini di Bodrik? Quelli non erano campane.
 Nessuno sa rispondere. Morwick riempie le borracce, e indica la strada più corta per il ponte.
 -> (luce_con_noi) ceneri_luce
@@ -3025,12 +3172,15 @@ Ulmgar: Maerin? Vieni?
 ~ ascolto + 1
 Ulmgar guarda la luce e si appoggia al muro. Sembra più vecchio di stamattina.
 Ulmgar: Da quanto tempo ce l'hai?
-Maerin: Dalla cappella. Jorrin dice che lì dentro c'è la gente che la Bruma si è portata via. È vero?
+Maerin: Dalla cappella. Mi si è posata sulla mano, e io non sono riuscita a schiacciarla.
+Maerin: Jorrin dice che lì dentro c'è la gente che la Bruma si è portata via. È vero? Perché se è vero, io devo sapere chi ho in tasca.
 Ulmgar: No. Non è vero.
 Maerin: Allora che cos'è?
-Ulmgar: Tienila al caldo e non mostrarla a nessuno. Il resto te lo dirò, ma non stanotte.
+Ulmgar: Tienila al caldo e non mostrarla a nessuno. Nemmeno a Haldrek, che è un brav'uomo e farebbe la cosa sbagliata.
+Ulmgar: Il resto te lo dirò, ma non stanotte.
 Maerin: Perché non stanotte?
 Ulmgar: Perché dopo non vorrai più parlarmi, e prima voglio portarti a casa.
+Ulmgar: Ho paura, ragazza mia. Alla mia età si può dire. Lasciami ancora queste due notti di strada.
 -> verso_lanterne
 
 === luce_taciuta
@@ -3044,22 +3194,29 @@ Notte. Dalla strada si vede il ponte di Aldervane. È pieno di lanterne.
 -> (grubbok_a_casa) grubbok_avvisa
 ~ grubbok_nemico = si
 Grubbok: Sono loro, capitana! Quelli che hanno preso d'assalto il mio ponte!
+Grubbok: Mi hanno legato! A un palo! Mezza giornata, e sono passate due capre senza pagare!
 -> ardreth
 
 === grubbok_avvisa
 Da un cespuglio esce Grubbok, senza elmo e con una cesta di cipolle.
 Grubbok: Ssst! Sul ponte c'è la capitana Ardreth, con la sua squadra. Cerca te.
 Maerin: Tu non dovevi tornare a casa?
-Grubbok: Ci sono tornato. Abito lì. Le ho detto che eravate passati dal mulino, e ha mandato i suoi più grossi a controllare.
+Grubbok: Ci sono tornato. Abito lì, dietro il forno, te l'avevo detto.
+Grubbok: Le ho detto che eravate passati dal mulino, e ha mandato i suoi più grossi a controllare.
+Grubbok: Non so che cosa mi è preso. Mi tremano ancora le ginocchia.
 Haldrek: Allora ne ha meno sul ponte. Grazie, Grubbok.
 Grubbok: Grazie di che cosa? Io sono qui per le cipolle.
 -> ardreth
 
 === ardreth
 Una donna in armatura viene avanti da sola, fino a metà del ponte.
-Ardreth: Maerin di Aldervane. Sono la capitana Ardreth. Il Reggente ti invita alla torre. Sarai trattata bene.
+Ardreth: Maerin di Aldervane. Sono la capitana Ardreth, seconda compagnia della torre.
+Ardreth: Il Reggente ti invita. Viaggerai a cavallo, mangerai alla sua tavola. Sarai trattata bene, e ne rispondo io.
 Maerin: Prima mi ruba la campana, e poi mi invita?
-Ardreth: Con il bronzo di tutte ne sta facendo una sola. Suonerà una volta, e della Bruma non resterà niente. Gli serve una brava campanara.
+Maerin: Sono quattro giorni che le corro dietro con le scarpe da ballo. Bastava bussare.
+Ardreth: Con il bronzo di tutte ne sta facendo una sola. Suonerà una volta, e della Bruma non resterà niente.
+Ardreth: Gli serve una brava campanara. Mi dicono che in nove anni non hai mancato una sera.
+Maerin: Una l'ho mancata. Guarda com'è finita.
 Maerin: E fino a quel giorno? Stasera ne ho contate sei.
 Ardreth: Fino a quel giorno si tiene duro. Lo chiedo a te come lo chiedo ai miei.
 Maerin: Dietro di te c'è casa mia, senza campana, ed è notte. Fammi passare.
@@ -3071,13 +3228,17 @@ sfondo: torre
 ~ ardreth_vista = si
 Ardreth si toglie l'elmo. Dal fiume sale la nebbia, e i suoi soldati si stringono attorno alle lanterne.
 Maerin: Perché ci credi tanto, a quella campana?
-Ardreth: Mio figlio si chiamava Ollin. Aveva sette anni. Una sera ha sentito bussare, e ha aperto.
+Ardreth: Mio figlio si chiamava Ollin. Aveva sette anni.
+Ardreth: Una sera ha sentito bussare, e ha aperto. Io ero in cortile a ferrare il cavallo. Gli avevo detto di non aprire a nessuno.
 Maerin: Chi era?
 Ardreth: La Bruma. Quando sono arrivata alla porta, c'era soltanto la nebbia.
+Ardreth: La minestra era ancora sul tavolo. Aveva già messo due cucchiai.
 Sirrel: Ma non guardano le case. Passano oltre.
+Sirrel: L'ha detto una bambina, a Brannoth. E un pastore, stasera. Diciannove lupi, e nemmeno una porta.
 Ardreth: La mia l'hanno guardata.
 Sirrel abbassa gli occhi. Ardreth si rimette l'elmo.
 Ardreth: Dirò al Reggente che ti ho trovata e che avevi da fare. Posso dirlo una volta sola.
+Ardreth: Metti qualcuno sulle mura, stanotte. Anche senza campana, uno che guarda serve sempre.
 -> (villaggio_salvo) rientro_gente
 -> rientro_campana
 
@@ -3087,12 +3248,14 @@ Quelli di Brannoth entrano ad Aldervane uno alla volta. Nonna Yrsel sta sulla po
 Nonna Yrsel: Quanti sono?
 Maerin: Tutti.
 Nonna Yrsel: Allora metto su anche l'altra pentola.
+Nonna Yrsel: Su, su, levati quel vestito, che sta in piedi da solo. Poi mangi. Poi parli.
 -> campanile_vuoto
 
 === rientro_campana
 sfondo: villaggio
 Jorrin aiuta a spingere il carro sotto il campanile. Poi vede la spiga sul bordo.
 Jorrin: Questa non è la nostra.
+Jorrin: È più piccola. E ha la voce più alta, si capisce già da come è fatta la bocca. Maerin?
 Maerin: È quella di Brannoth.
 Jorrin: E quelli di Brannoth dove sono?
 Maerin non risponde. Jorrin rimette il telo sulla campana, piano, come si copre uno che dorme.
@@ -3102,7 +3265,8 @@ Maerin non risponde. Jorrin rimette il telo sulla campana, piano, come si copre 
 sfondo: torre
 Maerin sale fino al gancio vuoto. Giù in piazza, il lampione del Reggente è l'unica luce accesa.
 -> (luce_con_noi) campanile_luce
-Jorrin: Domani ne montano altri dieci. Dicono che con quelli non serviranno più le campane.
+Jorrin: Sono salito ogni sera, lo stesso. Non ridere. Cioè, stavo qui e contavo le altre.
+Jorrin: Domani montano altri dieci lampioni. Dicono che con quelli non serviranno più le campane.
 Maerin: Chi lo dice?
 Jorrin: C'è scritto sulle casse. Strane, quelle casse. Hanno dei buchi nel coperchio.
 Maerin: Per far passare l'aria.
@@ -3111,6 +3275,7 @@ Jorrin: E a che cosa serve l'aria, a un lampione?
 
 === campanile_luce
 Maerin sbottona la tasca e apre la mano. La luce si riaccende piano, come se si svegliasse.
+Maerin: Quattro giorni che ti porto in giro e non so che cosa sei.
 Maerin: Se sei qualcuno, batti.
 La luce batte. Una, due, tre volte.
 Maerin: Tre. Come le tacche di mia madre, sul muro della cappella.
@@ -3123,19 +3288,26 @@ sfondo: villaggio
 ~ a_casa = si
 Mattina ad Aldervane. Il gancio del campanile è ancora vuoto, ma qualcuno ci ha tolto le ragnatele.
 Jorrin: Ieri sera ne ho contate sei. Stanotte hanno staccato anche quella di Dunmarrow. Stasera saranno cinque.
+Jorrin: Me l'ha detto il lattaio, che l'ha saputo dal cugino. Sono arrivati col buio, hanno fatto firmare il campanaro e via. Come con me.
 Maerin: E noi siamo qui a guardare un gancio.
-Haldrek: Noi siamo qui a dormire. Un giorno solo. Nessuno ha mai salvato una valle con gli occhi chiusi.
+Maerin: Otto, sette, sei, cinque. Uno al giorno. Tra cinque giorni che cosa contiamo?
+Haldrek: Noi siamo qui a dormire. Un giorno solo.
+Haldrek: Hai gli occhi di una che ha fatto tre turni di fila, e io ho un ginocchio che fa il rumore di una porta.
+Haldrek: Nessuno ha mai salvato una valle con gli occhi chiusi.
 -> (villaggio_salvo) arrivo_gente
 Jorrin: La campana di Brannoth è sotto il telo. Angrith dice che in un'ora la appende al posto della nostra.
+Jorrin: Ha già guardato il gancio. Dice che va allargato di un dito, e poi regge.
 Maerin: Non è nostra.
 Jorrin: E di chi è, se a Brannoth non c'è più nessuno?
-Maerin: Di una bambina con una capra. Finché non viene a prenderla, resta sotto il telo.
+Maerin: Di una bambina con una capra.
+Maerin: Mi ha guardata in faccia e mi ha detto che siamo bravi ad andare. Finché non viene a prenderla, quella campana resta sotto il telo.
 -> arrivo_lampioni
 
 === arrivo_gente
 Nonna Yrsel: Quelli di Brannoth sono trentuno, e i materassi sono venti. Li ho messi in fila per altezza.
 Maerin: I materassi?
-Nonna Yrsel: La gente. I piccoli dormono di traverso. E la capra dove le pare.
+Nonna Yrsel: La gente. I piccoli dormono di traverso, tre per materasso. E la capra dove le pare.
+Nonna Yrsel: Tu stanotte hai dormito? Non rispondere, lo vedo. C'è il brodo sul fuoco. Prima il brodo, poi il campanile.
 -> arrivo_lampioni
 
 === arrivo_lampioni
@@ -3143,16 +3315,21 @@ In piazza c'è un uomo vestito di grigio, con un registro. Misura le strade a pa
 -> (domanda) arrivo_bilancia
 Maerin: Che cosa sta facendo?
 Pellwick: Ispettore Pellwick, opere pubbliche. Dieci lampioni nuovi, dono del Reggente. Uno per crocetta.
+Pellwick: La prego di non camminare sulle crocette. Il gesso è contato.
 -> arrivo_dono
 
 === arrivo_bilancia
 Maerin: Lei! Come ha il coraggio di farsi vedere qui?
+Maerin: Ieri ci ha mandato addosso i soldati per una data su un foglio.
 Pellwick: Alla segheria ero in servizio. Anche qui sono in servizio. Dieci lampioni nuovi, dono del Reggente.
+Pellwick: Se ha un reclamo, c'è un modulo. Si consegna alla torre, in tre copie.
 -> arrivo_dono
 
 === arrivo_dono
 Maerin: Non li abbiamo chiesti.
-Pellwick: Infatti è un dono. Il carro arriva oggi pomeriggio. Con questi, le campane non vi serviranno più.
+Maerin: Abbiamo chiesto una campana. La nostra. Ce l'avete portata via voi, di notte.
+Pellwick: Infatti è un dono. Il carro arriva oggi pomeriggio.
+Pellwick: Olio non ne serve, stoppino nemmeno. Si accendono da soli al tramonto. Con questi, le campane non vi serviranno più.
 Jorrin: E se il carro non arriva prima di sera?
 Pellwick: I carri della torre arrivano sempre.
 -> citta_rifugio
@@ -3161,7 +3338,9 @@ Pellwick: I carri della torre arrivano sempre.
 sfondo: villaggio
 Pomeriggio. Il carro dei lampioni non è arrivato. Dal bosco sotto le mura sale un grido, poi un altro.
 Sirrel: Lupi. In pieno giorno, sulla strada della torre.
+Sirrel: Sento anche i cavalli. Due, e uno è già a terra.
 Haldrek: Quelli sul carro sono soldati del Reggente. Potremmo anche arrivare tardi.
+Haldrek: Lo dico e basta. Qualcuno doveva dirlo.
 Maerin: Sono uomini su un carro, Haldrek. Prendi lo scudo.
 -> casse
 
@@ -3169,14 +3348,18 @@ Maerin: Sono uomini su un carro, Haldrek. Prendi lo scudo.
 sfondo: bosco
 I soldati del carro si alzano uno alla volta. Hanno le ginocchia sbucciate, e nient'altro.
 Maerin: Siete stati fortunati.
-Soldato: Non ci hanno nemmeno guardati! Volevano le casse. Le graffiavano e piangevano, come cani fuori da una porta.
+Maerin: Fermo, non ti alzare di scatto. Fatti guardare dal vecchio, prima.
+Soldato: Non ci hanno nemmeno guardati! Io ero per terra, ne avevo uno sopra, e mi ha scavalcato. Come un sacco.
+Soldato: Volevano le casse. Le graffiavano e piangevano, come cani fuori da una porta.
 Sirrel porta una cassa rotta. Dentro c'è un lampione con il vetro spaccato. È spento.
-Sirrel: Quando si è rotto è uscita una luce. È volata nel bosco, e metà dei lupi le è corsa dietro.
+Sirrel: Quando si è rotto è uscita una luce. Piccola, grande come un'unghia.
+Sirrel: È volata nel bosco, e metà dei lupi le è corsa dietro. Non per prenderla. Le stavano attorno, come si sta attorno a uno che è caduto.
 -> (luce_con_noi) casse_tasca
 Maerin: Ulmgar, che cosa c'è dentro un lampione?
 Ulmgar: Luce.
 Maerin: Questo lo vedo.
 Ulmgar: Allora per oggi ne sai quanto basta. Rimettete il coperchio.
+Ulmgar: E tu, giovanotto, quel ginocchio lavalo prima di sera. Con l'acqua bollita, non con quella del fosso.
 -> casse_ritorno
 
 === casse_tasca
@@ -3184,20 +3367,25 @@ Maerin si mette una mano sulla tasca. Quella che porta lei è uguale.
 -> (luce_detta) casse_promessa
 Maerin: Ulmgar, che cosa c'è dentro un lampione?
 Ulmgar: Luce. E adesso rimettete il coperchio.
+Ulmgar: Rimettetelo, ho detto. C'è gente che guarda dalle mura.
 -> casse_ritorno
 
 === casse_promessa
 Maerin: Ulmgar. Avevi detto che me lo spiegavi a casa. Siamo a casa.
+Maerin: Vedo le mura da qui. Vedo anche il tuo orto.
 Ulmgar: Domani.
 Maerin: È quello che si dice ai bambini.
-Ulmgar: Ai bambini si dice così quando si ha paura, Maerin. Domani.
+Ulmgar: Ai bambini si dice così quando si ha paura, Maerin.
+Ulmgar: Lo dicevo anche a te, quando chiedevi se la medicina era amara. Era amara. Domani.
 -> casse_ritorno
 
 === casse_ritorno
 Haldrek: Prima le campane, adesso le luci. La Bruma ruba tutto quello che la tiene lontana.
 Sirrel: O si riprende qualcosa.
+Sirrel: Hai sentito il soldato. Graffiavano le casse e piangevano.
 Haldrek: Che cosa?
 Sirrel: Non lo so. Ma io, quando rubo, non piango.
+Sirrel: E ho rubato, eh. Uova, mele, una volta un paio di stivali. Mai pianto.
 -> allarme
 
 === allarme
@@ -3205,19 +3393,23 @@ sfondo: villaggio
 Sera. Suonano cinque campane. Poi il vento cambia, e porta odore di pece.
 Sirrel: Torce, sulla strada nord. Tante. E marciano al passo.
 Ulmgar: Soldati del Reggente. Vengono a prendersi anche il gancio?
+Ulmgar: Vado a mettere l'acqua a bollire. Di bende ne ho per dieci. Speriamo di essere bravi.
 Haldrek: Vengono a prendere Maerin. Ardreth poteva coprirci una volta sola. Quella volta è finita.
+Haldrek: Chiudete la porta grande. Jorrin, i bambini in cantina, e conta le teste due volte. Chi ha un forcone salga sulle mura.
 -> (villaggio_salvo) allarme_selce
 -> allarme_zeno
 
 === allarme_selce
 -> (kessrin_con_noi) assedio
-Sirrel: C'è una fuochista con loro. È Kessrin, siamo cresciute nella stessa strada. Quella non brucia case, Maerin. Parlale.
+Sirrel: C'è una fuochista con loro. È Kessrin, siamo cresciute nella stessa strada.
+Sirrel: Sua madre faceva il pane per tutto il vicolo. Quella non brucia case, Maerin. Parlale.
 -> assedio
 
 === allarme_zeno
 -> (drusk_con_noi) assedio
 Haldrek: Non sono solo soldati. C'è un uomo di Brannoth, con una scure. Non marcia con loro: li usa come strada.
-Maerin: Il fratello di Nyssel. Mi cercava. Ha ragione a essere qui. Fatemi arrivare fino a lui.
+Maerin: Il fratello di Nyssel. Mi cercava.
+Maerin: Ha ragione a essere qui. Io al suo posto avrei fatto più in fretta. Fatemi arrivare fino a lui.
 -> assedio
 
 === assedio
@@ -3229,13 +3421,18 @@ All'alba i soldati si ritirano. Sulle mura c'è chi ride, chi piange e chi ha gi
 
 === dopo_selce
 Kessrin: Mi avevano detto di dar fuoco al granaio. Un altro. Ho finito le scuse per farlo.
+Kessrin: Per Brannoth me n'ero trovata una buona: tanto bruciava già.
+Kessrin: Per il vostro non mi è venuto in mente niente. Sono rimasta lì con la torcia come una scema.
 Sirrel: Sei in ritardo di sei anni.
 Kessrin: Lo so. Ho portato il pane.
+Kessrin: È di ieri. L'ho fatto io, sul fuoco da campo. Viene basso, ma si mangia.
 -> bandiera
 
 === dopo_zeno
-Drusk: Vi ho visti dal tetto, quel giorno. Quattro schiene, dietro a un carro. Mia sorella è viva perché corre forte.
-Maerin: Non ho una scusa. Ho una campana che è vostra, e un posto a tavola.
+Drusk: Vi ho visti dal tetto, quel giorno. Quattro schiene, dietro a un carro.
+Drusk: Ho pensato: tornano. Poi il tetto ha preso fuoco e ho smesso di pensare. Mia sorella è viva perché corre forte.
+Maerin: Non ho una scusa.
+Maerin: Ho una campana che è vostra, sotto un telo, e un posto a tavola. Le scuse le ho cercate per tutta la discesa, e non ne ho trovata una.
 Drusk: Comincio dal posto a tavola.
 -> bandiera
 
@@ -3243,23 +3440,31 @@ Drusk: Comincio dal posto a tavola.
 Con il sole arriva una donna sola, a piedi, con un fazzoletto bianco legato alla lancia. È Ardreth.
 Ardreth: Ho nove feriti sotto le vostre mura. Vi chiedo di lasciarmeli riprendere.
 Maerin: Li ha mandati lei?
+Maerin: Perché stanotte, dalle mura, io ho visto lo stesso stemma che aveva lei sul ponte.
 Ardreth: No. Ho detto al Reggente che avevi da fare. Lui ha mandato altri, di notte, e a me non ha detto niente.
-Ulmgar: Due non si possono spostare. Li ho già messi alla locanda.
+Ardreth: Erano ragazzi della terza compagnia. Reclute. Li ho addestrati io, e non sapevo nemmeno che fossero partiti.
+Ulmgar: Due non si possono spostare. Uno ha il fianco aperto, l'altro non mi piace come respira. Li ho già messi alla locanda.
 Ardreth: Allora resto anch'io. I miei non li lascio in casa d'altri.
 Nonna Yrsel: Un letto c'è. Ma la lancia sta fuori dalla porta, come gli stivali.
+Nonna Yrsel: E in casa mia non si danno ordini. Li do io.
 Ardreth appoggia la lancia al muro. In quel momento Jorrin attraversa la piazza di corsa.
-Jorrin: Pikkin non si trova! Stanotte ho visto aperta la botola sotto il campanile. Credevo fosse il vento.
-Maerin: Da piccola ci andavo anch'io. Mia madre si arrabbiava soltanto per quello. Prendete una lanterna!
+Jorrin: Pikkin non si trova! Ho guardato nel fienile, nel forno, sotto il carro. Sua madre sta girando tutte le cantine.
+Jorrin: Stanotte ho visto aperta la botola sotto il campanile. Credevo fosse il vento. Dovevo chiuderla. Perché non l'ho chiusa?
+Maerin: Da piccola ci andavo anch'io. Mia madre si arrabbiava soltanto per quello.
+Maerin: C'è un canale, e dopo il canale si va a destra. Prendete una lanterna!
 -> fogne
 
 === fogne
 sfondo: sala
 Ghesk fa segno ai suoi di raccogliere le pale.
 Ghesk: Tutta una battaglia sopra, per farmi scavare in pace qui sotto. E non c'è niente nemmeno qui.
+Ghesk: Una cappella, un pollaio, una fogna. Se mi mandano in un cimitero, chiedo il congedo.
 Maerin: Perché mia madre avrebbe nascosto quel batacchio?
 Ghesk: Bella domanda. Quando la fai alla torre, tutti hanno qualcosa da fare in un'altra stanza.
+Ghesk: Io l'ho fatta due volte. La seconda mi hanno dato una pala.
 Se ne va per il canale, con l'acqua alle ginocchia. In fondo alla galleria Pikkin è seduto davanti a un muro.
-Pikkin: Mi ero perso, ed era tutto buio. Poi una luce piccola mi ha fatto strada. Ha bussato, e io ho bussato.
+Pikkin: Mi ero perso, ed era tutto buio. Ho chiamato e non veniva nessuno. E poi mi è caduta la scarpa nell'acqua.
+Pikkin: Poi una luce piccola mi ha fatto strada. Ha bussato, e io ho bussato.
 Maerin: Bussato come?
 Pikkin: Tre volte. Adesso siamo amici.
 Sirrel alza la lanterna. Il muro è dipinto, da una parte all'altra.
@@ -3269,12 +3474,16 @@ Sirrel alza la lanterna. Il muro è dipinto, da una parte all'altra.
 ~ muro_visto = si
 È la valle, con lo stesso fiume e gli stessi monti. Ma non c'è una casa, né un campanile. Ci sono prati, e migliaia di puntini gialli.
 Maerin: È qui. È Aldervane, prima.
+Maerin: Quella è l'ansa del fiume, dove laviamo i panni. E quello è il colle del campanile. Senza campanile.
 Haldrek: Prima di che cosa?
+Haldrek: Io qui sotto non ci ero mai sceso. E dire che abito a venti passi.
 Maerin: Prima di noi, credo.
 Accanto a ogni prato c'era un nome, e tutti i nomi sono stati grattati via. Qualcuno, con un gesso, ne ha riscritto uno.
-Maerin: «Suilen». È la scrittura di mia madre. E sotto ci sono tre tacche.
+Maerin: «Suilen». È la scrittura di mia madre. La esse coricata. E sotto ci sono tre tacche.
 Sirrel: Conosceva il nome di un posto che nessuno nomina più.
-Ulmgar: Il bambino ha freddo. I muri vecchi si guardano un'altra volta.
+Sirrel: Io conosco ogni sentiero da qui ai monti, e questo nome non l'ho mai sentito. Chi gliel'ha detto?
+Ulmgar: Il bambino ha freddo, e ha un piede scalzo nell'acqua da stanotte.
+Ulmgar: I muri vecchi si guardano un'altra volta. Su, piccolo, in braccio. Pesi come un vitello.
 Pikkin si tira su il cappuccio, anche se non piove. Per tutte le scale lo tiene chiuso con due mani.
 -> citta_giorno
 
@@ -3282,12 +3491,16 @@ Pikkin si tira su il cappuccio, anche se non piove. Per tutte le scale lo tiene 
 sfondo: villaggio
 Sera. Dalle mura contano le campane. Uno, due, tre, quattro. Aspettano ancora un po', per sicurezza.
 Jorrin: Quattro. I lampioni però sono accesi. Fanno una luce che sembra luna.
+Jorrin: Mia zia dice che ci si vede a infilare l'ago. È uscita apposta a provare.
 Ardreth: Funzionano. Alla torre ne abbiamo cento, e la Bruma non è mai entrata.
+Ardreth: Ho dormito sotto quei lampioni per undici anni. È l'unico posto dove ho dormito.
 Tutti i lampioni della piazza tremano insieme. Poi si voltano, come fiammelle in una corrente d'aria, verso il campanile.
 Sirrel: La nebbia. Non viene dalle mura. Viene su dalla botola.
+Sirrel: Abbiamo guardato fuori per tre notti. E ce l'avevamo sotto i piedi.
 Ardreth: Datemi la lancia.
 Maerin: È fuori dalla porta, accanto agli stivali.
 Ardreth: Allora aprite quella porta. Questi li conosco.
+Ardreth: Bambini e vecchi in cantina, e che nessuno apra se sente bussare. Nessuno. Nemmeno se riconosce la voce.
 ~ ardreth_con_noi = si
 -> rovi
 
@@ -3296,25 +3509,33 @@ sfondo: villaggio
 ~ rovi_in_citta = si
 L'alba ci mette tanto. Quando arriva, in piazza ci sono tre lenzuola.
 Jorrin: Due sono i lampionai del carro. Erano qui da ieri. Non so nemmeno come si chiamavano.
+Jorrin: Uno mi aveva chiesto dov'era il pozzo. Gli ho detto: in fondo a sinistra. È tutto quello che ci siamo detti.
 Maerin: E il terzo?
+Maerin: Jorrin. Chi è il terzo?
 Jorrin: Lo Scrivano. Stanotte ha fatto l'appello in cantina, e ne mancava uno. È uscito a cercarlo.
 Il registro è ancora aperto. L'ultima riga è scritta a matita. «Jorrin. È in piazza, senza cappotto. Vado a prenderlo.»
 Jorrin: Era venuto per me.
+Jorrin: Io ero salito a guardare il gancio. Solo un momento. Non l'ho nemmeno sentito chiamare.
 Maerin si siede accanto a lui. Dopo un po' prende la matita.
 ~ registro = si
 Maerin: Come si chiamava davvero?
 Nonna Yrsel: Emmerel. Trent'anni che ci chiede il nome, e nessuno gli ha mai chiesto il suo.
+Nonna Yrsel: Veniva a mangiare da me il giovedì. Minestra d'orzo, sempre. Diceva grazie e contava le sedie.
 Maerin lo scrive in fondo alla pagina. Poi chiude il registro, e lo tiene lei.
-Ardreth: Hanno bussato, prima di entrare. Bussano sempre. Adesso lo sapete anche voi.
+Ardreth: Hanno bussato, prima di entrare. Bussano sempre.
+Ardreth: Adesso lo sapete anche voi.
 -> processo_folla
 
 === processo_folla
 Sono ancora tutti in piazza, quando il cappuccio di Pikkin si mette a brillare.
 Mastra Angrith: Ne ha una addosso! Una di quelle!
+Mastra Angrith: Tenete fermo il bambino! Piano, non fategli male. Scuotetegli il cappuccio!
 Qualcuno la fa cadere e la chiude sotto una ciotola di vetro. È grande come un seme. Batte contro il bordo, piano.
-Pikkin: Lasciatela! Non è stata lei! Stanotte era con me, sotto il letto. Aveva paura anche lei!
+Pikkin: Lasciatela! Non è stata lei!
+Pikkin: Stanotte era con me, sotto il letto. Aveva paura anche lei! Tremava così forte che faceva rumore!
 Pellwick: La consegnate a me, per favore. È materiale della torre.
 Mastra Angrith: La consegno alla mia incudine. Emmerel era amico mio.
+Mastra Angrith: Gli ho fatto io i fermagli del registro. Tutti e trenta, uno all'anno.
 Ardreth: Basta un colpo. Non sente niente.
 Angrith alza il martello. Poi si ferma, e guarda Maerin. La guardano tutti.
 * Mettiti davanti alla ciotola -> luce_difendi
@@ -3327,7 +3548,8 @@ Angrith alza il martello. Poi si ferma, e guarda Maerin. La guardano tutti.
 ~ ascolto + 2
 Maerin: No.
 Mastra Angrith: Togliti, Maerin. Emmerel è sotto quel lenzuolo.
-Maerin: Lo so. Se bastasse questo a farlo alzare, il martello lo terrei io.
+Maerin: Lo so. Ho scritto io il suo nome, stamattina, con la sua matita.
+Maerin: Se bastasse questo a farlo alzare, il martello lo terrei io.
 Angrith guarda il martello, come se fosse di un'altra persona. Lo posa per terra.
 Pellwick: Allora la prendo io. Soldati, sgomberate la piazza!
 -> processo
@@ -3337,9 +3559,11 @@ Pellwick: Allora la prendo io. Soldati, sgomberate la piazza!
 ~ ascolto + 1
 ~ pieta + 1
 Mastra Angrith: Che domanda è? È una di loro.
-Maerin: Ti ho chiesto se l'hai vista. Lei, questa. Qualcuno l'ha vista?
+Maerin: Ti ho chiesto se l'hai vista. Lei, questa.
+Maerin: Stanotte ne ho viste cento, e venivano avanti. Questa ha passato la notte sotto un letto. Qualcuno l'ha vista fare qualcosa?
 In piazza non risponde nessuno. Ognuno guarda quello accanto.
 Nonna Yrsel: Io ho visto lui, sotto il letto, che le raccontava una storia per farla smettere di tremare.
+Nonna Yrsel: Quella del gatto e del mugnaio. La raccontava tutta sbagliata.
 Pellwick: Tutto molto toccante. Ma è materiale della torre, e lo porto via. Soldati!
 -> processo
 
@@ -3349,7 +3573,8 @@ Pellwick: Tutto molto toccante. Ma è materiale della torre, e lo porto via. Sol
 ~ ascolto + 3
 Maerin apre la mano. La luce che teneva in tasca si alza di un dito, e resta lì.
 Haldrek: Maerin. Da quanto tempo?
-Maerin: Da quando siamo partiti. Ha dormito accanto a me ogni notte. Se uccidono tutte, io perché sono qui?
+Maerin: Da quando siamo partiti. Dalla cappella.
+Maerin: Ha dormito accanto a me ogni notte. Aveva freddo e io avevo una tasca. Se uccidono tutte, io perché sono qui?
 Le due luci si vedono attraverso il vetro. Battono insieme, tre volte. La piazza fa un passo indietro.
 Pellwick: Due. Sono due. Materiale della torre sottratto e nascosto. Soldati!
 -> processo
@@ -3358,6 +3583,7 @@ Pellwick: Due. Sono due. Materiale della torre sottratto e nascosto. Soldati!
 ~ luce_lasciata = si
 Maerin apre la bocca. Pensa a Emmerel, a Jorrin, a tutti quegli occhi. E non dice niente.
 Pikkin: Maerin! Diglielo tu!
+Pikkin: Tu ci sei stata, là sotto! Lo sai che mi ha portato fuori! Maerin!
 Sotto la ciotola la luce batte tre colpi. Aspetta. Ne batte altri tre.
 Il martello cade una volta sola.
 Per un momento c'è un gran silenzio. Poi, dalla porta grande, arriva un ululato.
@@ -3369,31 +3595,39 @@ sfondo: villaggio
 ~ piazza_muta = si
 L'ultimo lupo si trascina fino all'incudine. Annusa i pezzi di vetro. Si sdraia lì accanto, e si scioglie.
 Haldrek: Non ci ha attaccati. Eravamo noi, in mezzo.
+Haldrek: Andava dritto. Io gli ho messo lo scudo davanti, e lui ha provato a girarmi attorno.
 Maerin: Pikkin. Mi dispiace.
 Pikkin: Mi aveva riportato a casa.
 Maerin: Lo so.
 Pikkin: No. Se lo sapevi, lo dicevi.
 Ardreth raccoglie il vetro con le mani, un pezzo alla volta. Non spiega perché.
 Ardreth: Vengo con voi. Alla torre ho una domanda da fare, e qui non riesco più a stare.
+Ardreth: I miei due feriti restano alla locanda. La vecchia ha detto che li tiene. Non mi ha chiesto niente in cambio, e non so che cosa farci.
 -> consiglio
 
 === ommu_arriva
 Maerin solleva la ciotola. La luce non scappa. Dalla botola, dagli orti, dai tetti, ne arrivano altre. Dieci, cento, tutte piccole.
 Sulla fontana c'è il mantello di Jorrin. Le luci ci entrano dalle maniche, e il mantello si alza in piedi.
 Jorrin: Quello è il mio!
+Jorrin: Me l'ha fatto mia zia. Ha le toppe sui gomiti. Non... non rompetelo.
 Ommu: Freddo. Fuori è freddo. Scusa.
 Maerin: Parli.
+Maerin: Tu... voi parlate. Con le parole nostre.
 Ommu: Parliamo. Poco. Impariamo.
+Ommu: Dalle finestre. La sera. Voi parlate forte.
 Maerin: Come ti chiami?
 Ommu: Chi, di noi?
 Pikkin: Tutti insieme!
 Ommu: Tutti insieme non abbiamo un nome. Abbiamo un rumore.
 Il mantello vibra, piano, come un alveare lontano. Ommm.
 Pikkin: Ommu! Si chiama Ommu!
-Ommu: Ommu. Sì. È bello, averne uno.
+Ommu: Ommu. Sì.
+Ommu: È bello, averne uno. È come una tasca.
 Ardreth ha ancora la lancia in mano.
 Ardreth: Stanotte eravate voi?
-Ommu: No. I Rovi. Erano noi, prima. Poi arrabbiati. Tu e la torre siete uguali?
+Ardreth: Rispondi con attenzione. Ho tre lenzuola dietro di me.
+Ommu: No. I Rovi. Erano noi, prima. Poi arrabbiati.
+Ommu: Tu e la torre siete uguali?
 Ardreth non risponde, ma abbassa la lancia di un palmo.
 Maerin: Ommu, perché venite qui, ogni sera? Che cosa volete?
 Ommu: Casa.
@@ -3403,24 +3637,32 @@ Il mantello guarda in basso, e con la manica indica le pietre della piazza. Ulmg
 
 === ommu_parola
 ~ ommu_con_noi = si
-Ommu: C'è una parola che ci manca. Quando suona la campana, uno di noi… Come si dice?
+Ommu: C'è una parola che ci manca.
+Ommu: Quando suona la campana, uno di noi… Era qui. Poi non è qui. Come si dice?
 Maerin: Scappa? Si spaventa?
 Ommu: No. Un'altra parola. Non ce la dice nessuno.
+Ommu: La chiediamo alle finestre. Le finestre si chiudono.
 Maerin cerca Ulmgar con gli occhi. Ulmgar è già in fondo alla strada.
 Maerin: La cerchiamo insieme. Resta con noi.
 Ardreth: Resto anch'io. Qualcuno deve tenerlo d'occhio.
 Ommu: Tenere d'occhio. È come tenere per mano?
-Ardreth: No. Ma cammina davanti a me, così non ti perdi.
+Ardreth: No.
+Ardreth: Ma cammina davanti a me, così non ti perdi.
 -> consiglio
 
 === consiglio
 sfondo: villaggio
 Nel pomeriggio arriva un messo della torre, solo e disarmato. Ha una borsa di denaro e una lettera con il timbro.
 Messo: Il Reggente è addolorato per l'altra notte. Offre una tregua, il denaro per i danni e un invito a cena per la campanara.
+Messo: Devo anche dire che l'ordine dell'assalto non portava la sua firma. Me l'ha fatto ripetere due volte, perché lo dicessi bene.
 Sirrel: Prima ci manda le torce, poi la cena.
+Sirrel: Che cosa si mangia, alla tavola di uno così? Chiedo per sapere se portarmi il pane.
 Messo: Dice che c'è una campana nuova, e che vorrebbe un parere da chi se ne intende.
-Haldrek: Se entriamo da invitati, nessuno ci ferma alla porta. Lo dico, e non ne vado fiero.
+Haldrek: Se entriamo da invitati, nessuno ci ferma alla porta.
+Haldrek: Sono tre cancelli e un cortile. Da nemici li paghiamo tutti. Lo dico, e non ne vado fiero.
 Ulmgar: Oppure restiamo qui, Maerin. Potremmo anche restare qui.
+Ulmgar: Si rifanno i tetti, si passa l'inverno. Nessuno ti ha mai chiesto di andare fin là. Nessuno.
+Ulmgar: Ho una ragione mia per dirlo, e non è una bella ragione... Ma i tetti vanno rifatti davvero, ragazza mia.
 Tutti guardano Maerin. Nessuno, stavolta, prova a contare per lei.
 * Accetta la tregua e il denaro -> tregua
 * Rimanda indietro il messaggero -> guerra
@@ -3432,21 +3674,26 @@ Tutti guardano Maerin. Nessuno, stavolta, prova a contare per lei.
 Maerin: Prendiamo il denaro, serve per i tetti. E digli che a cena ci vengo, con tutti i miei.
 Sirrel: Questa non è una tregua. È una bugia con il timbro.
 Maerin: Lo so. Me la porto io.
+Maerin: Voi mangiate, guardate dove sono le porte e non firmate niente.
 -> citta_vigilia
 
 === guerra
 ~ guerra = si
 ~ pieta + 1
-Maerin: Di' al Reggente che Aldervane non è in vendita. Ci vado io da lui, quando dico io. E adesso siediti e mangia.
+Maerin: Di' al Reggente che Aldervane non è in vendita. Ci vado io da lui, quando dico io.
+Maerin: E adesso siediti e mangia. Hai fatto mezza giornata a piedi, e la colpa non è tua.
 Il messo mangia in silenzio. Alla porta si volta, come se volesse dire grazie, e invece saluta da soldato.
 -> citta_vigilia
 
 === confessione
 ~ guerra = si
 ~ sa_tutto = si
-Haldrek: Montavo la guardia alla campana nuova. Di notte, da dentro il bronzo, qualcuno batteva tre colpi. Come chi bussa.
+Haldrek: Montavo la guardia alla campana nuova. L'ultimo anno, dopo il cancello. Turno di notte, da solo.
+Haldrek: Di notte, da dentro il bronzo, qualcuno batteva tre colpi. Come chi bussa. Piano, senza fretta.
 Maerin: E tu?
-Haldrek: Una volta ho risposto. Ha smesso per un mese. Credo che gli bastasse sapere che c'era qualcuno.
+Haldrek: Per un mese ho fatto finta di niente. Poi una volta ho risposto. Tre colpi, con il manico della lancia.
+Haldrek: Ha smesso per un mese. Credo che gli bastasse sapere che c'era qualcuno.
+Haldrek: Non l'ho mai detto a nessuno. Alla torre si finisce al cancello per molto meno.
 Maerin: Allora non andiamo a cena. Andiamo ad aprire.
 -> citta_vigilia
 
@@ -3463,19 +3710,28 @@ sfondo: monte
 # Capitolo 4: La torre muta
 Mattina. Dalle mura si vede tutta la strada. Prima la miniera, poi le vetrerie, e in fondo la torre.
 Jorrin: E se non torni?
+Jorrin: Scusa. Non volevo dirlo così. Però l'ho pensato tutta la notte, e se non lo chiedo adesso poi sei partita.
 Maerin: Allora stasera suoni tu.
 Jorrin: Che cosa suono?
 Maerin: La pentola. L'importante è che qualcuno conti.
+Maerin: Al tramonto, non prima. Otto colpi, con il mestolo di legno, che quello di ferro la ammacca. E dopo scrivi sul registro che l'hai fatto.
+Jorrin: Otto. Anche se le campane sono zero?
+Jorrin: Cioè, lo faccio. Giuro. Chiedevo solo.
+Maerin: Soprattutto.
 -> (tregua) via_tregua
 Haldrek: Dalla strada ci vedrebbero. La miniera passa sotto il monte, ed esce accanto alle vetrerie.
+Haldrek: Sono due ore al buio, con l'acqua alle caviglie. Tenete asciutte le pietre focaie e non parlate nelle gallerie larghe: rimbomba.
 Sirrel: E chi la sorveglia?
+Sirrel: Perché io al buio ci vedo, ma al buio con un soffitto sopra no. Preferisco saperlo prima.
 Haldrek: Gente che ha sempre guardato verso fuori. Noi arriviamo da dentro.
 -> miniera
 
 === via_tregua
 Il messo li aspetta con un carro coperto e i cuscini.
 Messo: Il Reggente desidera che lungo la strada vediate la miniera. È il nostro vanto.
+Messo: Ci sono anche delle pere, nel cesto. Mi ha detto di dirvi che sono dell'orto della torre.
 Haldrek: Quando ero di guardia, la miniera non si poteva nemmeno nominare.
+Haldrek: Uno della mia camerata ha chiesto che cosa scavavano. L'hanno mandato a contare i sacchi a Dunmarrow.
 Messo: Adesso siete ospiti. Agli ospiti si mostra tutto.
 Sirrel: Tutto quello che ha pulito stamattina.
 -> miniera
@@ -3484,17 +3740,22 @@ Sirrel: Tutto quello che ha pulito stamattina.
 sfondo: monte
 Vicino all'uscita ci sono due uomini, con un piccone in mano e i piedi nudi.
 Durrag: Vi manda Bodrik?
+Durrag: Ditemi che vi manda Bodrik. Sono giorni che lo dico al ragazzo: vedrai che Bodrik viene.
 Maerin: Voi siete i due della segheria! Bodrik ha trovato i vostri stivali. Vi crede morti.
 Durrag: Gli stivali ce li hanno tolti loro. Scalzi, sulla ghiaia, non si scappa.
+Durrag: Ci ho provato. Guarda qui sotto. Ho fatto trenta passi.
 Haldrek: Loro chi?
-Durrag: I soldati. Quella notte li abbiamo visti uscire dal bosco con delle casse. Brillavano. Ci hanno detto: da oggi lavorate qui.
+Durrag: I soldati. Quella notte li abbiamo visti uscire dal bosco con delle casse. Brillavano, tra le assi.
+Durrag: Il ragazzo ha detto: che bello. L'ha detto forte. Ci hanno detto: da oggi lavorate qui.
 -> (bosco_tagliato) miniera_bosco
 Sirrel: Bodrik voleva buttare giù un bosco intero, per loro due.
 Maerin: E non era stata la Bruma.
+Maerin: Stivali in fila davanti a un fuoco. La Bruma non mette in fila gli stivali.
 -> miniera_nidi
 
 === miniera_bosco
 Sirrel: Il mio bosco. L'abbiamo buttato giù per loro due.
+Sirrel: Ho tirato io l'ultimo colpo al faggio. Sapevo da che parte pendeva.
 Maerin: Sirrel.
 Sirrel: Sono contenta che siano vivi. Lo sono davvero. Dammi solo un minuto.
 -> miniera_nidi
@@ -3503,6 +3764,7 @@ Sirrel: Sono contenta che siano vivi. Lo sono davvero. Dammi solo un minuto.
 Dietro i due uomini la roccia è piena di buchi tondi, lisci come tazze. Sono foderati di fili grigi. Tutti vuoti.
 -> (ommu_con_noi) miniera_tanti
 Sirrel: Sono nidi. Ci dormiva qualcuno, d'inverno. Migliaia.
+Sirrel: Guarda come sono messi: tutti sulla parete a sud, dove la roccia tiene il caldo. Li ha scelti qualcuno che ci tornava ogni anno.
 Maerin: E poi sono arrivati i picconi.
 -> (luce_lasciata) skarth_arriva
 -> citta_miniera
@@ -3510,8 +3772,11 @@ Maerin: E poi sono arrivati i picconi.
 === miniera_tanti
 Ommu entra in uno dei buchi con una manica. Ci sta giusto.
 Ommu: Questo. Questo era di uno che cantava.
+Ommu: Male. Cantava male. Lo sentivamo tutti, e nessuno glielo diceva.
 Maerin: Dormivate qui?
-Ommu: L'inverno. Poi hanno cominciato a bussare con il ferro. Noi abbiamo risposto. Non era quel tipo di bussare.
+Maerin: Tutti questi buchi. Li avete fatti voi?
+Ommu: L'inverno. Stretti. Il caldo si fa in tanti.
+Ommu: Poi hanno cominciato a bussare con il ferro. Noi abbiamo risposto. Non era quel tipo di bussare.
 Maerin: E dove siete andati?
 Ommu: Giù. Da voi.
 -> citta_miniera
@@ -3519,11 +3784,14 @@ Ommu: Giù. Da voi.
 === skarth_arriva
 Dal nido più grande esce una spina, poi un braccio, poi un mantello di rovi. Tutti prendono le armi.
 Skarth: Tu sei quella che è stata zitta.
+Skarth: In piazza. Con il martello alzato. Avevi la bocca aperta e non è uscito niente. C'eravamo, sotto le pietre. Abbiamo sentito.
 Maerin: Sì.
 Skarth: Almeno non dici che ti dispiace. Quelli che gli dispiace sono i peggiori.
 Maerin: Che cosa vuoi?
 Skarth: La torre. Tengono i nostri nel vetro. Voi andate lì. È la stessa strada.
+Skarth: Non ti chiedo niente. Ti dico dove cammino.
 Ardreth: Quello ha ucciso Emmerel. E due ragazzi di vent'anni. E mio figlio.
+Ardreth: Maerin, io ho la lancia in mano e te lo sto ancora chiedendo. Non so per quanto.
 Skarth: Sì. E tu, donna di ferro, li conti i nostri? Fallo. Poi facciamo cambio.
 * Lascialo venire -> skarth_si
 * Mandalo via -> skarth_no
@@ -3532,14 +3800,17 @@ Skarth: Sì. E tu, donna di ferro, li conti i nostri? Fallo. Poi facciamo cambio
 ~ skarth_con_noi = si
 ~ ascolto + 1
 Maerin: Fino alla torre. Se tocchi qualcuno dei miei, ti fermo io.
+Maerin: E non mi serve che tu mi piaccia. Mi serve sapere dove sei.
 Skarth: Se suoni, ti fermiamo noi.
 Ardreth: Io cammino dietro di lui. Tutto il tempo.
+Ardreth: Di giorno e di notte. Dormo quando dorme lui, se dorme.
 Maerin: Va bene.
 Ardreth: Non va bene. Ma ci cammino.
 -> citta_miniera
 
 === skarth_no
 Maerin: No. Emmerel è morto ieri, davanti a casa nostra. Non ti voglio vicino.
+Maerin: Era uscito a cercare un ragazzo senza cappotto. Aveva una matita in mano.
 Skarth: Giusto. Anche noi non ti vogliamo vicino. Eppure ogni sera ci sei.
 Maerin: Che cosa vuol dire?
 Skarth: Chiedilo al vecchio.
@@ -3549,6 +3820,15 @@ Le spine rientrano nella roccia. Ulmgar sta guardando la borsa delle bende, che 
 === citta_miniera
 sfondo: monte
 Notte. È la seconda sera senza nemmeno una campana, la seconda in tre secoli. Nessuno riesce a dormire, in tutto quel silenzio.
+Haldrek: Sei sveglia.
+Maerin: A quest'ora ho sempre appena finito. Scendo, mi lavo le mani, e ho le braccia che formicolano fino al gomito.
+Maerin: Stasera non formicola niente. Non so dove metterle.
+Haldrek: Mettile qui. Tieni la cote, e passami lo scudo. Il bordo ha preso un colpo, stamattina.
+Haldrek: Piano. Sempre dallo stesso verso. Ecco. Alla torre, le notti di guardia, ne ho affilate di lame che non servivano a nessuno.
+Sirrel: Non riuscite a stare zitti nemmeno quando non si dorme?
+Sirrel: Scherzo. Parlate pure. Con questo silenzio sento il sangue nelle orecchie, e non mi piace.
+Ulmgar: Nella borsa c'è del tiglio. Se qualcuno accende il fuoco, ne faccio per tutti.
+Maerin: Per me no, Ulmgar. Stasera non salgo da nessuna parte.
 All'alba i due boscaioli partono verso casa, con gli stivali di riserva di Haldrek. Gli altri salgono verso i camini delle vetrerie.
 -> vetrerie_porta
 
@@ -3556,13 +3836,19 @@ All'alba i due boscaioli partono verso casa, con gli stivali di riserva di Haldr
 sfondo: sala
 Dentro fa caldo come d'estate. Ci sono scaffali fino al soffitto, e su ogni scaffale centinaia di vasi pieni di luce.
 Orlisk: Benvenuti! Maestro Orlisk, vetraio del Reggente. Non toccate niente, che scotta. Anche se è freddo.
+Orlisk: Visite non ne vengono mai. Ho solo sgabelli, e uno zoppica. Sedetevi dove capita.
 Maerin: Come funziona un lampione?
-Orlisk: Vetro mio, luce loro. Una luce dura una stagione. Poi si stanca, e si cambia.
+Maerin: Ne abbiamo dieci in piazza. Nessuno ci ha spiegato che cosa bruciano.
+Orlisk: Vetro mio, luce loro. Il vetro dev'essere sottile, sennò la luce non passa, e spesso, sennò lo rompe.
+Orlisk: Ci ho messo vent'anni a trovare la misura.
+Orlisk: Una luce dura una stagione. Poi si stanca, e si cambia.
 Maerin: Si cambia con che cosa?
 Orlisk: Con una nuova. Ne abbiamo la cantina piena.
 Maerin appoggia la mano su un vaso. La luce batte tre colpi. Poi lo fanno anche le altre, uno scaffale dopo l'altro.
 Maerin: Sono vive.
 Orlisk: Sono accese. È diverso.
+Orlisk: Una brace è accesa. Una lucciola è accesa. Nessuno ha mai chiesto il permesso a una brace.
+Maerin: Bussano. Tre colpi, come quella che ha riportato fuori Pikkin. Una brace non bussa.
 Maerin: Apra questi vasi.
 Orlisk: Ah. Siete di quelli. Ragazzi! Chiudete la porta!
 -> vetrerie
@@ -3574,18 +3860,23 @@ sfondo: sala
 
 === vetrerie_lino
 Nevrin: Questo vaso l'ho soffiato io. Il giorno del mio compleanno. Ero così orgoglioso.
+Nevrin: Ha il collo un po' storto, vedete? Il maestro ha detto: per essere il primo va bene. L'ho riconosciuto subito.
 Maerin: Quando l'hai capito?
 Nevrin: Una sera ne ho sentita una cantare. Ho chiesto al maestro se le luci cantano. Ha detto: è il vetro che si raffredda.
 Nevrin: Ci ho creduto per altri due mesi. Era comodo.
+Nevrin: Poi ha cantato un vaso che era freddo da una settimana. E io sono andato a fare il fabbro.
 -> vetrerie_conto
 
 === vetrerie_conto
 Orlisk si siede su una cassa e si asciuga la fronte. Non sembra un uomo cattivo. Sembra uno stanco.
 Orlisk: Prima di fare gli eroi, guardate quelle boccette là in fondo.
 Maerin: Che cosa sono?
-Orlisk: Medicine. Per la tosse d'inverno. Si cuociono solo con questo calore, con la legna vengono acqua sporca.
+Orlisk: Medicine. Per la tosse d'inverno, quella che prende i piccoli al petto.
+Orlisk: Si cuociono solo con questo calore, piano, tre giorni. Con la legna vengono acqua sporca. Ho provato. Ho provato anche con il carbone.
 Maerin: Ulmgar, è vero?
-Ulmgar: È vero. Le hai prese anche tu, a sei anni. Senza, quell'inverno non lo passavi.
+Ulmgar: È vero. Le hai prese anche tu, a sei anni.
+Ulmgar: Avevi il fiato che fischiava. Tua madre ti teneva seduta contro il petto, la notte, perché sdraiata non respiravi.
+Ulmgar: Senza, quell'inverno non lo passavi.
 Orlisk: Aprite i vasi, su. E poi andate a dirlo voi, alle madri.
 Le luci hanno smesso di battere. Aspettano.
 * Apri tutti i vasi -> vasi_aperti
@@ -3598,8 +3889,10 @@ Le luci hanno smesso di battere. Aspettano.
 Maerin rompe il primo vaso con l'elsa. Gli altri li aprono tutti insieme, scaffale dopo scaffale.
 Le luci salgono piano verso il camino. Prima di uscire, ognuna si ferma un momento davanti a Maerin.
 Ulmgar: E a gennaio, quando tossiscono?
+Ulmgar: Non te lo chiedo per fermarti. Te lo chiedo perché a gennaio bussano alla mia porta, e io devo avere qualcosa in mano.
 Maerin: A gennaio ci sediamo, e troviamo un altro modo.
-Ulmgar: Non sempre c'è un altro modo.
+Maerin: Tu, io, Orlisk, chi sa cuocere qualcosa. Abbiamo quattro mesi.
+Ulmgar: Mh. Non sempre c'è un altro modo.
 Maerin: Allora almeno questo non lo chiameremo medicina.
 -> strada_torre
 
@@ -3610,18 +3903,22 @@ Maerin: Allora almeno questo non lo chiameremo medicina.
 ~ ascolto + 1
 ~ pieta + 1
 Maerin: Quanto ci vuole a portare via le boccette?
-Orlisk: Un'ora, se vi aiuto. E in un'ora alla torre lo sanno anche i gatti.
+Orlisk: Un'ora, se vi aiuto. Vanno avvolte nella paglia una per una, sennò arrivate ad Aldervane con una cesta di cocci.
+Orlisk: E in un'ora alla torre lo sanno anche i gatti.
 Maerin: Allora ci aiuti.
 Riempiono due ceste per Aldervane e una per Brannoth. Poi, uno alla volta, aprono i vasi.
 Le luci salgono piano verso il camino. Lontano, dalla torre, risponde un corno.
 Haldrek: Ecco. Adesso ci aspettano in uno di più.
+Haldrek: È il corno del cambio. Vuol dire che raddoppiano le scale. Non mi lamento. Dico solo com'è.
 -> strada_torre
 
 === vasi_chiusi
 ~ medicine = si
 Maerin toglie la mano dal vaso.
-Maerin: Ci sono bambini che quest'inverno tossiranno. Non posso decidere io per loro, in cinque minuti.
+Maerin: Ci sono bambini che quest'inverno tossiranno. Ero una di loro.
+Maerin: Non posso decidere io per loro, in cinque minuti.
 Sirrel: Lo stai facendo.
+Sirrel: Hai tolto la mano. È una decisione anche quella. Non ti dico che è sbagliata.
 Maerin: Lo so.
 Quando escono, le luci si spengono una dopo l'altra, dal fondo verso la porta. Come quando qualcuno si gira dall'altra parte.
 -> strada_torre
@@ -3630,11 +3927,14 @@ Quando escono, le luci si spengono una dopo l'altra, dal fondo verso la porta. C
 sfondo: torre
 Tramonto. La torre del Reggente è l'unica della valle senza suono. In cima, sotto un telo grigio, c'è una sagoma alta come una casa.
 Haldrek: È lei. La nona.
+Haldrek: Quando sono arrivato io era alta come un uomo. Ci passavo accanto per andare alla mensa.
 Maerin: Jorrin a quest'ora batte la pentola.
 Haldrek: Da qui non si sente.
 Maerin: Lo so. Ma a quest'ora la batte.
+Maerin: Otto colpi. E al quinto rallenta, perché gli si stanca il braccio. Lo fa sempre.
 -> (tregua) cortile_ospiti
-Haldrek: Il cortile, poi le scale, poi la sala. Io vado avanti. A me, prima di colpirmi, guarderanno la faccia.
+Haldrek: Il cortile, poi le scale, poi la sala. Io vado avanti.
+Haldrek: A me, prima di colpirmi, guarderanno la faccia. Con metà di loro ho diviso la branda. È un momento solo, ma a voi basta.
 -> cortile
 
 === cortile_ospiti
@@ -3648,7 +3948,9 @@ sfondo: torre
 In mezzo al cortile ci sono le otto campane della valle. Sette sono rovesciate, con dentro la pioggia. Una è già sul carro della fonderia.
 Maerin passa la mano sull'otto della sua. È fredda, e più piccola di come la ricordava.
 Haldrek: La riportiamo a casa?
-Maerin: Dopo. Prima voglio sapere a che cosa serviva.
+Maerin: Dopo.
+Maerin: Sono partita per questo. Giorni e giorni con le scarpe sbagliate, per mettere la mano qui.
+Maerin: E adesso che ce l'ho, non mi basta. Prima voglio sapere a che cosa serviva.
 -> (tregua) cena
 -> scale_notte
 
@@ -3656,11 +3958,15 @@ Maerin: Dopo. Prima voglio sapere a che cosa serviva.
 sfondo: sala
 Caldrecht li aspetta in piedi, davanti a una tavola apparecchiata. Dice che ha cucinato lui.
 Caldrecht: Maerin. Finalmente. Hai le mani di tua madre.
+Caldrecht: Perdonami, è la prima cosa che ho visto. I calli sono negli stessi posti. Qui, alla base del pollice.
 Maerin: La conosceva?
 Caldrecht: Era la migliore. Siediti, che si raffredda.
+Caldrecht: È uno stufato di lepre. La ricetta è di mia nonna, e mia nonna non perdonava chi lo lasciava freddare.
 Maerin: Perché ha fatto togliere le campane?
-Caldrecht: Perché sono stanco di vedervi suonare ogni sera. Con quel bronzo ne ho fatta una che basta per sempre. Una volta sola.
+Caldrecht: Perché sono stanco di vedervi suonare ogni sera. Otto persone, ogni sera, con qualunque tempo, per tutta la vita.
+Caldrecht: Con quel bronzo ne ho fatta una che basta per sempre. Una volta sola.
 Maerin: E vuole che la suoni io.
+Maerin: Mi ha fatto inseguire un carro per mezza valle. Bastava una lettera.
 Caldrecht: Voglio che la suoni qualcuno che ama questa valle. Non devi rispondere adesso. Dormici sopra.
 In fondo alla tavola c'è un vecchio magrissimo, con una luce in un bicchiere. Quando respira, la luce si abbassa.
 Maerin: Lui chi è?
@@ -3672,7 +3978,9 @@ sfondo: torre
 Notte. Nella torre non suona niente. Poi, da molto in alto, arrivano tre colpi.
 Maerin: Tre. Come le tacche di mia madre.
 Haldrek: È la nona. Lo faceva anche quando c'ero io.
+Haldrek: Tre colpi, poi una pausa lunga. Di solito a quest'ora.
 Ulmgar: Maerin, aspetta. Prima di salire vorrei dirti una cosa.
+Ulmgar: È una cosa che dovevo dirti da tempo. Da molto tempo. Siediti un momento, qui, sul gradino.
 Maerin: Dimmela.
 Ulmgar apre la bocca, e la richiude. Da lassù bussano ancora.
 Ulmgar: Attenta al quarto gradino.
@@ -3682,11 +3990,15 @@ Ulmgar: Attenta al quarto gradino.
 sfondo: sala
 Ghesk si siede sull'ultimo gradino. Si toglie i guanti, un dito alla volta.
 Ghesk: Nove anni fa ho accompagnato tua madre su per queste scale. Camminava davanti lei.
+Ghesk: Io ero caporale. Mi avevano detto: una campanara che deve parlare con il consiglio. Le ho anche tenuto la porta.
 Maerin: Mia madre è morta alla cappella. L'ha presa la Bruma.
+Maerin: Hanno trovato lo scialle. Me l'hanno portato a casa piegato.
 Ghesk: Così c'è scritto sul foglio.
 Maerin: Quale foglio?
-Ghesk: Quello che dice di che cosa si muore. Lo scrive un medico. Chiedigli se quella notte l'ha vista, la Bruma.
+Ghesk: Quello che dice di che cosa si muore. Lo scrive un medico.
+Ghesk: Chiedigli se quella notte l'ha vista, la Bruma.
 Maerin: Chi era il medico?
+Maerin: Sergente. Chi era?
 Ghesk guarda dietro di lei, poi si rimette i guanti.
 Ghesk: Uno con una bella scrittura. Vai, è aperto.
 -> sala
@@ -3695,7 +4007,9 @@ Ghesk: Uno con una bella scrittura. Vai, è aperto.
 sfondo: sala
 Caldrecht posa lo spadone sul tavolo e si siede. Non ha l'aria di uno che ha perso.
 Caldrecht: Bravi. Avete vinto. E adesso che cosa fate?
+Caldrecht: Lo chiedo sul serio. Io ho un braccio che non alzo più e voi avete la sala. Di solito a questo punto qualcuno ha un piano.
 Maerin: Adesso lei mi dice che cosa fanno davvero le campane.
+Maerin: Non mi serve un piano. Mi serve una risposta, e sono venuta a piedi a prenderla.
 Caldrecht: Io? C'è un uomo, dietro di te, che lo sa da quarant'anni. Lo hai a cena tutte le sere.
 Nessuno si volta. Non subito.
 Caldrecht: Ulmgar. Vuoi dirglielo tu, o comincio io?
@@ -3704,14 +4018,18 @@ Caldrecht: Ulmgar. Vuoi dirglielo tu, o comincio io?
 === confessione_orso
 Ulmgar posa la borsa. Ci mette molto, come se dentro ci fosse qualcosa che si rompe.
 Maerin: Ulmgar?
-Ulmgar: Da giovane curavo il consiglio. Parlavano davanti a me come davanti a un mobile.
+Ulmgar: Da giovane curavo il consiglio. Avevo vent'anni e la mano ferma, e mi presero qui.
+Ulmgar: Gotta, insonnie, denti. Parlavano davanti a me come davanti a un mobile.
 Maerin: E che cosa dicevano?
-Ulmgar: Che la Bruma c'era prima di noi. In tutta la valle. Che gliel'abbiamo presa un prato alla volta, e che quando torna, torna a casa.
+Maerin: Ulmgar, guardami. Che cosa dicevano?
+Ulmgar: Che la Bruma c'era prima di noi. In tutta la valle.
+Ulmgar: Che gliel'abbiamo presa un prato alla volta, e che quando torna, torna a casa.
 Maerin: Ma le campane la tengono lontana.
 Ulmgar: No.
 Maerin: Ulmgar. Io suono da nove anni. Che cosa fanno le campane?
 Ulmgar: La Bruma è fatta di luci. Ogni volta che una campana suona, le più vicine si spengono.
 Maerin: Si spengono. E poi si riaccendono.
+Maerin: Come una candela con il vento. Si piega, e poi torna su. Vero?
 Ulmgar: No, Maerin.
 -> (ommu_con_noi) parola
 Ulmgar: Si spengono come noi.
@@ -3722,12 +4040,14 @@ Il mantello di Jorrin fa un passo avanti. Dentro, le luci sono immobili.
 Ommu: Allora la parola è quella. L'ha detta Pikkin, per Emmerel.
 Maerin: Ommu, no.
 Ommu: Morire. Sì. Era quella che ci mancava.
+Ommu: Grazie. Adesso la sappiamo.
 -> il_numero
 
 === il_numero
 Maerin si guarda le mani. Poi apre il registro di Emmerel, dall'inizio.
 C'è una riga per ogni sera. «Maerin, ottava campana. Suonata.» E sotto, un'altra. E sotto, un'altra.
 Haldrek: Non farlo. Maerin, non contare.
+Haldrek: Dammi il registro. Lo tengo io. Stanotte no.
 Maerin: Ho sempre contato.
 Volta le pagine a una a una. Nella sala non si muove nessuno. Ci vuole tanto tempo.
 # Le sere in cui Maerin ha suonato: 3287
@@ -3746,17 +4066,21 @@ E ne manca una, che non era una campana. Maerin chiude la mano, dove c'è la mac
 
 === nives
 Maerin: Mia madre lo sapeva?
-Ulmgar: L'aveva capito da sola. Allora ha smesso. Saliva sul campanile e batteva tre colpi sul legno. Voleva dire: sono io, stasera non suono.
+Ulmgar: L'aveva capito da sola. Dalla polvere grigia sul davanzale, credo. Me ne portò un pizzico in un fazzoletto e mi chiese che cos'era.
+Ulmgar: Allora ha smesso. Saliva sul campanile e batteva tre colpi sul legno. Voleva dire: sono io, stasera non suono.
 Maerin: E la Bruma l'ha uccisa lo stesso.
 Ulmgar: No.
 Maerin aspetta. Ulmgar non alza gli occhi dalla borsa.
-Ulmgar: Aveva preso il batacchio della nona, e l'aveva nascosto. L'hanno portata qui. Le hanno chiesto dov'era, tutta la notte. Non l'ha detto.
+Ulmgar: Aveva preso il batacchio della nona, e l'aveva nascosto. L'hanno portata qui.
+Ulmgar: Le hanno chiesto dov'era, tutta la notte. Non l'ha detto.
 Maerin: Sul foglio c'è scritto che è stata la Bruma.
 Ulmgar: Sì.
 Maerin: Chi l'ha scritto?
-Ulmgar: Io. Ho scritto il foglio, e ho portato il suo scialle alla cappella, perché lo trovaste lì.
+Ulmgar: Io.
+Ulmgar: Ho scritto il foglio, e ho portato il suo scialle alla cappella, perché lo trovaste lì.
 Nessuno respira.
 Maerin: Mi hai fatto la tisana. Ogni sera, prima che salissi a suonare.
+Maerin: Tiglio e miele. Dicevi che scaldava le braccia. La bevevo sul terzo gradino, e tu aspettavi la tazza.
 Ulmgar: Ogni sera ti guardavo salire. E ogni sera pensavo: domani glielo dico.
 Haldrek mette una mano sulla spalla di Maerin. Lei non se ne accorge.
 -> (ardreth_con_noi) ardreth_domanda
@@ -3772,14 +4096,19 @@ Ardreth: A lui non cambia.
 
 === l_offerta
 Caldrecht: Adesso lo sai. Io lo so da trent'anni, e ti assicuro che si riesce anche a dormire.
+Caldrecht: I primi mesi no. Poi una mattina ti accorgi che hai fatto colazione senza pensarci, e da lì è più facile.
 Maerin: Perché mi racconta tutto?
+Maerin: Poteva lasciarmi suonare e basta. L'ho fatto per nove anni senza chiedere niente.
 Caldrecht: Perché quello che viene dopo si può fare solo a occhi aperti. Vieni alla finestra.
 Laggiù si vedono le luci delle case. Brannoth, il mulino, Aldervane. Sembrano poche.
-Caldrecht: Quattromila persone. Nessuna ha rubato niente. Ci sono nate, come te. Se la terra torna alla Bruma, dove le metto?
+Caldrecht: Quattromila persone. Nessuna ha rubato niente. Ci sono nate, come te.
+Caldrecht: La donna che ti fa il pane, il ragazzo che suona al posto tuo. Se la terra torna alla Bruma, dove le metto?
 Maerin: Anche la Bruma c'è nata.
-Caldrecht: Certo. E la terra è una. Per questo una sera di campane non basta mai, e l'anno dopo c'è un'altra bambina che sale le scale.
+Caldrecht: Certo. Hai ragione, e non ho mai detto il contrario. E la terra è una.
+Caldrecht: Per questo una sera di campane non basta mai, e l'anno dopo c'è un'altra bambina che sale le scale.
 Toglie il telo dalla nona. È così grande che la voce ci torna indietro. Da dentro, qualcuno bussa tre volte.
-Caldrecht: Un rintocco solo. Poi mai più campane, mai più lampioni, mai più bambine. Aiutami a finire. Oppure dimmi tu che cosa devo fare.
+Caldrecht: Un rintocco solo. Poi mai più campane, mai più lampioni, mai più bambine.
+Caldrecht: Aiutami a finire. Oppure dimmi tu che cosa devo fare. Ti ascolto, e non è un modo di dire.
 -> ultima_scelta
 
 === ultima_scelta
@@ -3795,11 +4124,15 @@ Nessuno, nella sala, dice a Maerin che cosa fare. Haldrek la guarda. Ulmgar non 
 Caldrecht: Tutta? E a quei quattromila lo dici tu?
 Maerin: Sì. Lo dico io.
 Caldrecht: Sei come lei. Non arriverai nemmeno in fondo alle scale.
+Caldrecht: Anche lei mi ha risposto in tre parole, in questa stanza. Aveva le mani sporche di gesso.
 Haldrek: Questo lo vediamo.
+Haldrek: Le scale le conosco. Sono centododici, e ci ho fatto la guardia. Stammi dietro.
 Maerin va alla nona e bussa tre volte. Da sotto il bronzo escono le luci, a centinaia. La finestra si riempie di nebbia.
 Sirrel: Maerin. La nebbia è solida. Ci si può camminare sopra.
+Sirrel: Ci ho messo un piede. Tiene. È come il muschio quando è gelato.
 Haldrek: Dove andiamo?
 Maerin: Dove andava mia madre, di notte. Ai prati alti. Voglio vederli, finalmente, quelli a cui suonavo.
+Maerin: Ho suonato per nove anni a gente che non ho mai guardato in faccia. Adesso ci vado a piedi.
 Dietro di lei, Ulmgar non sa se può seguirla. Maerin non si volta. Ma lascia aperta la finestra.
 -> ponte_nebbia
 
@@ -3808,9 +4141,11 @@ sfondo: bruma
 # Capitolo 5: I prati alti
 Camminano sulla nebbia, in fila, senza guardare giù. Sotto di loro la torre accende una finestra dopo l'altra.
 Haldrek: Quanto regge, questa roba?
+Haldrek: Ho addosso trenta libbre di ferro. Lo dico adesso, che poi non voglio sentire storie.
 Sirrel: Non è roba. Sono loro. Ci stanno portando in braccio.
 Haldrek: E perché lo fanno?
 Maerin: Perché ho bussato, credo.
+Maerin: Nessuno gliel'aveva mai chiesto. Mia madre sì. Io ho solo copiato.
 -> (ommu_con_noi) ponte_ommu
 -> ponte_fine
 
@@ -3818,19 +4153,23 @@ Maerin: Perché ho bussato, credo.
 Ommu: Reggiamo finché nessuno ride. Se ridete, ci viene da ridere anche a noi.
 Haldrek: E se vi viene da ridere?
 Ommu: Cadete.
+Ommu: Non per cattiveria. Quando ridiamo ci apriamo. È bello, ma sotto c'è la torre.
 Per tutto il resto del ponte, Haldrek pensa a cose molto tristi.
 -> ponte_fine
 
 === ponte_fine
 Ardreth: Sto scappando in braccio a quelli che hanno ucciso mio figlio.
+Ardreth: Li sento sotto gli stivali. Sono tiepidi. Non me l'aspettavo, e non mi piace.
 Maerin: Vuoi scendere?
 Ardreth: Quando c'è la terra sotto, te lo dico.
+Ardreth: Non decido niente a mezz'aria. È una regola. Ricevuto?
 La nebbia li posa su un sentiero di sassi, alto sopra la valle. Poi torna indietro, verso la torre, a cercare chi è rimasto.
 Ulmgar: È la strada del passo. Dopo c'è il paese dei minatori, e dopo ancora i prati.
 Maerin: Haldrek, chiedi a Ulmgar quanto manca.
 Haldrek: È qui accanto, Maerin. Ti sente.
 Maerin: Lo so.
 Ulmgar: Mezza giornata. Forse meno, per voi che avete le gambe buone.
+Ulmgar: C'è una fontana a metà strada, sotto un larice storto. L'acqua sa di ferro ma è buona. Mh. Lo dico a Haldrek, se preferisci.
 Laggiù suona un corno. Un altro gli risponde, molto più vicino, proprio davanti a loro.
 Sirrel: Una pattuglia, sul passo. E adesso è sveglia.
 -> passo
@@ -3840,8 +4179,10 @@ sfondo: monte
 Dopo l'ultima curva ci sono due sassi bianchi, uno per lato. I soldati arrivano fin lì, e si fermano.
 Sirrel: Perché non vengono?
 Haldrek: Ordine del Reggente. Oltre i sassi non si va, nemmeno per inseguire qualcuno. Io credevo che fosse per la Bruma.
+Haldrek: L'ho fatto rispettare anch'io, due inverni. Ho riportato indietro un pastore per l'orecchio. Cercava una pecora.
 Maerin: E invece?
 Haldrek: Invece penso che sia per quello che c'è da vedere.
+Haldrek: Uno che vede poi racconta. E un soldato che racconta non lo fermi con un ordine.
 Il sentiero scende un poco. In mezzo alla conca c'è un paese di case basse, con le finestre inchiodate.
 -> paese_porte
 
@@ -3849,6 +4190,8 @@ Il sentiero scende un poco. In mezzo alla conca c'è un paese di case basse, con
 Mezzogiorno. Per strada non c'è nessuno, ma dai camini esce fumo. A ogni porta è appeso un mazzo di campanelli.
 Maerin: Campanelli. Come quelli della cappella.
 Ulmgar: Quando la Bruma scende in valle, passa di qui. Loro sono i primi, ogni volta.
+Ulmgar: Ci salivo due volte l'anno, per i polmoni dei minatori.
+Ulmgar: Mi pagavano in formaggio. Non mi hanno mai aperto prima che facesse giorno pieno.
 Haldrek: La strada per i prati attraversa il paese. E noi abbiamo compagnia.
 La nebbia è tornata. Sta ferma dietro di loro, all'altezza della prima casa, come un cane che non sa se può entrare.
 * «Bussiamo. Se ci aprono, glielo spieghiamo.» -> paese_bussa
@@ -3861,8 +4204,10 @@ Maerin bussa alla prima porta. Un colpo solo, per non spaventare nessuno.
 Thessik: Chi è?
 Maerin: Mi chiamo Maerin. Devo attraversare il paese, e con me c'è la Bruma. Volevo dirvelo prima.
 Thessik: Prima. È la prima volta che qualcuno ce lo dice prima.
+Thessik: Di solito lo sappiamo dai campanelli. Poi contiamo i bambini. Poi aspettiamo.
 Maerin: Non farà male a nessuno. Ve lo prometto.
 Thessik: Mio marito diceva così della miniera.
+Thessik: È sotto da sette anni. Galleria bassa, terzo braccio. Non prometterete mica altro, già che ci siete?
 Qualche finestra si chiude, qualcuna si apre. Da quattro porte esce gente con il piccone in mano. Non sono tanti, ma ci sono.
 -> minatori
 
@@ -3878,9 +4223,12 @@ Thessik si siede sul gradino di casa, con il piccone sulle ginocchia. Aspetta ch
 Thessik: Perché sta ferma lì?
 Maerin: Nessuno le ha detto avanti.
 Thessik: Ce l'ho fuori dalla porta da dodici anni. Non mi è mai venuto in mente di chiederle che cosa vuole.
+Thessik: Le ho tirato dietro di tutto. Una pentola, una volta. Mi sono dovuta ricomprare la pentola.
 Maerin: Vuole i buchi della miniera. Ci passava l'inverno, prima dei picconi.
+Maerin: Quelli lisci, tondi. Li avrà visti. Sono letti.
 Thessik guarda il suo. Poi lo gira, con la punta verso terra.
 Thessik: E se loro tornano là sotto, noi dove andiamo? Mia figlia è nata in questa casa.
+Thessik: Ha imparato a camminare su questo gradino. C'è ancora il segno dove ha battuto il dente.
 Maerin apre la bocca. Non ha niente da metterci.
 -> (drusk_con_noi) paese_drusk
 -> paese_sera
@@ -3889,6 +4237,7 @@ Maerin apre la bocca. Non ha niente da metterci.
 Drusk: Eccola. È la mia domanda, quella.
 Maerin: Lo so, Drusk.
 Drusk: Te l'ho fatta alla miniera. Adesso siamo in due, ad aspettare la risposta.
+Drusk: Non ti metto fretta. Eh. Un po' sì. Ho una bambina che dorme in casa d'altri, ecco.
 Thessik: Aspettate pure seduti. Io aspetto da più tempo.
 -> paese_sera
 
@@ -3896,15 +4245,21 @@ Thessik: Aspettate pure seduti. Io aspetto da più tempo.
 Thessik: Dietro l'ultima casa c'è un ovile. Un letto non ve lo dà nessuno, ma il tetto tiene.
 Maerin: Perché ci aiuta?
 Thessik: Non vi aiuto. Vi metto dove posso vedervi.
+Thessik: C'è paglia asciutta e mezza forma di formaggio sulla trave.
+Thessik: Quella è perché il dottore, una volta, ha tenuto sveglia mia figlia tutta una notte finché ha respirato.
 -> citta_ovile
 
 === citta_ovile
 sfondo: monte
 Notte. Il fuoco si sta abbassando. Ardreth ha la sacca in spalla, e la lancia con la punta verso terra.
 Ardreth: La terra c'è. Avevo detto che te lo dicevo.
+Ardreth: Ho aspettato che dormissero gli altri. Non mi piace salutare in fila.
 Maerin: Resta almeno fino a domattina.
 Ardreth: Domani vai a casa loro. Ti faranno sedere, magari. Io non posso guardarti mentre ti siedi.
+Ardreth: Ollin aveva sette anni. Ha sentito bussare e ha aperto, perché gli avevo insegnato a essere educato.
+Ardreth: Io ho due cucchiai sul tavolo da allora, e uno lo lavo anche se è pulito.
 Maerin: Non sono tutti uguali, Ardreth.
+Maerin: Chi ha bussato da Ollin io non lo so chi era. Questi ci hanno portati in braccio sopra la torre.
 Ardreth: Lo so. Quando erano tutti uguali, almeno dormivo.
 -> (legame_ardreth_maerin >= 2) ardreth_vicina
 -> ardreth_via
@@ -3920,21 +4275,26 @@ Ardreth: Va bene. Questa parte l'abbiamo fatta.
 ~ ardreth_con_noi = 0
 ~ ardreth_in_valle = si
 Ardreth: In valle non suona più niente. Qualcuno deve stare davanti a quelle porte, stanotte.
+Ardreth: Ci sono madri che stasera mettono a letto i figli e non sanno che cosa c'è fuori. Io lo so. Vado a stare lì.
 Maerin: E se un giorno, davanti a quelle porte, ci arrivo io? Con loro?
 Ardreth: Allora ti chiederò di tornare indietro. Con garbo.
 Scende per il sentiero senza voltarsi. A ogni casa dei minatori rallenta, e controlla che la porta sia chiusa bene.
 Haldrek: In battaglia stava alla mia sinistra. Da domani copro anche quel lato.
+Haldrek: Non sbagliava un passo. Con lei non ho mai dovuto guardare da quella parte. Hmpf. Mi ci ero abituato.
 -> verso_nido
 
 === verso_nido
 sfondo: bruma
 Mattina. Il sentiero sale, e a ogni passo la nebbia è più fitta. In cima c'è una campana vecchia, appesa tra due pietre.
 Sirrel: Non ha il batacchio.
-Ulmgar: L'avevano portata qui per i prati. Una notte qualcuno gliel'ha tolto. Ne hanno messo un altro, e la notte dopo mancava anche quello.
+Ulmgar: L'avevano portata qui per i prati. Una notte qualcuno gliel'ha tolto.
+Ulmgar: Ne hanno messo un altro, e la notte dopo mancava anche quello.
 Haldrek: Quanti ne hanno messi?
 Ulmgar: Sei. Poi si sono stancati.
+Ulmgar: Il fabbro bestemmiava. Diceva che era un ladro di ferro, e che aveva buon gusto, perché prendeva solo quelli.
 Maerin passa la mano sul bronzo. Sotto le dita ci sono tre tacche, piccole, una accanto all'altra.
 Maerin: Mia madre veniva qui. Non per suonare. Per bussare.
+Maerin: Sono alla sua altezza, le tacche. Io ci arrivo giusta. Aveva le mie braccia.
 La nebbia davanti a loro si apre, piano. Dietro non ci sono i prati. Ci sono spine.
 -> nido
 
@@ -3943,7 +4303,9 @@ Vhorr cade in ginocchio. Le spine si staccano una alla volta. Sotto c'è una luc
 Vhorr: Eravamo in tanti, dentro queste spine. Quanti siamo, adesso?
 Maerin: Uno.
 Vhorr: Allora non si dice «siamo».
+Vhorr: Come si dice, quando è uno? Non l'abbiamo mai dovuto imparare.
 Maerin: Vieni con noi. Ai prati ce ne sono altri.
+Maerin: Si dice «sono». È brutto, all'inizio. Io lo dico da quando avevo dodici anni.
 Vhorr: Con te? Tu hai suonato tutte le sere.
 Maerin: Tremiladuecentottantasette.
 Vhorr: Le hai contate?
@@ -3957,6 +4319,7 @@ La luce si alza, a fatica. Va a posarsi sulla campana vecchia, dentro una delle 
 Skarth si ferma accanto alla campana più a lungo degli altri.
 Maerin: Lo conoscevi?
 Skarth: Era quello che diceva sempre: domani basta. Lo diceva ogni sera.
+Skarth: Poi veniva la sera. Poi suonava. Kss.
 Maerin: E tu che cosa gli rispondevi?
 Skarth: Domani.
 -> prati
@@ -3967,9 +4330,12 @@ Poi la nebbia finisce tutta insieme, come quando si apre una finestra. E ci sono
 L'erba arriva alla vita. Sopra l'erba ci sono migliaia di luci. Non fanno nebbia: sono sciolte, ognuna per conto suo, e si rincorrono.
 Sirrel: In valle le ho sempre viste tutte strette insieme.
 Haldrek: Si stringono quando hanno paura. Lo fanno anche i soldati.
+Haldrek: Spalla contro spalla, che non sai più dove finisci tu.
+Haldrek: In caserma lo chiamavamo fare muro. Non avevo mai pensato che fosse la stessa cosa.
 Una luce arriva dritta su Maerin, le gira tre volte attorno alla testa e scappa via.
 Maerin: Che cosa voleva?
 Sirrel: Non sono sicura. Ma credo che adesso tocchi a te rincorrere.
+Sirrel: Dai. Ti ho insegnato a correre nel letto del fiume. L'erba è più facile, no?
 Maerin resta ferma in mezzo all'erba, con le mani dietro la schiena, come chi ha paura di rompere qualcosa.
 -> anuun
 
@@ -3982,7 +4348,9 @@ Maerin: Lo diceva mia madre. Quando rientravo dall'orto. Con questa voce.
 Anuun: La voce è sua. Noi non ne avevamo una. Elowis ce l'ha prestata, e poi non è più venuta a riprenderla.
 Maerin: Vi ha insegnato lei a parlare?
 Anuun: Tre inverni. Lei cominciava una frase, noi la finivamo male, e lei rideva piano.
+Anuun: La prima parola è stata «scarpe». La seconda «piano». La terza non te la diciamo, perché era una parolaccia e le era scappata.
 Maerin: Sono sua figlia.
+Maerin: Non so perché lo dico. Lo sapete già. È che non lo dico a nessuno da nove anni.
 Anuun: Lo sappiamo. Hai le sue spalle. Hai mangiato?
 -> anuun_miele
 
@@ -3992,9 +4360,11 @@ Ulmgar guarda il vaso, e poi si guarda le scarpe.
 Maerin: Io ho suonato per nove anni. Ogni sera. Lo sapete, che cosa vuol dire?
 Anuun: Mangia.
 Maerin: Vi ho uccisi. Non mi potete dare da mangiare.
+Maerin: Tiravo con le gambe. Ero brava. Mi facevano i complimenti, e io la sera dormivo.
 Anuun: Interrompere è da maleducati, quindi ti lasciamo finire. Hai finito?
 Maerin: No. Non so come si finisce, una cosa così.
 Anuun: Nemmeno noi. Prova a cominciare da quello che fai domani.
+Anuun: Ieri è lungo e non si sposta. Domani pesa meno. Lo diceva lei, quando le chiedevamo di quelli che avevamo perso.
 * «Domani non suono. E dopodomani nemmeno.» -> domani_mai
 * «Domani scendo, e vi riporto quelli che tengono nel vetro.» -> domani_vetro
 * «Non lo so. Non mi fido più di quello che so.» -> domani_dubbio
@@ -4005,6 +4375,7 @@ Anuun: Nemmeno noi. Prova a cominciare da quello che fai domani.
 Anuun: E se un giorno hai paura?
 Maerin: Allora busso.
 Anuun: Brava. Quello che apre c'è sempre. Adesso togliti queste scarpe.
+Anuun: Magari ci mette un po'. Magari è in fondo al prato. Tu bussa e aspetta, che l'aspettare fa parte.
 Maerin se le toglie. L'erba è fredda, e piena di gente.
 -> prati_sera
 
@@ -4013,6 +4384,7 @@ Maerin se le toglie. L'erba è fredda, e piena di gente.
 Anuun: Sono tanti.
 Maerin: Li ho visti. Uno scaffale dopo l'altro.
 Anuun: Ce li sentiamo addosso anche da qui, la notte. Come quando hai lasciato una pentola sul fuoco e sei uscita di casa.
+Anuun: Non si dorme bene. Ti alzi, giri, non sai che cosa hai dimenticato. Poi ti ricordi.
 Maerin prende un dito di miele. Poi un altro. Si accorge che ha fame da ieri.
 -> prati_sera
 
@@ -4022,6 +4394,7 @@ Maerin prende un dito di miele. Poi un altro. Si accorge che ha fame da ieri.
 Anuun: Bene. Quelli che sapevano tutto sono venuti con le campane.
 Maerin: Non è una risposta, la mia.
 Anuun: No. È un posto dove metterne una, quando arriva. Tienilo libero.
+Anuun: Elowis diceva «non lo so» dieci volte al giorno. Ci piaceva. Prima di lei, chi saliva quassù sapeva sempre tutto.
 Maerin prende il vaso con tutte e due le mani, e resta così.
 -> prati_sera
 
@@ -4033,6 +4406,8 @@ Maerin: Io non suono più.
 Anuun: Da quando?
 Maerin: Da ieri.
 Anuun: È poco. Ma domani è già il doppio.
+Anuun: Torna a chiederlo quando i giorni non li conti più. Non te lo diciamo per cattiveria.
+Anuun: L'abbiamo promesso a lei, e lei non c'è per scioglierci.
 Dal ruscello arriva un rumore sottile, come un bicchiere quando ci si passa sopra un dito. Le luci del prato si spengono tutte insieme.
 Sirrel: Si sono nascoste. Laggiù c'è gente, e ha delle reti.
 -> raccoglitori
@@ -4041,9 +4416,13 @@ Sirrel: Si sono nascoste. Laggiù c'è gente, e ha delle reti.
 sfondo: monte
 Pellwick raccoglie i fogli dall'erba, uno alla volta. Accanto a lui le reti di vetro sono vuote.
 Pellwick: Mi servono quattrocento luci entro il mese. Fanno dieci lampioni. È tutto scritto qui.
+Pellwick: Colonna a sinistra il raccolto, a destra lo scarto.
+Pellwick: Lo scarto sono quelle che si spengono nel trasporto. Va sotto il dieci per cento, se si fa piano.
 Haldrek: Oltre i sassi bianchi non si può venire.
 Pellwick: Ho un permesso.
+Pellwick: Timbro del consiglio, validità un anno, rinnovabile. Posso salire fino al secondo ruscello.
 Maerin: Le ha mai guardate? Quando non sono in una rete.
+Maerin: Non per contarle. Guardarle. Quella lì gira in tondo da un'ora perché ne aspetta un'altra.
 L'ispettore alza gli occhi dal registro. È la prima volta che glielo vedono fare. Una luce gli si posa sulla penna.
 Pellwick: Questa non l'ho conteggiata.
 Maerin: Allora non la conteggi.
@@ -4056,21 +4435,28 @@ Notte. Anuun cammina davanti, con il cappello di paglia. Si ferma dove l'erba è
 Anuun: Questo prato si chiama Suilen.
 Maerin: L'ho letto su un muro, sotto casa mia. Mia madre l'aveva scritto con il gesso.
 Anuun: Le piaceva il nome. Diceva: sembra qualcuno che chiede silenzio senza alzare la voce.
+Anuun: Si sedeva qui la sera, con le ginocchia tirate su. Parlava di te.
+Anuun: Diceva che scrivevi la esse coricata e che non voleva correggertela.
 Al centro del cerchio l'erba fa una gobba lunga, stretta. In fondo c'è piantato un palo storto, coperto di muschio, con un nido di luci in cima.
 Maerin: È lei?
 Anuun: L'avevano lasciata nel fosso, dietro la torre. Siamo scesi in tanti, a prenderla. Pesava pochissimo.
+Anuun: Non sapevamo come si fa, con i vostri. Abbiamo fatto come con i nostri, e in più i sassi. I sassi li avevamo visti da voi.
 Maerin: Quella notte suonavano?
 Anuun: Tutte e otto. Siamo scesi lo stesso.
+Anuun: Ne siamo tornati la metà. Non te lo diciamo perché pesi. Te lo diciamo perché tu sappia quanto le volevamo bene.
 Maerin si siede accanto ai sassi. Nessuno le dice di alzarsi.
 -> suilen_ulmgar
 
 === suilen_ulmgar
 Dopo molto tempo arriva Ulmgar. Si ferma prima dei sassi.
 Ulmgar: Ho portato il suo scialle alla cappella, e non mi sono mai chiesto dove avessero portato lei.
+Ulmgar: Mi avevano detto: lo scialle, il gradino, e a casa. Io... ho fatto lo scialle, il gradino, e sono andato a casa.
 Maerin: Non te lo sei chiesto, o non l'hai detto?
 Ulmgar: Non l'ho detto. Hai ragione. Me lo sono chiesto tutte le notti.
+Ulmgar: Mi svegliavo e pensavo: un fosso, o il fiume. Poi venivi tu per la tisana e io ti chiedevo della scuola.
 Maerin guarda i sassi, e lo spazio che c'è attorno.
 Maerin: Siediti lì. Fuori dal cerchio.
+Maerin: Non ti perdono. Ma lei ti voleva bene, e qui dentro comanda lei.
 Ulmgar si siede fuori dal cerchio. È la prima volta, da ieri, che lei gli parla.
 -> batacchio
 
@@ -4078,9 +4464,11 @@ Ulmgar si siede fuori dal cerchio. È la prima volta, da ieri, che lei gli parla
 Per alzarsi, più tardi, Maerin si appoggia al palo. Sotto il muschio è freddo. È ferro.
 Maerin: Anuun. Questo palo chi l'ha messo?
 Anuun: Lei, l'ultima volta che è venuta. Ci ha detto: usatelo per quello che volete, basta che non torni a fare il suo mestiere.
+Anuun: L'ha portato su in spalla, di notte, da sola. Aveva le mani tutte tagliate. Ha detto che pesava meno di quando stava appeso.
 Maerin: È il batacchio.
 Anuun: È un bel palo. Tiene il nido fuori dal vento.
 Haldrek: Nove anni di buche in tutta la valle. Bastava venire a dormire nel prato.
+Haldrek: Ghesk ha rivoltato una cappella, un pollaio e una fogna. E lui stava qui, a fare da trespolo.
 Sirrel: Qualcuno ci ha pensato. Torce, sul sentiero. E quella davanti cammina come Ghesk.
 -> suilen
 
@@ -4090,8 +4478,11 @@ Alba. Ghesk posa lo scudo. Guarda il cerchio di sassi, e si toglie l'elmo.
 Ghesk: È qui?
 Maerin: Sì.
 Ghesk: Quella notte, sulle scale, mi ha chiesto una cosa sola. Se qualcuno ti aveva dato la cena.
+Ghesk: Era legata. Aveva un occhio chiuso. Non ha chiesto dove la portavamo. Ha chiesto quello.
 Maerin: E lei che cosa le ha risposto?
+Maerin: Me lo dica com'è andata. Non me lo aggiusti.
 Ghesk: Che ci avrei pensato io. Poi non ci ho pensato.
+Ghesk: Bah. Avevo il turno, poi le buche, poi altre buche. Sono nove anni che scavo più fondo del necessario, sergente, eh.
 Il sole arriva sul prato. Ghesk vede il palo. Ha scavato per nove anni: il ferro lo riconosce anche sotto il muschio.
 Ghesk: Alla torre aspettano un rapporto. Ho la matita, ho il foglio. Dimmi tu che cosa ci scrivo.
 * «Scriva che lo abbiamo spezzato.» -> batacchio_rotto
@@ -4106,6 +4497,7 @@ Haldrek: Ancora uno.
 Maerin: Sì. Questo lo faccio volentieri.
 Al nono si spezza. Non fa un gran rumore. In valle non si è sentito niente.
 Ghesk: «Spezzato». Con due zeta?
+Ghesk: Non ridete. Ho imparato a scrivere a trent'anni, sui rapporti delle buche. So «terra», so «niente», so «domani».
 Maerin: Con due zeta.
 -> valle_accesa
 
@@ -4115,6 +4507,7 @@ Maerin: Con due zeta.
 Ghesk: Un nido. Nove anni, e nel rapporto ci metto un nido.
 Maerin: È la verità.
 Ghesk: Sì. È questo che mi preoccupa: non me ne hanno mai chiesta una.
+Ghesk: Volevano un ferro lungo un braccio. Se avessi scritto «ho trovato una tomba», l'avrebbero buttato via.
 Scrive in fretta, piega il foglio e lo mette in tasca. Poi raccoglie una zolla che i suoi hanno calpestato, e la rimette a posto.
 Ghesk: Le buche le so anche chiudere. Non me l'hanno mai fatto fare.
 -> valle_accesa
@@ -4123,10 +4516,12 @@ Ghesk: Le buche le so anche chiudere. Non me l'hanno mai fatto fare.
 ~ batacchio_mio = si
 Ghesk: Se scrivo così, viene davvero.
 Maerin: Lo so. Così va a cercare me, e non un prato.
+Maerin: Lo hanno calpestato abbastanza, questo posto. C'è mia madre sotto.
 Anuun tiene il nido tra le mani, mentre Haldrek toglie il ferro dalla terra. È lungo un braccio, e pesa come un bambino che dorme.
 Haldrek: Te lo porto io, per il primo pezzo.
 Maerin: No. Dimmi solo se cammino storta.
 Haldrek: Un po'. Come lei nei racconti di Ulmgar.
+Haldrek: Cambia spalla ogni cento passi. E il polso tienilo dritto, che pesa.
 -> valle_accesa
 
 === valle_accesa
@@ -4134,6 +4529,7 @@ Dal bordo del prato la valle sembra vicina. In mezzo, i camini delle vetrerie fu
 -> (vasi_aperti) valle_cantina
 Maerin: Ci sono passata. Ho appoggiato la mano su un vaso, e poi l'ho tolta.
 Anuun: Allora sai la strada.
+Anuun: La seconda volta la mano non si toglie. È sempre la seconda, quella che conta.
 -> valle_scarpe
 
 === valle_cantina
@@ -4145,6 +4541,7 @@ Anuun: È da lì che li sentiamo. Vanno sempre a mezza voce, sottoterra.
 Haldrek: Se scendiamo adesso, in valle ci vedranno arrivare insieme alla Bruma.
 Maerin: Sì. Perché è così che arriviamo.
 Haldrek: Volevo solo sentirtelo dire.
+Haldrek: Così quando ci tirano il primo sasso so per che cosa lo prendo.
 Maerin si rimette le scarpe. Anuun si toglie il cappello di paglia, e glielo sistema in testa. Le sta un po' largo.
 Anuun: Copriti, che laggiù c'è vento. E torna per cena.
 Maerin non riesce a rispondere. Allora bussa, con le nocche, sul primo sasso bianco. Tre volte.
@@ -4160,8 +4557,10 @@ Mattina. Scendono per la strada larga, in pieno sole, con la nebbia dietro. Non 
 Haldrek: Di solito i miei piani hanno più di una parola.
 Maerin: E questo quante ne ha?
 Haldrek: Una. «Scendiamo.»
+Haldrek: Alla torre me l'avrebbero tirato dietro, un piano così. Hmpf. Però è difficile sbagliarlo.
 Al primo incrocio c'è un uomo con un carretto di rape. Guarda Maerin. Guarda il cappello di paglia. Poi guarda quello che c'è dietro il cappello.
 Maerin: Buongiorno.
+Maerin: Non scappi. Sono Maerin, di Aldervane. Compravo le rape da suo fratello, al mercato del giovedì.
 L'uomo posa le stanghe, pianissimo, e scappa. Le rape restano lì.
 -> (ommu_con_noi) discesa_rape
 -> discesa_fumo
@@ -4170,6 +4569,7 @@ L'uomo posa le stanghe, pianissimo, e scappa. Le rape restano lì.
 Ommu: Ci ha lasciato un regalo.
 Maerin: Non è un regalo, Ommu. Ha avuto paura.
 Ommu: Allora glielo riportiamo. Avrà paura, ma con le rape.
+Ommu: Regalo? Si dice regalo, quando uno lascia una cosa e corre?
 La nebbia spinge il carretto fino alla prima casa e lo parcheggia con cura. Tutte le imposte si chiudono insieme.
 Ommu: Prego.
 -> discesa_fumo
@@ -4177,8 +4577,10 @@ Ommu: Prego.
 === discesa_fumo
 Dopo l'ultima curva si vede Brannoth. Nei campi ci sono i covoni in fila, il pane di tutto l'inverno. Dal primo sale un filo di fumo.
 Sirrel: Bruciano una fila alla volta. Come ai pascoli.
+Sirrel: Guarda com'è dritto, il fumo. Parte da un capo e arriva all'altro. Ci vuole uno con la torcia che cammina, per farlo così.
 Maerin: Ma quello è grano. A chi serve bruciare il pane?
 Ulmgar: A chi vuole che domani qualcuno dica: è scesa la Bruma, e guardate che cosa ha fatto.
+Ulmgar: Mh. Ne ho firmati, di fogli così. «Danni da nebbia». Non andavo mai a vedere il campo.
 -> (drusk_con_noi) discesa_drusk
 -> covoni
 
@@ -4193,9 +4595,11 @@ Sulla strada c'è gente. Hanno visto il fumo da lontano e sono tornati di corsa.
 Nyssel: Quella è la Bruma. È sdraiata sul nostro grano.
 Maerin: Il fuoco l'ha spento lei. L'hanno appiccato i soldati.
 Nyssel: Io vedo il fumo, vedo la Bruma e vedo te. I soldati dove sono?
+Nyssel: Le cose che non si vedono me le hanno già raccontate tante volte. Poi mi è bruciata la casa.
 Haldrek: Sono scappati.
 Nyssel: Ah.
 Morwick: Anche i miei pascoli li hanno bruciati così, una riga dopo l'altra. La nebbia non va dritta. Io alla ragazza ci credo.
+Morwick: Ho camminato sulle righe nere. Trenta passi, una torcia. Trenta passi, una torcia. La nebbia non conta i passi.
 «Tu parli con le pecore», gli dice qualcuno. La capra di Nyssel, intanto, lecca la nebbia. Starnutisce, e ricomincia.
 Un uomo indica Maerin. «E da quando la Bruma ti ubbidisce, campanara?»
 * «Non mi ubbidisce. Sono io che sto con lei.» -> covoni_dice
@@ -4205,10 +4609,12 @@ Un uomo indica Maerin. «E da quando la Bruma ti ubbidisce, campanara?»
 ~ detto_a_brannoth = si
 ~ ascolto + 1
 Maerin: La valle era sua. Le campane non la mandano via: la uccidono. Io l'ho fatto per nove anni, e adesso ho smesso.
+Maerin: Vi guardo in faccia mentre lo dico. Ad alcuni di voi ho suonato la campana al battesimo dei figli.
 Nessuno risponde. Una donna prende il figlio per la manica e lo tira un passo indietro.
 Poi un ragazzo dice una parola, sottovoce, come per provarla. «Traditrice.» Quello accanto la prova anche lui. Gli viene meglio.
 Haldrek: Andiamo, Maerin.
 Maerin: Aspetta. Voglio sentire se la dicono tutti.
+Maerin: Se la dicono tutti è una cosa. Se uno sta zitto, domani so da chi tornare.
 La dicono quasi tutti.
 -> covoni_drusk
 
@@ -4221,6 +4627,7 @@ Alla fine il grano salvo è più di metà. Quando Maerin si asciuga la faccia, a
 Sul bordo del pozzo qualcuno ha scritto «traditrice», con il carbone.
 Haldrek: La cancello?
 Maerin: Lascia. Alla prima pioggia va via. Se ci tengono, la riscriveranno.
+Maerin: Ho le braccia che mi tremano e puzzo di fumo. Per oggi mi basta che abbiano il grano.
 -> covoni_drusk
 
 === covoni_drusk
@@ -4232,18 +4639,24 @@ Nyssel: Drusk. Tu da che parte stai?
 Drusk: Da quella del grano.
 Nyssel: Non è una parte.
 Drusk: Lo so. Infatti ci sto stretto.
+Drusk: Tu sei mia sorella e lei mi ha tenuto la porta. Eh. Uno dovrebbe poter stare in due posti.
 Maerin: Puoi restare qui con lei, se vuoi.
 Drusk: Vengo ancora un pezzo. Ti ho fatto una domanda, tempo fa. Voglio esserci, quando rispondi.
+Drusk: Tieni la capra lontana dal pozzo. E mangia, che sei tutta gomiti, ecco.
 -> verso_vetro
 
 === verso_vetro
 sfondo: torre
 Notte. La porta delle vetrerie è socchiusa. Sulla soglia c'è Orlisk, in camicia da notte, con una lanterna a olio.
 Orlisk: L'altra volta avete sfondato. Stavolta ho aperto io. Le porte costano.
+Orlisk: Rovere di trent'anni, con le borchie. L'aveva montata mio padre. L'ho rimessa su con le mie mani e mi è venuta storta.
 Maerin: Dov'è la cantina?
 Orlisk: In fondo alla scala. Attenti al terzo gradino, e attenti ai soldati. Stanotte caricano tutto e lo portano alla torre.
 Maerin: Perché ce lo dice?
+Maerin: L'altra volta ci ha chiamato le guardie.
 Orlisk: Da quando siete venuti li sento battere sul vetro. Prima dicevo che era il vetro che si raffredda. Adesso non mi riesce più.
+Orlisk: Tre colpi e poi niente. Tre colpi e poi niente. Mia moglie dorme.
+Orlisk: Io no. Sono sceso con la lanterna quattro notti di fila, a guardarli.
 Scendono. Prima arriva il caldo, poi un mormorio basso, come in una stanza dove qualcuno ha appena ordinato silenzio.
 Sirrel: Quanti sono?
 Maerin non conta. Da lì non si vede nemmeno il fondo.
@@ -4256,16 +4669,22 @@ Maerin: E quello?
 Orlisk: Quello non è mio. Ogni primo del mese viene uno dalla torre, e ne porta via trenta.
 Maerin legge l'etichetta. «Uso interno. Consigliere anziano. Una al giorno.»
 Haldrek: Il vecchio del consiglio. Quando ero di guardia, ogni mattina gli portavano un bicchiere. Io pensavo che fosse vuoto.
+Haldrek: Lo beveva piano, guardando fuori. Io stavo sulla porta con la lancia e pensavo: che vecchio educato, non lascia mai un goccio.
 Maerin: Da quanto tempo va avanti?
 Orlisk sfoglia il registro all'indietro. Ci mette molto. Arriva alla prima pagina, e non è l'inizio.
 Orlisk: Questa è la scrittura di mio nonno. Dice: «Trenta, come al solito».
+Orlisk: E prima di lui c'è un altro registro, in soffitta. E un altro. Non li ho mai aperti. Erano conti, credevo.
 Maerin apre l'armadio. Dentro sono così stretti che nessuno può battere sul vetro.
 -> cantina_forno
 
 === cantina_forno
 Quando esce l'ultima luce, nei forni si sente il freddo che entra.
 Orlisk: Le boccette già pronte arrivano fino a gennaio. E dopo? Per la tosse, ai bambini, che cosa do?
+Orlisk: Lo sciroppo per la tosse, quello scuro. Ad Aldervane lo conoscete.
+Orlisk: L'avrai preso anche tu, da piccola, con il cucchiaio di legno.
 Ulmgar: Per cuocerle ci vuole quel calore. Non ci vuole il vetro.
+Ulmgar: L'ho prescritto per quarant'anni, quello sciroppo.
+Ulmgar: A lei, a Jorrin, a mezza valle... Non ho mai chiesto come si scaldava il forno.
 Maerin: Qualcuno gliel'ha mai chiesto?
 Orlisk: Chiesto a chi?
 Attorno al camino le luci si sono fermate. Aspettano di sapere se possono andare.
@@ -4280,7 +4699,9 @@ Le luci parlottano. Poi se ne vanno su per il camino, a centinaia. Ne restano un
 Orlisk: Undici. Me ne servivano duecento.
 Ulmgar: E con undici, quanto ne viene?
 Orlisk: Una pentola. Per i più piccoli.
+Orlisk: Sotto i due anni. Forse i tre, se allungo.
 Ulmgar: Allora cominciamo dai più piccoli.
+Ulmgar: Dammi l'elenco delle case. Le conosco tutte. So chi ha il bambino con il petto stretto e chi dice di sì e poi non lo dà.
 Orlisk accosta lo sportello, per abitudine. Poi lo riapre, e ci mette un sasso perché non si chiuda.
 -> citta_vetro
 
@@ -4291,6 +4712,7 @@ Maerin: Andate. Questa notte non vi chiede niente nessuno.
 Le luci salgono per il camino. Ci mettono tanto, perché ognuna aspetta quella dietro.
 Orlisk: E a gennaio?
 Maerin: A gennaio vengo a dirlo io, alle madri. Me l'aveva proposto lei.
+Maerin: Casa per casa. Dico: lo sciroppo non c'è, e il perché sono io.
 Orlisk: Lo dicevo per dire.
 Maerin: Io no.
 -> citta_vetro
@@ -4301,6 +4723,7 @@ Manca poco all'alba. Dal camino escono le ultime luci, e quasi tutte vanno verso
 Sirrel: Quasi tutte. Guarda laggiù.
 Maerin: Dove vanno, quelle?
 Sirrel: Verso il fiume. Volano basse, e si stanno stringendo.
+Sirrel: Le altre salivano larghe, ognuna per conto suo. Queste vanno in riga, no?
 Haldrek: Si stringono quando hanno paura.
 -> (skarth_con_noi) vetro_skarth
 Sirrel: Queste no. Queste hanno le spine.
@@ -4308,6 +4731,7 @@ Sirrel: Queste no. Queste hanno le spine.
 
 === vetro_skarth
 Skarth: No. Quella è un'altra cosa. È quando la paura è finita, e al suo posto non c'è niente.
+Skarth: Noi l'abbiamo avuta. Tu sei nel vetro, e conti. Poi smetti di contare.
 Maerin: Che cosa vogliono fare?
 Skarth: Quello che volevamo noi.
 -> vetro_segheria
@@ -4315,6 +4739,7 @@ Skarth: Quello che volevamo noi.
 === vetro_segheria
 Maerin: Che cosa c'è, laggiù?
 Ulmgar: La segheria. È da lì che arrivava la legna per i forni.
+Ulmgar: Sedici famiglie. Ci ho fatto nascere metà dei bambini.
 Maerin: Bodrik.
 Li hanno liberati loro, tre ore fa. Nessuno lo dice, ma corrono tutti.
 -> seghe
@@ -4330,6 +4755,7 @@ Maerin: Sì.
 Bodrik: E poi ci hai difesi tu.
 Maerin: Sì.
 Bodrik: Mi sta venendo mal di testa.
+Bodrik: Io sego legna. Uno viene, paga, porta via. Non ho mai dovuto capire una cosa così prima di colazione.
 Durrag: Capo, lei è quella degli stivali.
 Bodrik: Lo so chi è!
 Però la scure la abbassa. La luce si trascina fino al fiume, e nessuno le va dietro.
@@ -4340,7 +4766,9 @@ Però la scure la abbassa. La luce si trascina fino al fiume, e nessuno le va di
 Dietro la baracca ci sono trecento pali nuovi, impilati. Sirrel ne tocca uno, e poi non toglie più la mano.
 Sirrel: Questo è il mio.
 Bodrik: Vanno alla torre. Un lampione ogni dieci passi, fino ai monti. Mi dispiace, ragazza.
+Bodrik: Il nido l'ha tolto Durrag prima di segare. L'ha messo sull'ontano, laggiù. Non sapeva di chi era. Gli è sembrato giusto.
 Sirrel: Ne avevo tagliato un pezzo anch'io. Non so a chi chiedere scusa. È un palo.
+Sirrel: C'era il nido, a metà altezza. Otto anni ci ho dormito accanto. Dove l'avete messo?
 -> seghe_scelta
 
 === seghe_pali
@@ -4348,6 +4776,7 @@ Dietro la baracca ci sono trecento pali nuovi, impilati. In fondo al bosco, dove
 Sirrel: Avevi detto che le seghe stavano ferme.
 Bodrik: Sono arrivati i soldati a contarci le ore. Un lampione ogni dieci passi, fino ai monti. Io ho sedici famiglie, ragazza.
 Sirrel: Lo so. Io avevo un bosco.
+Sirrel: Tsk. Non ti do la colpa. Te la darei volentieri, sarebbe più comodo.
 -> seghe_scelta
 
 === seghe_scelta
@@ -4356,6 +4785,7 @@ Maerin: Ferma le seghe, Bodrik.
 Bodrik: E da domani i miei che cosa mangiano?
 Maerin: Non lo so.
 Bodrik: Almeno non mi racconti storie. Quello prima di te aveva sempre una risposta.
+Bodrik: Veniva con il mantello e diceva: la valle vi è grata. Poi la paga arrivava a metà.
 * «Allora le fermo io.» -> seghe_ferma
 * «Decidete voi. Per gli altri ho già deciso abbastanza.» -> seghe_voto
 
@@ -4364,7 +4794,9 @@ Bodrik: Almeno non mi racconti storie. Quello prima di te aveva sempre una rispo
 Maerin sale sulla chiusa e gira la manovella fino in fondo. L'acqua cambia strada, la ruota rallenta, e si ferma. Poi butta la manovella nel fiume.
 Bodrik: Quella l'aveva fatta mio padre.
 Maerin: Non lo sapevo.
+Maerin: Mi dispiace. L'avrei buttata lo stesso. Ma prima l'avrei guardata.
 Bodrik: No. Non l'hai chiesto.
+Bodrik: Aveva inciso la data sotto. Il giorno che sono nato io. Adesso è in fondo al fiume con la mia data sopra.
 -> seghe_partenza
 
 === seghe_voto
@@ -4373,6 +4805,7 @@ Bodrik: No. Non l'hai chiesto.
 Bodrik chiama tutti fuori dalla baracca. Chi vuole continuare di qua, chi vuole smettere di là. Sono in sedici, più lui.
 Durrag è il primo ad andare di là, con gli stivali di Haldrek. Altri sette lo seguono. Otto restano di qua, e guardano per terra.
 Durrag: Capo, tocca a te.
+Durrag: Non te lo dico per spingerti. È che siamo otto e otto, e fa freddo.
 Bodrik: Lo so che tocca a me.
 Guarda gli alberi che restano. Poi attraversa il cortile, piano, come chi va a pagare un conto. La ruota si ferma.
 -> seghe_partenza
@@ -4381,13 +4814,17 @@ Guarda gli alberi che restano. Poi attraversa il cortile, piano, come chi va a p
 Bodrik: Domani carico i miei e partiamo. Ho un cognato oltre i monti. Non mi sopporta, ma ha un fienile.
 Maerin: Non vi manda via nessuno.
 Bodrik: Lo so. Ma qui, stanotte, chi dormirebbe?
+Bodrik: Ho tre figli. Il piccolo stanotte ha visto le spine entrare dalla finestra.
+Bodrik: Non glielo spiego, con il tuo discorso. Magari fra un anno.
 Maerin non trova niente da dire. Bodrik le mette in mano un pezzo di pane, come si fa con chi parte.
 Bodrik: Senti. Ad Aldervane il Reggente ha ridato la campana. La vostra, quella con l'otto.
 Maerin: E chi la suona?
 Bodrik: Un ragazzo. Ieri sera si sentiva fin qui. Arrivava sempre un pelo in ritardo.
+Bodrik: Tirava forte, però. Si vede che ci teneva.
 Maerin si siede su un tronco.
 Haldrek: Jorrin.
 Maerin: Gliel'ho detto io. «Se non torno, stasera suoni tu.»
+Maerin: Ero sulle scale, di fretta, con le scarpe da ballo. Non l'ho nemmeno guardato. Lui ha detto: giuro.
 -> verso_riva
 
 === verso_riva
@@ -4397,6 +4834,7 @@ In mezzo al ponte c'è una lancia piantata tra due assi. Accanto alla lancia c'�
 Ardreth: Ti avevo detto che te l'avrei chiesto con garbo.
 Maerin: Ardreth, al campanile c'è Jorrin. Se suona, loro muoiono. Sono qui dietro.
 Ardreth: So benissimo dove sono. È per questo che io sto qui davanti.
+Ardreth: Li ho contati mentre scendevate. Sono più di ieri. Dietro questo ponte ci sono duecento porte.
 -> (legame_ardreth_maerin >= 2) riva_sedersi
 -> riva_elmo
 
@@ -4408,6 +4846,7 @@ Tutte e due guardano il sole. Non ce n'è.
 
 === riva_elmo
 Ardreth: Torna indietro, Maerin. Per favore.
+Ardreth: Non lo dico due volte, di solito. Te lo sto dicendo due volte.
 Maerin: Non posso.
 Ardreth si mette l'elmo. Lo allaccia con molta cura, come chi spera di metterci di più.
 -> riva
@@ -4418,11 +4857,14 @@ Ardreth è seduta contro il parapetto. L'elmo è rotolato nel fiume, e lei lo gu
 Ardreth: Vai tu. Tu sei di casa. Loro li lasci qui.
 Maerin: E se Jorrin suona?
 Ardreth: Fin qui non arriva. Ieri sera la nebbia si è spenta dall'orto fino al mulino. Oltre il mulino, niente. L'ho misurato a passi.
+Ardreth: Centoquaranta passi dal campanile al mulino. Poi la nebbia stava in piedi. Ho piantato la lancia dieci passi più in là.
 Maerin guarda il mulino, e poi il ponte. Poi guarda lei.
 Maerin: Per questo ci hai fermati qui.
 Ardreth: Non l'ho fatto per loro.
 Maerin: E per chi?
 Ardreth: Per il ragazzo. Ha diciassette anni. Una cosa così, poi, chi gliela toglie di dosso?
+Ardreth: Io lo so com'è scoprire che hai fatto la cosa sbagliata con le mani tue.
+Ardreth: Ce l'ho da pochi giorni. A diciassette anni non la reggi.
 Dalle mura si sente cigolare una corda. La nebbia, dietro Maerin, si è fermata sulla prima asse.
 * «Aspettatemi qui. Torno prima di buio.» -> riva_aspetta
 * «Entriamo insieme. È casa loro.» -> riva_insieme
@@ -4433,6 +4875,7 @@ La nebbia si siede. Ci mette un po', perché è tanta.
 Ardreth: Li guardo io.
 Maerin: Tu?
 Ardreth: Ho detto che li guardo. Non che mi piace.
+Ardreth: Stanno seduti. Va bene. Io sto in piedi. Vai.
 -> piazza
 
 === riva_insieme
@@ -4441,6 +4884,7 @@ Ardreth: Ho detto che li guardo. Non che mi piace.
 Ardreth: Se suona mentre sono là dentro, lo sai che cosa succede.
 Maerin: Lo sanno anche loro. Gliel'ho chiesto.
 Ardreth: E che cosa hanno risposto?
+Maerin: Che una casa dove non puoi entrare non è una casa. E poi una ha detto: togliti le scarpe.
 La nebbia sale sul ponte, asse dopo asse. Passa accanto ad Ardreth senza toccarla. Lei tiene gli occhi chiusi finché non è passata tutta.
 -> piazza
 
@@ -4449,19 +4893,23 @@ sfondo: torre
 Maerin fa le scale di corsa. In cima la sua campana è tornata al suo posto, con l'otto rivolto alla valle. Jorrin ha le mani sulla corda.
 -> (tocchi) campanile_suonata
 Jorrin: Maerin! Stavo per cominciare. Ieri l'ho suonata tutta da solo, lo sai? Arrivo solo un po' in ritardo.
+Jorrin: Ho le vesciche, guarda! Cioè, non guardare, fanno schifo. Ma la corda l'ho tenuta. Mia zia dice che si è sentito fino al forno!
 Maerin: Lascia la corda, Jorrin.
 -> campanile_domanda
 
 === campanile_suonata
 Jorrin: Maerin! Hai sentito? Ero io! Anche ieri, tutta da solo! Arrivo solo un po' in ritardo.
+Jorrin: Ho le vesciche, guarda! Mia zia ha pianto. Giuro! Ha detto: finalmente uno della famiglia che serve a qualcosa.
 Maerin: Ho sentito. Lascia la corda, Jorrin.
 -> campanile_domanda
 
 === campanile_domanda
 Jorrin la lascia. Il sorriso gli resta su ancora un momento, da solo.
 Jorrin: Che faccia hai. Ho sbagliato qualcosa?
+Jorrin: È il ritardo? Lo sistemo! Conto fino a otto e poi tiro, solo che al sei mi viene da...
 Dalla finestra si vede l'orto di Nonna Yrsel. Ieri c'era la nebbia. Adesso, sull'insalata, c'è una polvere grigia, fine.
 Jorrin: Quando suono, quelli se ne vanno. Vero?
+Jorrin: È per quello che si suona. Me l'hai spiegato tu. Vero?
 Ulmgar è arrivato in cima alle scale. Ha sentito la domanda. Guarda Maerin, e non dice niente.
 * «No, Jorrin. Non se ne vanno.» -> jorrin_vero
 * «Sì. Se ne vanno. Però adesso basta.» -> jorrin_bugia
@@ -4471,11 +4919,15 @@ Ulmgar è arrivato in cima alle scale. Ha sentito la domanda. Guarda Maerin, e n
 ~ ascolto + 1
 Jorrin: E allora dove vanno?
 Maerin: Da nessuna parte.
+Maerin: Si spengono. Quella polvere nell'orto di Yrsel ieri era una che camminava.
 Jorrin guarda la corda. Poi guarda l'orto. Ci mette poco: è sempre stato sveglio.
 Jorrin: Ieri era la prima volta che facevo una cosa giusta.
+Jorrin: Mi avevano battuto le mani. A me. La zia aveva fatto la torta.
 Maerin: Anch'io lo pensavo. Per nove anni.
+Maerin: La colpa è mia. Te l'ho messa io in mano, la corda, senza sapere che cos'era. Guardami. È mia.
 Jorrin: E come fai, adesso?
 Maerin: Non lo so ancora. Domani ti dico com'è andata oggi.
+Maerin: Stanotte non dormi. Te lo dico prima. Domani mangi lo stesso, anche se non ti va.
 Si siedono sotto la campana, spalla contro spalla. Ulmgar si toglie la giacca, la mette addosso a tutti e due e scende senza fare rumore.
 -> campanile_otto
 
@@ -4483,11 +4935,13 @@ Si siedono sotto la campana, spalla contro spalla. Ulmgar si toglie la giacca, l
 ~ jorrin_crede = si
 ~ pieta + 1
 Jorrin: Meno male. Per un momento, dalla faccia, avevo pensato chissà che cosa.
+Jorrin: Allora le vesciche sono servite! Lo dico alla zia.
 Maerin: Sono solo stanca. Vai a mangiare.
 Jorrin scende le scale fischiando. Ulmgar si scosta per farlo passare, e aspetta che non si senta più.
 Ulmgar: È così che si comincia.
 Maerin: Lo so.
 Ulmgar: Io lo chiamavo «domani».
+Ulmgar: Aveva la tua età, più o meno, la prima volta che l'ho detto. Poi ci si fa la mano.
 Maerin: Ho detto che lo so.
 -> campanile_otto
 
@@ -4516,6 +4970,7 @@ In piazza ci sono tutti. Nessuno ha più niente in mano, e nessuno si avvicina.
 Nonna Yrsel: Potevi farci male, e ci sei passata in mezzo. L'ho visto dalla finestra.
 Maerin: Allora lo sa che non sono venuta per…
 Nonna Yrsel: So quello che ho visto. Vale per oggi.
+Nonna Yrsel: Domani guardo di nuovo. Ho settantun anni, non firmo niente a scatola chiusa.
 -> piazza_messo
 
 === piazza_feriti
@@ -4523,6 +4978,7 @@ Sui gradini della fontana Ulmgar sta già fasciando un braccio. Il padrone del b
 Nonna Yrsel: Ti portavano le uova, quelli. Ogni domenica.
 Maerin: Lo so.
 Nonna Yrsel: Volevo essere sicura che te lo ricordassi.
+Nonna Yrsel: Il braccio è di Hobrik. Ti ha insegnato lui ad andare sul mulo.
 -> piazza_messo
 
 === piazza_messo
@@ -4544,6 +5000,7 @@ Messo: «Il batacchio della nona la campanara può tenerselo, se le è caro. Ne 
 === messo_giorni
 Messo: «Fra nove giorni la nona suonerà. Fino ad allora, nella valle non c'è più nessuna campana. Chi ha paura, parta. I carri li offre il Reggente.»
 Haldrek: È la prima cosa gentile che gli sento dire.
+Haldrek: Nove giorni di preavviso e i carri pagati. Quando ero alla torre non davano nemmeno il preavviso per il rancio.
 Messo: Sul retro c'è il prezzo.
 Nessuno ride. Una donna, in mezzo alla piazza, si è messa a contare i figli.
 -> piazza_yrsel
@@ -4553,6 +5010,8 @@ La piazza si svuota. Maerin è davanti a casa sua, e non sa se bussare.
 Nonna Yrsel: Stanotte lì dentro dormono in ventidue.
 Maerin: Non sono venuta a chiedere un letto.
 Nonna Yrsel: Bene. Perché non c'è.
+Nonna Yrsel: Hanno paura, là dentro. Tre non dormono da quando sei passata sul ponte.
+Nonna Yrsel: Io devo farli dormire. Su, su, non fare quella faccia.
 Entra e chiude la porta. Si sente il chiavistello. Poi si apre la finestra, e sul davanzale compare un piatto di zuppa. La finestra si richiude.
 Maerin mangia in piedi, in strada. È bollente, e manca il sale. Manca sempre.
 -> (luce_lasciata) pikkin_mezzo
@@ -4569,9 +5028,11 @@ Pikkin ci pensa. Poi si siede, ma non troppo vicino.
 === pikkin_registro
 Pikkin ha un quaderno nuovo e una matita legata con lo spago.
 Pikkin: Il registro adesso lo faccio io. Di qua quelli che ci sono, di là quelli che mancano.
+Pikkin: Tu non c'eri. Jorrin non sa scrivere dritto. La Nonna ha detto che serve uno preciso.
 Maerin: E io dove sono?
 Pikkin guarda la porta chiusa, il piatto, il cappello di paglia. Poi scrive, con la lingua fuori per la fatica.
 Pikkin: Ti ho messa tra quelli che mancano. Così qualcuno ti viene a cercare.
+Pikkin: E poi? Poi quando torni ti sposto. Ho la gomma.
 -> notte_ponte
 
 === notte_ponte
@@ -4580,8 +5041,11 @@ Notte. Escono dalla porta grande. Nessuno li manda via, e nessuno li ferma. Sul 
 Ardreth: Hai mangiato?
 Maerin: Sì.
 Ardreth: Allora una cosa, almeno, è andata bene.
+Ardreth: Chi?
+Maerin: Yrsel. Dal davanzale. Senza sale.
 Maerin: Vieni con noi?
 Ardreth: No. Io sto da questa parte. Però stanotte il ponte lo guardo tutto, da una riva all'altra.
+Ardreth: Non ho cambiato idea. Ho solo visto dove arriva il suono.
 Sulla strada passa un carro, senza lanterna. È un carretto di rape. Al posto delle rape ci sono un materasso, un gatto e due bambini.
 L'uomo che lo tira non scappa più. Saluta Maerin con la testa, per educazione, e va avanti.
 -> (drusk_con_noi) notte_drusk
@@ -4591,6 +5055,7 @@ L'uomo che lo tira non scappa più. Saluta Maerin con la testa, per educazione, 
 Drusk: Dove vanno?
 Maerin: Non lo so.
 Drusk: Ecco. Era questa, la domanda.
+Drusk: Adesso la vedi anche tu. Con il gatto sopra.
 -> notte_fine
 
 === notte_fine
@@ -4604,13 +5069,17 @@ sfondo: villaggio
 ~ carri_persi = 0
 Mattina del secondo giorno. Maerin è seduta sul muretto del mulino da ieri notte. Sulla strada passano i carri, uno dietro l'altro.
 Haldrek: Dormi un po'. Partono anche se non li conti.
+Haldrek: Hai gli occhi di una che ha fatto tre turni. E sei seduta sul sasso bagnato, tra l'altro.
 Maerin: Quarantadue.
 Haldrek: Quello è il lattaio. Fa il giro di sempre.
+Haldrek: Dunnel non parte. Dice che le mucche non capiscono i confini.
 Maerin: Quarantuno.
 Sirrel arriva di corsa dalla parte del fiume, con le scarpe bagnate.
 Sirrel: I carri sono fermi al guado. I soldati si sono portati via i chiodi del ponte. Le assi ci sono ancora, ma ballano.
+Sirrel: Ci ho messo un piede. Fanno il rumore di un dente che si muove.
 Maerin: I chiodi?
 Sirrel: Gli serve il ferro, per il batacchio. Prendono i cancelli, le ringhiere, tutto. Ma non è questo che ferma la gente.
+Sirrel: Ho visto due soldati staccare il paiolo a una vecchia. Lei gli teneva il manico e loro tiravano.
 Maerin: E che cosa la ferma?
 Sirrel: Sull'altra riva ci sono delle luci. Con le spine.
 -> (skarth_con_noi) conta_skarth
@@ -4621,17 +5090,20 @@ Sirrel: Sull'altra riva ci sono delle luci. Con le spine.
 Skarth: Sulla strada la gente è lontana da casa. È lì che ha più paura.
 Maerin: Come fai a saperlo?
 Skarth: Siamo stati sulla strada per trecento anni.
+Skarth: Chi è sulla strada guarda indietro. È lì che si colpisce. Kss. Lo abbiamo insegnato noi, a quelli.
 -> conta_via
 
 === conta_ommu
 Ommu: Sono quelli della cantina. Gli abbiamo detto: i prati sono di là. Hanno risposto: dopo.
 Maerin: Dopo che cosa?
 Ommu: Non l'hanno detto. Ma guardavano la strada.
+Ommu: Dopo? È una parola che fa freddo. La usate tanto.
 -> conta_via
 
 === conta_via
 Maerin scende dal muretto. Le gambe le si sono addormentate, e deve aspettare che tornino.
 Haldrek: Li hai liberati tu, e adesso li devi fermare tu. È la seconda volta in tre giorni.
+Haldrek: Non te lo dico per pesarti. Te lo dico perché lo stai pensando, e detto da un altro fa meno rumore.
 Maerin: Le conto anch'io.
 -> carri
 
@@ -4649,7 +5121,9 @@ Nessuno ride, ma due ragazzi entrano in acqua a riprenderle. Una donna, intanto,
 
 === carri_hanneth
 Hanneth: Quattro. Sono sempre quattro, ma io ricomincio ogni volta che ci fermiamo.
+Hanneth: Il piccolo si nasconde sotto il telo, per gioco. Ogni volta mi si ferma il cuore e poi gli do uno scappellotto. Poi lo bacio.
 Maerin: Io faccio lo stesso con i carri.
+Maerin: Stanotte ho perso il conto due volte. Ho ricominciato da uno.
 Hanneth: Quelli con le spine, su questa strada, non c'erano mai stati. Da dove arrivano?
 * «Dalle vetrerie. Li ho fatti uscire io.» -> rovi_detto
 * «Dai monti. Non li ferma più nessuno.» -> rovi_taciuto
@@ -4659,10 +5133,13 @@ Hanneth: Quelli con le spine, su questa strada, non c'erano mai stati. Da dove a
 ~ ascolto + 1
 Hanneth: Tu? E perché?
 Maerin: Li tenevano nei vasi, a bruciare. Ho aperto tutto. Non mi sono chiesta che cosa avrebbero fatto dopo.
+Maerin: Battevano sul vetro. Tre colpi. Non ce l'ho fatta a lasciarli lì.
+Maerin: Ma adesso sono fra lei e il passo, ed è per quello che ho fatto io.
 Hanneth: E adesso te lo sei chiesto.
 Maerin: Sì.
 Hanneth sistema la coperta addosso al più piccolo. Ci mette molto, per una coperta.
 Hanneth: Hai fatto bene a dirmelo. Però adesso cammini davanti tu.
+Hanneth: Non ti dico grazie. Ti dico che ti credo. Sono due cose, e oggi ne ho una sola.
 -> carri_ricevuta
 
 === rovi_taciuto
@@ -4673,11 +5150,14 @@ Hanneth le mette in mano una mela, l'ultima del cesto. Maerin la infila in tasca
 -> carri_ricevuta
 
 === carri_ricevuta
-Tarrob: Mio fratello è stato più furbo. È salito sui carri del Reggente. Quelli sono coperti, con le panche. Mi ha lasciato la ricevuta.
+Tarrob: Mio fratello è stato più furbo. È salito sui carri del Reggente.
+Tarrob: Quelli sono coperti, con le panche. Mi ha lasciato la ricevuta.
+Tarrob: Mi ha detto: Tarrob, tu sei nato per bagnarti. E rideva, dal finestrino. C'era anche il finestrino.
 Ulmgar prende il foglio, e lo gira.
 Maerin: Il messo l'aveva detto, che dietro c'era il prezzo.
 Ulmgar: «Il passeggero ripaga il viaggio con nove giorni di lavoro alla miniera di bronzo.»
 Tarrob: No. Mio fratello va oltre i monti. Ha portato il cappello buono.
+Tarrob: Lo spazzola ogni sera, quel cappello. Non se lo mette, uno, il cappello buono per andare in miniera.
 Haldrek: Quanti ne sono saliti, su quei carri?
 Tarrob: Tutti quelli che un carro non ce l'avevano.
 -> strada_cava
@@ -4687,10 +5167,13 @@ sfondo: monte
 Terzo giorno. Al bivio della miniera c'è una donna seduta su un sasso, con un piccone sulle ginocchia.
 Maerin: Thessik.
 Thessik: Al paese sono arrivati con tre carri e molte buone maniere. Me ne hanno presi diciannove.
+Thessik: «Signora, è per il bene di tutti.» Uno mi ha anche tenuto la porta. Il ragazzo che ha cominciato lunedì gli ha detto grazie.
 Maerin: Ti dovevo una risposta. Mi avevi chiesto dove andate, se la miniera torna alla Bruma.
 Thessik: Ce l'hai?
+Thessik: Guardami in faccia mentre lo dici. Ho camminato una notte per sentirlo.
 Maerin: No.
 Thessik: Allora tieni la lampada. Là sotto ci ho già lasciato un marito. I vivi me li riprendo.
+Thessik: Preferisco un no a una frase lunga. Su. La galleria bassa la conosco al buio, ma tu no.
 ~ thessik_con_noi = si
 -> cava
 
@@ -4699,7 +5182,9 @@ sfondo: monte
 Escono uno alla volta, bianchi di polvere fino alle ciglia. Thessik tocca ognuno sulla spalla. Arriva a diciannove, e solo allora posa il piccone.
 Dopo i suoi escono gli altri. Sono settanta, e nessuno ha più il cappello buono.
 Dorrek: Complimenti. E stasera dove dormono? Qui, almeno, c'era la zuppa.
+Dorrek: Io non sono cattivo. Ho un elenco e una chiave. Zuppa due volte al giorno, coperta di lana. Chiedeteglielo.
 Maerin: Li chiudevate a chiave.
+Maerin: E uno che ha la zuppa e la chiave dalla parte sbagliata non è un ospite.
 Dorrek: Anche. Le due cose insieme.
 Uno dei settanta si gira a guardare la mensa. Poi si vergogna, e guarda per terra.
 -> cava_fondo
@@ -4707,8 +5192,12 @@ Uno dei settanta si gira a guardare la mensa. Poi si vergogna, e guarda per terr
 === cava_fondo
 Thessik porta Maerin in fondo alla galleria vecchia. La roccia è calda. Le pareti sono piene di buchi rotondi, a migliaia, e sono vuoti.
 Thessik: Mio marito diceva che erano bolle. Io sapevo che non erano bolle, e dicevo: sì, bolle.
+Thessik: Io gli scaldavo il pane lì dentro. Lì dentro, capisci.
 Maerin: Ci passavano l'inverno.
-Thessik: Tra un mese al paese gela l'acqua nei secchi. Al campo sotto il passo ho visto dei vecchi che di là non ci arrivano. Qui dentro non gela mai.
+Thessik: Tra un mese al paese gela l'acqua nei secchi.
+Thessik: Al campo sotto il passo ho visto dei vecchi che di là non ci arrivano. Qui dentro non gela mai.
+Thessik: Non te lo dico per fare la furba.
+Thessik: Te lo dico perché ieri ho visto una vecchia dormire seduta, per non toccare la terra con la schiena.
 Dall'imboccatura è entrata un po' di nebbia. È rimasta sulla soglia, come si fa nelle case che si conoscevano bene.
 * «È casa loro. La lasciamo a loro.» -> cava_loro
 * «I buchi sono tanti. Chiediamo se ci stiamo tutti.» -> cava_tutti
@@ -4719,9 +5208,11 @@ Dall'imboccatura è entrata un po' di nebbia. È rimasta sulla soglia, come si f
 Thessik: E i vecchi?
 Maerin: Li portiamo di là. A braccia, se serve.
 Thessik: Cioè altrove.
+Thessik: È la parola che usava il padrone, quando chiudeva una galleria. «Vi sistemiamo altrove.»
 Maerin: Sì.
 La nebbia entra adagio. Nel primo buco si accende una luce. Poi in quello accanto. Thessik spegne la lampada, perché non serve più.
 Thessik: È bello. Mi dà un fastidio che non ti so dire, ma è bello.
+Thessik: Sette anni che mio marito è qui sotto. Adesso almeno ha la luce accesa.
 -> cava_via
 
 === cava_tutti
@@ -4730,6 +5221,7 @@ Thessik: È bello. Mi dà un fastidio che non ti so dire, ma è bello.
 Glielo chiedono. Ci vuole quasi un'ora. Alla fine metà della nebbia esce, e si allontana su per la montagna.
 Thessik: Che cosa vuol dire?
 Maerin: Che accanto a un piccone, loro, non ci dormono.
+Maerin: Non posso dargli torto. Io accanto a una campana non dormirei.
 L'altra metà resta. Un vecchio entra con la sua coperta, vede i buchi che si accendono, e si toglie il berretto.
 «Buonasera», dice. Non sa bene a chi. Una luce si sposta per fargli posto.
 Thessik: Metà.
@@ -4742,6 +5234,8 @@ Maerin: Non vai con loro?
 Thessik: La strada la sanno. Io vengo con te. Non perché sono d'accordo.
 Maerin: E perché?
 Thessik: Perché ti serve una che te lo dica.
+Thessik: Il soldato ti copre. La ragazza del bosco ti guarda. Il vecchio ti deve troppo.
+Thessik: Nessuno dei tre ti dice: Maerin, questa è una fesseria.
 -> verso_campo
 
 === verso_campo
@@ -4755,11 +5249,14 @@ Alba del quinto giorno. Il campo si sveglia tutto insieme, senza che nessuno chi
 Nyssel sta attaccando la capra al carro. La capra non è d'accordo.
 -> (drusk_con_noi) domanda_drusk
 Nyssel: Mio fratello Drusk dice che la domanda devo farla a te, perché a lui rispondi male. Noi, adesso, dove andiamo?
+Nyssel: Io ho detto: non è vero, risponde male a tutti. Lui ha detto: appunto.
 -> domanda
 
 === domanda_drusk
 Drusk ha avvolto la scure in uno straccio, come si fa quando si trasloca.
-Drusk: Te l'ho chiesto ai prati. Te l'ho chiesto sul ponte. Adesso siamo arrivati in fondo alla strada, e te lo chiedo ancora. Dove vado?
+Drusk: Te l'ho chiesto ai prati. Te l'ho chiesto sul ponte.
+Drusk: Adesso siamo arrivati in fondo alla strada, e te lo chiedo ancora. Dove vado?
+Drusk: Ho una sorella, una capra e una scure. Eh. Non è un trasloco difficile. Ma mi serve un posto dove posarle, ecco.
 -> domanda
 
 === domanda
@@ -4772,6 +5269,7 @@ I fuochi si spengono, uno dopo l'altro. Dietro Nyssel si è fermata altra gente.
 Nessuno dice niente. Una corda, a forza di stringerla, si spezza.
 -> (drusk_con_noi) vero_drusk
 Nyssel: Almeno l'hai detto in fretta.
+Nyssel: Quelli della torre ci mettevano un'ora, a non dirlo. Con il timbro.
 Maerin: Vi accompagno fino al passo. Quello lo so fare.
 Nyssel: Allora prendi la capra. Con me non cammina.
 -> frontiera_sbarra
@@ -4779,7 +5277,9 @@ Nyssel: Allora prendi la capra. Con me non cammina.
 === vero_drusk
 Drusk: Ce ne hai messo, per dirmi tre parole.
 Maerin: Le avevo dal primo giorno. Avevo paura che, se te le dicevo, te ne andavi.
+Maerin: E mi servivi. Lo dico male. Ti volevo lì, davanti alla porta, e ho barato.
 Drusk: Me ne vado lo stesso. Però nessuno mi ha raccontato una storia. È già qualcosa.
+Drusk: Tre parole. Le potevo reggere anche alla miniera. Sono grosso.
 Maerin: Fino al passo vengo anch'io.
 Drusk: Lo so. Ho già messo la tua roba sul carro. Sopra la mia.
 -> frontiera_sbarra
@@ -4789,12 +5289,14 @@ Drusk: Lo so. Ho già messo la tua roba sul carro. Sopra la mia.
 La gente smette di stringere le corde. Qualcuno ripete «Karrowen», per sentire che suono fa.
 -> (drusk_con_noi) promessa_drusk
 Nyssel: Te l'hanno detto loro?
+Nyssel: Con una lettera? Con un messo? Qualcuno è tornato a dirlo?
 Maerin: Sono gente come noi.
 Nyssel: Ecco. È quello che mi preoccupa.
 -> frontiera_sbarra
 
 === promessa_drusk
 Drusk: Ci sei mai stata?
+Drusk: Io no. Mio padre sì, una volta, a vendere pali. È tornato senza pali e senza soldi.
 Maerin: No. Ma sono gente come noi.
 Drusk: È proprio quello che mi preoccupa.
 Lo dice piano, perché dietro di lui una donna ha cominciato a cantare.
@@ -4805,12 +5307,16 @@ sfondo: monte
 In cima alla salita c'è una sbarra di legno, dipinta di fresco. Alla sbarra hanno appeso una campanella.
 Maerin: Quella a che cosa serve?
 Veldrin: Ad avvisare quando arriva qualcuno. Mestiere, e quanti siete.
+Veldrin: Nome non serve. Mestiere, quanti siete, e se avete la tosse.
 Maerin: Trecentosei.
 Veldrin: Ne prendo quaranta. Fabbri, se ce ne sono.
+Veldrin: Non le faccio io, le quote. Ho un foglio. L'anno scorso erano venti.
 Maerin: E gli altri duecentosessantasei?
 Veldrin: Gli altri hanno una casa. La vedo da qui: è tutta quella valle lì sotto.
 Maerin: Quella valle è di altri. L'abbiamo presa noi, tanto tempo fa.
 Veldrin: Appunto. E adesso venite a chiedere la mia.
+Veldrin: Mia nonna è arrivata a questa sbarra con un fagotto. Lo so com'è.
+Veldrin: È per questo che mi hanno messa qui: so dire di no senza gridare.
 -> (drusk_promessa) sbarra_promessa
 -> sbarra_corno
 
@@ -4823,6 +5329,7 @@ Nyssel non aggiunge altro. Prende la capra e la porta in fondo alla fila, dietro
 === sbarra_corno
 Dal fondo della salita arriva il suono di un corno. Haldrek si volta prima degli altri.
 Haldrek: Soldati della torre. Vengono a riprendersi quelli della miniera.
+Haldrek: Passo lungo, tamburo. Non vengono per parlare.
 Maerin: Capoposto, se non alza quella sbarra, quelli ci schiacciano contro.
 Veldrin: Mi dispiace. Dico davvero.
 La campanella comincia a suonare.
@@ -4830,7 +5337,9 @@ La campanella comincia a suonare.
 
 === frontiera
 La sbarra è in due pezzi. Veldrin è seduta su quello più lungo, e i carri le passano accanto.
-Veldrin: Oggi non vi posso fermare. Domani arrivano i miei superiori, vi contano, e quelli di troppo li riportano giù. Dammi qualcosa da scrivere nel registro.
+Veldrin: Oggi non vi posso fermare. Domani arrivano i miei superiori, vi contano, e quelli di troppo li riportano giù.
+Veldrin: Dammi qualcosa da scrivere nel registro.
+Veldrin: Ho visto quelli con il tamburo. Non mi piace chi insegue la gente in salita.
 Maerin si fruga in tasca. Ha solo il batacchio dell'ottava campana.
 * «Scriva che hanno pagato.» E glielo mette in mano. -> passo_pagato
 * «Scriva che erano in troppi per fermarli.» -> passo_forzato
@@ -4844,6 +5353,7 @@ Veldrin lo pesa con la mano. Guarda la fila, guarda il bronzo, e muove le labbra
 Veldrin: Con questo ne passano duecento.
 Maerin: E gli altri centosei?
 Veldrin: Quali altri? Io ho sempre contato male.
+Veldrin: Mia nonna diceva che alla sbarra, quel giorno, c'era uno che contava male. Non ho mai saputo come si chiamava.
 -> passo_carri
 
 === passo_forzato
@@ -4852,7 +5362,9 @@ Veldrin: Quali altri? Io ho sempre contato male.
 Veldrin: Così mi tolgono il posto.
 Maerin: Mi dispiace. Dico davvero.
 Veldrin riconosce la frase. Quasi sorride.
-Veldrin: Per tre notti niente fuochi, e lontano dalla strada grande. Dopo il secondo fiume nessuno chiede più da dove venite. Chiedono solo quanto volete per lavorare.
+Veldrin: Per tre notti niente fuochi, e lontano dalla strada grande.
+Veldrin: Dopo il secondo fiume nessuno chiede più da dove venite. Chiedono solo quanto volete per lavorare.
+Veldrin: E i bambini che tossiscono teneteli in mezzo al carro. Se li sentono dalla strada, vi rimandano tutti.
 -> passo_carri
 
 === passo_carri
@@ -4860,6 +5372,7 @@ Bodrik passa con i suoi, sul carro delle assi. Fa un cenno verso la discesa, dal
 Bodrik: Mio cognato mi ha fatto sapere che il fienile è occupato. C'è un altro cognato.
 Maerin: E adesso?
 Bodrik: Adesso siamo in due a non sopportarlo.
+Bodrik: Ci stringiamo. Sedici famiglie in un fienile e mezzo. Il piccolo dice che è un'avventura. Io non gli ho ancora detto di no.
 -> (carri_persi) passo_persi
 -> passo_saluto
 
@@ -4873,12 +5386,14 @@ Nyssel è l'ultima. La capra, davanti al confine, si siede.
 Nyssel: Non è che hai torto. L'erba, quassù, me la ricordo anch'io com'era.
 Maerin: E allora?
 Nyssel: E allora hai ragione, e noi stanotte dormiamo in un fosso. Sono vere tutte e due.
+Nyssel: Me l'ha insegnato la capra. Ha fame e ha sonno insieme, e non sceglie.
 Tira la corda. La capra ci pensa, si alza e va avanti lei.
 -> rientro_valle
 
 === saluto_drusk
 Drusk è l'ultimo. Ha una stanga del carro in ogni mano, e non le posa.
 Drusk: Fin qui sono venuto con te. Da qui in poi vado con Nyssel.
+Drusk: Non so dire le cose. Eh. Ti ho tenuto una porta. Era il mio modo.
 Maerin: Pensi che abbia sbagliato?
 Drusk: No. Hai ragione tu, e io stanotte dormo in un fosso. Sono vere tutte e due.
 -> (legame_drusk_maerin >= 2) saluto_drusk_capra
@@ -4890,6 +5405,7 @@ La capra, davanti al confine, si è seduta. Drusk la guarda, poi guarda Maerin.
 Drusk: Lo sai che porta il tuo nome. Decide per tutti, e ogni tanto si siede in mezzo alla strada.
 Maerin: E tu che cosa fai, quando si siede?
 Drusk: Aspetto. Poi si alza sempre.
+Drusk: Tu alzati. Non stare a questa sbarra fino a notte, che ti conosco, ecco.
 Posa le stanghe, l'abbraccia con una forza da taglialegna, e le riprende.
 -> saluto_drusk_via
 
@@ -4904,15 +5420,19 @@ Sesto giorno. Tornano giù per una valle vuota. Le porte delle case sono chiuse 
 Al tramonto arrivano ad Aldervane. Il grande cancello non c'è più. Restano i cardini, e in mezzo una sedia. Sulla sedia c'è Ardreth.
 Maerin: Dov'è il cancello?
 Ardreth: L'hanno fuso ieri. Così adesso faccio io il cancello.
+Ardreth: Ho preso la sedia dalla scuola. È bassa. Ci si sta scomodi, e va bene così, perché non ci si addormenta.
 Maerin: Da sola?
 Ardreth: Eravamo in sei. Il Reggente ha richiamato tutti alla torre.
 Haldrek: Allora ha richiamato anche te.
 Ardreth: Può darsi. Da questo orecchio non sento bene.
+Haldrek: Hmpf. Capita, a quell'orecchio. A me è venuto anni fa.
+Ardreth: Ricevuto. Non farmelo dire due volte.
 -> ritorno_dentro
 
 === ritorno_dentro
 Dentro è rimasto chi non poteva partire. Vecchi, malati, dodici bambini. Nonna Yrsel li ha messi tutti nella locanda.
 Sirrel: Sulla collina si stanno accendendo delle luci. Tante, e non sono in fila.
+Sirrel: Dodici bambini, e non c'è un muro intero. Yrsel li ha messi sotto i tavoli e gli ha detto che è un gioco.
 -> (skarth_con_noi) ritorno_skarth
 -> ritorno_ardreth
 
@@ -4920,12 +5440,15 @@ Sirrel: Sulla collina si stanno accendendo delle luci. Tante, e non sono in fila
 Skarth: Una città senza campana e senza porta. L'abbiamo aspettata trecento anni.
 Ardreth: E adesso?
 Skarth: Adesso siamo da questa parte del buco. È scomodo.
+Skarth: Li conosciamo tutti, quelli sulla collina. Uno ci ha insegnato a fare le spine.
 -> ritorno_ardreth
 
 === ritorno_ardreth
 Ardreth: Quella sera hanno bussato. Lo sai? Ollin ha aperto perché avevano bussato.
 Maerin: Lo so.
 Ardreth: Stanotte non c'è niente su cui bussare. Vieni a metterti qui, che la sedia è una sola e il buco è largo.
+Ardreth: Ho dodici bambini dietro la schiena e un buco davanti.
+Ardreth: Non ti chiedo da che parte stai. Ti chiedo di stare in piedi vicino a me.
 ~ ardreth_con_noi = si
 -> mura
 
@@ -4935,8 +5458,10 @@ Alba. Le spine sono per terra, dappertutto, come dopo la grandine. Dove c'era il
 Sorrhun: Voi due. Quella casa aveva la porta verde.
 Ardreth si ferma.
 Sorrhun: Abbiamo bussato per fare paura. Ha aperto uno piccolo. Ha detto: entrate, che fuori è freddo.
+Sorrhun: Si bussa e si va via. Era così che facevamo. Loro tremano dietro la porta, e noi ci sentiamo meno piccoli.
 Ardreth: E poi?
 Sorrhun: Siamo entrati. Noi eravamo tanti, e lui era piccolo. Quando ce ne siamo accorti, era già successo.
+Sorrhun: Era caldo, dentro. C'era la minestra. Non entravamo in una casa da prima dei vasi.
 La punta della lancia è a un palmo dalla luce. Ardreth non guarda la luce. Guarda Maerin.
 * «Siediti un momento, Ardreth.» -> rovo_siede
 * Maerin abbassa gli occhi, e non dice niente. -> rovo_silenzio
@@ -4948,10 +5473,12 @@ Ardreth si siede per terra, in mezzo al passaggio. La lancia resta puntata ancor
 Ardreth: Che voce aveva?
 Sorrhun: Chi?
 Ardreth: Mio figlio. Quando ha detto «entrate». Sono due anni che la cerco, e non me la ricordo più.
+Ardreth: Ricordo le scarpe. Ricordo come teneva il cucchiaio. La voce no. Mi sveglio e provo, e mi viene quella di un altro bambino.
 La luce ci pensa. Poi lo dice. Non con la sua voce: con quella di un bambino di sette anni, un po' raffreddato.
 Sorrhun: Entrate, che fuori è freddo.
 Ardreth si copre la faccia con i guanti di ferro. Quando li toglie, la luce è ancora lì.
 Ardreth: Vattene. Vattene, prima che ti chieda di dirlo un'altra volta.
+Ardreth: Era raffreddato. È vero. Gli avevo detto di mettersi la sciarpa.
 -> ardreth_parte
 
 === rovo_silenzio
@@ -4960,6 +5487,7 @@ Ardreth chiude il guanto sulla luce. Non fa rumore. Quando lo riapre, sul ferro 
 Ardreth: Pensavo che dopo sarebbe stato diverso.
 Maerin: Potevo dirti di no.
 Ardreth: Potevi.
+Ardreth: Non te ne faccio una colpa. La mano era la mia. Volevo solo sapere se c'era un'altra che lo pensava.
 Cerca qualcosa per pulirsi il guanto. Si guarda attorno a lungo, e alla fine se lo tiene così.
 -> ardreth_parte
 
@@ -4967,24 +5495,29 @@ Cerca qualcosa per pulirsi il guanto. Si guarda attorno a lungo, e alla fine se 
 A mezzogiorno parte l'ultimo carro. Lo tirano Angrith e il mulo del lattaio. Sopra ci sono i vecchi, le coperte e undici bambini.
 Il dodicesimo è Pikkin, che prima deve finire una cosa.
 Pikkin: Questo è il registro. Di qua quelli che ci sono, di là quelli che mancano. Tienilo tu, che resti.
+Pikkin: Ho contato tre volte. La Nonna dice che uno preciso conta tre volte.
 Maerin lo apre. La pagina di là è piena, da cima a fondo. Di qua ci sono tre righe.
 Maerin: Nonna Yrsel. Jorrin. Un gatto.
 Pikkin: Il gatto è in prova.
+Pikkin: E poi? Poi se torno ti chiedo chi c'è. Tu scrivi dritto. Non con la esse coricata.
 -> ardreth_carri
 
 === ardreth_carri
 Ardreth ha legato la sedia dietro al carro. Si allaccia la lancia sulla schiena.
 Maerin: Vai con loro.
 Ardreth: Una porta la metti dove c'è qualcuno dentro. Qui non c'è più nessuno. Là sono in trecento, e dormono senza porte.
+Ardreth: È tutto quello che so fare. Stare davanti a una cosa. Lo faccio bene.
 -> (legame_ardreth_maerin >= 2) ardreth_apro
 Maerin: Dormirai, qualche volta?
 Ardreth: Non è mai stato il mio forte.
+Ardreth: Ma adesso so che voce aveva. È già una notte diversa.
 -> ardreth_lascia
 
 === ardreth_apro
 Ardreth: Quando hai finito, vieni a cercarmi. Bussa.
 Maerin: Sei sicura?
 Ardreth: Tre colpi, piano. Ti apro io.
+Ardreth: Non lo dico a tanti. A dire il vero, non l'ho più detto a nessuno.
 -> ardreth_lascia
 
 === ardreth_lascia
@@ -4998,19 +5531,27 @@ Ottavo giorno, sera. In piazza c'è una sola finestra accesa. Maerin alza la man
 Nonna Yrsel: Entra, che si fredda.
 Maerin: L'altra volta il posto non c'era.
 Nonna Yrsel: L'altra volta erano in ventidue. Adesso ho ventidue letti, e la zuppa per trenta. Non so farne meno.
+Nonna Yrsel: Su, su, siediti. Hai le caviglie gonfie e il colletto storto. Quando una torna così, prima mangia e poi parla.
 Maerin mangia seduta. Si ferma al primo cucchiaio.
 Maerin: C'è il sale.
+Maerin: Nonna. Non c'è mai stato, il sale. In ventun anni.
 Nonna Yrsel: Lo tenevo per un'occasione.
+Nonna Yrsel: Mezzo sacchetto, da quando è morto mio marito. Pensavo: per un matrimonio.
+Nonna Yrsel: Poi ho visto che matrimoni non ne vengono, e tu sì.
 -> locanda_ghesk
 
 === locanda_ghesk
 Qualcuno bussa alla porta, che è già aperta. È Ghesk, senza elmo, con una busta chiusa in mano.
 Ghesk: Qui dentro c'è un ordine. Quando lo apro devo ubbidire. Perciò, prima, ceno.
+Ghesk: Trentun anni di servizio e non ho mai aperto una busta a stomaco vuoto. Porta male.
 Nonna Yrsel le riempie una scodella senza chiedere niente.
 Maerin: E se non lo apri, come fai a sapere che cosa dice?
-Ghesk: Me l'ha dettato lui, e l'ho scritto io. Una campana così non suona da sola. Ci vuole qualcuno che sappia tirare la corda. In tutta la valle, di campanari, ne sono rimasti due.
+Ghesk: Me l'ha dettato lui, e l'ho scritto io. Una campana così non suona da sola.
+Ghesk: Ci vuole qualcuno che sappia tirare la corda. In tutta la valle, di campanari, ne sono rimasti due.
 Maerin: Io e Jorrin.
 Ghesk: E tu gli hai già detto di no.
+Ghesk: Bah. Io ho scritto il nome del ragazzo con la mia matita. Poi ho leccato la busta.
+Ghesk: Poi ho pensato a quella sulle scale, che chiedeva della cena.
 Nella piazza si sentono dei passi. Sono tanti, e sono a tempo.
 Ghesk: Quello è il cancelliere. L'ordine ce l'ha anche lui, e il suo è aperto.
 ~ ghesk_con_noi = si
@@ -5020,8 +5561,10 @@ Ghesk: Quello è il cancelliere. L'ordine ce l'ha anche lui, e il suo è aperto.
 === locanda_sa
 Jorrin è sulle scale, con il cucchiaio in mano. Ha sentito tutto.
 Jorrin: Io quella corda non la tiro.
+Jorrin: Giuro. Mi tagliano le mani, piuttosto. Cioè, spero di no. Ma non la tiro.
 Maerin: Non la tiri. Mettiti dietro di me.
 Jorrin: Mi metto dietro il bancone. È più largo di te.
+Jorrin: Non per paura! Un po' per paura. Ma da lì arrivo alle padelle.
 -> locanda
 
 === locanda_crede
@@ -5029,6 +5572,7 @@ Jorrin è sulle scale, con il cucchiaio in mano. Gli brillano gli occhi.
 Jorrin: La nona? Vogliono che la suoni io?
 Maerin: No, Jorrin.
 Jorrin: Ma se suona quella, se ne vanno tutti in una volta sola. E i carri possono tornare indietro.
+Jorrin: Pensaci! La zia torna. Pikkin torna. Tu non devi più fare quella faccia!
 Maerin apre la bocca. I passi sono già davanti alla porta.
 Maerin: Dopo ti spiego. Resta qui.
 Ulmgar: «Domani».
@@ -5044,10 +5588,12 @@ Se ne vanno. Nonna Yrsel raddrizza le sedie, una per una. Sono trenta.
 -> (jorrin_crede) jorrin_biglietto
 Jorrin esce da dietro il bancone. Ha una padella in mano, e la padella ha una bozza.
 Jorrin: Uno è arrivato fin qui.
+Jorrin: Mi tremano le ginocchia. Non dirlo a Pikkin. Giuro che prima di stanotte non avevo mai picchiato nessuno, nemmeno mio cugino.
 Maerin: Stai bene?
 Jorrin: Lui no. Senti: se domani andate a quella campana, vi serve uno che sappia dove si taglia una corda. Io lo so.
 Maerin: Potresti restare qui, con Nonna Yrsel.
 Jorrin: Mi hai detto la verità. Adesso ti tocca portarmi.
+Jorrin: Stanotte non ho dormito, come avevi detto. Però ho pensato. Se ho fatto quella cosa con una corda, la disfo con una corda.
 ~ jorrin_viene = si
 -> haldrek_notte
 
@@ -5057,7 +5603,9 @@ Dietro il bancone non c'è nessuno. La porta della cucina è aperta sul buio. Ac
 «Vado io, così tornano tutti. Arrivo solo un po' in ritardo.»
 Maerin lo legge due volte. Poi lo piega in quattro, perché le mani devono fare qualcosa.
 Ulmgar: Ha un'ora di vantaggio, e corre più di noi.
+Ulmgar: È uscito dalla cucina. Ha preso il pane e ha lasciato il cucchiaio lavato. È un bravo ragazzo, Maerin. È questo il guaio.
 Maerin: Gliel'ho detto io che se ne andavano.
+Maerin: Per non vederlo piangere su una scala. Una sera. Una frase.
 Ulmgar: Sì.
 ~ jorrin_alla_torre = si
 -> haldrek_notte
@@ -5065,20 +5613,26 @@ Ulmgar: Sì.
 === haldrek_notte
 Più tardi Haldrek è seduto sul gradino della locanda, con lo scudo sulle ginocchia. Accanto a lui c'è uno zaino.
 Maerin: Dove vai?
-Haldrek: Sulla strada del passo ci sono ancora quelli a piedi. Li ho visti dal mulino. Vecchi, quasi tutti. Fanno cento passi e si siedono.
+Haldrek: Sulla strada del passo ci sono ancora quelli a piedi.
+Haldrek: Li ho visti dal mulino. Vecchi, quasi tutti. Fanno cento passi e si siedono.
+Haldrek: C'è una donna con una sedia. Solo una sedia. Ci si siede ogni cento passi e poi se la ricarica.
 Maerin: Domani finisce tutto.
 Haldrek: Domani finisce per la Bruma. Loro camminano anche dopodomani.
+Haldrek: Non so dirlo meglio. Tu guardi in su, alla torre. Qualcuno deve guardare la strada.
 -> (legame_haldrek_maerin >= 2) haldrek_resta
 -> haldrek_va
 
 === haldrek_va
 ~ haldrek_via = si
 Maerin: Pensi che io sia dalla parte sbagliata?
-Haldrek: No. Ma ho fatto la guardia per sei anni davanti a una porta, e dietro c'era qualcuno che bussava. Non riesco più a voltare la schiena a chi resta fuori.
+Haldrek: No. Ma ho fatto la guardia per sei anni davanti a una porta, e dietro c'era qualcuno che bussava.
+Haldrek: Non riesco più a voltare la schiena a chi resta fuori.
+Haldrek: Tre colpi, ogni notte. Io stavo dritto e guardavo il muro di fronte.
 Maerin: Nemmeno se resta fuori per colpa mia?
 Haldrek: Soprattutto. Così almeno uno di noi due è con loro.
 Si carica lo zaino e lo scudo. Fa tre passi, poi torna indietro e le raddrizza il cappello.
 Haldrek: Ulmgar ha freddo alle ginocchia, e non lo dice. Diglielo tu, di coprirsi.
+Haldrek: E tu il polso. Lo so che non c'è più niente da infilzare. Tienilo dritto lo stesso, e basta.
 Maerin resta sul gradino. Lo sente camminare per un bel pezzo: in una città vuota i passi durano molto.
 -> alba_nona
 
@@ -5086,8 +5640,10 @@ Maerin resta sul gradino. Lo sente camminare per un bel pezzo: in una città vuo
 ~ haldrek_resta = si
 Maerin: Vai. Dico sul serio. Ce la caviamo.
 Haldrek: Lo zaino l'ho fatto tre volte. La terza ci ho trovato dentro la tua maglia da lavare.
+Haldrek: La prima ho dimenticato la coperta. La seconda mi sono seduto qui e ho guardato la tua finestra.
 Maerin: E allora?
 Haldrek: E allora non si parte con la maglia di un'altra. Domani ti copro io. Dopodomani andiamo tutti e due a prendere quei vecchi.
+Haldrek: Hmpf. È una scusa. Lo sai anche tu che è una scusa.
 Maerin: E se domani va male?
 Haldrek: Te l'ho già detto una volta. Lo scudo l'ho scelto largo apposta.
 Maerin si siede accanto a lui. Il gatto, che è ancora in prova, si siede sullo zaino.
@@ -5099,8 +5655,10 @@ Alba del nono giorno. Per tutta la settimana, dalla torre, si era sentito batter
 Ghesk: L'hanno appeso.
 Maerin: Quando suona?
 Ghesk: Al tramonto. Le campane, qui, suonano tutte al tramonto.
+Ghesk: L'ho visto tirare su con sei uomini. È brutto. È fatto di cancelli e di paioli, e si vede.
 Nonna Yrsel è sulla porta, con il mestolo in mano.
 Nonna Yrsel: Stasera ne faccio per trenta. Se non torna nessuno a mangiarla, mi arrabbio.
+Nonna Yrsel: Con il sale. Quello che avanza. Su, su, vai, che se ti guardo ancora mi viene da tenerti qui.
 Maerin apre il registro di Pikkin. Nella colonna di quelli che ci sono, sotto il gatto, scrive il suo nome. Poi si mette il cappello di paglia, e si incammina verso la torre.
 -> mattina_nona
 
@@ -5110,21 +5668,26 @@ sfondo: bosco
 Nono giorno, mattina. Sulla strada della torre qualcuno ha posato delle bottiglie di latte, una davanti a ogni porta. Dietro le porte non c'è nessuno.
 Sirrel: Sono ancora tiepide.
 Maerin: È Dunnel. Ha dato il mulo per l'ultimo carro, e il giro lo fa a piedi.
+Maerin: Ha i piedi piatti. Me lo diceva sempre, quando ero piccola: Maerin, non fare mai un mestiere dove si cammina.
 Ghesk: Chi glielo beve, tutto questo latte?
+Ghesk: Bah. Trenta porte, trenta bottiglie, nessuno dentro. Nell'esercito lo chiameremmo spreco. Poi ti danno una medaglia.
 Maerin: I gatti. Credo che lui lo sappia.
 Le bottiglie continuano oltre l'ultima casa, su per la strada del passo. L'ultima è rovesciata.
 -> (haldrek_via) mattina_haldrek
 Haldrek: Quelli a piedi sono passati di qui. E ci sono anche stivali, tanti, tutti uguali.
 Maerin: Avevi detto dopodomani.
 Haldrek: Avevo detto male. Andiamo adesso.
+Haldrek: Guarda le impronte. I vecchi trascinano il piede. Gli stivali no, e sono sopra. Li hanno presi alle spalle, a passo svelto.
 -> vecchi
 
 === mattina_haldrek
 ~ haldrek_via = 0
-Dopo la curva c'è un grande scudo in mezzo alla strada, con sopra una campana. Dietro lo scudo c'è Haldrek, e dietro Haldrek ci sono quattro vecchi.
+Dopo la curva c'è un grande scudo piantato in mezzo alla strada. Dietro lo scudo c'è Haldrek, e dietro Haldrek ci sono quattro vecchi.
 Haldrek: Buongiorno. Mi servirebbe una mano. Anche due.
+Haldrek: Non dire niente. Lo so che cosa ho detto ieri sera sul gradino. Lo ripeterei. Ma sono contento di vederti.
 Maerin: Hai dormito?
 Haldrek: Loro sì. Russano tutti e quattro, e in quattro tempi diversi.
+Haldrek: Io ho fatto il muro. Ho cambiato voce ogni volta che sentivo un passo, così pensavano che fossimo in tanti.
 Maerin: Quanti soldati?
 Haldrek: Sono stati gentili. Hanno detto che tornavano con gli altri.
 -> vecchi
@@ -5134,14 +5697,17 @@ sfondo: bosco
 Il caporale Bruddin si siede sul bordo della strada. Ha in mano una lista di nomi, e accanto a ogni nome c'è un numero.
 Maerin: Che numeri sono?
 Bruddin: I posti a sedere. In cortile, stasera. Il Reggente ha detto: portatemi tutti quelli che restano.
+Bruddin: Ci sono anche i cuscini. Mi hanno fatto contare i cuscini. Io sono entrato nell'esercito per i cavalli.
 Maerin: Per farne che cosa?
 Bruddin: Per il pubblico. Dice che una valle non si può salvare se non c'è nessuno a guardare.
+Bruddin: Non guardatemi così. Io ho una nonna. Ho chiesto se potevo non prendere la mia, e mi hanno detto che era già in lista.
 -> (ottwin_preso) vecchi_presi
 -> (griselka_presa) vecchi_presi
 -> (hobrik_preso) vecchi_presi
 Ottwin: E io che posto avevo?
 Bruddin: Prima fila.
 Ottwin: Peccato. A teatro non ci sono mai stato.
+Ottwin: Mia moglie voleva andarci, una volta, a Karrowen. Io ho detto: c'è il fieno. C'è sempre stato il fieno.
 -> vecchi_strada
 
 === vecchi_presi
@@ -5158,6 +5724,7 @@ Griselka si è seduta su un ceppo. Ha una bottiglia di latte in ogni tasca.
 Griselka: Fino al passo quanto manca?
 Haldrek: Due giorni. Tre, se ci fermiamo a guardare il panorama.
 Griselka: Allora ci fermiamo. Il panorama non l'ho mai guardato, avevo sempre da fare.
+Griselka: Sessant'anni a guardare il bucato, il forno e i piedi dei bambini. Che ci sia una montagna, me l'hanno detto gli altri.
 -> (haldrek_resta) vecchi_soli
 -> vecchi_haldrek
 
@@ -5175,7 +5742,9 @@ Haldrek: Adesso devo andare con loro. Se li lascio qui, al tramonto li ritrovo s
 Maerin: Lo so.
 Haldrek: Quando sali, al centro. E attenta al quarto gradino.
 Maerin: Me l'hanno già detto in tre.
+Maerin: Tu, Ghesk, e Ulmgar due volte. Ulmgar non se n'è accorto.
 Haldrek: Allora è vero che ci tenevamo.
+Haldrek: Non ti dico altro, che poi mi viene male. Tieni il polso dritto. E mangia, dopo. E basta.
 Prende sottobraccio chi fa più fatica. Dopo la curva si sente ancora la sua voce. Sta spiegando il panorama.
 -> latte
 
@@ -5197,9 +5766,12 @@ Dunnel torna a piedi, con la cassetta in braccio. È sceso dal carro a metà str
 
 === latte_torre
 Dunnel: Mi manca solo la torre. Dodici bottiglie, alla porta della cucina.
+Dunnel: Sono ventisei anni che faccio questo giro. Se salto una porta mi viene il mal di stomaco.
 Maerin: Porti il latte alla torre? Oggi?
 Dunnel: È giovedì. Il giovedì mi aprono sempre. Non mi guardano nemmeno in faccia, guardano le bottiglie.
+Dunnel: Una volta ho portato la capra, per sbaglio, legata alla cassetta. Hanno aperto lo stesso.
 Ghesk: È vero. Sette anni di guardia a quella porta, e questo signore lo vedo adesso per la prima volta.
+Ghesk: Mi scusi, eh. Guardavo le bottiglie. Se mancava una, il cuoco se la prendeva con me.
 Maerin guarda la cassetta, poi guarda la torre. In cima, contro il cielo, si vede già la sagoma della nona.
 * «Ti serve qualcuno che ti porti le bottiglie?» -> latte_cucina
 * «No. Dalla porta davanti. Voglio che ci vedano.» -> latte_portone
@@ -5209,6 +5781,7 @@ Maerin guarda la cassetta, poi guarda la torre. In cima, contro il cielo, si ved
 Dunnel: Tu porti le bottiglie. Quello con la borsa porta il burro. Gli altri non so proprio che cosa siano.
 Sirrel: Formaggio.
 Dunnel: Il formaggio è il sabato.
+Dunnel: E non fa i passi. Il formaggio serio sta fermo.
 Sirrel: Siamo in anticipo.
 -> latte_fumo
 
@@ -5217,6 +5790,7 @@ Sirrel: Siamo in anticipo.
 ~ pieta + 1
 Dunnel: Davanti sono in trenta.
 Maerin: E seduti sulle panche ci sono quelli che conosco io. Se entro di nascosto, stasera penseranno che avevo qualcosa da nascondere.
+Maerin: Ho passato nove giorni a sentirmi dire traditrice da dietro le imposte. Almeno questa me la dicono davanti.
 Dunnel: Allora io passo prima, dalla cucina. Così almeno una parte ha già il latte in mano.
 -> latte_fumo
 
@@ -5225,44 +5799,61 @@ Sotto la torre, dove il fiume fa la curva, c'è un camino che fuma ancora.
 Ghesk: Quella è la fonderia. Prima di salire vi conviene parlare con Brinna. La nona l'ha fatta lei.
 Maerin: Ci lascerà passare?
 Ghesk: Brinna non lascia passare nemmeno me, e io le portavo la paga.
+Ghesk: Una volta mi ha tirato un mestolo da colata. Vuoto, per fortuna. Mi ha detto: sergente, eh, qui dentro i gradi fondono.
 -> fonderia
 
 === fonderia
 sfondo: sala
 Brinna posa la mazza sull'incudine, piano, per non ammaccarla. Attorno ci sono gli stampi vuoti, grandi come stanze.
 Brinna: Diteglielo, a quello là sopra, che ho finito alle quattro di notte. Il batacchio è perfetto. Lo sentirete.
+Brinna: Nove giorni. Cancelli, ringhiere, paioli, i chiodi di un ponte.
+Brinna: Mi hanno portato perfino una grattugia. Ne ho fatto un ferro solo, senza una bolla.
 Maerin: Io non voglio sentirlo. Lei sa che cosa fa?
 Brinna: Fa un do. Il do più basso che sia mai stato fuso.
+Brinna: L'ho provato con il martelletto, stanotte. Mi sono venute le lacrime. Non me ne vergogno. È il lavoro di una vita.
 Maerin: Quando una campana suona, le luci più vicine muoiono. Con quella muoiono tutte.
 Brinna: Io faccio campane, ragazza. Non le suono.
+Brinna: Mio padre faceva campane. Suo padre anche. Se cominciamo a chiederci dove va il suono, chiudiamo bottega.
 Dallo stampo più grande, vuoto, arrivano tre colpi. Brinna non si volta. Si vede che si sta sforzando di non voltarsi.
 -> fonderia_colpi
 
 === fonderia_colpi
 Maerin: Da quanto lo sente?
 Brinna: È l'eco della nona, passa giù per il camino. Il bronzo, quando si raffredda, si assesta.
+Brinna: Lo sente anche lei? Meno male. Anzi, no. Speravo di essere io, che non dormo da nove giorni.
 Ulmgar: Tre colpi, una pausa, tre colpi. Si assesta con molta educazione.
+Ulmgar: Mh. Io ho detto «è il vento» per nove anni. So riconoscere uno che lo sta dicendo.
 Maerin: Le luci che erano là dentro sono uscite tutte, quella sera. Le ho viste io.
 Brinna: Tutte meno una, allora. Ci ho infilato la testa e le ho detto di andarsene. Ha bussato più forte.
+Brinna: Le ho anche lasciato un po' di latte, in un tappo. Non lo dite in giro. Non l'ha toccato.
 -> fonderia_crepa
 
 === fonderia_crepa
 Brinna si lava le mani in un secchio. Ci mette tanto, e l'acqua resta pulita.
-Brinna: Una campana si rompe in un modo solo. La tieni stretta, che non possa tremare, e la batti lo stesso. La voce resta dentro, e la spacca.
+Brinna: Una campana si rompe in un modo solo.
+Brinna: La tieni stretta, che non possa tremare, e la batti lo stesso. La voce resta dentro, e la spacca.
+Brinna: È il primo errore che ti insegnano a non fare. A me è costato un mese di paga, a quindici anni, e un ceffone.
 Maerin: Quante persone ci vogliono per tenerla stretta?
 Brinna: Per una così? Tutte quelle che trovi.
+Brinna: Braccia, pance, guance. Non serve forza. Serve stare. È più difficile.
 Maerin: E la voce? Quelli là fuori la sentirebbero?
 Brinna: Se la tenete bene, no. Fa un rumore da niente. Come una porta.
+Brinna: Dopo vent'anni di do, sarà la cosa più bella che ho fatto. E l'avrò fatta rompere. Su, andate, prima che ci ripensi.
 -> (jorrin_alla_torre) fonderia_ragazzo
 Jorrin: E la corda si taglia dove passa nell'anello. Lì è sempre consumata.
 Brinna: E tu chi sei?
 Jorrin: Uno che non la suona.
+Jorrin: Cioè, la suonavo. L'ottava. Fino a pochi giorni fa. Non... non la suono più, ecco tutto.
 -> citta_torre
 
 === fonderia_ragazzo
-Brinna: Stamattina ne è arrivato uno più giovane di te, con le scarpe slacciate. Ha chiesto dov'era la corda. Gli ho dato i miei guanti.
+Brinna: Stamattina ne è arrivato uno più giovane di te, con le scarpe slacciate.
+Brinna: Ha chiesto dov'era la corda. Gli ho dato i miei guanti.
 Maerin: Si chiama Jorrin. Che cosa ha detto?
+Maerin: Ha diciassette anni. Si allaccia le scarpe solo se glielo dice sua zia.
 Brinna: Grazie. E poi se da lassù, quando i carri tornano, si vede la strada.
+Brinna: Aveva la faccia di uno che va a fare una cosa buona.
+Brinna: Non ho avuto cuore di fermarlo. Io i ragazzi non li so fermare, so fare le campane.
 -> citta_torre
 
 === citta_torre
@@ -5270,6 +5861,8 @@ sfondo: torre
 Pomeriggio, sotto le mura. Dal cortile arriva una musica allegra. La banda sta provando, e il trombone sbaglia sempre nello stesso punto.
 Maerin: Quanto manca al tramonto?
 Ghesk: Quattro ore. Alla torre, il giorno delle feste, si comincia sempre in ritardo.
+Ghesk: Prima parla il cancelliere. Poi la banda. Poi qualcuno perde il discorso.
+Ghesk: Ho fatto trentun feste, non ne è partita una in orario.
 -> (dalla_cucina) salita_cucina
 Maerin si sistema il cappello di paglia e va dritta al portone. Bussa tre volte, forte.
 Soldato: Chi è?
@@ -5294,11 +5887,13 @@ In prima fila, con una coperta sulle ginocchia, c'è chi stamattina era sulla st
 Vecchio: Campanara! Ci hanno portati in carrozza.
 Maerin: State bene?
 Vecchio: La minestra era buona. La musica no.
+Vecchio: Ci hanno dato anche la bandierina. Io ho chiesto: per che cosa? Il ragazzo ha detto: per dopo.
 -> platea_domanda
 
 === platea_domanda
 Una donna si alza in piedi. Maerin la riconosce: vendeva le uova ad Aldervane, il martedì.
 Donna: Ci hanno detto che stasera finisce la Bruma, e domani si torna a casa. È vero?
+Donna: Io ho lasciato le galline a mia cognata. Non le sa tenere. Dimmi che domani torno, Maerin, che quelle mi muoiono.
 Dalla torre si sente scricchiolare una corda. La provano a vuoto.
 * «Andate via di qui, adesso. Poi vi spiego.» -> platea_via
 * «Restate. Dovete sapere che cosa state festeggiando.» -> platea_sa
@@ -5308,10 +5903,12 @@ Dalla torre si sente scricchiolare una corda. La provano a vuoto.
 ~ pieta + 1
 Donna: E a casa?
 Maerin: A casa no. Mi dispiace.
+Maerin: Le galline no. Non domani. Non lo so, quando.
 La donna guarda la bandierina, poi la piega e se la mette in tasca. Escono piano, aiutandosi. Qualcuno riporta la sedia al suo posto.
 Donna: Quando avevi dieci anni ti regalavo l'uovo rotto. Te lo ricordi?
 Maerin: Sì.
 Donna: Anch'io.
+Donna: Non ti porto rancore. Non ti porto nemmeno le uova, per adesso. Fammi arrivare in fondo a queste scale.
 -> salita_bicchieri
 
 === platea_sa
@@ -5320,9 +5917,11 @@ Donna: Anch'io.
 Maerin racconta in piedi, davanti alle panche. Le luci, le campane, i vasi. Sua madre. Ci mette poco: non è una storia lunga.
 Uno si alza e se ne va. Un altro dice che è una bugia, e resta seduto. La donna delle uova si è messa una mano sulla bocca.
 Donna: Io ti mandavo su le uova. Perché suonassi con la pancia piena.
+Donna: Sceglievo le più grosse. Dicevo a mio marito: quella ragazza tira per tutti, deve stare in forze.
 Maerin: Non lo sapevi.
 Donna: Adesso sì. E adesso che cosa faccio, con questa cosa?
 Maerin: Non lo so. Io ho cominciato a salire le scale.
+Maerin: Non è una risposta. È solo dove ho messo i piedi.
 -> salita_bicchieri
 
 === salita_bicchieri
@@ -5330,6 +5929,7 @@ Il quarto gradino scricchiola. Più in alto c'è una porta stretta, che nessuna 
 Ghesk: Questa è del consigliere anziano. Quando gli portavamo il bicchiere, si bussava e si posava per terra.
 Maerin: Che faccia ha?
 Ghesk: Non lo so. Prendeva il bicchiere quando eravamo già in fondo al corridoio.
+Ghesk: Una volta ho fatto finta di allontanarmi. È uscita una mano. Sembrava carta velina. Non ci ho più provato.
 -> bicchieri
 
 === bicchieri
@@ -5337,8 +5937,11 @@ sfondo: sala
 Il vecchio si regge al tavolo con due dita. Alle pareti ci sono scaffali fino al soffitto, e su ogni scaffale bicchieri vuoti, in fila, lavati.
 Maerin: Quanti sono?
 Primo Campanaro: Non li ho contati. Tu conti sempre tutto. Io ho smesso il primo inverno.
+Primo Campanaro: Ti ho sentita, da quassù, tutte le sere. Tiravi bene. Un po' in anticipo, i primi anni.
 Ulmgar: Il primo inverno di che cosa?
 Primo Campanaro: Della valle. Eravamo in sessanta, con i carri. Avevamo freddo. Abbiamo bussato, e loro ci hanno aperto.
+Primo Campanaro: Mia moglie aveva i geloni. Il più piccolo non piangeva più, e quando non piangono è peggio.
+Primo Campanaro: Io avevo una pentola e un mestolo, e basta.
 Nessuno dice niente. Dalla finestra arriva il trombone, che ha ricominciato a provare.
 -> (gente_via) bicchieri_silenzio
 -> bicchieri_verita
@@ -5349,26 +5952,39 @@ Poi si interrompe. Forse si è accorto che le panche sono vuote.
 
 === bicchieri_verita
 Maerin: Vi hanno aperto. E voi?
-Primo Campanaro: Una sera un bambino è rimasto fuori, nella nebbia. Allora ho battuto su una pentola, perché mi sentisse. La nebbia si è aperta. Così, tutta insieme.
-Primo Campanaro: Il bambino è tornato. Quando qualcosa funziona, ragazza, non si va a guardare per terra.
+Primo Campanaro: Una sera una bambina è rimasta fuori, nella nebbia.
+Primo Campanaro: Allora ho battuto su una pentola, perché mi sentisse. La nebbia si è aperta. Così, tutta insieme.
+Primo Campanaro: Aveva un berretto rosso. Io gridavo, e la nebbia si mangiava la voce.
+Primo Campanaro: La bambina è tornata. Quando qualcosa funziona, ragazza, non si va a guardare per terra.
+Primo Campanaro: Mi è corsa addosso, con il berretto storto. Per terra c'era della polvere chiara. Io ho guardato il berretto.
 Maerin: E poi ha guardato?
+Maerin: Una volta. In trecento anni. Per terra.
 Primo Campanaro: Poi ho avuto sete.
+Primo Campanaro: È morta vecchia, quella bambina. Novantun anni. Poi i suoi figli.
+Primo Campanaro: Poi i figli dei figli. Io sono ancora qui a chiedermi se ha freddo.
 -> bicchieri_inganno
 
 === bicchieri_inganno
 Caldrecht è sulla porta. Non ha lo spadone. Deve essere lì da un po', perché si è appoggiato allo stipite.
 Caldrecht: Stasera però finisce. Un rintocco, e si spengono tutte. È questo che mi ha detto trent'anni fa.
+Caldrecht: Me l'ha detto in questa stanza. Io avevo ventinove anni, e lei mi ha mostrato i disegni.
+Caldrecht: Ha detto: figliolo, è brutto, ma è l'ultima volta.
 Primo Campanaro: Tutte? E domani che cosa bevo?
 Caldrecht non risponde subito.
 Primo Campanaro: La nona non le spegne, figliolo. Le raccoglie. È un bicchiere grande. Una al giorno, e ce n'è per sempre.
+Primo Campanaro: Non fare quella faccia. Ho sete da trecento anni. Uno con la sete dice quello che serve.
 Caldrecht: Lei mi ha detto: mai più lampioni. Mai più bambine sulle scale.
+Caldrecht: Ho fatto portare su una donna per questo. Ho firmato la tassa per questo. Ogni cosa brutta l'ho messa in conto a stasera.
 Primo Campanaro: Te l'ho detto perché tu dormissi. Hai dormito benissimo.
+Primo Campanaro: Un Reggente che non dorme fa domande. Quello prima di te ne faceva. È durato quattro anni.
 Caldrecht guarda il soffitto. Poi si volta e sale. Dopo quattro gradini lo si sente correre.
 -> bicchiere_ultimo
 
 === bicchiere_ultimo
 Sul tavolo c'è l'ultimo bicchiere. La luce dentro si alza e si abbassa, insieme al respiro del vecchio.
 Primo Campanaro: Quella è di oggi. Non l'ho ancora finita.
+Primo Campanaro: Le bevo piano. Non sono un ingordo. Una al giorno, al mattino, guardando la valle.
+Primo Campanaro: Ho sempre voluto bene a questa valle.
 * Prendi il bicchiere, e rovescialo sulla finestra. -> bicchiere_rovescia
 * «Lo apra lei. Una volta.» -> bicchiere_lascia
 
@@ -5379,7 +5995,8 @@ La luce rotola sul davanzale. Resta lì un momento, stordita, e poi va via nel s
 Il vecchio la segue con gli occhi. Le sue mani, sul tavolo, diventano sottili come carta.
 Primo Campanaro: Che ore sono?
 Maerin: Quasi il tramonto.
-Primo Campanaro: Ah. Il bambino sarà già rientrato.
+Primo Campanaro: Ah. La bambina sarà già rientrata.
+Primo Campanaro: Ditele di mettersi il berretto.
 Ulmgar gli chiude gli occhi. Poi prende uno di quei bicchieri vuoti, lo riempie d'acqua e ci mette dentro un filo d'erba. Non sa nemmeno lui perché.
 -> salita_nona
 
@@ -5387,11 +6004,13 @@ Ulmgar gli chiude gli occhi. Poi prende uno di quei bicchieri vuoti, lo riempie 
 ~ bicchiere_aperto = si
 ~ pieta + 1
 Primo Campanaro: Se la apro, stasera non arrivo a cena.
+Primo Campanaro: Non ho mai saltato una cena. Nemmeno quel primo inverno. Si mangiava corteccia, ma a tavola.
 Maerin: Lo so.
 Il vecchio mette la mano sul bicchiere, e la tiene lì. Passa così tanto tempo che Sirrel guarda due volte la finestra. Poi solleva le dita, una alla volta.
 La luce esce. Fa il giro della stanza, passa davanti a tutti i bicchieri, e torna a posarsi sul bordo del suo. Resta lì.
 Primo Campanaro: Perché non se ne va?
 Maerin: Non lo so. Forse le dispiace lasciarla solo.
+Maerin: Fanno così. Bussano, aspettano. Hanno aspettato lei per trecento anni.
 Primo Campanaro: Ma io…
 Non finisce la frase. La luce rimane accanto a lui ancora un momento, e poi esce dalla finestra.
 -> salita_nona
@@ -5403,6 +6022,7 @@ Le ultime scale sono di legno, e ripide. In cima c'è un quadrato di cielo già 
 Sirrel: Il sole è a due dita dai monti.
 Maerin: Quanto fanno due dita?
 Sirrel: Poco. Corri.
+Sirrel: Io ti sto dietro. Se cadi ti prendo, no?
 -> nona
 
 === salita_jorrin
@@ -5423,7 +6043,10 @@ Il sole tocca i monti. Per nove anni, a quest'ora, Maerin aveva già la corda in
 La corda è lunga, e in fondo c'è Jorrin. Ha i guanti di Brinna, troppo grandi, e le scarpe ancora slacciate.
 Jorrin: Maerin! Arrivi giusta! Se la suono, tornano tutti!
 Maerin: Jorrin, ascoltami.
+Maerin: Tieni la corda ferma. Non lasciarla e non tirarla. Guarda me.
 Jorrin: Lo so che la mia è l'ottava. Ma qui non c'era nessuno, e il sole scende.
+Jorrin: Ho fatto le scale di corsa! Tutte! Mi sono messo i guanti perché scotta, cioè, non scotta, ma è grossa.
+Jorrin: La zia torna, Maerin. Tornano tutti!
 Dietro Maerin, Ulmgar ha smesso di respirare.
 * «Ti ho detto una bugia. Le campane le uccidono.» -> corda_verita
 * Maerin gli toglie la corda dalle mani, senza spiegare. -> corda_presa
@@ -5433,11 +6056,14 @@ Dietro Maerin, Ulmgar ha smesso di respirare.
 ~ ascolto + 1
 Jorrin: Chi?
 Maerin: Le luci. Tutte le sere. Io per nove anni, e poi tu. Non se ne andavano, Jorrin.
+Maerin: La polvere nell'orto di Yrsel. L'hai vista dalla finestra e mi hai chiesto. Io ti ho detto: se ne vanno. Era più comodo per me.
 Jorrin non lascia la corda. La tiene ferma, con tutte e due le mani, come si tiene un cane che potrebbe scappare.
 Jorrin: Lo sapevi, quando ho suonato?
 Maerin: Sì. Te lo dovevo dire allora. Ho pensato: domani.
+Maerin: Avevi le vesciche e la torta della zia. Ti ho guardato e ho fatto quello che hanno fatto a me.
 Jorrin apre le dita. Nei guanti troppo grandi non si vede che gli tremano.
 Jorrin: La prossima volta me lo dici oggi.
+Jorrin: Giuralo. No, non giurare. Dillo e basta, che a giurare sono bravo solo io.
 -> corda_reggente
 
 === corda_presa
@@ -5445,15 +6071,19 @@ Jorrin: La prossima volta me lo dici oggi.
 Jorrin: Ehi! Tocca a me!
 Maerin: No. Non tocca più a nessuno.
 Jorrin: Perché? Che cosa ho fatto?
+Jorrin: Lo so che arrivo in ritardo, ma stavolta ero qui prima! Guarda, ho pure i guanti!
 Maerin tiene la corda, e non trova la prima parola. La trova Ulmgar, da dietro.
 Ulmgar: Siediti, ragazzo. Te lo dico io. L'altra volta ho aspettato quarant'anni, e non è servito.
+Ulmgar: Tu non hai sbagliato niente. Abbiamo sbagliato in due, e siamo tutti e due qui dietro. Mh. Comincio dall'orto di Yrsel.
 Glielo dice piano, seduto sull'ultimo gradino. Jorrin si toglie i guanti, e li posa per terra uno accanto all'altro.
 -> corda_reggente
 
 === corda_caldrecht
 In fondo alla corda c'è Caldrecht. L'ha presa con tutte e due le mani, e tira. In alto, il bronzo si muove appena.
 Jorrin: Così non suona. Tira con le braccia. Bisogna tirare con le gambe.
+Jorrin: Scusi. Non glielo dovrei insegnare. È che fa male a guardarlo.
 Caldrecht: Quanto ci vuole, per imparare?
+Caldrecht: Io ho sempre fatto tirare gli altri. Credevo di sapere che cos'era.
 Maerin: Nove anni.
 Caldrecht tira ancora una volta. Poi lascia andare, e si guarda i palmi. Sono rossi. Non aveva mai toccato una corda.
 -> corda_reggente
@@ -5461,10 +6091,12 @@ Caldrecht tira ancora una volta. Poi lascia andare, e si guarda i palmi. Sono ro
 === corda_reggente
 Caldrecht si siede sul gradino della campana. Sembra più piccolo, senza il tavolo davanti.
 Caldrecht: Le ho detto di sì a tutto, a quel vecchio. Ogni anno una cosa in più. Perché poi, alla fine, finiva.
+Caldrecht: I vasi. I lampioni. La tassa. Tua madre. Ognuna era l'ultima. Io tenevo il conto, sai? Come un debito che si estingue.
 Maerin: Mia madre è morta per quella fine.
 Caldrecht: Sì.
 Maerin: Non ha altro da dire?
 Caldrecht: Avrei molte cose, tutte ben dette. Le ho già usate.
+Caldrecht: Me ne resta una sola, ed è detta male. Tua madre aveva ragione, e io lo sapevo già quella notte.
 * «Scenda in cortile, e racconti chi l'ha uccisa.» -> reggente_parla
 * «Si alzi. Ci serve un altro paio di braccia.» -> reggente_tiene
 
@@ -5472,7 +6104,9 @@ Caldrecht: Avrei molte cose, tutte ben dette. Le ho già usate.
 ~ caldrecht_parla = si
 ~ pieta + 1
 Caldrecht: Mi ammazzeranno.
+Caldrecht: Non lo dico per sottrarmi. Lo dico perché tu sappia che cosa mi chiedi.
 Ghesk: Vengo io con lei. Mi hanno insegnato ad accompagnare la gente su queste scale. Stavolta scendiamo.
+Ghesk: Con sua madre ho fatto la salita. Le devo una discesa. Cammini davanti, Reggente, e piano, che ho il ginocchio.
 Caldrecht si toglie la catena d'argento, e cerca un posto dove metterla. Alla fine la lascia sul gradino.
 -> sotto_nona
 
@@ -5481,6 +6115,7 @@ Caldrecht si toglie la catena d'argento, e cerca un posto dove metterla. Alla fi
 ~ ascolto + 1
 Caldrecht: Mi vuole vicino?
 Maerin: No. La voglio stretto alla campana, dove la vedo.
+Maerin: Non mi serve che dica qualcosa. Mi serve il suo peso.
 Caldrecht si alza. Si rimbocca le maniche di velluto, una e poi l'altra, come uno che non l'ha mai fatto.
 -> sotto_nona
 
@@ -5488,9 +6123,11 @@ Caldrecht si alza. Si rimbocca le maniche di velluto, una e poi l'altra, come un
 La nona pende immobile, alta come una casa. Da dentro bussano. Tre colpi, una pausa, tre colpi.
 Maerin si mette in ginocchio, e ci entra sotto. È buio, e sa di ferro. In cima, attaccata al bronzo, c'è una luce piccolissima.
 Maerin: Le altre sono andate a casa. Perché tu sei rimasta?
+Maerin: Ti ho sentita bussare dalla fonderia. Hai bussato per nove giorni?
 Luce: Bussa, che qualcuno apre.
 La voce è quella di Elowis. Ma è bassa, e un po' roca, come di notte.
 Maerin: Eri con lei. Quella notte.
+Maerin: Sulle scale. Hai la sua voce di quando era stanca.
 Luce: Bussa, che qualcuno apre. Le avete dato la cena?
 -> sotto_cena
 
@@ -5500,14 +6137,17 @@ Luce: Le avete dato la cena?
 Maerin: Sì. Ho mangiato.
 La luce smette di bussare.
 Maerin: C'era anche il sale.
+Maerin: Me l'ha data Yrsel. E prima Ulmgar, e Jorrin con il pane. Ogni sera, per nove anni, qualcuno. Diglielo, se la senti.
 La luce scende piano, le gira tre volte attorno alla testa, e scappa via nel tramonto. Come se adesso toccasse a lei rincorrere.
 -> stretti
 
 === stretti
 Maerin esce da sotto. Il sole è a metà.
 Maerin: Tenetela. Tutti. Che non tremi.
+Maerin: Non serve forza. Serve stare. L'ha detto Brinna.
 Sirrel abbraccia il bronzo, e ci appoggia la guancia. Ulmgar si mette accanto. Ghesk si toglie l'elmo, per starci meglio.
 Jorrin: Io di qua. È fredda!
+Jorrin: È fredda, e vibra. Giuro che vibra. È normale?
 Ghesk: Abbraccia, e non fare commenti.
 -> (haldrek_resta) stretti_haldrek
 -> stretti_reggente
@@ -5515,6 +6155,7 @@ Ghesk: Abbraccia, e non fare commenti.
 === stretti_haldrek
 Haldrek posa lo scudo per terra. Allarga le braccia, e da solo ne copre un quarto.
 Haldrek: L'ho sempre detto, che largo serviva.
+Haldrek: Maerin. Il polso. Stavolta giralo come vuoi.
 -> stretti_reggente
 
 === stretti_reggente
@@ -5533,6 +6174,7 @@ Resta un vuoto, dalla parte del sole. Caldrecht ci si mette lui. Chiude gli occh
 Dalle scale arriva un fiatone. È la donna delle uova. Dietro di lei ce ne sono altri nove, e uno ha ancora il trombone.
 Donna: Dove ci mettiamo?
 Brinna: Dove c'è posto! E le guance contro il metallo, che fanno anche quelle!
+Brinna: Tu con il trombone, posalo! No, non suonarlo, posalo!
 -> tre_colpi_nona
 
 === tre_colpi_nona
@@ -5552,6 +6194,7 @@ Il colpo fa un rumore da niente. Come una porta.
 Maerin: Due. Stasera.
 Sotto la guancia di Sirrel qualcosa si muove, dentro il bronzo, da cima a fondo.
 Maerin: Tre.
+Maerin: Apri.
 -> crepa
 
 === crepa
@@ -5561,7 +6204,9 @@ La nona si apre in due, come un guscio. Le metà si appoggiano al muro, una di q
 Maerin: Non suono.
 Il sole è sceso. Nella valle c'è silenzio, a quest'ora, per la prima volta da trecento anni.
 Jorrin: E adesso?
+Jorrin: Cioè, sono le sette. Alle sette c'è sempre stato qualcosa.
 Maerin: Non lo so. Io a quest'ora ho sempre avuto da fare.
+Maerin: Ho le mani vuote. Senti che strano. Non so dove metterle.
 -> prati_accesi
 
 === prati_accesi
@@ -5577,8 +6222,10 @@ Ommu è in piedi sul parapetto. Il mantello di Jorrin gli batte addosso, e dentr
 Ommu: Là c'era una pietra che era un amico. E là un buco dove cadevamo.
 Maerin: C'è ancora?
 Ommu: Ci hanno messo sopra un mulino. Ma il buco è sotto. I buchi aspettano.
+Ommu: Mulino? È quello che gira e non va da nessuna parte. Ci piace.
 Si slaccia il mantello, e lo piega male, in quattro. Lo mette in braccio a Jorrin.
 Ommu: Questo è tuo. Noi non abbiamo più freddo.
+Ommu: Grazie per le maniche. Non le abbiamo mai capite.
 -> zuppa
 
 === accesi_skarth
@@ -5586,7 +6233,9 @@ Skarth è in piedi sul parapetto. Una dopo l'altra, le spine gli cadono dalle sp
 Skarth: Volevamo vedere le case bruciare. Per trecento anni, tutte le notti, pensavamo a quello.
 Maerin: E adesso?
 Skarth: Adesso sono vuote. E non siamo contenti. Tu lo sapevi?
+Skarth: Trecento anni per una cosa. Poi la cosa arriva, e ha la faccia di una sedia vuota.
 Maerin: Lo sospettavo.
+Maerin: Io ho rotto la campana e ho le mani che non sanno dove stare. Siamo in due.
 -> zuppa
 
 === zuppa
@@ -5595,11 +6244,13 @@ Notte, ad Aldervane. Una finestra sola è accesa. Nonna Yrsel è sulla porta con
 -> (haldrek_resta) zuppa_haldrek
 Nonna Yrsel: Ne avevo fatta per trenta.
 Maerin: Siamo un po' meno.
+Maerin: Haldrek è sulla strada del passo, con i vecchi. Mi ha detto di dirle che avrebbe fatto il bis.
 -> zuppa_ospiti
 
 === zuppa_haldrek
 Haldrek: Ho portato i miei. Quelli sotto gli alberi. Avevano sentito l'odore.
 Haldrek: Il panorama può aspettare.
+Haldrek: Griselka dice che se il brodo è buono il panorama lo guarda domani. Ottwin ha chiesto se c'è il sale.
 Nonna Yrsel: Dentro, che si fredda. E siamo ancora sotto di dieci.
 -> zuppa_ospiti
 
@@ -5611,6 +6262,7 @@ Nonna Yrsel asciuga il mestolo nel grembiule. Lo asciuga molto bene.
 Nonna Yrsel: Mangiano?
 Maerin: No.
 Nonna Yrsel: Allora terranno compagnia alla zuppa. Entrate, che si fredda.
+Nonna Yrsel: Settant'anni che chiudo le imposte a quest'ora. Su, su. Una sera di ritardo, alla mia età, non la nota nessuno.
 Entrano in fila. Si posano sulle sedie, una per ciascuna, e fanno una luce bassa. Nessuno accende la lampada.
 -> partenze
 
@@ -5619,8 +6271,10 @@ sfondo: villaggio
 Sette giorni dopo. In piazza l'erba arriva alle caviglie. È venuta su tra le pietre, tutta insieme, e nessuno ha avuto cuore di strapparla.
 Di notte la nebbia riempie le strade. Non fa male a nessuno. Ma chi ci dorme dentro si sveglia tossendo, e ogni mattina tossisce di più.
 Ulmgar: Non lo fanno apposta. È il loro modo di respirare. Il nostro è un altro.
+Ulmgar: Ho ascoltato sei petti, stamattina. Il tuo anche, mentre dormivi. Perdonami. È un vizio.
 Maerin: Quanto si può restare?
 Ulmgar: Qualche notte. Non un inverno.
+Ulmgar: Vorrei dirti altro... Ho promesso di non aggiustarti più le cose. È così.
 Nonna Yrsel chiude la locanda. Poi ci ripensa, toglie la chiave dalla porta e la lascia aperta.
 -> (caldrecht_parla) partenze_reggente
 -> (caldrecht_tiene) partenze_velluto
@@ -5629,6 +6283,7 @@ Nonna Yrsel chiude la locanda. Poi ci ripensa, toglie la chiave dalla porta e la
 === partenze_reggente
 Con lei parte anche quello che resta della torre. Caldrecht cammina in mezzo a due uomini, senza catena. A Karrowen ci sarà un processo.
 Nonna Yrsel: Ha già parlato per due giorni. Dice tutto. Dovrebbero pagarlo per smettere.
+Nonna Yrsel: Nomi, date, chi ha firmato che cosa. Lo scrivano ha chiesto il cambio.
 Maerin: E di mia madre?
 Nonna Yrsel: Quella l'ha detta per prima.
 -> partenze_ponte
@@ -5636,14 +6291,18 @@ Nonna Yrsel: Quella l'ha detta per prima.
 === partenze_velluto
 Alla torre qualcuno sta smontando i lampioni, da solo, uno al giorno. Quelli che passano dicono che ha le maniche rimboccate e le mani piene di tagli.
 Nonna Yrsel: Gli ho lasciato un pane sul muretto. Non per lui. È che il pane era tanto.
+Nonna Yrsel: Il giorno dopo non c'era più. C'era il tovagliolo, piegato. Uno che piega il tovagliolo lo ha cresciuto una madre.
 -> partenze_ponte
 
 === partenze_ponte
 sfondo: bosco
 Dal ponte si vede tutta la strada del passo. Gli ultimi carri sono piccoli, e vanno piano.
 Maerin è seduta sul parapetto, con il cappello di paglia. Uno dopo l'altro passano tutti, e uno dopo l'altro si fermano.
-Sirrel: Io resto nel bosco finché regge la tosse. Poi scendo, poi torno. Qualcuno deve dire agli alberi nuovi come si chiamavano quelli vecchi.
+Sirrel: Io resto nel bosco finché regge la tosse. Poi scendo, poi torno.
+Sirrel: Qualcuno deve dire agli alberi nuovi come si chiamavano quelli vecchi.
+Sirrel: Ho ritrovato il nido, sull'ontano. Vuoto. Ci ho messo dentro un po' di muschio, non si sa mai, no?
 Ulmgar: Orlisk e io portiamo le medicine a chi è partito. Bastano fino a gennaio. A gennaio busseremo a qualche porta.
+Ulmgar: Ti ho lasciato il barattolo blu sul davanzale. Tiglio e miele. Due cucchiai. Tre, se hai avuto una giornata lunga.
 -> (medicine_chieste) ponte_undici
 -> ponte_ghesk
 
@@ -5651,12 +6310,14 @@ Ulmgar: Orlisk e io portiamo le medicine a chi è partito. Bastano fino a gennai
 Dalla borsa di Ulmgar esce un po' di chiarore. Sono le undici luci del forno.
 Maerin: Vengono con voi?
 Ulmgar: Gliel'ho detto, che la strada è lunga. Si sono sedute sulle boccette.
+Ulmgar: Una mi dorme nel taschino. Non ho il coraggio di abbottonarlo.
 -> ponte_ghesk
 
 === ponte_ghesk
 Ghesk: Io ho quattrocentododici buche da chiudere. Poi vado in pensione.
 Maerin: Quanto ci vuole?
 Ghesk: Con questo ginocchio, il resto della vita. Mi va benissimo.
+Ghesk: Comincio dalla cappella. Poi il pollaio. La fogna la lascio per ultima, sergente, eh, una ha la sua dignità.
 -> (haldrek_resta) ponte_haldrek
 -> ponte_lettera
 
@@ -5667,6 +6328,7 @@ Maerin: Il panorama.
 Haldrek: Il panorama. Senti, io cammino piano. Uno che cammina piano, di solito, lo si raggiunge.
 Maerin: È un invito?
 Haldrek: È un'andatura.
+Haldrek: Hmpf. Sì. È un invito. Non farmelo dire davanti al gatto.
 -> ponte_latte
 
 === ponte_lettera
@@ -5677,8 +6339,10 @@ Per Haldrek c'è solo un biglietto, sotto una bottiglia di latte. La scrittura �
 === ponte_latte
 Dunnel ha rifatto il giro, casa per casa, e adesso è al ponte. Nella cassetta non ci sono più bottiglie. Ci sono lettere.
 Dunnel: Di là c'è più gente che di qua. Il giro si è solo allungato.
+Dunnel: I piedi piatti li ho sempre avuti. Adesso almeno hanno un motivo.
 Maerin: Che cosa scrivono?
 Dunnel: Un po' di tutto. Drusk ha fatto quaranta porte, e vuole sapere come si scrive «cardine».
+Dunnel: E un ragazzo, Jorrin, manda a dire che sua zia ha rifatto la torta. Dice che ne tiene da parte una fetta. Dice «giuro», sottolineato.
 -> (rovo_ascoltato) latte_verde
 -> latte_porta
 
@@ -5686,6 +6350,7 @@ Dunnel: Un po' di tutto. Drusk ha fatto quaranta porte, e vuole sapere come si s
 Dunnel: E la capitana la casa se l'è rifatta. Piccola. La porta l'ha dipinta di verde.
 Maerin: È chiusa?
 Dunnel: Quando sono passato io, no. Fuori era freddo, e mi ha detto: entri.
+Dunnel: C'erano due cucchiai sul tavolo. Uno era per me, credo. Mi ha dato la minestra.
 -> latte_carri
 
 === latte_porta
@@ -5704,6 +6369,7 @@ Dunnel: Ah, e un certo Tarrob chiede se qualcuno ha visto un materasso, andando 
 Quando la strada è vuota, Maerin resta seduta ancora un po'. Dall'altra parte del ponte l'erba si muove, e non c'è vento.
 Anuun: Hai mangiato?
 Maerin: Sì. Oggi non lo chiede nessun altro.
+Maerin: Sono partiti tutti quelli che me lo chiedevano. Non me n'ero mai accorta, di quanti erano.
 Anuun: I piccoli hanno trovato il tuo campanile. Ci cadono dentro.
 Maerin: Apposta?
 Anuun: Sempre.
@@ -5713,6 +6379,7 @@ Anuun si allontana di un passo. Poi di un altro. La nebbia si allontana con lei.
 
 === ponte_casa
 Anuun: A cena puoi venire quando vuoi. A dormire no.
+Anuun: Non è una regola. È il tuo petto. Lo abbiamo sentito. Elowis tossiva uguale, il terzo inverno, e non ce l'ha detto.
 Maerin: Questa era casa mia.
 Anuun: Sì.
 Maerin: Ed era casa vostra.
@@ -5725,6 +6392,7 @@ Per un po' guardano tutte e due l'acqua. Di qua c'è la valle, piena di luci. Di
 ~ verso_passo = si
 Anuun: È lontano?
 Maerin: Oltre i monti. Ma se scendono verso un prato, si voltano tutti a guardare. Li riconosco da quello.
+Maerin: Gli devo un registro. E Jorrin mi deve una fetta di torta.
 Anuun: Tieni il cappello. Di là c'è il sole.
 -> registro_fine
 
@@ -5733,6 +6401,7 @@ Anuun: Tieni il cappello. Di là c'è il sole.
 Anuun: Ti abbiamo tenuto il miele. I piccoli ci sono caduti dentro.
 Maerin: Mi fermo poco.
 Anuun: Anche lei diceva così. Togliti le scarpe, quando arrivi.
+Anuun: Poi restava fino all'ultima luce e correva giù con le scarpe in mano. Tu fai uguale. Ti teniamo la porta.
 -> registro_fine
 
 === registro_fine
@@ -5747,12 +6416,15 @@ FINE: I prati tornano
 ~ strada = guado
 Caldrecht ride, ma senza cattiveria.
 Caldrecht: Metà. Hai idea di che cosa vale mezzo campo, a ottobre?
+Caldrecht: Io sì. Ho i conti di trent'anni di raccolti. Con metà della terra si mangia quattro giorni su sei, e gli altri due si litiga.
 Maerin: No. Ma conosco gente che lo sa. Lo chiederò a loro, una porta alla volta.
-Caldrecht: Non ti ringrazierà nessuno. Né di qua né di là.
+Caldrecht: Non ti ringrazierà nessuno. Né di qua né di là, credimi.
 Maerin: Non suonavo per farmi ringraziare.
+Maerin: Suonavo perché mi avevano detto che serviva. Adesso almeno lo scelgo io, a che cosa servo.
 Si riprende il registro e strappa una pagina bianca. In alto scrive due parole, una accanto all'altra. «Noi». «Noi».
 Ulmgar: Posso venire?
-Maerin: No. Sì. Non lo so. Cammina dietro, e non parlarmi.
+Maerin: No. Sì. Non lo so.
+Maerin: Cammina dietro, e non parlarmi. Se cado, mi ricuci. Per il resto non ci sei.
 Ulmgar raccoglie la borsa. Caldrecht li lascia andare. Dalla finestra li guarda attraversare il cortile, e poi chiama il capo delle guardie.
 -> foglio_due
 
@@ -5761,18 +6433,24 @@ sfondo: bosco
 # Capitolo 5: Noi e noi
 Prima ora di luce, sulla strada che scende dalla torre. Maerin cammina con il foglio in mano. Sul foglio ci sono sempre due parole.
 Haldrek: Metà. Per ora hai scritto il titolo.
+Haldrek: Non ti prendo in giro. È che ti ho vista scrivere e mi è sembrato poco, per tutto il rumore che ha fatto là dentro.
 Maerin: Devo capire dove passa la riga.
+Maerin: Non ho mai diviso niente di più grande di una pagnotta. E anche lì Jorrin diceva che la mia parte era più grossa.
 Haldrek: E dove passa?
 Maerin guarda la valle. C'è un fiume che la taglia quasi nel mezzo, e un guado dove si incontrano tutte le strade.
 Maerin: Lì. A destra noi, a sinistra loro. Nessuno suona, nessuno spegne.
 Sirrel: E chi abita a sinistra?
+Sirrel: Perché io da qui vedo dei tetti, a sinistra. E del fumo di gente che fa colazione.
 Maerin: È quello che devo andare a chiedere.
+Maerin: Casa per casa. Con il nome di chi ci dorme.
+Maerin: Non voglio che su questo foglio ci sia una riga che non ho guardato in faccia.
 -> (guerra) foglio_guerra
 -> foglio_drusk
 
 === foglio_guerra
 Haldrek: Ti sei accorta che ti diranno di no tutti?
 Maerin: Finora mi hanno sempre detto di sì. E guarda dove siamo.
+Maerin: «Sì, suona.» «Sì, brava.» Nove anni di sì. Preferisco cominciare da un no detto bene.
 -> foglio_drusk
 
 === foglio_drusk
@@ -5783,6 +6461,7 @@ Maerin: Finora mi hanno sempre detto di sì. E guarda dove siamo.
 Drusk: A sinistra del fiume c'è Brannoth.
 Maerin: Lo so.
 Drusk: Volevo solo dirlo per primo.
+Drusk: Prima che lo vedi sul foglio e fai quella faccia. Io stanotte la faccia l'ho già fatta. Ecco.
 -> foglio_guardie
 
 === foglio_guardie
@@ -5790,27 +6469,35 @@ Dietro di loro, sulla strada, c'è un rumore di stivali. Tanti, e vanno di corsa
 Sirrel: Il capo delle guardie. Caldrecht ci ha lasciati andare, ma non ha detto fin dove.
 Haldrek: Vuole il foglio?
 Sirrel: Vuole che non arrivi.
+Haldrek: Hmpf. Mettilo sotto la giacca, Maerin. E sta' dietro lo scudo.
 -> guardie_strada
 
 === guardie_strada
 sfondo: bosco
 Le guardie si ritirano verso la torre. Il capitano ha perso l'elmo, e torna indietro da solo a prenderlo. Nessuno glielo impedisce.
 Strannoc: Metà, eh? E io che metà sono?
+Strannoc: Ho sentito, mentre mi menavate. Si sente bene, da per terra. A destra noi, a sinistra loro.
 Maerin: Dove abita, capitano?
+Maerin: Glielo chiedo davvero. Devo saperlo di tutti.
 Strannoc: A Dunmarrow. Al mulino vecchio.
 Maerin guarda il foglio. Il mulino sta giusto sulla riga.
 Maerin: Non lo so ancora.
-Strannoc: Quando lo sai, scrivimelo. A me non lo dice mai nessuno.
+Strannoc: Quando lo sai, scrivimelo.
+Strannoc: Ventidue anni di servizio. Mi dicono dove andare, mai perché. A me non lo dice mai nessuno.
 -> foglio_ulmgar
 
 === foglio_ulmgar
 Si fermano a bere. Ulmgar si è seduto lontano, sotto un altro albero. Ha tirato fuori il pane, e ne ha messo da parte una metà precisa.
 Haldrek: Posso portarglielo io, il resto.
+Haldrek: Non per lui. Per te. Hai la mascella che ti trema da quando siamo usciti dal cortile.
 Maerin: No. Ci vado io.
 Va a sedersi vicino a lui. Per un po' mangiano tutti e due.
 Ulmgar: Non ti chiedo di perdonarmi.
 Maerin: Bene.
-Ulmgar: Ti chiedo solo dove vuoi che mi metta.
+Maerin: Perché non ne sarei capace. Ci ho provato stanotte, a pensarla, la frase. Non esce.
+Ulmgar: Mh. Ti chiedo solo dove vuoi che mi metta.
+Ulmgar: Ho passato quarant'anni a scegliermi il posto da solo.
+Ulmgar: In un angolo, vicino alla porta, dove si sente tutto e non si deve dire niente. Stavolta dimmelo tu.
 * «Qui. Mi servi, e non mi va di fingere di no.» -> ulmgar_qui
 * «Un passo indietro. Finché non te lo dico io.» -> ulmgar_dietro
 
@@ -5818,6 +6505,7 @@ Ulmgar: Ti chiedo solo dove vuoi che mi metta.
 ~ ulmgar_vicino = si
 ~ pieta + 1
 Ulmgar: Va bene. Allora ti dico subito che hai sbagliato il fiume. A novembre si sposta di trenta passi.
+Ulmgar: Lo so perché ogni novembre vado a curare la stessa famiglia, e ogni anno il guado è più in là. Se scrivi «il fiume», tra dieci anni la riga gli passa in cucina.
 Maerin tira fuori la matita.
 -> foglio_skarth
 
@@ -5842,7 +6530,10 @@ Ulmgar annuisce. Raccoglie la borsa, e da quel momento cammina un passo indietro
 La lite scoppia la sera, davanti al fuoco, per una cosa da niente: chi si siede dove.
 Ardreth: Ho camminato con lui fino alla torre perché era guerra. Questa come la chiami?
 Maerin: Pace. Quando sarà finita.
+Maerin: Adesso è solo un foglio con due parole. Lo so anch'io.
 Ardreth: Allora io alla pace mi devo sedere vicino a chi ha ucciso Ollin.
+Ardreth: Te lo dico con ordine, perché tu capisca che non è un capriccio.
+Ardreth: Ho apparecchiato per due per un anno intero. Poi ho smesso. Non ricomincio accanto a lui.
 Skarth: Non vogliamo starle vicino nemmeno noi. Lei ride mentre conta.
 Ardreth: Io non rido!
 Skarth: Lo sappiamo. È peggio.
@@ -5859,6 +6550,9 @@ Skarth: Ti dispiace. L'avevamo detto, che sono i peggiori.
 Si alza. Dove era seduto resta una spina sola, piantata dritta. Non è una minaccia. È dove stava.
 Ardreth: Non ti ringrazio.
 Maerin: Non l'ho fatto per te.
+Maerin: L'ho fatto perché a destra del fiume devono vedere una come loro, seduta a quel tavolo.
+Maerin: Tu sei quella che ha perso di più. Se firmi tu, firmano.
+Ardreth: Ricevuto.
 -> riva_loro
 
 === tiene_skarth
@@ -5868,21 +6562,27 @@ Maerin: Non l'ho fatto per te.
 Ardreth si allaccia l'elmo. Le ci vuole un po', perché le mani non trovano la fibbia.
 Ardreth: Hai ragione tu. La pace si fa con quello che ti ha fatto del male. Io non sono capace.
 Maerin: Ardreth…
-Ardreth: Non è un rimprovero. Vado a casa. A guardare che nessuno ci entri.
+Ardreth: Non è un rimprovero. Ho provato.
+Ardreth: Tre notti l'ho guardato dormire, se quello è dormire, e ho cercato di pensare: è uno che ha perso qualcosa anche lui.
+Ardreth: Non mi viene. Vado a casa. A guardare che nessuno ci entri.
 -> riva_loro
 
 === coppia_ardreth
 ~ guado_ardreth = si
 Ardreth: Quando ti siedi al tavolo con loro, io sto in piedi. Dietro. Con l'elmo.
 Maerin: Va bene.
+Maerin: In piedi, dietro, con l'elmo. Me lo segno.
 Ardreth: Se ce n'è uno con le spine, esco.
+Ardreth: Non faccio scenate. Esco, conto fino a cento, e rientro se riesco. Ti avviso adesso perché tu non debba voltarti.
 -> riva_loro
 
 === riva_loro
 sfondo: bosco
 Notte, sulla riva sinistra. Per parlare con la Bruma bisogna trovarla prima che lei trovi te. Maerin ha appeso un lume a un ramo, e aspetta.
 Sirrel: E se vengono quelli sbagliati?
-Maerin: Vengono sempre anche quelli sbagliati. Bisogna che resti qualcuno in piedi quando arrivano gli altri.
+Maerin: Vengono sempre anche quelli sbagliati.
+Maerin: Bisogna che resti qualcuno in piedi quando arrivano gli altri. Tutto qui. Non ho un piano migliore.
+Sirrel: Tsk. Almeno è corto da ricordare.
 -> lume_riva
 
 === lume_riva
@@ -5892,7 +6592,10 @@ In fondo alla fila ce n'è una più grande. Ha un cappello di paglia.
 Anuun: Togliti le scarpe, che bagni tutto.
 Maerin guarda per terra. Poi lei. Quella voce l'ha sentita prima di imparare a parlare.
 Maerin: Chi sei?
-Anuun: Siamo Anuun. La voce era di Elowis. Ce l'aveva prestata. Tu sei quella che voleva portarci su.
+Maerin: Quella voce. Dove l'hai presa?
+Anuun: Siamo Anuun. La voce era di Elowis. Ce l'aveva prestata.
+Anuun: Veniva su di notte, con il pane nel grembiule. Noi non sapevamo dire niente.
+Anuun: Lei parlava da sola, per ore, e noi prendevamo le parole. Tu sei quella che voleva portarci su.
 Maerin: Sono sua figlia.
 Anuun: Sì. Hai le sue spalle. Hai mangiato?
 -> lume_meta
@@ -5905,6 +6608,7 @@ Maerin: Della valle.
 Le luci si parlano fra loro. Sembra il rumore di una cucina, sentito da un'altra stanza.
 Anuun: Tu entri in casa di uno, ci stai trecento anni, e poi gli offri il corridoio.
 Maerin: Lo so.
+Maerin: Ho pensato di girarci intorno. Ma avete la voce di mia madre, e con lei girarci intorno non è mai servito.
 Anuun: È gentile, eh. Nessuno ci aveva mai offerto il corridoio.
 * «È quello che posso farmi dare. Non è quello che è giusto.» -> lume_vero
 * «Se chiedo tutto, non mi danno niente.» -> lume_pratico
@@ -5912,19 +6616,24 @@ Anuun: È gentile, eh. Nessuno ci aveva mai offerto il corridoio.
 === lume_vero
 ~ ascolto + 1
 ~ detto_giusto = si
-Anuun: Ecco. Così va meglio. Non è giusto, e lo sappiamo tutti e due. Adesso possiamo parlare.
+Anuun: Ecco. Così va meglio. Non è giusto, e lo sappiamo tutti e due.
+Anuun: Adesso possiamo parlare. Siediti, che stando in piedi dici le cose troppo alte.
 -> lume_nona
 
 === lume_pratico
 ~ detto_pratico = si
 Anuun: Anche lei faceva i conti. Poi si arrabbiava, e li strappava. Tu non li strappi?
 Maerin: Io no.
+Maerin: Li rifaccio. Finché non tornano. È un difetto, me lo dicono tutti.
 Anuun: Peccato. O per fortuna. Vedremo.
 -> lume_nona
 
 === lume_nona
 Anuun: Noi vogliamo una cosa sola. La campana grande, sottoterra. Fonda.
+Anuun: La sentiamo anche da ferma. Come voi sentite un temporale prima che arrivi.
+Anuun: I piccoli non dormono, da quando l'hanno appesa.
 Maerin: E la gente vorrà una cosa sola anche lei: che non torniate di qua.
+Maerin: L'ho già sentito dire, prima ancora di cominciare. «Va bene, ma che stiano di là.»
 Anuun: Allora siamo d'accordo. Non si fida nessuno.
 Maerin scrive. Sotto le due parole ce ne sono altre due: «campana, sepolta». È il primo articolo.
 Quando alza gli occhi, sul ramo è rimasta una luce sola. Tiene il cappello.
@@ -5937,23 +6646,33 @@ sfondo: villaggio
 ~ porte = 0
 Aldervane. Maerin comincia da casa sua, perché le sembra più facile. Si sbaglia.
 Mastra Angrith: Aldervane sta a destra. Quindi noi non diamo niente.
+Mastra Angrith: Ho guardato il tuo foglio, e la riga. Siamo di qua, belli asciutti. Firmo anche subito, se è per questo.
 Maerin: Voi date la campana.
 Mastra Angrith: Quale campana? Me l'hanno rubata!
 Maerin: Quando torna. Non la riappendete. Mai più.
+Maerin: Né la nostra né un'altra. Il gancio resta vuoto. Lo chiedo a te per prima perché le viti le stringi tu.
 Nella bottega di Angrith c'è silenzio. Il martello è ancora in aria.
 Mastra Angrith: E se di notte viene uno con le spine?
+Mastra Angrith: Emmerel è morto a dieci passi da questa porta. Io l'ho portato dentro. Tu vieni a dirmi di stare senza campana?
 Maerin: Suoni la pentola. Quella serve solo per svegliare.
+Maerin: La campana non ha salvato Emmerel. Non c'era, quella notte, ed è morto.
+Maerin: Prima c'era, e moriva qualcun altro che non vedevamo. Io non so dirtelo più gentile.
 Jorrin: E se il pane non basta?
+Jorrin: Scusate se lo chiedo io. È che tutti guardano il martello e nessuno parla del pane.
 Maerin: Non basterà. I campi di là del fiume erano nostri.
 -> porta_jorrin
 
 === porta_jorrin
 Jorrin: Quanto pane in meno?
+Jorrin: Cioè, non lo chiedo per me. Io mangio poco.
+Jorrin: Lo chiedo perché in piazza lo chiederanno a me, visto che ti conosco, e io devo sapere che cosa dire.
 Maerin: Una pagnotta ogni quattro. Per sempre.
 Nonna Yrsel posa sul tavolo una pagnotta. La taglia in quattro. Prende un quarto e lo mette fuori dalla finestra, sul davanzale, dalla parte del bosco.
 Nonna Yrsel: Così ci abituiamo.
+Nonna Yrsel: Su, su. Ho sfamato trentuno di Brannoth con due pentole. Un quarto in meno lo so fare. Voi imparate.
 Mastra Angrith: Io firmo per ultima. Se firmano tutti gli altri.
 Maerin: È quello che mi diranno tutti gli altri.
+Mastra Angrith: E allora torna quando ne hai uno. Uno solo che ha perso qualcosa di vero. Poi ne riparliamo, io e il mio martello.
 -> citta_porte
 
 === citta_porte
@@ -5967,8 +6686,12 @@ sfondo: villaggio
 Il mulino è salvo. Le pale girano ancora, e buttano acqua da tutte e due le parti.
 Tarrob: Io ho campi a destra e casa a sinistra. O casa a destra e campi a sinistra, dipende da come tieni il foglio.
 Maerin: La casa la perdi. I campi restano tuoi.
-Tarrob: Ci sono nato, in quella casa. Mio padre c'è morto. Mia moglie ha dipinto le finestre di giallo, per farmi arrabbiare.
+Tarrob: Ci sono nato, in quella casa. Mio padre c'è morto.
+Tarrob: Mia moglie ha dipinto le finestre di giallo, per farmi arrabbiare.
+Tarrob: Io dicevo: sembrano uova. Lei diceva: appunto. Sono vent'anni che le guardo e mi arrabbio.
 Maerin: Sì.
+Maerin: Non ti dico che capisco. Io la mia casa la tengo.
+Maerin: Ti dico solo che l'ho scritto con la matita, guardando proprio le tue finestre.
 Tarrob: E in cambio che cosa mi dai?
 * «Niente. Tuo nipote dorme con la finestra aperta.» -> tarrob_niente
 * «Il mulino. Metà farina a te, metà sul davanzale.» -> tarrob_mulino
@@ -5978,6 +6701,7 @@ Tarrob: E in cambio che cosa mi dai?
 ~ ascolto + 1
 Tarrob: Non ho nipoti.
 Maerin: Hanneth ne ha quattro. Puoi prestarti.
+Maerin: Il più piccolo ha paura del buio. Me l'ha detto lei. Dorme con una sedia contro la porta.
 Tarrob si gratta la testa. Poi scrive il suo nome. Preme così forte che buca la carta.
 -> mulino_haldrek
 
@@ -5993,6 +6717,9 @@ Lo ripete due volte, come se fosse una barzelletta che gli entra piano. Poi firm
 ~ porte + 1
 Haldrek: Due nomi, e un buco.
 Maerin: Il buco vale.
+Haldrek: Vale più dei nomi. Ha premuto come uno che pianta un palo.
+Haldrek: Stanotte dormi, però. Ieri ti ho sentita rifare i conti del pane fino al secondo cambio.
+Haldrek: Domani c'è la miniera, e lì non regalano niente.
 La mattina dopo passano davanti alla casa di Tarrob. Sta staccando le finestre gialle dai cardini, una alla volta. Le porta via con sé.
 -> miniera_loro
 
@@ -6000,9 +6727,14 @@ La mattina dopo passano davanti alla casa di Tarrob. Sta staccando le finestre g
 sfondo: monte
 La miniera sta tutta a sinistra. Quando arrivano, davanti all'ingresso c'è già una riga di picconi, e dietro i picconi c'è gente.
 Thessik: Prima di parlare, sai fare i conti? Qui siamo in ottanta. Senza miniera, siamo ottanta che non mangiano.
+Thessik: Non c'è un campo, quassù. C'è roccia, e una capra ogni tre case. Tutto quello che abbiamo addosso è sceso da quel buco.
 Maerin: Lì dentro dormivano in migliaia.
-Thessik: Lo so. Ho visto i buchi. Li ho visti per undici anni, e la sera tornavo a casa e mangiavo.
+Maerin: Ho visto i nidi, sulla parete a sud. Lisci come tazze. Tutti vuoti.
+Thessik: Lo so. Ho visto i buchi.
+Thessik: Li ho visti per undici anni. Lisci, tondi, con quei fili dentro.
+Thessik: Lo sapevo che erano letti. E la sera tornavo a casa e mangiavo.
 Haldrek: E allora perché i picconi?
+Haldrek: Siete in fila come per una carica. L'ho vista fare, una fila così.
 Thessik: Non sono per voi. Guardate là dietro.
 Dalla galleria escono degli uomini con la giacca del consiglio. Portano via le casse di bronzo, quelle buone. E qualcuno ha acceso una miccia.
 -> galleria_bassa
@@ -6011,10 +6743,14 @@ Dalla galleria escono degli uomini con la giacca del consiglio. Portano via le c
 sfondo: monte
 La miccia si è spenta a due palmi dalla polvere. Thessik la tiene ancora in mano. Non riesce ad aprire le dita.
 Thessik: Volevano farla crollare. Con dentro i miei.
+Thessik: La squadra del turno lungo. Diciannove. C'è il marito di mia sorella, là sotto. C'è un ragazzo che ha cominciato lunedì.
 Maerin: Così non se la prendeva nessuno.
+Maerin: Dammi la mano. Thessik. La miccia è spenta. Dammi la mano.
 Thessik: Ecco come la pensa il consiglio. O tutta, o niente.
 Le apre le dita una alla volta. Poi, con la stessa mano, prende la matita.
 Thessik: Firmo. Ma l'ultima squadra esce con la testa alta e gli stivali ai piedi. Scrivilo.
+Thessik: Non scappando. Non di notte. Escono di giorno, chiudono loro la porta, e qualcuno gli dice grazie.
+Thessik: Scrivi anche questo, se ci sta.
 ~ porte + 1
 Sul foglio finisce scritto «con gli stivali». È il quarto articolo.
 * Chiedile di venire con voi. -> thessik_viene
@@ -6024,6 +6760,8 @@ Sul foglio finisce scritto «con gli stivali». È il quarto articolo.
 ~ thessik_con_noi = si
 Thessik: A fare che cosa?
 Maerin: A dire quello che hai detto adesso. A me non credono: io non ho perso ancora niente.
+Maerin: Vado di porta in porta a chiedere la casa degli altri, e la mia sta a destra.
+Maerin: Lo vedono. Tu hai appena firmato via ottanta paghe.
 Thessik guarda la galleria. Poi si carica la scure in spalla.
 Thessik: Mia figlia mi ammazza. Va bene.
 -> porta_bosco
@@ -6032,6 +6770,7 @@ Thessik: Mia figlia mi ammazza. Va bene.
 ~ thessik_rimasta = si
 Thessik: Vado a dirlo agli altri. Mi servirà tutto il giorno, e una bottiglia.
 Maerin: Mi dispiace.
+Maerin: Non so dire altro, a ottanta persone.
 Thessik: Dillo a dicembre. A dicembre sarà più vero.
 -> porta_bosco
 
@@ -6039,12 +6778,16 @@ Thessik: Dillo a dicembre. A dicembre sarà più vero.
 sfondo: bosco
 La segheria sta sulla riga come il mulino. Bodrik ha già finito di leggere, e non ha ancora finito di arrabbiarsi.
 Bodrik: Il bosco resta in piedi. Tutto. E io con che cosa la mando avanti, una segheria? Con i rami caduti?
+Bodrik: Ho undici uomini. Tre figli. Una lama nuova comprata a credito a primavera. Dimmi tu che cosa sego.
 Sirrel: Ne cadono tanti.
+Sirrel: Dopo un temporale ne trovi da riempire un carro. Faggio, ontano, qualche rovere. Legna buona, già stagionata in piedi.
 Bodrik: Ah, lei lo sa. Lei ci vive.
 Sirrel: Non più. La mia casa sta a sinistra.
 Bodrik si ferma. Maerin guarda il foglio. È vero: il bosco di Ellwen è tutto dall'altra parte. Non ci aveva pensato.
 Maerin: Sirrel. Perché non me l'hai detto?
+Maerin: Sono giorni che cammini accanto a questo foglio. L'hai visto prima di me.
 Sirrel: Perché me lo avresti spostato, quel pezzo. E poi avresti dovuto spostarli tutti.
+Sirrel: Tarrob ha staccato le finestre. Thessik ha chiuso una miniera. Io ho una piattaforma su un faggio. Non è tanto, no?
 -> bosco_firma
 
 === bosco_firma
@@ -6054,6 +6797,7 @@ Bodrik guarda Sirrel a lungo. Prende la matita, che nelle sue mani sembra uno st
 Bodrik: Rami caduti. Che vergogna. Mio nonno mi viene a cercare di notte.
 Firma. Poi va nel magazzino, e torna con quattro assi piallate.
 Bodrik: Per la casa nuova. Due piani, se conti il ramo.
+Bodrik: Sono di larice. Le tenevo per la culla del quarto. Il quarto non è venuto. Prendile, prima che ci ripensi.
 Sirrel non dice niente. Le prende. Sono pesanti, e non si fa aiutare.
 -> porta_brannoth
 
@@ -6070,6 +6814,9 @@ Drusk: La prima cosa che ti ho detto è stata: non mi mandi via anche tu. Te lo 
 Maerin: Sì.
 Drusk: E tu che cosa mi hai risposto?
 Maerin non dice niente, perché tutti e due lo sanno.
+Drusk: Quel muro è sul posto del mio. L'hanno rifatto mentre ero via con te.
+Drusk: Hanno messo la finestra dove l'avrei messa io. Bassa, che Nyssel veda la collina dal letto.
+Drusk: Eh. Dillo, allora. Lo so già. Però dillo tu.
 * «Ho sbagliato a promettertelo. Te lo chiedo lo stesso.» -> drusk_chiesto
 * «Posso spostare la riga. Brannoth resta nostra.» -> drusk_riga
 
@@ -6095,6 +6842,7 @@ Drusk: Le mele si comprano.
 
 === brannoth_mele
 Nyssel: Le mele erano di tutti!
+Nyssel: C'è il mio albero, lassù! Quello basso, che ci arrivo da sola! Drusk, diglielo!
 Drusk la prende per mano. Lei lo segue, ma tiene l'altro braccio lungo, dalla parte della collina.
 ~ porte + 1
 -> notte_inquieta
@@ -6105,11 +6853,13 @@ Nyssel: Quindi hanno ragione le nuvole, e noi torto?
 Maerin: No. Hanno ragione tutti e due. È per questo che fa così schifo.
 Nyssel: Hai detto schifo.
 Maerin: Sì.
+Maerin: Ai grandi sto dicendo parole più lunghe. Ma è quella.
 Nyssel ci pensa. Tira su la capra, che è cresciuta e non ci sta più in braccio.
 Nyssel: La capra non sa leggere. Se passa di là a mangiare, che cosa le fanno?
 Maerin: Le tolgono le scarpe.
 Nyssel: Non ha le scarpe!
 Maerin: Allora non c'è problema.
+Maerin: Scherzo. Non le fanno niente. L'ho chiesto. Mi hanno detto che una capra non ha mai suonato una campana.
 Nyssel non ride. Però scrive il suo nome. Ci mette la capra, accanto, disegnata. È il nome più grande del foglio.
 ~ porte + 1
 -> notte_inquieta
@@ -6120,6 +6870,7 @@ Quella notte, a Brannoth, i cani cominciano ad abbaiare. Tutti dalla stessa part
 Haldrek: Torce. E dall'altra parte del fiume, luci con le spine. Arrivano insieme?
 Sirrel: Arrivano uguali. Non è insieme.
 Maerin: Vogliono il foglio. Tutti e due.
+Maerin: Cinque firme. Ci ho messo tutti questi giorni. Haldrek, tienilo tu, sotto lo spallaccio.
 -> casa_nyssel
 
 === casa_nyssel
@@ -6129,10 +6880,13 @@ Nyssel: Il foglio!
 Il foglio è a pezzi. Un angolo ce l'ha la capra. Lo sta masticando piano, con interesse.
 Haldrek: Era quello con le firme?
 Maerin: Sì.
+Haldrek: Lo avevo sotto lo spallaccio. Si è slacciato. Si slaccia sempre, quello. Maerin, io...
+Maerin: Lascia stare. Lo so com'è quello spallaccio.
 Prende un foglio nuovo. In alto scrive di nuovo due parole: «Noi». «Noi». Poi guarda la strada. Sono cinque porte.
 Maerin: Le rifacciamo. Tutte.
 Haldrek: E se questa volta dicono di no?
 Maerin: Questa volta sanno già dove firmare.
+Maerin: E hanno avuto una notte per pentirsi. Se firmano di nuovo, è una firma che vale doppio.
 -> due_parti
 
 === due_parti
@@ -6141,8 +6895,13 @@ sfondo: villaggio
 Al guado, nove giorni dopo. Le firme ci sono, su un foglio nuovo. Sono venute un po' più storte.
 In mezzo al fiume hanno costruito un tavolo. Sta su quattro pali. Metà è asciutto, metà è bagnato, e si sono messi d'accordo che va bene così.
 Haldrek: Domani arrivano tutti. Le due parti si siedono, tu leggi, loro firmano, e la nona va sottoterra.
+Haldrek: Detto così sembra un turno di guardia. Di solito è quando sembra facile che mi viene male al ginocchio.
 Maerin: Dove sta la nona, adesso?
+Maerin: Nel foglio è la prima riga. Se non c'è lei, non c'è niente da firmare.
 Haldrek: Sul carro del Reggente. Ha detto che la porta lui. Ha scritto: «Sono curioso.»
+Maerin: Curioso.
+Maerin: Gli ho portato via metà della valle con una matita, e lui è curioso.
+Maerin: Non so se mi fa più paura così o quando mandava le torce.
 -> due_ospiti
 
 === due_ospiti
@@ -6151,6 +6910,7 @@ Hessur arriva la sera, da solo, camminando sull'acqua bassa. Le spine gli fanno 
 Hessur: Siamo quelli che non firmano.
 Maerin: Lo so. Volete la torre, i campi, tutto.
 Hessur: Vogliamo che non ci sia una riga. Quando c'è una riga, si fa la guerra per spostarla.
+Hessur: Undici anni in un vaso. Il vetro è una riga. Si sta di qua, e si guarda di là. Abbiamo già dato.
 Maerin: E senza la riga?
 Hessur: Senza la riga la guerra si finisce.
 Se ne va com'è venuto. Dove ha camminato, l'acqua resta ferma per un pezzo.
@@ -6159,16 +6919,21 @@ Se ne va com'è venuto. Dove ha camminato, l'acqua resta ferma per un pezzo.
 === ospite_skarth
 Skarth: Stasera vengono i miei. Quelli che erano i miei. Hessur li ha contati, e gli bastano.
 Maerin: Per fare che cosa?
-Skarth: Per tornare indietro. Vogliono la valle di prima. Noi gli abbiamo detto: quella valle non c'è più, neanche per noi.
+Skarth: Per tornare indietro. Vogliono la valle di prima.
+Skarth: Noi gli abbiamo detto: quella valle non c'è più, neanche per noi.
+Skarth: I prati sono campi. Le grotte sono buche. Chi se la ricorda è spento.
 Maerin: E lui?
-Skarth: Ha detto che parliamo come una donna di ferro. Era un insulto. Poi ci abbiamo pensato.
+Skarth: Ha detto che parliamo come una donna di ferro. Era un insulto.
+Skarth: Kss. Poi ci abbiamo pensato.
 -> due_messo
 
 === due_messo
 Più tardi arriva anche un messo, a cavallo. Posa sul tavolo un biglietto, dalla parte asciutta.
 Messo: Il consiglio informa che chi firma domani è un traditore, da una parte e dall'altra.
 Maerin: Anche dall'altra?
+Maerin: Il consiglio decide chi è traditore anche tra le luci?
 Messo: Hanno detto di scrivere così. È per essere giusti.
+Messo: Io lo porto e basta. Mia sorella sta a Dunmarrow, ha firmato ieri. Non so che cosa dirle, quando torno.
 -> citta_guado
 
 === citta_guado
@@ -6179,19 +6944,24 @@ Notte prima della firma. Sulle due rive ci sono dei fuochi. Quelli di là non so
 
 === guado_thessik
 Thessik: Mia figlia mi ha dato il suo cucchiaio, da tenere nella tasca. Dice che porta fortuna a chi mangia fuori casa.
+Thessik: Non parla quasi mai. Me l'ha messo in mano e ha detto: «Torna.» Una parola. Io adesso ho paura di perderlo più che di perdere la miniera.
 -> tavolo_acqua
 
 === tavolo_acqua
 sfondo: bosco
 Il tavolo ha una gamba sola in meno, e qualcuno l'ha sostituita con una lancia. Regge.
-Haldrek: Da quella parte erano i Rovi. Da quella parte le guardie. Per un momento si sono trovati faccia a faccia, e si sono guardati.
+Haldrek: Da quella parte erano i Rovi. Da quella parte le guardie.
+Haldrek: Per un momento si sono trovati faccia a faccia, e si sono guardati.
+Haldrek: Io ero in mezzo, con l'acqua alla cintura. Ho pensato: adesso si ammazzano tra loro e noi andiamo a casa.
 Sirrel: E poi?
 Haldrek: Poi sono tornati tutti a colpire noi. Gli dev'essere sembrato più semplice.
+Sirrel: Tsk. Odiare quello che ti somiglia è fatica. Con noi si fa prima.
 -> tavolo_ulmgar
 
 === tavolo_ulmgar
 Ulmgar passa da un ferito all'altro. Fascia un soldato. Poi si inginocchia davanti a uno dei Rovi, e si ferma, con la benda in mano.
 Ulmgar: Non so dove si mette.
+Ulmgar: Quarant'anni di mestiere, e non so... Dove ti fa male? Hai un posto dove fa male?
 Spina: Neanche noi. Mettila e basta.
 Maerin guarda la scena da lontano. Ha una mano sulla bocca, e non sa bene perché.
 -> (ulmgar_dietro) ulmgar_avanti
@@ -6202,6 +6972,8 @@ Quando Ulmgar torna, si mette al suo posto: un passo indietro.
 Maerin: Ulmgar. Basta così.
 Ulmgar: Basta come?
 Maerin: Vieni avanti. Non riesco a parlarti, se sei sempre lì dietro.
+Maerin: Ti ho visto con quella benda. Non ti ho perdonato.
+Maerin: Ma mi giro a cercarti ogni volta che qualcuno si fa male, e tu sei un passo più in là di dove guardo.
 Lui fa il passo. È corto, e gli viene male, come quando si scende uno scalino che non c'è.
 -> tavolo_consiglio
 
@@ -6210,12 +6982,16 @@ Sirrel: Il carro della nona è fermo al ponte vecchio. Maelvorn ha tolto i caval
 Haldrek: E il Reggente?
 Sirrel: È seduto sul carro. Lo hanno legato alla campana. Non sembra scontento: leggeva.
 Maerin: Senza la nona non firma nessuno. È il primo articolo.
+Maerin: Anuun ha chiesto una cosa sola. Una. Se domani mi presento senza, tutto il resto è carta.
 -> carro_nona
 
 === carro_nona
 sfondo: bosco
 Caldrecht è ancora legato. Prima di farsi slegare finisce la pagina.
-Caldrecht: Il tuo trattato. Me ne hanno fatto avere una copia. All'articolo sei c'è una virgola che costerà una guerra, fra cent'anni.
+Caldrecht: Il tuo trattato. Me ne hanno fatto avere una copia.
+Caldrecht: È scritto male, perdonami. Si vede che l'hai fatto in piedi, sulle ginocchia degli altri.
+Caldrecht: Ma tiene. Ho cercato il buco per tre ore.
+Caldrecht: All'articolo sei c'è una virgola che costerà una guerra, fra cent'anni.
 Maerin: La tolgo?
 Caldrecht: No. Lasciala. Fra cent'anni avranno bisogno di litigare per una virgola. È già un progresso.
 Haldrek taglia la corda. Caldrecht si massaggia i polsi. Dalla campana, dietro la sua schiena, bussano.
@@ -6224,21 +7000,31 @@ Haldrek taglia la corda. Caldrecht si massaggia i polsi. Dalla campana, dietro l
 === caldrecht_vaso
 Caldrecht: Ho sentito bussare tutta la notte. Ho provato a rispondere, a un certo punto. Tre colpi. Che cosa vuol dire?
 Maerin: Sono qui.
-Caldrecht: Ah. E io ho continuato a dirlo fino all'alba. Chissà che cosa ha pensato.
+Caldrecht: Ah, ecco. E io ho continuato a dirlo fino all'alba. Chissà che cosa ha pensato.
+Caldrecht: Trent'anni che dormo sotto quella campana, e non avevo mai risposto. Ci voleva che mi legassero.
 Dal carro si vede la strada. Verso la torre c'è una carrozza piccola, chiusa, che si allontana in fretta. Dietro il vetro c'è un vecchio magrissimo.
 Maerin: Chi è?
-Caldrecht: Il consigliere anziano. Dice di avere fatto lui la prima riga, trecento anni fa. Era una battuta, credevo. Lui non fa battute.
+Caldrecht: Il consigliere anziano. Dice di avere fatto lui la prima riga, trecento anni fa.
+Caldrecht: Era una battuta, credevo. Lui non fa battute.
 * Fermalo. -> vecchio_ferma
 * Lascialo andare. Domani si firma. -> vecchio_via
 
 === vecchio_ferma
 ~ vecchio_fermato = si
 La carrozza va piano, perché il vecchio vuole che il bicchiere non si rovesci. La raggiungono a piedi.
-Primo Campanaro: Voi siete quelli della metà. Io ne avevo proposto un terzo. Avevano detto di sì! Mi avevano dato anche il latte.
+Primo Campanaro: Voi siete quelli della metà. Io ne avevo proposto un terzo.
+Primo Campanaro: Avevano detto di sì! Ci avevano fatto posto sul prato in basso, quello con il ruscello.
+Primo Campanaro: Mi avevano dato anche il latte. Non so dove lo prendessero.
 Maerin: E poi?
-Primo Campanaro: Poi ho perso mia figlia nella nebbia, e ho battuto su una pentola per farmi sentire. Si sono spenti in venti. Il giorno dopo ne ho battuta una più grande.
+Primo Campanaro: Poi ho perso mia figlia nella nebbia. Aveva cinque anni.
+Primo Campanaro: Era uscita dietro a una luce, come si va dietro a un gatto.
+Primo Campanaro: Ho battuto su una pentola per farmi sentire. Forte, tutta la notte.
+Primo Campanaro: Si sono spenti in venti. Erano venuti a vedere che cosa avevo.
+Primo Campanaro: Il giorno dopo ne ho battuta una più grande.
 Maerin: E sua figlia?
 Primo Campanaro: È tornata da sola. La tenevano per mano. Non l'ho mai detto a nessuno.
+Maerin: Trecento anni. E non l'ha detto a nessuno.
+Primo Campanaro: A chi? Avevo già battuto la seconda pentola.
 Beve l'ultimo sorso, guarda il bicchiere vuoto e glielo porge. Pesa più di quanto dovrebbe.
 -> firma_mattina
 
@@ -6253,6 +7039,11 @@ sfondo: bosco
 # Capitolo 8: Metà campo
 Al guado. Il tavolo è pronto. Piove un poco, da tutte e due le parti.
 Haldrek: Ci sono tutti. Anche quelli che dicevano di no. Soprattutto loro.
+Haldrek: Angrith è in prima fila con il martello alla cintura. Dice che l'ha portato per abitudine.
+Haldrek: Io le ho detto che ho portato lo scudo per lo stesso motivo.
+Maerin: Ho la gola secca. Devo leggere undici articoli davanti a tutta la valle e ho la gola secca.
+Maerin: Da lassù era più facile. Tiravo una corda e nessuno mi guardava in faccia.
+Sirrel: Leggi piano. E se ti trema la voce, guarda la capra. Lei non giudica, no?
 A destra ci sono tre villaggi, con i cappelli in mano. A sinistra ci sono Anuun, un centinaio di luci, e uno spazio vuoto dove non è voluto venire nessuno.
 -> (guado_skarth) firma_skarth
 -> (guado_ardreth) firma_ardreth
@@ -6270,21 +7061,31 @@ Ardreth sta in piedi dietro Maerin, con l'elmo, come aveva detto. Nello spazio v
 Maerin: Manca una cosa. La buca.
 Kessrin: Per la nona? L'ho misurata io. Sei metri. Là, in mezzo, sulla riga.
 Maerin: Kessrin! Che cosa ci fai qui?
+Maerin: Non ti vedo da... Hai le mani piene di terra. Da quanto sei qui?
 -> (kessrin_con_noi) buca_kessrin
 Kessrin: Mi hanno detto che c'era da rompere qualcosa. Poi ho visto che era da seppellire. Va bene anche quello.
+Kessrin: Ah! E prima che tu lo chieda: sì, la conosco. Alla torre l'ho misurata io, palmo per palmo.
+Kessrin: In teoria dovrei essere l'ultima a toccarla. In pratica sono l'unica che sa quanto pesa.
 ~ kessrin_con_noi = si
 -> buca_scavo
 
 === buca_kessrin
-Kessrin: Scavo da stanotte. Non dormivo. Quando avrò finito, avrò messo sottoterra tutto quello che so fare. Fammi compagnia.
+Kessrin: Scavo da stanotte. Non dormivo.
+Kessrin: Quando avrò finito, avrò messo sottoterra tutto quello che so fare.
+Kessrin: Tre anni di misure e di polveri, tutti intorno a quella. Fammi compagnia.
 -> buca_scavo
 
 === buca_scavo
 Haldrek si è tolto lo spallaccio. Anche Bodrik scava, e Tarrob, e una fila di luci che sposta la terra un granello per volta.
+Ulmgar: Datemi una pala. No, non quella, una corta. Ho la schiena che ho, ma un'ora la reggo.
+Ulmgar: Ho firmato un foglio per seppellire la verità su una donna. Lasciatemi almeno spalare per quest'altra cosa.
+Haldrek: Scavi dal lato sbagliato, vecchio. Vieni qui, accanto a me. E piega le ginocchia.
 Sirrel: Fermi. Sentite?
+Sirrel: No, non con le orecchie. Guardate le luci.
 Non è un rumore. È che le luci si sono abbassate tutte, nello stesso momento, come erba.
 Haldrek: Dal ponte arriva il consiglio, con quello che gli resta. E dai monti…
-Maerin: E dai monti Hessur, con quello che gli resta. Finite di scavare. Non smettete, qualunque cosa succeda.
+Maerin: E dai monti Hessur, con quello che gli resta.
+Maerin: Finite di scavare. Non smettete, qualunque cosa succeda. Se ci vedono lasciare le pale, hanno già vinto.
 -> buca_grande
 
 === buca_grande
@@ -6294,10 +7095,13 @@ Le funi sono pronte. La nona dondola sopra il buco. Da dentro bussano, piano.
 Maerin: Aspettate.
 Appoggia la mano sul bronzo. Poi l'orecchio.
 Maerin: C'è qualcuno, qui dentro. Se la seppelliamo così…
-Kessrin: Si può forare. Un buco piccolo, in alto. Ma allora non è più intera, e nel patto c'è scritto «intera».
+Maerin: Bussa. Tre colpi, e poi aspetta. L'ho sentito per tutta la strada e ho pensato che fosse il carro.
+Kessrin: Si può forare. Un buco piccolo, in alto, dove il bronzo è più sottile.
+Kessrin: Ma allora non è più intera, e nel patto c'è scritto «intera». L'ho letto. Articolo uno.
 Anuun: Chi l'ha scritto?
 Maerin: Io.
 Anuun: E allora scrivi meglio.
+Anuun: Lo diceva lei, quando sbagliavi le aste. Ce l'ha raccontato. Scrivi meglio, e non piangere sul foglio che si bagna.
 * Fora il bronzo, davanti a tutti. -> nona_forata
 * Chiedi prima alle due rive. -> nona_chiesta
 
@@ -6329,6 +7133,9 @@ La nona scende. Ci mette molto. La terra le cade addosso, e lei suona un poco, a
 Alla fine c'è solo terra. Una donna ci pianta un cavolo, per abitudine.
 Maerin legge il foglio ad alta voce. Sono undici articoli. Nessuno applaude.
 A destra firmano con la matita. A sinistra, una per una, le luci si posano sulla carta. Resta un segno tondo, un po' bruciato.
+Anuun: Hai letto bene. Un po' in fretta l'articolo sette.
+Maerin: Il sette è quello del pane. Mi vergogno ancora, a dirlo ad alta voce.
+Anuun: Si è sentito. Va bene così. Uno che non si vergogna di quel numero non doveva scriverlo.
 -> firma_ultimo
 
 === firma_ultimo
@@ -6340,9 +7147,10 @@ Per la destra firma Nonna Yrsel, che ha perso tre cognate e un campanile. Per la
 
 === ultimo_skarth
 Skarth si china. Ci mette molto, a trovare un punto dove la spina non buchi il foglio.
-Skarth: E la donna di ferro?
+Skarth: E la donna di ferro.
 Maerin: Non è venuta.
 Skarth: Lasciale la riga. Vuota. Noi facciamo così, con chi manca.
+Skarth: Ne abbiamo tante, di righe vuote. Una in più si tiene.
 -> patto_notte
 
 === ultimo_ardreth
@@ -6355,7 +7163,11 @@ Sul foglio finisce scritto «Non per perdonare». È il dodicesimo articolo. Ard
 sfondo: bosco
 Restano da mettere i sassi. Sono bianchi, e ce ne vogliono quattromila. Le due parti li portano a mano, ognuna dalla propria.
 Haldrek: Ultima notte che si può passare senza chiedere permesso.
+Haldrek: Io di là ci andavo a pescare, da ragazzo. C'è un'ansa con le trote. Non ci ho pensato fino a stasera.
 Sirrel: E ultima notte per chi non lo vuole chiedere.
+Sirrel: Li sento da un'ora. A sinistra strisciano, a destra hanno gli stivali bagnati.
+Sirrel: Non si sono messi d'accordo. Hanno avuto la stessa idea.
+Maerin: Allora i sassi li finiamo dopo. Posate le ceste dove siete, che domani si ritrovino.
 Dal buio, sulle due rive, si alzano insieme i torcioni e le spine. Non sono molti. Sono quelli a cui la guerra era rimasta tutta in mano.
 -> sassi_bianchi
 
@@ -6363,9 +7175,12 @@ Dal buio, sulle due rive, si alzano insieme i torcioni e le spine. Non sono molt
 sfondo: bosco
 L'ultimo sasso lo mette Maerin. Poi si raddrizza, e si accorge che è dalla parte sbagliata: a sinistra.
 Haldrek: Devi chiedere permesso.
+Haldrek: È l'articolo tre. L'hai letto tu stamattina, con la gola secca.
 Maerin: A chi?
 Anuun: A noi. Ti serve qualcosa?
+Anuun: Si chiede così. Non è difficile. Si dice chi sei e che cosa vuoi. Lo insegniamo ai piccoli da stamattina.
 Maerin: Vorrei tornare a casa.
+Maerin: Sono Maerin. Ho messo un sasso di troppo e sono rimasta di qua. Ho sonno, e ho i piedi bagnati.
 Anuun: Passa pure. Copriti.
 Maerin scavalca il muretto. Le arriva al ginocchio. È la cosa più alta che abbia mai scavalcato.
 -> anno_meta
@@ -6410,23 +7225,39 @@ Mastra Angrith: Per la capra.
 sfondo: bosco
 Sera. Maerin fa il giro della riga, come tutte le sere, a controllare i sassi. Haldrek le cammina di fianco, dalla parte del fiume.
 Haldrek: Ne manca uno.
+Haldrek: Qui, tra quello con la macchia e quello a forma di uovo. Ieri c'era.
 Maerin: L'avrà preso qualche ragazzino.
+Maerin: Ieri erano quattromila. Li conto tutte le sere. Non dirlo in giro.
+Haldrek: Lo sanno tutti. Dicono che finché conti tu, dormono.
+Maerin: E tu? Dormi?
+Haldrek: Io ho un ginocchio che mi sveglia alle quattro. Mi alzo, guardo il fiume, torno a letto.
+Haldrek: Non è la paura di prima. È solo un ginocchio.
+Haldrek: Hai mangiato, stasera? Ti ho vista dare il tuo pane al figlio del fornaio.
+Maerin: Era più piccolo del solito.
+Haldrek: Il bambino o il pane?
+Maerin: Tutti e due.
 Più avanti, seduta sul muretto, c'è una bambina. Non è di Aldervane, Maerin non sa di chi è. Ha un sasso bianco in mano.
 Dall'altra parte, alla stessa altezza, c'è una luce. È piccola. Ha anche lei qualcosa in mano, o in quello che ha: una mela.
 Non parlano. Non si muovono. Si guardano, e basta. Ognuna sembra aspettare che l'altra faccia qualcosa.
 Haldrek: Dovremmo dirle di scendere. È contro l'articolo tre.
 Maerin: Sì.
+Haldrek: Hmpf. L'hai scritto tu, l'articolo tre.
+Maerin: L'ho scritto in piedi. Vengono male, quelli scritti in piedi.
 Si siedono sull'erba, un po' lontano. Aspettano. Nessuno dei due si alza a dirglielo.
 FINE: Metà campo
 
 === strada_rivolta
 ~ strada = rivolta
 Caldrecht: In piazza. E credi che ti ringrazieranno?
+Caldrecht: La gente perdona chi le mente con garbo.
+Caldrecht: Chi le dice la verità lo va a cercare sotto casa. L'ho visto succedere due volte.
 Maerin: Credo che abbiano diritto di saperlo. Ulmgar, quel foglio. C'è una copia?
 Ulmgar: Nel terzo cassetto. Con la mia firma.
+Ulmgar: L'ho vista una volta sola, da allora. Ho riconosciuto la mia mano e ho richiuso.
 Maerin la prende. Quando arrivano ad Aldervane è ancora notte, e il campanile è vuoto.
 Maerin stacca la pentola di rame dalla porta e sale lo stesso. La batte finché non si accendono tutte le finestre.
 Jorrin: Maerin! Che cosa succede? È la Bruma?
+Jorrin: Ho contato i bambini, sono tutti in cantina! Cioè, quasi tutti, Pikkin non... Maerin, perché batti tu?
 Maerin: No, Jorrin. Siamo noi.
 La piazza è piena. Ci sono Angrith, Nonna Yrsel, i bambini in coperta. Maerin alza il foglio alla luce del lampione.
 Maerin: Mi chiamo Maerin. Per nove anni ho suonato l'ottava campana. Adesso vi dico che cosa ho fatto.
@@ -6438,19 +7269,28 @@ sfondo: villaggio
 Il lampione fa un rumore piccolo. Maerin si accorge di averlo proprio sopra la testa, con quello che c'è dentro.
 Maerin: Questo foglio ha il timbro del consiglio. Dice che mia madre l'ha presa la Bruma.
 Mastra Angrith: Lo sappiamo, Maerin. Abbiamo cercato per tre giorni. C'era lo scialle.
-Maerin: Lo scialle l'hanno messo lì loro. Dopo. L'avevano portata alla torre, e le hanno fatto domande per tutta la notte.
+Mastra Angrith: Io ero nella squadra della cappella. L'ho trovato io, piegato sul gradino. Te l'ho portato a casa con queste mani.
+Maerin: Lo scialle l'hanno messo lì loro. Dopo.
+Maerin: L'avevano portata alla torre. Le hanno fatto domande per tutta la notte, e lei non ha risposto.
+Maerin: Poi hanno scritto questo foglio, e voi avete cercato tre giorni una che era già morta.
 Nella piazza nessuno si muove. Una bambina chiede: e la mattina? Sua madre le mette una mano sulla testa.
 Ulmgar: È vero. Il foglio l'ho scritto io. Lo scialle l'ho portato io.
+Ulmgar: Di notte, per il sentiero dietro l'orto. L'ho piegato perché non riuscivo a lasciarlo per terra...
+Ulmgar: Angrith, tu l'hai trovato dove l'ho messo.
 Lo dice piano, ma lo sentono tutti. Nonna Yrsel, che gli deve la vita di tre nipoti, si sposta di un passo.
 -> piazza_perche
 
 === piazza_perche
 Jorrin: Ma perché? Che cosa voleva sapere, il consiglio?
 Ecco la domanda. Maerin l'ha preparata per tutta la strada, e adesso che è arrivata le sembra diversa.
-Maerin: Aveva scoperto che ci mentono. Le campane le hanno rubate loro, i lampioni li hanno venduti loro. E la paura ce la fanno pagare.
+Maerin: Aveva scoperto che ci mentono.
+Maerin: Le campane le hanno rubate loro, i lampioni li hanno venduti loro.
+Maerin: E la paura ce la fanno pagare. Una tassa all'anno, da prima che nascessimo.
 Mastra Angrith: E la Bruma?
+Mastra Angrith: Perché Emmerel non l'ha ammazzato un foglio, Maerin. Io c'ero.
 Haldrek guarda Maerin. Aspetta.
 Maerin: La Bruma dopo. Una cosa per volta.
+Maerin: Stanotte vi ho detto di mia madre. È già tanto, per una notte. Fatemi finire questa.
 -> piazza_dopo
 
 === piazza_dopo
@@ -6459,6 +7299,8 @@ Mastra Angrith sale sul bordo della fontana. È la prima volta che qualcuno la v
 Mastra Angrith: Io a quelli là ho pagato la tassa sulla nebbia per ventisei anni. Ventisei! Quanto fa?
 Nonna Yrsel: Un tetto nuovo. E una mucca.
 Mastra Angrith: Rivoglio la mucca!
+Mastra Angrith: E rivoglio le sere che ho passato a contare i soldi per loro, invece di andare a ballare!
+Mastra Angrith: Quelle non me le ridanno. Ma la mucca sì!
 Qualcuno ride. Poi non ride più nessuno, e il rumore resta lo stesso. È gente che va a casa a prendere le cose.
 -> (ardreth_con_noi) ardreth_piazza
 -> piazza_torce
@@ -6466,10 +7308,13 @@ Qualcuno ride. Poi non ride più nessuno, e il rumore resta lo stesso. È gente 
 === ardreth_piazza
 Ardreth è rimasta ferma, sotto il portico, con l'elmo sotto il braccio.
 Ardreth: Quelli che arriveranno domattina li ho addestrati io. So come si chiamano. Uno ha paura del buio.
+Ardreth: Si chiama Wessel. Gli lascio accesa la lanterna del corpo di guardia e dico agli altri che serve a me.
 Maerin: Hanno ucciso mia madre, Ardreth.
+Maerin: Con quello stemma. Con quelle lance. Tu lo porti ancora sul petto.
 Ardreth: Loro no. Loro avevano nove anni.
 Maerin: E allora vieni con noi, e diglielo tu.
-Ardreth: Se mi vedono qui, qualcuno cambia parte e qualcuno no. Poi si ammazzano fra di loro. Io ho giurato di riportarli a casa. Tutti.
+Ardreth: Se mi vedono qui, qualcuno cambia parte e qualcuno no. Poi si ammazzano fra di loro.
+Ardreth: Io ho giurato di riportarli a casa. Tutti. È l'unico giuramento che mi è rimasto intero, dopo stanotte.
 Si mette l'elmo. Le riesce al primo tentativo, e sembra che le dispiaccia.
 ~ ardreth_con_noi = 0
 ~ ardreth_contro = si
@@ -6482,6 +7327,7 @@ Il cielo comincia a schiarire. Sulla strada nord c'è una fila di torce che va a
 Haldrek: Sono arrivati presto.
 Maerin: O qualcuno, qui, è corso ad avvisarli.
 Haldrek: Anche. Vuoi sapere chi?
+Haldrek: Ho visto una porta aprirsi dietro la fucina, mentre parlavi. So di chi è quella porta.
 Maerin: No. Domani sarà arrabbiato anche lui.
 -> piazza_alba
 
@@ -6489,6 +7335,7 @@ Maerin: No. Domani sarà arrabbiato anche lui.
 sfondo: villaggio
 I soldati si sono fermati. Il primo ha posato la lancia perché ha riconosciuto suo zio. Gli altri l'hanno posata perché l'aveva posata lui.
 Soldato: Ci hanno detto che eravate ammalati. Che era una cosa della nebbia, e che gridavate.
+Soldato: Io ho detto: mio zio non grida mai. Mi hanno detto: appunto.
 Mastra Angrith: Io grido sempre. Entra, che c'è la zuppa.
 Entrano in undici. Altri tornano indietro, di corsa, e c'è chi vuole inseguirli.
 * «Lasciateli andare. Che lo raccontino.» -> soldati_andare
@@ -6499,6 +7346,8 @@ Entrano in undici. Altri tornano indietro, di corsa, e c'è chi vuole inseguirli
 ~ soldati_andati = si
 Haldrek: Stasera alla torre sapranno tutto.
 Maerin: Bene. Così stanotte non dormono neanche loro.
+Maerin: E in camerata qualcuno lo racconta a quello della branda accanto. Tu lo sai meglio di me, come girano le cose là dentro.
+Haldrek: Hmpf. Girano in fretta. Più in fretta degli ordini.
 -> copie_scritte
 
 === soldati_presi
@@ -6506,13 +7355,19 @@ Maerin: Bene. Così stanotte non dormono neanche loro.
 Li riportano in piazza legati con le corde del bucato. Uno piange. Avrà sedici anni.
 Haldrek: Dove li mettiamo?
 Maerin: Nel campanile. È vuoto.
+Maerin: Dategli da mangiare. E una coperta. Quello che piange slegatelo, che non va da nessuna parte.
 Appena l'ha detto le sembra strano, ma non riesce a capire che cosa.
 -> copie_scritte
 
 === copie_scritte
 A mezzogiorno, in casa della Nonna, scrivono in quattordici. Copiano il foglio, e sotto aggiungono una riga: «Non è vero». Ulmgar le firma tutte.
 Nonna Yrsel: «Sorpresa nel sonno dalla nebbia». Elowis! Quella non dormiva mai. Bastava chiederlo a me.
+Nonna Yrsel: Veniva a prendere il lievito alle quattro di mattina.
+Nonna Yrsel: Nove anni che mi dico: strano. E non sono andata più in là di strano.
 Ulmgar: Lo sapevo, quando l'ho scritto. Speravo che qualcuno se ne accorgesse.
+Ulmgar: Mh. Ho scelto apposta la frase più sbagliata.
+Ulmgar: Poi ho aspettato nove anni che qualcuno bussasse alla mia porta a dirmi: vecchio, qui c'è un errore.
+Nonna Yrsel: E io dovevo bussare. Passami il sale. No, non parlarmi. Passami il sale e basta.
 Jorrin: Sette paesi, sette copie. Le porto io! Corro veloce.
 Maerin: Le portiamo insieme. Sulla strada ci sarà già qualcuno che le vuole.
 -> copie_strada
@@ -6524,10 +7379,12 @@ Dunnel: «Non è vero». Ferma, Bianca. Non dico a te. È scritto qui.
 Sirrel: Ellwen l'ha già appesa a un albero. Al mulino l'hanno inchiodata sulla porta.
 Haldrek: E Brannoth?
 Sirrel: A Brannoth non c'è più una porta. L'hanno inchiodata a un muro.
+Sirrel: C'era una bambina che teneva fermo il foglio mentre un altro batteva il chiodo. Aveva una capra legata al polso.
 Dalla valle sale un suono. Non sono campane: le campane non ci sono più. Sono pentole. Prima una, poi dieci, poi non si contano.
 Maerin: Sono arrabbiati.
 Haldrek: Sì.
 Maerin: È bello.
+Maerin: Non mi guardare. Lo so che non si dice. Ma per nove anni ho fatto rumore da sola, e adesso lo fanno tutti.
 Haldrek non risponde subito. Ascolta le pentole. Ha già sentito quel rumore, una volta, dall'altra parte di un muro.
 -> rivolta_fucine
 
@@ -6536,30 +7393,40 @@ sfondo: monte
 # Capitolo 6: Pentole
 Tre giorni dopo. In strada sono seicento. Hanno forconi, mattarelli, un'insegna di osteria. Uno ha portato una porta.
 Haldrek: Se arriva la cavalleria, ci passa in mezzo come un coltello.
+Haldrek: Non sanno stare in fila. Non sanno nemmeno che cos'è, una fila. Ieri ho provato a spiegarlo e mi hanno offerto da bere.
 -> (kessrin_con_noi) fucine_kessrin
 Una donna con il cappuccio blu è seduta sul muretto. Guarda le armi dei contadini, e sembra che le facciano male.
 Kessrin: Con quella roba vi fate del male da soli. Io alla torre dirigevo le polveri.
 Maerin: E adesso?
 Kessrin: Adesso ho letto il tuo foglio. Era attaccato alla porta della mia officina, con un mio chiodo.
+Kessrin: Ah! Questo mi ha dato fastidio più di tutto: il chiodo.
+Kessrin: L'ho letto tre volte. Poi ho spento il forno e sono venuta a piedi.
 ~ kessrin_con_noi = si
 -> fucine_piano
 
 === fucine_kessrin
 Kessrin guarda le armi dei contadini, e sembra che le facciano male.
 Kessrin: Mandarli così è come mandarli nudi.
+Kessrin: Quello ha una falce legata a un manico di scopa. Con lo spago. Al primo colpo gli torna in faccia.
 -> fucine_piano
 
 === fucine_piano
-Kessrin: Alle fucine del consiglio ci sono quattrocento lance, tutte in fila, unte e pulite. Le ho contate io. Le guardie sono trenta.
+Kessrin: Alle fucine del consiglio ci sono quattrocento lance, tutte in fila, unte e pulite.
+Kessrin: Le ho contate io. Le guardie sono trenta.
 Haldrek: Prima delle lance potevano tornare a casa. Dopo, no.
+Haldrek: Un uomo con un forcone è un contadino arrabbiato. Lo rimandi all'orto.
+Haldrek: Uno con una lancia del consiglio è un ribelle, e quello lo appendono.
 Maerin: Nessuno torna a casa, Haldrek. È questo il punto.
+Maerin: A casa c'è un gancio vuoto e una tassa. Sono usciti apposta.
 -> fucine_consiglio
 
 === fucine_consiglio
 sfondo: sala
 Aprono le rastrelliere. Fa uno strano effetto, vedere Tarrob con una lancia. La tiene come una zappa.
 Tarrob: Pesa di più di dietro. È fatta per stare ferma?
+Tarrob: Io non ho mai tenuto in mano niente che non servisse a tirare su qualcosa dalla terra. Questa a che cosa la appoggio?
 Kessrin: È fatta per spingere.
+Kessrin: La mano dietro guida, quella davanti regge. E non chiudere gli occhi quando spingi. Lo fanno tutti, la prima volta.
 Un ragazzo ne prende due, una per mano. Ne prova una contro un sacco. Il sacco si apre da cima a fondo, e lui resta a guardarlo.
 * «Una a testa. E chi non la sa usare, no.» -> lance_poche
 * «Prendetele tutte.» -> lance_tutte
@@ -6577,6 +7444,8 @@ Finiscono in mezz'ora. Il ragazzo del sacco ne porta tre. Haldrek gliene toglie 
 
 === fucine_dopo
 Kessrin: Un tempo ero brava a fare le cose che scoppiano. Adesso le do in mano alla gente. È diverso?
+Kessrin: Te lo chiedo sul serio. Io di là mi dicevo: accendo e basta, dove va il fuoco non è affar mio.
+Kessrin: Di qua mi sto dicendo la stessa cosa con parole più belle.
 Maerin: Questa volta sanno per che cosa.
 Kessrin: Sanno quello che gli hai detto.
 -> miniera_sale
@@ -6585,9 +7454,14 @@ Kessrin: Sanno quello che gli hai detto.
 sfondo: monte
 La miniera si apre da dentro. Escono in ottanta, neri, con gli occhi stretti. Uno ha il cappello buono.
 Tarrob: Quello è mio fratello! È mio fratello! Il cappello è ancora pulito!
+Tarrob: Gli avevo detto: resta al mulino, che la miniera ti mangia.
+Tarrob: Guardalo. È magro come un chiodo e ha il cappello pulito!
 Thessik: Me lo teneva nell'armadio dei picconi. Ogni sera lo spazzolava.
 Maerin: E tu chi sei?
-Thessik: Quella che li faceva lavorare. Se devo andare nella fila di quelli da punire, dimmi qual è.
+Maerin: Hai le chiavi alla cintura, e gli altri ti guardano prima di muoversi.
+Thessik: Quella che li faceva lavorare.
+Thessik: Dodici ore, con la campanella. Io la suonavo.
+Thessik: Se devo andare nella fila di quelli da punire, dimmi qual è. Non faccio storie.
 * «Non c'è, quella fila. Ci serve chi sa comandare.» -> thessik_dentro
 * «Chiediamolo a loro.» -> thessik_voto
 
@@ -6610,6 +7484,15 @@ Tarrob: Che vuol dire?
 === sera_pentole
 sfondo: bosco
 Quella sera, per la prima volta, l'accampamento fa un fumo che si vede dalla torre. Sono in duemila.
+Kessrin: Duemila persone e nessuno che sappia fare un fuoco. Guardali. Legna verde, tutta a mucchio, e poi soffiano.
+Kessrin: Stasera giro io. Un fuoco ogni dieci, in fila, lontano dai carri.
+Kessrin: In teoria è per la sicurezza. In pratica non sopporto di vederli fatti male.
+Sirrel: Lasciala fare. Da piccola rifaceva il fuoco a sua madre mentre sua madre non guardava.
+Haldrek: Hai mangiato, Maerin?
+Maerin: Mi hanno dato da mangiare in sei posti diversi. Una mi ha messo in tasca una salsiccia. Non so come si chiama.
+Maerin: Mi chiamano per nome, Haldrek. Tutti. Gente che non ho mai visto. Ieri uno mi ha chiesto di dare il nome a sua figlia.
+Haldrek: E tu?
+Maerin: Ho detto che ci pensavo. Volevo dire Elowis, e non mi è uscito.
 Un bambino corre fra i fuochi con una pentola in testa. Ne batte una seconda con un cucchiaio. A ogni colpo, al bordo del bosco, qualcosa di chiaro si spegne.
 Nessuno se ne accorge. Solo Ulmgar si alza, va dal bambino, e gli dà una mela in cambio del cucchiaio.
 -> (ommu_con_noi) sera_ommu
@@ -6618,6 +7501,7 @@ Nessuno se ne accorge. Solo Ulmgar si alza, va dal bambino, e gli dà una mela i
 === sera_ommu
 Ommu: Fanno rumore perché sono contenti?
 Maerin: Sì.
+Ommu: Contenti. È quando si canta e si batte?
 Ommu: Noi, quando sono contenti, perdiamo i piccoli.
 Maerin guarda il bambino. Poi guarda i fuochi, che sono tanti, e pensa che adesso è troppo tardi per girare a dirlo a tutti.
 -> citta_fuochi
@@ -6626,6 +7510,8 @@ Maerin guarda il bambino. Poi guarda i fuochi, che sono tanti, e pensa che adess
 sfondo: bosco
 Mattina. Davanti all'esercito c'è il ponte vecchio, e sul ponte c'è una fila di scudi, dritta come una riga.
 Haldrek: È lei.
+Haldrek: Riconosco la fila. Scudo contro scudo, il più alto al centro.
+Haldrek: Ce l'ha insegnato lo stesso istruttore, a dieci anni di distanza.
 Maerin: Quanti sono?
 Haldrek: Cinquanta. Noi duemila. Li ha messi nell'unico punto dove duemila non serve.
 -> ponte_ardreth
@@ -6634,10 +7520,12 @@ Haldrek: Cinquanta. Noi duemila. Li ha messi nell'unico punto dove duemila non s
 sfondo: bosco
 Ardreth è seduta sull'erba, con la gamba destra tesa. Il suo scudo è rimasto sul ponte, piantato in mezzo alle assi.
 Ardreth: Quarantasette. Tre feriti, nessun morto. Avevo detto che li riportavo a casa.
+Ardreth: Wessel ha tenuto la fila fino in fondo. Quello della lanterna. Diglielo, se lo incontri, che l'ho visto.
 Maerin: Vieni con noi, adesso. Hai fatto quello che dovevi.
 Ardreth: No. Io a casa ci porto anche te, se ci riesco. Senti come cantano?
 Maerin ascolta. Dietro di lei cantano in duemila. È una canzone nuova. Parla di torri, e di teste.
 Ardreth: Quella canzone, la scorsa settimana, parlava della Bruma. Hanno cambiato solo una parola.
+Ardreth: Io l'ho cantata per undici anni con la parola di prima. So come entra. Si canta bene, marciando. Fai attenzione.
 -> ardreth_addio
 
 === ardreth_addio
@@ -6655,7 +7543,9 @@ Sera, sotto la torre. Si vedono le finestre accese. Domani si attacca.
 Le sentinelle portano una gabbia di ferro. Dentro c'è una luce. È entrata nell'accampamento da sola, camminando.
 Soldato: Una spia! L'abbiamo presa mentre bussava alla tenda dei feriti.
 Maerin: Bussava?
+Maerin: Alla tenda dei feriti. Non a quella delle armi, non alla mia.
 Soldato: Tre volte. Poi aspettava.
+Soldato: Sul palo della tenda, piano. Come uno che non vuole svegliare. Le spie non fanno così, credo. Ma mi hanno detto di portarla.
 ~ gabbia = si
 -> veglia_gente
 
@@ -6663,17 +7553,21 @@ Soldato: Tre volte. Poi aspettava.
 Le sentinelle portano una gabbia di ferro. Dentro c'è Ommu. La giacca gli è rimasta fuori, impigliata in una sbarra.
 Soldato: Era con te? Non lo sapevamo! Bussava alla tenda dei feriti. Tre volte. E poi aspettava.
 Ommu: Uno aveva freddo. Volevamo chiedere se potevamo entrare.
+Ommu: Si bussa, prima. Ce l'avete insegnato voi. Non era giusto?
 ~ gabbia = si
 -> veglia_gente
 
 === veglia_gente
 Intorno alla gabbia si è fatto un cerchio. Prima dieci persone, poi cento. Hanno le lance nuove.
 Mastra Angrith: Che si fa con questa? Domani si va alla torre, e non mi piace lasciarmene una dietro.
+Mastra Angrith: Ho portato dentro Emmerel con queste braccia. Non mi va di dormire con una di quelle a venti passi dal letto.
 Bodrik: Maerin, tu avevi detto: la Bruma dopo. È dopo?
+Bodrik: Lo chiedo perché i miei lo chiedono a me. Io gli dico: lo sa lei. Va bene finché lo sai.
 Maerin apre la bocca. Dietro la gente c'è la torre. Ulmgar sta in fondo al cerchio, in piedi, con la borsa stretta davanti.
 Haldrek: Se glielo dici adesso, domani mattina sono la metà.
 Maerin: E se non glielo dico?
 Haldrek: Domani mattina sono tutti.
+Haldrek: Non ti dico quale delle due. Te le metto in fila come sono, e basta.
 * «È dopo. Venite più vicino, che è lunga.» -> dice_vero
 * «Non ancora. Prima la torre.» -> dice_dopo
 
@@ -6682,19 +7576,28 @@ Haldrek: Domani mattina sono tutti.
 ~ ascolto + 1
 ~ pieta + 1
 Maerin apre la gabbia. La luce non scappa. Le sale sulla manica, e lì si ferma.
-Maerin: Questa valle era loro. Siamo arrivati in sessanta, e ci hanno dato da mangiare. Poi abbiamo battuto su una pentola.
+Maerin: Questa valle era loro.
+Maerin: Siamo arrivati in sessanta, e ci hanno dato da mangiare. Poi abbiamo battuto su una pentola.
 Tarrob: Quando?
-Maerin: Trecento anni fa. E ieri. E ogni sera, alle sette. Quando suoni, loro si spengono. Muoiono, Tarrob. Io l'ho fatto 3288 volte.
+Maerin: Trecento anni fa. E ieri. E ogni sera, alle sette.
+Maerin: Quando suoni, loro si spengono. Muoiono, Tarrob. Io l'ho fatto 3287 volte.
+Maerin: Ve l'ho tenuto nascosto dalla prima notte in piazza. Ho detto «dopo».
+Maerin: Vi ho fatto prendere le lance per metà della verità. Tutta avevo paura che non mi seguiste.
 Il fuoco scoppietta. È l'unico rumore in tutto l'accampamento.
 -> vero_reazioni
 
 === vero_reazioni
 Mastra Angrith: No.
 Maerin: Angrith…
-Mastra Angrith: No! Mia nonna suonava. Mia nonna era una brava donna. Mi hai portata fin qui per dirmi che mia nonna…
+Mastra Angrith: No! Mia nonna suonava. Mia nonna era una brava donna.
+Mastra Angrith: Mi teneva sulle ginocchia mentre aspettava l'ora.
+Mastra Angrith: Mi lasciava toccare la corda. Mi hai portata fin qui per dirmi che mia nonna…
 Non finisce la frase. Posa la lancia e se ne va fra le tende. Con lei se ne vanno in cento. Poi altri cento.
 Bodrik: Ci avevi promesso un nemico solo. Uno! Era così semplice!
-Thessik: Io li ho visti, i buchi nella roccia. Lo sapevo. Lo sapevamo tutti, un po'. Siediti, Bodrik.
+Bodrik: Io sono un capomastro. Mi dici: taglia quello, e io taglio.
+Bodrik: Adesso mi dici che ho tagliato la casa di qualcuno per vent'anni. Che cosa me ne faccio?
+Thessik: Io li ho visti, i buchi nella roccia. Lo sapevo. Lo sapevamo tutti, un po'.
+Thessik: Uno non scava per undici anni in mezzo a dei letti senza capire che sono letti. Siediti, Bodrik.
 Bodrik si siede. Poi si rialza, e se ne va anche lui.
 -> (drusk_con_noi) vero_brannoth
 -> vero_resta
@@ -6705,6 +7608,7 @@ Maerin: Era tua. Era anche loro.
 Drusk: Non è una risposta! È la cosa che si dice quando non c'è, la risposta!
 Gli trema la barba. Prende la scure, poi la riposa. Poi la riprende.
 Drusk: Mi hai lasciato combattere per tre giorni. Potevi dirmelo il primo.
+Drusk: Ho tenuto una porta per te. Ho detto a Nyssel: quella è una che dice le cose. Adesso che cosa le dico. Dimmelo tu.
 ~ drusk_con_noi = 0
 ~ drusk_perso = si
 -> vero_resta
@@ -6713,6 +7617,7 @@ Drusk: Mi hai lasciato combattere per tre giorni. Potevi dirmelo il primo.
 All'alba li contano. Novecento. Erano duemila.
 Maerin: Meno della metà.
 Haldrek: Sì. Ma questi, se domani chiedi una cosa, sanno che cosa chiedi.
+Haldrek: Io alla torre ho marciato con mille che non sapevano niente. Si marcia bene, in mille. Preferisco questi.
 Ulmgar passa con la pentola del caffè. Ne versa una tazza a tutti, e la gente la prende. Qualcuno, a voce bassa, dice grazie.
 Dalla strada sale un rumore di passi. Sono quelli che erano andati via. Una parte sta tornando, e ha le torce accese.
 -> verita_notte
@@ -6723,6 +7628,7 @@ Alla fine restano seduti nel fango, da tutte e due le parti. Una donna restituis
 Hanneth: Volevo bruciare la gabbia. Era vuota. Ho dato fuoco a una gabbia vuota.
 Maerin: È andata via. Sta bene.
 Hanneth: Il mio più piccolo, da quando è nato, saluta la finestra. Tutte le sere. Io lo sgridavo.
+Hanneth: Gli dicevo: non c'è nessuno, smettila, mi fai paura. Lui salutava lo stesso. Con la mano aperta, così.
 Si alza, si pulisce la gonna. Non dice se resta. Però va a sedersi vicino al fuoco di Thessik.
 -> vero_luci
 
@@ -6730,7 +7636,9 @@ Si alza, si pulisce la gonna. Non dice se resta. Però va a sedersi vicino al fu
 E dal bosco, piano, arrivano loro. Sono tante. Si fermano al bordo, dove finisce la luce del fuoco.
 In testa ce n'è una con un cappello di paglia.
 Anuun: Abbiamo sentito una che diceva le cose come stanno. Ad alta voce. Non sapevamo che si potesse.
+Anuun: Ne conoscevamo una che le diceva piano, di notte, sui prati. Tu le somigli nelle spalle.
 Maerin: Mi hanno lasciata in tanti.
+Maerin: Ho detto tutto, e più della metà se n'è andata. Una mi ha sputato davanti ai piedi. La conosco da quando sono nata.
 Anuun: Sì. Quanti ne servono, per la torre?
 Maerin: Il doppio.
 Anuun: Allora mettiti le scarpe. Siamo il doppio.
@@ -6744,16 +7652,21 @@ Maerin guarda la gabbia. La luce, dentro, si alza e si abbassa. È vicina alle s
 Maerin: Portatela lontano. E lasciatela lì.
 Mastra Angrith: Ma è una di loro!
 Maerin: Ho detto lontano.
+Maerin: Oltre il secondo fosso. Aprite lo sportello e tornate. Non voglio sapere altro.
 Il cerchio si scioglie. Qualcuno ha dato un calcio alla gabbia, passando. Haldrek non ha visto chi. O dice così.
 -> tace_ulmgar
 
 === tace_ulmgar
 Più tardi Ulmgar entra nella tenda. Ha la borsa a tracolla, e la giacca abbottonata fino in cima.
 Ulmgar: Nove anni ho aspettato il momento giusto per dirtelo. Ce n'era sempre uno migliore dopo.
+Ulmgar: Dopo il raccolto. Dopo l'inverno. Quando eri meno stanca, quando eri più grande.
+Ulmgar: Avevo un calendario intero di momenti migliori.
 Maerin: È diverso. Se lo dico adesso, perdiamo.
+Maerin: Tu l'hai fatto per paura. Io lo faccio per duemila persone che domani salgono quella scala.
 Ulmgar: Sì. Anche io avevo una ragione. Era ottima.
 -> (ommu_con_noi) tace_ommu
 Ulmgar: Ho aperto la gabbia. L'accompagno a casa. Non so dov'è, ma lei sì.
+Ulmgar: Non te lo dico per farti cambiare idea. Te lo dico perché stavolta voglio che tu sappia dove sono andato, e perché.
 ~ ulmgar_con_noi = 0
 ~ ulmgar_lasciato = si
 -> tace_mattina
@@ -6781,6 +7694,7 @@ Dalle sentinelle arriva un grido. Dal bosco stanno uscendo delle luci. Ce ne son
 sfondo: bosco
 Sull'erba ci sono delle spine, e in mezzo alle spine una polvere chiara, fine. C'è chi si toglie il cappello, e chi se ne riempie una tasca, per ricordo.
 Bodrik: Abbiamo vinto! Hai visto, Maerin? Anche contro la Bruma! Tutto in una volta!
+Bodrik: Mio figlio grande era in seconda fila. Non ha fatto un passo indietro. Glielo racconterò ai nipoti!
 Maerin: Che cosa volevano?
 Bodrik: Chi?
 Maerin: Loro. Sono usciti dal bosco piano. Quelli davanti non avevano le spine. Che cosa volevano?
@@ -6794,7 +7708,10 @@ sfondo: bosco
 Ultima sera. Dalla torre arriva un messo, senza cavallo. L'hanno mandato a piedi perché i cavalli se li sono mangiati.
 Messo: Il Reggente vi offre metà del consiglio.
 Maerin: Quale metà?
+Maerin: Ha un consiglio di dodici vecchi e me ne offre sei. Chi li sceglie?
 Messo: Quella che vuole lei. Ha detto di dire che lui, per sé, non chiede niente. Soltanto di finire un libro.
+Messo: È un libro grosso. Gli mancano quattro pagine.
+Messo: Dice che è sciocco, ma che a una certa età uno vuole sapere come va a finire almeno una cosa.
 Maerin: Digli che bussiamo domattina.
 -> torre_mattina
 
@@ -6807,6 +7724,7 @@ Dietro Maerin ci sono duemilaquattrocento persone, e fanno un rumore solo. Lei a
 Haldrek: Non ti sentono.
 Maerin: Mi seguono.
 Haldrek: Non ho detto che non ti seguono.
+Haldrek: Stammi dietro lo scudo fino al portone. Dopo non garantisco per nessuno, nemmeno per i nostri.
 -> porta_torre
 
 === torre_vero
@@ -6814,6 +7732,7 @@ Dietro Maerin ci sono novecento persone. In mezzo a loro, a mezz'aria, delle luc
 Un ragazzo tiene in mano una lancia. Una luce ci si è seduta in punta. Lui la tiene dritta, per non farla cadere, e gli tremano le braccia.
 Maerin alza la mano. Si fa silenzio.
 Maerin: Quelli lì dentro hanno paura. Ricordatevi com'è.
+Maerin: Una settimana fa eravate voi, dietro una porta, a sentire dei passi. Chi posa la lancia si siede e mangia con noi. E basta.
 -> porta_torre
 
 === porta_torre
@@ -6822,6 +7741,7 @@ Il portone cede. Dietro c'è un cortile, dietro il cortile c'è una scala. Su og
 -> (rivolta_vero) porta_vero
 La folla entra tutta insieme. Un arazzo passa sopra le teste, di mano in mano. Qualcuno ha trovato la dispensa. Qualcuno ha trovato una guardia.
 Maerin: Fermi! Quello si è arreso! Fermi!
+Maerin: Ha posato la lancia! L'ho visto! Fermi, ho detto!
 Haldrek ci arriva per primo, e ci mette lo scudo sopra. Ne prende sei, di calci, prima che si accorgano di chi è lo scudo.
 -> cortile_rivolta
 
@@ -6836,6 +7756,8 @@ sfondo: sala
 L'ultima porta è aperta. In fondo alla sala c'è la nona, e il vecchio magrissimo sta attaccato alla corda con tutte e due le mani.
 Non riesce a tirarla. È troppo leggero. Si dondola appena, con i piedi che non toccano terra.
 Primo Campanaro: Aiutatemi! Un colpo solo! Un colpo, e vi ritrovate tutto com'era!
+Primo Campanaro: I campi, le sere tranquille, i bambini che dormono! L'ho fatta io, questa valle!
+Primo Campanaro: Con una pentola! Qualcuno mi dia una mano, non ho più peso!
 -> (rivolta_vero) sala_vero_prima
 Mastra Angrith: Che cosa succede, se la suona?
 Maerin: Finisce la Bruma. Tutta, per sempre.
@@ -6861,13 +7783,21 @@ Maerin: Sì.
 Caldrecht: E quanti sono rimasti?
 Maerin: Meno della metà.
 Caldrecht: Io pensavo: nessuno. Ho governato trent'anni, su quel «nessuno».
+Caldrecht: Ogni volta che stavo per parlare facevo il conto. Se lo dico, quanti restano?
+Caldrecht: E mi rispondevo da solo, senza mai chiederlo a uno di loro.
+Caldrecht: Novecento. Con novecento persone si poteva cominciare trent'anni fa.
+Caldrecht: Tua madre me l'aveva detto, in questa stanza. Io le ho risposto che non conosceva la gente.
+Maerin: La conosceva. Andava a prendere il lievito dalla Nonna alle quattro di mattina, e parlava con tutti quelli che erano già svegli.
 Il vecchio si è staccato dalla corda. È seduto per terra, e guarda il suo bicchiere, dove non c'è più niente. Una luce gli si avvicina.
 -> vero_vecchio
 
 === vero_vecchio
 Primo Campanaro: Voi mi avevate dato il latte.
+Primo Campanaro: Il primo inverno. Eravamo sessanta, e non avevamo niente. Lo lasciavate sulla soglia, in una foglia grande.
+Primo Campanaro: Io pensavo che fosse una trappola. L'ho pensato per tre giorni, e poi l'ho bevuto.
 La luce si ferma accanto a lui. Il vecchio allunga un dito, e lo tira indietro.
 Primo Campanaro: Mia figlia era tornata. Ve l'ho mai detto? La tenevate per mano.
+Primo Campanaro: Io avevo già battuto la pentola. Tutta la notte. Lei è arrivata all'alba e mi ha chiesto perché facevo tanto rumore.
 Resta lì. Diventa sempre più leggero, e a un certo punto, sul pavimento, c'è un mantello con le scarpe sotto. Le scarpe sono allineate.
 -> vero_consiglio
 
@@ -6875,6 +7805,7 @@ Resta lì. Diventa sempre più leggero, e a un certo punto, sul pavimento, c'è 
 Haldrek: E adesso? Chi si siede lì?
 Tutti guardano la sedia del Reggente. È comoda, si vede da come è consumata.
 Maerin: Nessuno. Portatela giù. Fa freddo, e siamo in tanti.
+Maerin: Quella sedia ha fatto dire «dopo» a un uomo per trent'anni. Non ci metto sopra nessuno a cui voglio bene.
 La bruciano nel cortile. Scalda benissimo. Intorno si siedono tutti quelli che ci stanno, e discutono fino a mattina.
 -> vero_voto
 
@@ -6884,6 +7815,8 @@ Ci mettono undici giorni. Votano con i sassi: bianco, si restituiscono i prati a
 Prima di votare, uno per uno, si alzano e dicono perché. Qualcuno piange, qualcuno bestemmia. Hobrik si addormenta con il sasso in mano.
 Nonna Yrsel conta ad alta voce. Quattrocentoundici neri. Quattrocentosettantotto bianchi.
 Nonna Yrsel: È passato. Per sessantasette sassi.
+Nonna Yrsel: Li ho contati tre volte, che nessuno venga a dirmi che ho gli occhi vecchi.
+Nonna Yrsel: Sessantasette. Adesso mangiate, che è freddo da un'ora.
 Non applaude nessuno. Uno dei neri tira il suo sasso contro il muro, e se ne va. Dietro di lui se ne vanno in tanti.
 -> vero_salita
 
@@ -6894,6 +7827,8 @@ Anuun apre i nidi, uno alla volta. Bussa, aspetta, entra. Da dentro si sente rid
 Anuun: Vi fermate a cena?
 Maerin guarda Haldrek. Guarda Thessik, Hanneth e i suoi quattro. Guarda quelli che sono saliti, che non sono molti.
 Maerin: Sì. Volentieri.
+Maerin: Non abbiamo portato niente. Abbiamo solo del pane, ed è di ieri.
+Anuun: Il pane di ieri va benissimo. Entrate, che fa freddo.
 -> (drusk_perso) vero_drusk_fine
 -> vero_angrith
 
@@ -6907,7 +7842,10 @@ sfondo: villaggio
 Ad Aldervane Mastra Angrith ha rimesso il gancio al campanile. È vuoto. La sera ci va sotto, da sola, e resta un poco.
 Una volta Maerin la incontra per strada. Angrith cambia lato. Poi si ferma, e parla senza voltarsi.
 Mastra Angrith: Mia nonna suonava piano. Volevo che lo sapessi. Più piano che poteva.
+Mastra Angrith: Gli altri campanari la prendevano in giro. Dicevano che aveva le braccia deboli.
+Mastra Angrith: Non le aveva deboli. Portava un'incudine da sola.
 Maerin: Si sentiva lo stesso, Angrith.
+Maerin: Io tiravo con le gambe. Me l'hanno insegnato così, e ne andavo fiera.
 Mastra Angrith: Lo so.
 Se ne va. Sul muro della bottega, da una settimana, c'è una luce piccola. Angrith non l'ha mandata via. Dice a tutti che non l'ha vista.
 FINE: La terra resa
@@ -6915,7 +7853,9 @@ FINE: La terra resa
 === fine_tace
 Caldrecht: Non gliel'hai detto. L'ho capito da come cantano.
 Maerin: Glielo dico dopo.
+Maerin: Appena hanno mangiato. Appena hanno dormito una notte. Stasera sono troppo contenti.
 Caldrecht: Certo.
+Caldrecht: Io dissi «dopo» il giorno che mi diedero il mantello. Avevo ventinove anni e un discorso pronto. Ce l'ho ancora, in un cassetto. È un bel discorso.
 Si alza, e si toglie il mantello. Guarda da che parte darglielo. Ma dalla porta stanno già entrando gli altri.
 Mastra Angrith: Viva Maerin! Viva l'ottava campana!
 Il vecchio è scivolato dalla corda. Si è seduto al suo posto, in fondo al tavolo. Nella confusione non lo nota nessuno.
@@ -6933,10 +7873,12 @@ Mastra Angrith: Però. È comoda.
 
 === tace_festa
 sfondo: villaggio
-La festa dura nove giorni. Hanno abolito la tassa sulla nebbia. Hanno riaperto le dispense, e buttato giù la statua del Reggente, e con il bronzo faranno qualcosa di bello.
+La festa dura nove giorni. Hanno abolito la tassa sulla nebbia e riaperto le dispense. Hanno buttato giù la statua del Reggente, e con il bronzo faranno qualcosa di bello.
 Haldrek: Con che cosa la chiami, una così?
 Maerin: Una vittoria.
 Haldrek: Sì. È quello che c'è scritto sullo striscione.
+Haldrek: Io ho ballato, ieri. Due giri.
+Haldrek: Poi ho visto la polvere chiara che Bodrik tiene in un vasetto sulla mensola, e mi è caduta la gamba. Stavolta davvero.
 -> tace_parla
 
 === tace_parla
@@ -6946,7 +7888,11 @@ Le dice tutto. Ci mette poco. L'aveva preparata tanto tempo prima.
 Mastra Angrith non grida. È questo che fa paura. Si alza, e chiude la porta.
 Mastra Angrith: Chi altro lo sa?
 Maerin: Haldrek. Sirrel. Quelli che sono andati via.
-Mastra Angrith: Maerin. Hanno appena finito di piangere. Hanno i campi, hanno vinto. Se glieli tolgo adesso, mi bruciano la casa. Lo diremo. Al momento giusto.
+Mastra Angrith: Maerin. Hanno appena finito di piangere. Hanno i campi, hanno vinto.
+Mastra Angrith: Se glieli tolgo adesso, mi bruciano la casa.
+Mastra Angrith: E hanno ragione, perché gliel'ho promesso io, dalla fontana. Lo diremo. Al momento giusto.
+Maerin: Quando?
+Mastra Angrith: Dopo il raccolto. Dopo l'inverno. Quando sono meno stanchi.
 -> tace_foglio
 
 === tace_foglio
@@ -6954,6 +7900,7 @@ Maerin guarda le carte sul tavolo. La prima è un ordine. Riguarda un vecchio me
 Dice che va fermato. Con ogni mezzo.
 In fondo c'è posto per una firma. La penna è già bagnata.
 Mastra Angrith: Era solo un'idea. L'ha scritta il consigliere anziano. È molto pratico, quel vecchio.
+Mastra Angrith: Sa dove sono le carte, sa chi deve che cosa. Io di governo so quanto di merletti. Mi serve uno così, finché imparo.
 * Strappa il foglio. -> foglio_strappa
 * Esci senza dire niente. -> foglio_esce
 
@@ -6974,7 +7921,10 @@ sfondo: villaggio
 Hanno rimesso le campane al loro posto, tutte e otto. Le hanno lucidate, e su ognuna hanno inciso la data della vittoria.
 Aldervane, sera. Jorrin ha sistemato la corda. La piazza è piena, con le bandierine. Aspettano lei.
 Jorrin: Dai, Maerin! Come una volta! Però adesso è diverso!
+Jorrin: Ho ingrassato il ceppo e cambiato la corda, è di canapa nuova, senti com'è morbida!
+Jorrin: Cioè, io avrei suonato, ma hanno detto tutti: no, lei. Giuro che non ci sono rimasto male.
 Maerin: Che cosa è diverso?
+Maerin: La corda è nuova. Il ceppo è ingrassato. Il bronzo è quello.
 Jorrin ci pensa. Guarda le bandierine, la piazza, lo striscione.
 Jorrin: Adesso è nostra.
 -> tace_sette
@@ -6984,19 +7934,24 @@ Maerin gira la corda attorno al polso. Dal bosco viene un po' di nebbia, bassa. 
 Haldrek è in fondo alla piazza, vicino al lampione. Non applaude. La guarda, e basta. Poi guarda per terra.
 Sono le sette.
 Tira con le gambe.
-Tremiladuecentottantanove.
+Tremiladuecentottantotto.
 FINE: Un altro nome
 
 === strada_nona
 ~ strada = nona
 Haldrek: Maerin. Dimmi che è un trucco.
+Haldrek: Dimmi che lo dici per farlo girare di schiena. Io sono pronto. Guardami la mano, è già sulla cinghia.
 Maerin: È una volta sola, Haldrek. Una. Io l'ho fatto tremila volte.
+Maerin: Tremiladuecentottantasette. Le ho appena contate, pagina per pagina.
+Maerin: E domani sera toccherebbe a Jorrin. E dopo di lui a un'altra bambina di dodici anni, con la corda più alta di lei.
 Haldrek: E pensi che una in più le cancelli?
 Maerin: Penso che dopo di me non lo farà più nessuno.
 Caldrecht le mette in mano una chiave. È calda, come se l'avesse tenuta in tasca per anni.
 Caldrecht: Benvenuta. Ci manca soltanto il batacchio.
 In fondo al tavolo il vecchio magrissimo apre gli occhi. La luce nel suo bicchiere si spegne. Lui, per la prima volta, sorride.
-Caldrecht: Tua madre non ci ha mai detto dov'era. Ma tu sai dove andava, di notte. Vero?
+Caldrecht: Tua madre non ci ha mai detto dov'era. Una notte intera, e nemmeno una parola storta.
+Caldrecht: Io ero in questa stanza. Te lo dico perché da stasera non voglio che tu scopra niente da un altro.
+Caldrecht: Ma tu sai dove andava, di notte. Vero?
 Da dentro la nona bussano tre volte. Maerin mette una mano sul bronzo, e il rumore smette.
 -> seggio
 
@@ -7005,8 +7960,11 @@ sfondo: sala
 # Capitolo 5: Il posto a tavola
 Notte. Caldrecht fa portare una sedia, e la mette alla sua destra. È bella, di faggio chiaro, e non ci si è mai seduto nessuno.
 Caldrecht: L'avevamo fatta fare per tua madre. Non ha voluto nemmeno provarla.
+Caldrecht: Il falegname le aveva preso le misure di nascosto, in piazza, guardandola comprare il sale. Era molto fiero di quella sedia.
+Caldrecht: È rimasta nove anni sotto un lenzuolo. Ogni tanto la facevo spolverare. Non saprei dirti perché.
 Maerin: L'avete uccisa.
-Caldrecht: Sì. Avrebbe finito lei, nove anni fa. Tu avevi dodici anni, e una cena da mangiare. Ci penso più spesso di quanto credi.
+Caldrecht: Sì.
+Caldrecht: Avrebbe finito lei, nove anni fa. Tu avevi dodici anni, e una cena da mangiare. Ci penso più spesso di quanto credi.
 Maerin non si siede. Appoggia una mano sullo schienale.
 * «Una volta sola. Poi basta per sempre. Lo giuri.» -> seggio_giuro
 * «Prima voglio leggere tutto. Anche quello che non mi piacerà.» -> seggio_registri
@@ -7016,8 +7974,10 @@ Maerin non si siede. Appoggia una mano sullo schienale.
 ~ pieta + 1
 Caldrecht: Lo giuro sulla valle.
 Maerin: Su qualcosa di suo.
+Maerin: La valle è di tutti. Su quella giura chiunque. Io voglio una cosa che le manchi, se mente.
 Caldrecht ci pensa davvero. È la prima volta che lo vedono cercare una parola.
 Caldrecht: Sul mio sonno, allora. È l'unica cosa che ho speso per tutto questo.
+Caldrecht: Dormo tre ore, da trent'anni. Le altre le passo in cucina. Per questo so fare lo stufato.
 Maerin: Va bene. Una volta sola.
 -> seggio_siede
 
@@ -7026,27 +7986,38 @@ Maerin: Va bene. Una volta sola.
 Le portano undici registri. Maerin li legge in piedi, vicino alla lampada. Nella colonna di sinistra ci sono le luci spese.
 In quella di destra ci sono i bambini. «Febbri d'inverno: novantuno morti.» L'anno dopo, con le medicine: quattro. L'anno dopo: tre.
 Maerin: È vero?
+Maerin: Ulmgar, non guardare la borsa. Novantuno, e poi quattro. È vero o l'hanno scritto per me?
 Ulmgar: Sì. Quella colonna è vera. Li ho contati io.
+Ulmgar: I novantuno li ho anche visti. Casa per casa, con la neve fino alle finestre. Avevo ventidue anni e una borsa nuova.
+Ulmgar: Arrivavo, e la madre mi diceva: grazie di essere venuto. E io non avevo niente da darle. Niente. L'anno dopo avevo le boccette, e non ho chiesto come le facevano.
+Maerin: Non l'hai chiesto.
+Ulmgar: No. Avevo paura che me lo dicessero.
 Verso il fondo Maerin trova il suo nome. «Ottava campana. Rendimento eccellente.» Una riga al mese, per nove anni. Chiude il registro.
 -> seggio_siede
 
 === seggio_siede
 Maerin si siede. La sedia è comoda. È proprio della sua misura.
 Haldrek: E io, dove mi metto?
-Caldrecht: La tua branda è ancora libera.
-Haldrek: Non torno al servizio. Resto in piedi. Dietro di lei.
+Caldrecht: La tua branda è ancora libera. Terza camerata, sotto la finestra. Nessuno l'ha voluta: dicono che tira aria.
+Haldrek: Tirava aria. Non torno al servizio.
+Haldrek: Resto in piedi. Dietro di lei.
 Caldrecht: È quello che fa chi è in servizio.
 -> (drusk_con_noi) seggio_drusk
 -> seggio_ulmgar
 
 === seggio_drusk
-Drusk: Io una cosa la dico. In quattro sere nessuno mi aveva ancora risposto. Dove vado, con la mia gente? Lei ha risposto: da nessuna parte. A casa.
+Drusk: Io una cosa la dico.
+Drusk: In quattro sere nessuno mi aveva ancora risposto. Dove vado, con la mia gente? Trentun persone. Una capra.
+Drusk: Lei ha risposto: da nessuna parte. A casa. A me basta.
+Drusk: Non dico che è giusto. Ho visto quei nidi nella roccia, non sono cieco. Dico che ho una sorella piccola e che mi basta.
 Si toglie il cappello. Non lo aveva tolto nemmeno a Caldrecht.
 -> seggio_ulmgar
 
 === seggio_ulmgar
 Ulmgar: Maerin. Tua madre, su quella sedia…
-Maerin: Mia madre lo sapeva, e non me l'ha detto. Tu lo sapevi, e non me l'hai detto. Lui me l'ha detto.
+Maerin: Mia madre lo sapeva, e non me l'ha detto. Tu lo sapevi, e non me l'hai detto.
+Maerin: Nove anni di tisane, Ulmgar. Io salivo, e tu mi guardavi salire, e mi tenevi la tazza.
+Maerin: Lui me l'ha detto in una sera. Mi ha guardata in faccia mentre lo diceva.
 Ulmgar guarda la borsa. Poi guarda la sedia. Non dice più niente.
 -> (ommu_con_noi) finestra_ommu
 -> (skarth_con_noi) finestra_skarth
@@ -7056,11 +8027,13 @@ Ulmgar guarda la borsa. Poi guarda la sedia. Non dice più niente.
 Ommu è seduto sul davanzale, con le gambe che non arrivano a terra. Le luci, sotto il mantello, sono tutte ferme.
 Ommu: Una volta sola.
 Maerin: Una sola. Poi nessuno vi farà più del male.
+Maerin: Niente più campane la sera. Niente vetro, niente casse. Ommu, ascoltami. È meglio di tutte le sere per altri trecento anni.
 Ommu: In una volta sola, quanti siamo?
 Maerin apre la bocca. Caldrecht, piano, le versa da bere.
 Ommu: Ah.
 Si slaccia il mantello di Jorrin. Lo piega male, in quattro, e lo lascia sul davanzale.
-Ommu: Questo è vostro. Fa freddo, dove andate.
+Ommu: Questo è vostro. Ha le toppe. Fate attenzione.
+Ommu: Fa freddo, dove andate.
 Dalla finestra escono le luci, una alla volta. L'ultima si ferma un momento, come chi ha dimenticato qualcosa. Poi va.
 ~ ommu_con_noi = 0
 ~ ommu_andato = si
@@ -7082,7 +8055,9 @@ Ardreth fa un passo avanti con la lancia. Quando arriva alla finestra, fuori c'�
 ~ ardreth_con_noi = si
 Più tardi, dal magazzino in fondo alle scale, si sente rompere il vetro. Un lampione. Poi una cassa intera.
 Ghesk: Rovi! Sono entrati dallo scarico! Vogliono le casse dei lampioni!
-Caldrecht: In cortile ci sono otto campane. Basta alzarne una. Ma non la ordino io, Maerin. Non più.
+Ghesk: Ho sei reclute là sotto e nessuna ha mai visto una spina da vicino!
+Caldrecht: In cortile ci sono otto campane. Basta alzarne una.
+Caldrecht: Ma non la ordino io, Maerin. Non più. Hai la chiave in tasca da un'ora.
 Sulle scale qualcuno grida. È una voce giovane.
 Maerin: Una volta sola era per la nona. Questa è un'altra cosa.
 Haldrek: Maerin.
@@ -7093,8 +8068,12 @@ Maerin: Suonatela.
 sfondo: sala
 Sul pavimento ci sono vetri, spine e due soldati. Il più vecchio avrà vent'anni. Ardreth gli chiude gli occhi, e gli allaccia la giacca.
 Ardreth: Se non suonavi, erano dodici.
+Ardreth: Questo si chiamava Teddrin. Scriveva a casa ogni settimana, e veniva a chiedermi come si scrive «affettuosamente».
+Ardreth: Domani scrivo io a sua madre. Le dico che la campanara ha fatto in fretta. È vero, e le farà bene saperlo.
+Maerin: Dille anche che mi dispiace di non aver fatto prima.
 In mezzo ai vetri c'è una luce sola, piccola, che trema. È quello che resta di Vhorr.
 Vhorr: Eravamo venuti a riprendere i nostri. Dicevamo sempre: domani basta.
+Vhorr: Ogni notte. Ancora una cassa, e domani basta.
 Dal fondo della sala arriva il vecchio magrissimo. Si china, con molta fatica. Prende la luce con due dita, e la mette nel suo bicchiere.
 Consigliere anziano: Non si butta via niente.
 Se ne va com'è venuto. Maerin guarda Caldrecht. Caldrecht guarda il pavimento.
@@ -7103,6 +8082,8 @@ Caldrecht: Ha la sua età.
 
 === colazione
 Mattina. Caldrecht ha cucinato le uova. Sulla sedia di Maerin c'è un mantello nuovo, pesante, con una campana d'argento ricamata sul bordo.
+Caldrecht: Hai dormito? No. La prima notte nessuno. Mangia lo stesso.
+Caldrecht: Il mio predecessore mi fece sedere dove sei tu e mi diede un elenco di cose da non chiedere mai. Io ti do il contrario.
 Caldrecht: Prima regola di questo tavolo: ogni mattina si chiede una cosa. Una vera. Avanti.
 Maerin: E lei la fa?
 Caldrecht: La fai tu. Io ti passo la penna.
@@ -7114,7 +8095,9 @@ Caldrecht: La fai tu. Io ti passo la penna.
 ~ pieta + 1
 Caldrecht scrive tre righe, e gira il foglio verso di lei. È tutto lì. Non c'è nessun trucco.
 Maerin: Così? Basta una firma?
-Caldrecht: Da trent'anni aspetto che qualcuno me lo chieda. Orlisk dovrà cuocerne il doppio. Gli servono quattrocento luci in più.
+Maerin: A Brannoth c'è gente che vendeva la capra per una boccetta. E bastava questo?
+Caldrecht: Da trent'anni aspetto che qualcuno me lo chieda. Chi siede qui di solito chiede strade.
+Caldrecht: Orlisk dovrà cuocerne il doppio. Gli servono quattrocento luci in più. Te lo dico prima che tu firmi, non dopo.
 La penna si ferma un momento. Poi Maerin pensa a un inverno di quando aveva sei anni, e firma.
 A mezzogiorno il primo carro è già in strada. Una donna gli corre dietro per ringraziare, e non sa chi.
 -> colazione_mappa
@@ -7124,7 +8107,9 @@ A mezzogiorno il primo carro è già in strada. Una donna gli corre dietro per r
 ~ pieta + 1
 Caldrecht scrive tre righe, e gira il foglio verso di lei. È tutto lì. Non c'è nessun trucco.
 Maerin: Così? Basta una firma?
-Caldrecht: Per loro sì. Il bronzo che manca lo compreremo oltre il confine. Lo pagheremo in lampioni: trenta al mese.
+Maerin: Durrag ha fatto trenta passi scalzo sulla ghiaia, per scappare. Mi ha fatto vedere i piedi. E bastava questo?
+Caldrecht: Per loro sì. Il bronzo che manca lo compreremo oltre il confine.
+Caldrecht: Lo pagheremo in lampioni: trenta al mese. Te lo dico prima che tu firmi, non dopo.
 La penna si ferma un momento. Poi Maerin pensa a due uomini scalzi sulla ghiaia, e firma.
 A mezzogiorno, dalla miniera, scendono in quaranta. Hanno tutti le scarpe. Uno balla.
 -> colazione_mappa
@@ -7132,9 +8117,11 @@ A mezzogiorno, dalla miniera, scendono in quaranta. Hanno tutti le scarpe. Uno b
 === colazione_mappa
 Caldrecht sparecchia lui. Poi apre sul tavolo una mappa vecchia, piena di nomi grattati via.
 Caldrecht: Tocca a me chiedere. Il batacchio.
-Maerin: Sotto casa mia c'è una mappa come questa. Mia madre ci aveva riscritto un nome solo. Suilen.
+Maerin: Sotto casa mia c'è una mappa come questa. Dipinta sul muro, in fondo alla fogna.
+Maerin: Mia madre ci aveva riscritto un nome solo, con il gesso. Suilen.
+Maerin: Io da piccola scendevo là sotto a giocare, e lei si arrabbiava. Credevo che fosse per l'acqua.
 Caldrecht mette il dito su un punto in alto, oltre il paese dei minatori. È lì da anni, quel nome: un graffio in mezzo ad altri graffi.
-Ghesk: Nove anni di buche. E bastava chiedere a una ragazza.
+Ghesk: Nove anni di buche. Una cappella, un pollaio, una fogna. E bastava chiedere a una ragazza.
 Haldrek: Bastava non ammazzare la madre.
 Nessuno risponde. Caldrecht piega la mappa, e la mette nella tasca del mantello nuovo.
 -> strada_lampade
@@ -7153,8 +8140,10 @@ Maerin lo tiene in mano per tutta la strada.
 === strada_sera
 Verso sera, al paese dei minatori, tutte le finestre sono inchiodate. I campanelli alle porte tremano, uno dopo l'altro.
 Thessik: Se siete della torre, siete in ritardo di dodici anni!
+Thessik: Dodici anni di lettere. Ne ho una cassa. Rispondevano sempre: la pratica è in esame.
 Maerin: Quanti ne arrivano?
-Thessik: Tutte le notti, da quando tacciono le campane. Stanotte sono di più. Hai anche una lancia, o solo quel bel mantello?
+Thessik: Tutte le notti, da quando tacciono le campane. Stanotte sono di più.
+Thessik: Hai anche una lancia, o solo quel bel mantello?
 Dalla conca sale la nebbia. Qui non è lenta. Qui corre.
 -> lampade
 
@@ -7162,8 +8151,10 @@ Dalla conca sale la nebbia. Qui non è lenta. Qui corre.
 sfondo: monte
 All'alba la conca è vuota. Dalle porte, uno alla volta, escono i minatori. Si contano. Poi si contano di nuovo, perché non ci credono.
 Thessik: Ci siamo tutti. Non succedeva da marzo.
+Thessik: A marzo abbiamo perso i due fratelli Orr, e la vecchia della fontana. Da allora la mattina conto a voce bassa, e mi fermo sempre prima della fine.
 Una bambina esce di casa con un cucchiaio in mano. Va dritta da Maerin, e le abbraccia un ginocchio.
 Thessik: È mia figlia. Di solito non parla con nessuno.
+Thessik: Nemmeno adesso parla, a dire il vero. Ma di solito non fa nemmeno questo.
 Maerin non sa dove mettere le mani. Alla fine gliene posa una sulla testa.
 Thessik: Domani voi ripartite, e noi restiamo qui. Che cosa ci lasciate?
 * «Dieci lampioni. Arrivano domani.» -> lampade_vetro
@@ -7184,6 +8175,7 @@ Thessik: Qui lavoriamo tutti sotto terra fino a buio. Chi la suona?
 La bambina alza il cucchiaio.
 Thessik: Lei? Ha otto anni.
 Maerin: È facile. Si tira con le gambe, non con le braccia.
+Maerin: Io ho cominciato a dodici, e nessuno me l'ha spiegato. Ho avuto male alle spalle per un anno, e credevo che fosse normale.
 Glielo fa vedere, con una corda per i panni. La bambina impara subito. Uno, tira. Due, lascia. Tre, aspetta che torni.
 Haldrek guarda la corda. Poi esce, a controllare i cavalli.
 -> lampade_guida
@@ -7192,7 +8184,8 @@ Haldrek guarda la corda. Poi esce, a controllare i cavalli.
 ~ thessik_con_noi = si
 Thessik: Ai prati alti vi porto io. Il sentiero è mezzo franato, e quel mantello è troppo lungo per saltare.
 Maerin: Non ti ho chiesto niente in cambio.
-Thessik: Lo so. È la prima volta. Per questo vengo.
+Thessik: Lo so. È la prima volta.
+Thessik: Dalla torre arriva sempre un foglio con scritto che cosa dobbiamo. Mai uno con scritto che cosa ci spetta. Per questo vengo.
 Per la prima volta in dodici anni, qualcuno schioda una finestra.
 -> citta_lampade
 
@@ -7200,18 +8193,23 @@ Per la prima volta in dodici anni, qualcuno schioda una finestra.
 sfondo: monte
 Sera del quarto giorno. In cima al sentiero, tra due pietre, c'è una campana vecchia. Il vento la muove, e lei non suona.
 Ghesk: Le mancano i denti. Sei batacchi ci abbiamo messo, e sei ne sono spariti.
+Ghesk: Mettevo una guardia, e spariva lo stesso. Una volta sono rimasta io. Mi sono svegliata all'alba con una coperta addosso che non era mia.
 Ulmgar: Li toglieva Elowis. Uno al mese.
+Ulmgar: Tornava con le unghie rotte e la ruggine fin sopra i polsi. Mi diceva che aveva zappato l'orto. A novembre.
+Ulmgar: Io le mettevo l'unguento e le dicevo: fai attenzione, con quell'orto. È tutto quello che ho avuto il coraggio di dirle.
 Maerin prende dal carro il settimo. È nuovo, unto, avvolto in un panno.
 Maerin: E perché li toglieva?
 Ulmgar: Perché ai prati potessero dormire.
 La nebbia, davanti a loro, è piena di spine. Maerin soppesa il ferro.
 Maerin: Al paese dormono da ieri. Prima no.
+Maerin: C'è una bambina con un cucchiaio che non parla. Ha otto anni, e li ha passati tutti dietro una finestra inchiodata. Mia madre a lei non ci pensava.
 -> gancio
 
 === gancio
 sfondo: bruma
 Maerin infila il batacchio nell'anello, e gira la vite. Sul bronzo ci sono tre tacche, piccole, una accanto all'altra. Le copre con la mano.
 Maerin: Ghesk. Lasci qui qualcuno, e gli dica di suonare a ogni quarto d'ora. Finché non torniamo.
+Maerin: Uno con le braccia buone. E gli dia da mangiare prima, che a stomaco vuoto si perde il tempo.
 Ghesk: E se toglie il batacchio un'altra volta?
 Maerin: Non può.
 Il primo rintocco scende lungo il pendio. In fondo, dove cominciano i prati, qualcosa che brillava smette di brillare.
@@ -7226,7 +8224,9 @@ Davanti a loro ce n'è una sola, alta, fatta di fili. In testa ha un cappello di
 Anuun: Togliti le scarpe, che bagni tutto.
 Maerin smette di camminare. Haldrek le va quasi addosso.
 Ulmgar: È Elowis. È la sua voce.
-Anuun: Ce l'ha prestata. Non è più venuta a riprenderla. Tu sei la figlia. Hai mangiato?
+Ulmgar: Anche il fiato. Prendeva fiato così, prima di sgridare qualcuno. Maerin, io non... Non credevo di sentirla ancora.
+Anuun: Ce l'ha prestata. Non è più venuta a riprenderla.
+Anuun: Tu sei la figlia. Sei più alta di come ti raccontava. Diceva: mi arriva qui. Hai mangiato?
 Le luci hanno portato un vaso di miele, con il bordo scheggiato. Lo posano nell'erba, davanti a Maerin.
 -> (ommu_andato) prati_ommu
 -> prati_miele
@@ -7238,6 +8238,7 @@ Dietro Anuun c'è una luce che si muove male, senza mantello, come chi ha perso 
 === prati_miele
 Maerin: Non sono venuta per mangiare. Mia madre vi ha lasciato un ferro, lungo un braccio.
 Anuun: Tiene il nido fuori dal vento. È un bel palo.
+Anuun: L'ha piantato lei. Ci ha messo una sera intera, e diceva parole che non ci ha voluto insegnare.
 Maerin: Mi serve.
 Anuun: Lo sappiamo. Si sente anche da qui, quella che bussa. Prima mangia.
 * Siediti, e assaggia il miele. -> miele_si
@@ -7246,7 +8247,8 @@ Anuun: Lo sappiamo. Si sente anche da qui, quella che bussa. Prima mangia.
 === miele_si
 ~ miele_mangiato = si
 Maerin si siede. Il miele sa di timo, e di un cortile di quando era piccola. Ne mangia fino a metà del vaso.
-Anuun: Brava. Ha le tue mani, chi l'ha raccolto. Adesso puoi andare a casa.
+Anuun: Brava. Ha le tue mani, chi l'ha raccolto.
+Anuun: Adesso puoi andare a casa.
 Maerin: Non posso.
 Anuun: Lo sappiamo. Ma si dice così.
 Maerin si pulisce le dita nell'erba. Poi si alza, e fa un cenno agli altri.
@@ -7264,6 +8266,8 @@ Maerin: Il ferro.
 === prati_sirrel
 Sirrel ha posato l'arco per terra, di traverso sul sentiero.
 Sirrel: Io qui non tiro.
+Sirrel: Ho tirato ai lupi e ai soldati. Ho tirato a un boscaiolo, e poi ho saputo che aveva tre figli. Qui no.
+Sirrel: Guarda dove sono. Tutte in un angolo, come le pecore quando c'è il temporale. Io a quelle non tiro.
 Maerin: Non ti ho chiesto di tirare.
 Sirrel: Fra poco me lo chiedi.
 Maerin: Aspettaci qui, allora.
@@ -7286,11 +8290,16 @@ Haldrek è in ginocchio nell'erba. Ha raccolto qualcosa, ma sul guanto c'è solt
 Haldrek: Era Ommu. Non aveva il mantello, e non l'ho riconosciuto.
 Maerin: Nemmeno io.
 Haldrek: Mi ha chiesto scusa. Era in mezzo, e mi ha chiesto scusa.
+Haldrek: Come la prima sera, sulla fontana, per il mantello di Jorrin. «Scusa.» La stessa voce. Io avevo già il braccio in avanti.
+Maerin: Haldrek, alzati.
+Haldrek: Un momento. Dammi un momento.
 -> cerchio_polvere
 
 === cerchio_polvere
 Tra l'erba c'è polvere grigia. Non hanno alzato una mano, e nemmeno la voce. Si sono messe in mezzo, e basta.
 Haldrek: Bastava aspettare. Si stavano spostando.
+Haldrek: Le ultime file erano già un passo più in là. Io l'ho visto. Ho fatto la guardia abbastanza da riconoscere uno che si fa da parte.
+Haldrek: L'ho visto e non ho detto: ferma. Ho aspettato che lo dicessi tu. Questa è mia, non tua.
 Maerin: Non potevo saperlo.
 Haldrek pulisce la punta della lancia, e ci mette molto più del necessario.
 -> cerchio_tomba
@@ -7299,7 +8308,8 @@ Haldrek pulisce la punta della lancia, e ci mette molto più del necessario.
 Maerin mette le mani sul palo. Poi vede quanto è lunga la gobba. È lunga come una persona.
 Maerin: Chi c'è, qui?
 Nessuno risponde. Ulmgar si è tolto il cappello.
-Anuun: L'avevano lasciata nel fosso, dietro la torre. Siamo scesi a prenderla. Pesava pochissimo.
+Anuun: L'avevano lasciata nel fosso, dietro la torre. Siamo scesi a prenderla.
+Anuun: In tanti, di notte, sotto le finestre. Pesava pochissimo.
 Maerin non toglie le mani dal ferro. Le nocche sono diventate bianche.
 Maerin: Mamma. Me lo devi prestare. Poi non serve più a nessuno.
 -> cerchio_ferro
@@ -7321,6 +8331,7 @@ L'ultimo non torna da nessuna parte. Maerin lo gira, lo prova di qua e di là. A
 ~ sassi_lasciati = si
 Haldrek: Maerin, i sassi.
 Maerin: Dopo. Quando è finito tutto, torno e li sistemo.
+Maerin: Torno con calma, di giorno. Porto dei fiori. Adesso no, Haldrek. Adesso se mi chino non mi rialzo.
 Ulmgar si inginocchia lo stesso, e ne rimette a posto uno. Uno solo, poi lo chiamano.
 -> cerchio_saluto
 
@@ -7335,6 +8346,7 @@ Dal passo, puntuale, arriva un rintocco. Nel cappello, qualche luce si spegne.
 sfondo: monte
 Haldrek si è caricato il ferro sulla spalla. Cammina storto, per il peso.
 Sirrel: Avevi detto una volta sola.
+Sirrel: L'ho sentita da laggiù, ogni quarto d'ora. Le ho contate, come fai tu. A ogni colpo l'erba accanto a me si faceva più buia.
 Maerin: Quella grande.
 Sirrel: Ah.
 Dai rovi, sui due lati del sentiero, si alzano le spine. Non corrono. Hanno aspettato che avessero le mani occupate.
@@ -7357,7 +8369,10 @@ Haldrek posa il ferro sull'erba, e si massaggia la spalla.
 Haldrek: Lo sai che cosa mi ha fatto paura, lassù? Non le spine.
 Maerin: Che cosa?
 Haldrek: Che andava tutto bene. Tu dicevi una cosa, e succedeva.
+Haldrek: Dici «suonatela», e suonano. Dici «il ferro», e io me lo carico in spalla senza pensarci.
+Haldrek: Alla torre era uguale. Filava tutto liscio. E la sera, in mensa, nessuno era mai stato lui.
 Maerin: È così che si aiuta la gente, Haldrek. Finalmente.
+Maerin: Per nove anni ho tirato una corda e non ho cambiato la vita a nessuno. In quattro giorni ho fatto dormire un paese intero.
 Haldrek riprende il ferro. Si mette dietro di lei, come aveva detto.
 -> casa_festa
 
@@ -7365,8 +8380,10 @@ Haldrek riprende il ferro. Si mette dietro di lei, come aveva detto.
 sfondo: villaggio
 Aldervane, due giorni dopo. Tramonto. In piazza ci sono tutti. Hanno appeso le lanterne di carta, quelle della festa del grano.
 Dal carro scende l'ottava campana. Quattro uomini la rimettono al suo gancio. Mastra Angrith stringe l'ultima vite, e poi la accarezza.
-Mastra Angrith: Otto giorni al tavolo del Reggente, e ce la riporta a casa. Otto giorni! E io che la sgridavo per gli stivali sporchi.
+Mastra Angrith: Otto giorni al tavolo del Reggente, e ce la riporta a casa. Otto giorni!
+Mastra Angrith: E io che la sgridavo per gli stivali sporchi. Vieni qui, fatti vedere. Ho pensato male di te, quando sei partita. L'ho anche detto in giro. Adesso lo sai.
 Nonna Yrsel: Ti ho lasciato la zuppa. E ti ho fatto il letto. Quello grande.
+Nonna Yrsel: Sei dimagrita. Siediti, prima di salire. Nessuno ha mai suonato bene a stomaco vuoto, lo diceva tua madre.
 Pikkin: È vero che adesso sei tu che comandi?
 Maerin: Un pochino.
 Pikkin: Allora di' che domani non c'è scuola.
@@ -7377,6 +8394,8 @@ La piazza grida. Pikkin la guarda come si guarda una che ha spostato una montagn
 === casa_jorrin
 Jorrin l'aspetta sotto il campanile. Ha pulito le scale, una per una, e le porge la corda.
 Jorrin: Stasera tocca a te. Io l'ho solo tenuta calda.
+Jorrin: Ho battuto la pentola tutte le sere. Otto colpi, con il mestolo di legno, come avevi detto. Le prime sere mi veniva da piangere, non so perché. Poi è passata.
+Jorrin: Ho anche pensato una cosa. Che quando torni mi insegni bene, e facciamo una sera per uno. Così ogni tanto balli. Se ti va.
 Maerin: Jorrin, senti. Le campane…
 Jorrin: Che cosa?
 Giù in piazza hanno smesso di gridare. Stanno zitti tutti, con la faccia in su. Alcuni si tengono per mano.
@@ -7386,7 +8405,8 @@ Ulmgar, dall'ultimo gradino, chiude gli occhi.
 
 === casa_messo
 Sotto l'arco c'è un messo della torre, con il cappello in mano. Aspetta che lei lo veda.
-Messo: Con i complimenti del Reggente. Il batacchio è perfetto. La nona, però, è leggera: le manca del bronzo.
+Messo: Con i complimenti del Reggente. Il batacchio è perfetto.
+Messo: La nona, però, è leggera: le manca del bronzo.
 Maerin: Quanto?
 Messo: Sette campane. Forse otto. Dice di non pensarci stasera.
 Maerin guarda in su, verso la sua.
@@ -7409,12 +8429,18 @@ sfondo: villaggio
 Mattina ad Aldervane. Sul tavolo della Nonna ci sono la zuppa, il pane e una lettera con il sigillo della torre.
 Maerin: «Mentre eri ai prati ho rimandato a casa le campane, una per paese. Con un nastro, e con la tua firma. Spero che non ti dispiaccia.»
 Haldrek: Le ha ridate. Tutte. Perché?
+Haldrek: Ci ha messo un mese a staccarle. Ha mandato soldati di notte, ha fatto legare un ragazzo. E adesso le rimanda con il nastro?
 Maerin gira il foglio.
 Maerin: «Adesso ti prego di chiederle in prestito.»
-Haldrek: Poteva tenersele.
+Haldrek: Hmpf. Poteva tenersele.
 Maerin: Così le prendevano a lui. In questo modo le danno a me.
+Maerin: È furbo. Non mi piace, ma è furbo. A lui hanno chiuso le porte in faccia per un mese. A me hanno appeso le lanterne.
+Haldrek: E a te sta bene andare a riprenderle con la stessa faccia con cui le hai riportate.
+Maerin: No. Ma vado.
+Maerin: Mangia la zuppa, Haldrek. È l'ultima cosa calda fino a Brannoth.
 Jorrin è sulla porta. Ha già le mani sporche di grasso per il gancio.
 Jorrin: Ieri hai detto: domani te lo dico. È domani.
+Jorrin: Non ho dormito, giuro. Ho pensato a tutte le cose che cominciano con «Jorrin, senti, le campane». Cioè, nessuna era bella.
 * «La campana mi serve. Tutta intera, per sempre.» -> prestito_vero
 * «La portiamo a lucidare. Torna fra una settimana.» -> prestito_bugia
 
@@ -7422,8 +8448,11 @@ Jorrin: Ieri hai detto: domani te lo dico. È domani.
 ~ jorrin_vero = si
 ~ pieta + 1
 Jorrin: Per sempre quanto?
-Maerin: La fondono. Diventa un pezzo di quella grande. Dopo, di sera, non dovrà più suonare nessuno.
+Maerin: La fondono. Diventa un pezzo di quella grande.
+Maerin: Dopo, di sera, non dovrà più suonare nessuno. Né tu né io, né quelli che vengono dopo.
 Jorrin: E io che cosa faccio, di sera?
+Jorrin: No, dico davvero. Io so fare questo. Ho imparato per farti il cambio. Ho i calli nuovi, guarda.
+Jorrin: Mia zia ha detto a tutto il vicolo che sono il secondo campanaro. Ha fatto anche i biscotti. Io adesso che cosa...
 Maerin: Quello che vuoi.
 Jorrin guarda il campanile. Si vede che sta cercando qualcosa che vuole, e che non gli viene in mente niente.
 -> prestito_gancio
@@ -7431,17 +8460,21 @@ Jorrin guarda il campanile. Si vede che sta cercando qualcosa che vuole, e che n
 === prestito_bugia
 ~ jorrin_falso = si
 Jorrin: A lucidare! Allora le tolgo io le ragnatele, prima. Non voglio che là pensino male di noi.
+Jorrin: E il ceppo lo ingrasso di nuovo. E metto un cartello, che nessuno tocchi il gancio! Una settimana! Credevo peggio, giuro. Che scemo.
 Sale di corsa. Da sopra arriva la sua voce, che canta. È stonata, ed è contenta.
 Haldrek: Era facile.
 Maerin: Sì.
 Haldrek: Prima ti venivano peggio.
+Haldrek: Alla cappella, quando avevi la mano in tasca, ti si leggeva in faccia. Adesso non ti si legge più niente. Non so se devo dirti brava.
 -> prestito_gancio
 
 === prestito_gancio
 Mastra Angrith svita l'ultima vite. L'aveva stretta ieri sera. Non dice niente, ma la vite se la mette in tasca.
 Mastra Angrith: Sul registro che cosa scrivo? «Data»?
 Maerin: «Prestata».
+Maerin: Scriva così, Mastra. Per favore.
 Mastra Angrith: Allora ci vuole la data di quando torna.
+Mastra Angrith: Funziona così, un prestito. L'ho imparato da Emmerel. Chi prende, quando rende. Sennò è un'altra parola.
 La penna resta ferma sul foglio. Poi Angrith lo chiude così, con la riga a metà.
 -> prestito_brannoth
 
@@ -7450,18 +8483,23 @@ sfondo: bosco
 La seconda è a Brannoth. Fra le case bruciate hanno tirato su quattro muri, e in mezzo ai muri la campana, prima ancora dei tetti.
 Davanti ci sono i forconi, in fila. Dietro i forconi c'è una bambina, con una capra.
 Nyssel: È arrivata tre giorni fa! Con il nastro! Non potete regalare una cosa e poi volerla!
+Nyssel: L'ho suonata io, la prima sera. Mi hanno alzata in quattro. Non potete!
 -> (drusk_con_noi) prestito_drusk
 Dietro di lei c'è un uomo grande, con la barba da lavare e una scure. Non la alza.
 Nyssel: Drusk, diglielo!
-Drusk: L'inverno scorso ho dormito sotto un carro, Nyssel. Se quella roba finisce la nebbia, io la porto a spalla.
+Drusk: Eh.
+Drusk: L'inverno scorso ho dormito sotto un carro, Nyssel. Tu no, perché ti avevo messa dai vicini. Io sotto un carro, con la brina sulla coperta.
+Drusk: Se quella roba finisce la nebbia, io la porto a spalla. Ecco.
 ~ drusk_con_noi = si
 -> covoni_nona
 
 === prestito_drusk
 Drusk: Nyssel. Vieni via di lì.
 Nyssel: Stai con loro?
-Drusk: Sto con chi mi ha detto che resto a casa mia. Dammi la capra.
+Drusk: Sto con chi mi ha detto che resto a casa mia.
+Drusk: Tu questa cosa non la puoi capire, e va bene così. Vuol dire che ho fatto bene il mio lavoro. Dammi la capra.
 Nyssel: No.
+Nyssel: È mia! E tu puzzi di carro!
 Drusk la prende in braccio, lei e la capra. Prende un calcio da tutte e due.
 -> covoni_nona
 
@@ -7471,7 +8509,11 @@ La campana scende dai muri piano, con le corde. Il nastro è rimasto impigliato,
 -> (contadini_feriti) prestito_feriti
 Tarrob: Potevate farci male. Non ce ne avete fatto.
 Maerin: Mi dispiace per i forconi.
-Tarrob: I forconi si raddrizzano. È che la sera adesso sentivamo qualcosa, invece di niente.
+Tarrob: I forconi si raddrizzano.
+Tarrob: È che la sera adesso sentivamo qualcosa, invece di niente. Tre sere. Mia moglie usciva sulla porta ad ascoltare, con le mani nel grembiule.
+Tarrob: Stasera che cosa le dico?
+Maerin: Che è un prestito.
+Tarrob: Glielo dico. Non so se esce lo stesso.
 -> prestito_conta
 
 === prestito_feriti
@@ -7479,12 +8521,16 @@ Un uomo è seduto per terra e si tiene un braccio. Ulmgar gli si inginocchia acc
 Tarrob: Dal tuo medico no, grazie. Aspettiamo che sia passato il tuo carro.
 Maerin: Mi dispiace.
 Tarrob: Anche a quelli di prima dispiaceva. Avevano un carro più piccolo.
+Tarrob: Quelli almeno venivano di notte. Si vergognavano. Tu sei venuta a mezzogiorno, con il mantello.
 -> prestito_conta
 
 === prestito_conta
 Haldrek: Con questa sono due. Le altre sono sparse per tutta la valle.
 Maerin: Le ho appena rimandate a casa, dice la lettera. Con il nastro.
 Haldrek: Ti ricordi la prima sera? Eravamo partiti per riportarne a casa una.
+Haldrek: Tu avevi le scarpe da ballo. Io ho detto: a guardare un gancio vuoto non ci resto. E siamo andati. Era una cosa semplice.
+Maerin: È ancora semplice. È solo più grande.
+Maerin: Non guardarmi così. Lo so che cosa stai contando.
 Maerin lega il telo sul carro, e fa un nodo in più del necessario.
 -> citta_mulino
 
@@ -7495,6 +8541,7 @@ Quinto giorno, al mulino di Dunmarrow. Sul carro ci sono sei campane, coricate n
 Haldrek: Restano il guado e la strada della torre. Con questo peso si va al passo di un vecchio.
 Maerin: E a ogni buca suonano.
 Haldrek: Sì. L'ho notato. L'hanno notato anche nel bosco.
+Haldrek: Stanotte dormi tu, veglio io, e basta. Hai due righe nere sotto gli occhi, e stamattina hai firmato un foglio senza leggerlo.
 -> carro_campane
 
 === prestito_minatori
@@ -7502,6 +8549,8 @@ Thessik sale sul carro, e ci posa la settima. È la più piccola. Alla corda è 
 Thessik: L'ha annodato lei, perché non si perdesse. Mi ha chiesto se aveva suonato male.
 Maerin: No. Suonava benissimo.
 Thessik: Gliel'ho detto. Ha risposto: allora perché?
+Thessik: Sono le prime due parole che dice da un anno. «Allora perché.» Le ha dette a me, e io non avevo la risposta. Ce l'hai tu?
+Maerin non risponde. Sistema la paglia attorno alla campana.
 Slega il cucchiaio e se lo mette in tasca. Poi scende dal carro.
 ~ thessik_con_noi = 0
 ~ thessik_andata = si
@@ -7520,23 +8569,29 @@ Un carro si è rovesciato nel fosso. Per tirare fuori la campana ci vogliono ott
 
 === carro_ghesk
 Sul ponte della torre c'è Ghesk, che li aspetta seduta su una cassa. Dentro la cassa ci sono torce.
-Ghesk: Ordine del Reggente. Anzi, no: dice che è una tua decisione, e che lui passa la penna.
+Ghesk: Ordine del Reggente. Anzi, no: dice che è una tua decisione, e che lui passa la penna. Bah.
 Maerin: Quale decisione?
-Ghesk: Sotto la segheria c'è un nido. Il più grande che ho visto, e ne ho visti. Quelli che entrano nelle case escono da lì.
+Maerin: Ho sei campane sul carro e non dormo da due notti. Me la dica in fretta.
+Ghesk: Sotto la segheria c'è un nido. Il più grande che ho visto, e ne ho visti.
+Ghesk: Quelli che entrano nelle case escono da lì. Ho seguito le tracce tre notti. Tornano tutti allo stesso albero.
 Sirrel: Il bosco di Ellwen.
 Ghesk: Quello che ne resta. Adesso fa freddo, e dormono. Fra un mese si svegliano, e a valle ci sono quattro paesi.
 -> nido_parole
 
 === nido_parole
 Ardreth: Ollin aveva sette anni. Quello che ha bussato alla nostra porta veniva da un posto così.
-Sirrel: Nei nidi ci sono i piccoli, Ardreth. I grandi stanno fuori, di guardia. Dentro ci sono solo quelli che non sanno ancora volare.
-Ardreth: Fra un mese sapranno.
+Ardreth: Non chiedo vendetta. L'ho chiesta per anni e non mi ha mai fatto dormire. Chiedo che la prossima madre non trovi due cucchiai sul tavolo.
+Sirrel: Nei nidi ci sono i piccoli, Ardreth. I grandi stanno fuori, di guardia.
+Sirrel: Dentro ci sono solo quelli che non sanno ancora volare. Io ci ho dormito accanto otto anni, a un nido così. D'inverno teneva tiepido il tronco.
+Sirrel: Non si brucia una cosa che dorme. Lo sa chiunque, no?
+Ardreth: Fra un mese sapranno volare.
 Tutti guardano Maerin. Ormai lo fanno senza accorgersene.
 Maerin: Quante case, a valle?
 Ghesk: Centosessanta.
 Maerin: Quante volte ci hanno provato?
 Ghesk: Tutte le settimane, da quando le campane sono in viaggio.
 Haldrek: Cioè da quando le abbiamo prese noi.
+Haldrek: Lo dico perché qualcuno lo scriva. Poi fai quello che devi.
 Maerin prende una torcia dalla cassa. È leggera. Pensava che pesasse di più.
 -> nido_fuoco
 
@@ -7566,7 +8621,8 @@ Poi conta. Se ne accorge a quaranta, e si ferma.
 ~ fuoco_ordinato = si
 Ghesk: Sissignora.
 È la prima volta che Ghesk la chiama così. Posa la torcia, si raddrizza, si pulisce le mani sui pantaloni.
-Ghesk: Con gli ordini si dorme. L'ho fatto per nove anni. Si dorme male, ma si dorme.
+Ghesk: Con gli ordini si dorme. L'ho fatto per nove anni.
+Ghesk: Si dorme male, ma si dorme. Glielo dico perché adesso li dà lei, e chi li dà dorme in un altro modo. Non so quale. Io sono sergente, eh. Più su non sono salita.
 -> nido_dopo
 
 === nido_dopo
@@ -7581,6 +8637,7 @@ Il fuoco dura fino al mattino. A valle, per la prima volta dopo un mese, nelle f
 sfondo: villaggio
 A colazione arriva una donna, con una torta ancora calda. Ha fatto quattro ore di strada.
 Donna: È per la signora della campana. Stanotte mio figlio ha dormito nel suo letto.
+Donna: Era un mese che dormiva in mezzo a noi, con le scarpe ai piedi. Stanotte se le è tolte da solo. Non so dire altro. È di mele.
 Maerin la ringrazia. Taglia la torta in parti uguali, con molta cura. Una parte, alla fine, resta sul piatto.
 Haldrek: Sirrel dov'è?
 Nessuno risponde. L'arco è appoggiato al muro, senza corda. Manca una freccia sola.
@@ -7595,12 +8652,15 @@ sfondo: torre
 Alla torre hanno dato a Maerin uno studio, con il camino e una finestra sul cortile. Sotto, nella fonderia, colano la nona per la seconda volta.
 Ulmgar: Ti ho portato la tisana.
 Maerin: Non la voglio.
+Maerin: Portala via. Ho da leggere i conti del carbone, e non c'è posto sul tavolo.
 Ulmgar: Lo so. Te la porto lo stesso, così ho una ragione per salire.
+Ulmgar: Sono centododici gradini, li ho contati. Alla mia età uno ha bisogno di sapere perché li fa. Non devi berla. Mi basta posarla.
 La posa sul davanzale, accanto a quella di ieri e a quella dell'altro ieri. Sono tutte piene.
 Ulmgar: Le guardie hanno trovato Sirrel. È nel bosco, dietro quello che avete bruciato. Con quelli che sono rimasti fuori.
 Maerin: Che cosa ci fa?
-Ulmgar: Li tiene caldi, credo.
-Maerin: Portano via i carri del carbone, Ulmgar. Senza carbone la fonderia si ferma. Devo andarci.
+Ulmgar: Mh. Li tiene caldi, credo.
+Ulmgar: Ha fatto un riparo di frasche. Le guardie dicono che ci parla. Dicono anche che, quando si avvicinano, lei si mette in mezzo e non alza l'arco.
+Maerin: Portano via i carri del carbone, Ulmgar. Tre in quattro giorni. Senza carbone la fonderia si ferma. Devo andarci.
 Ulmgar: Devi mandare qualcuno. O devi andarci tu?
 Maerin prende il mantello pesante. La campana d'argento, sul bordo, si è già consumata un poco.
 -> bosco_sirrel
@@ -7612,8 +8672,11 @@ Maerin: Hai sbagliato mira.
 Sirrel: No.
 Dietro il tronco ci sono dodici luci, forse quindici. Si sono messe tutte nella sua faretra vuota.
 Sirrel: Una volta mi hai chiesto di insegnarti a camminare senza fare rumore.
+Sirrel: Sul greto, la prima mattina. Pestavi tutte le foglie. Ti ho fatto vedere come si appoggia il piede: prima il bordo, poi il resto.
 Maerin: Me lo ricordo.
+Maerin: Mi hai detto che camminavo come una mucca su un ponte.
 Sirrel: Non dovevo.
+Sirrel: Sei arrivata fin qui e non ti ho sentita. Ho sentito solo il mantello.
 * «Vattene. Lontano. E porta via la faretra.» -> sirrel_libera
 * «Vieni alla torre. Lì almeno starai al caldo.» -> sirrel_cella
 
@@ -7622,6 +8685,7 @@ Sirrel: Non dovevo.
 ~ pieta + 1
 Sirrel: Lontano dove? È tutto tuo, fino ai sassi bianchi.
 Maerin: Allora oltre i sassi.
+Maerin: Sirrel. Non lo so che cosa c'è, oltre. Ma qui tra una settimana non resta niente da tenere al caldo. Vai adesso.
 Sirrel si alza e si sistema la faretra, piano, come uno zaino con dentro un bambino. Cammina, e le foglie non fanno rumore. Nemmeno una.
 -> carbone_haldrek
 
@@ -7629,16 +8693,21 @@ Sirrel si alza e si sistema la faretra, piano, come uno zaino con dentro un bamb
 ~ sirrel_presa = si
 Sirrel: Al caldo. Con la porta chiusa da fuori.
 Maerin: Solo fino a quando è finito.
+Maerin: Ti faccio portare le coperte buone. E da mangiare quello che mangio io. Non è una prigione, Sirrel.
+Sirrel: Ha una porta che si chiude da fuori. Chiamala come vuoi.
 Sirrel consegna l'arco e la corda. La faretra la tiene stretta, e nessuno dei soldati ha il coraggio di toccarla.
 -> carbone_haldrek
 
 === carbone_haldrek
 Haldrek raccoglie la freccia. È di frassino. La guarda a lungo, e poi se la infila nella cintura.
 Haldrek: Con lei ho diviso il pane per tutta l'estate. Toglieva sempre la crosta.
+Haldrek: La metteva da parte, in un fazzoletto. Io pensavo che non le piacesse. Poi una sera l'ho vista sbriciolarla per i ghiri.
+Haldrek: Non gliel'ho mai detto che l'avevo vista. Mi sembrava una cosa sua.
 Maerin: Haldrek, se vuoi andare anche tu…
 Haldrek: Qualcuno deve starti vicino. Se me ne vado io, chi te lo dice?
 Maerin: Che cosa?
 Haldrek: Ancora non lo so. Quando lo so, te lo dico.
+Haldrek: Sono lento, lo sai. Ci ho messo sei anni a capire una porta.
 Dalla torre, in lontananza, la campana d'allarme batte quattro colpi. Vuol dire: fuoco. O vuol dire il contrario.
 -> forno_porta
 
@@ -7648,6 +8717,7 @@ La porta della fonderia è chiusa da dentro. Dal buco della serratura esce un'ar
 Ghesk: È Kessrin. Si è chiusa là con il soffiatore dai capelli bianchi e mezza squadra. Hanno aperto le prese d'aria.
 Haldrek: E che cosa vuol dire?
 Ghesk: Se il bronzo si raffredda tutto insieme, si crepa. Fra un'ora la nona è un mucchio di cocci.
+Ghesk: L'ha spiegato lei ai fonditori, il primo giorno. Parola per parola. Se lo sono anche scritto.
 ~ kessrin_con_noi = 0
 ~ nevrin_con_noi = 0
 -> (drusk_con_noi) forno_drusk
@@ -7655,6 +8725,7 @@ Ghesk: Se il bronzo si raffredda tutto insieme, si crepa. Fra un'ora la nona è 
 
 === forno_drusk
 Drusk: E allora si ricomincia tutto da capo? Con quale bronzo? Le campane sono finite.
+Drusk: Ho tolto quella di Brannoth dalle mani di mia sorella. Con queste. Non l'ho fatto per un mucchio di cocci.
 Maerin: Per questo si entra adesso.
 -> forno_nona
 
@@ -7662,9 +8733,12 @@ Maerin: Per questo si entra adesso.
 sfondo: sala
 Le prese d'aria sono di nuovo chiuse. Lo stampo scotta, il bronzo tiene. Kessrin guarda la sua mano, che ha lasciato l'impronta sulla leva.
 Kessrin: Tu lo sai che cosa si prova. Ti danno un mestiere, sei brava, ti dicono brava. E poi una sera guardi bene.
+Kessrin: Io ho guardato bene dentro un forno. C'era una cassa che non dovevo aprire. Faceva un caldo che non era di carbone: io il caldo lo sento dalla faccia.
+Kessrin: Ho richiuso. Ho richiuso e ho fatto il turno fino in fondo. Tre anni di turni. Stavolta ho aperto le prese.
 Maerin: Io ho guardato bene. Tu ti fermi a quello che vedi, io guardo quello che viene dopo.
 Kessrin: Anche il mio maestro diceva così. Aveva le mani pulitissime.
-Nevrin: Sotto, nella cantina, ci sono mille vasi. Ci hanno detto: dopo la nona non serviranno più. E allora perché ne soffiano altri?
+Nevrin: Sotto, nella cantina, ci sono mille vasi. Ci hanno detto: dopo la nona non serviranno più.
+Nevrin: E allora perché ne soffiano altri? Li ho visti ieri. Vasi nuovi, grandi, con il collo largo. Io il vetro lo conosco. Quelli non sono per i lampioni.
 Nessuno, nella fonderia, sa rispondere. Nemmeno Maerin. Lo scrive su un foglio, per ricordarsi di chiederlo.
 -> citta_sedie
 
@@ -7672,10 +8746,12 @@ Nessuno, nella fonderia, sa rispondere. Nemmeno Maerin. Lo scrive su un foglio, 
 sfondo: sala
 Sera, nella sala del consiglio. La tavola è apparecchiata per dodici, com'era il primo giorno. Nessuno ha detto ai cuochi di togliere i piatti.
 Haldrek: Ulmgar non è venuto a portarti la tisana.
+Haldrek: A quest'ora sale. Lo sento dal bastone: sul ventesimo gradino si ferma a prendere fiato. Stasera niente.
 Maerin guarda il davanzale. Le tazze sono quattro. Dovrebbero essere cinque.
 Ghesk: L'ho visto scendere un'ora fa, con la borsa. Andava verso le vetrerie. Ho pensato: avrà un malato.
 Maerin: E Wenlow?
 Ghesk: Gli teneva la lampada.
+Ghesk: Dovevo fermarli? Un vecchio con una borsa e una levatrice. Bah. Non mi è nemmeno venuto in mente.
 ~ ulmgar_con_noi = 0
 ~ wenlow_con_noi = 0
 -> cantina_ulmgar
@@ -7685,18 +8761,26 @@ sfondo: sala
 Il pavimento della cantina è tutto vetro. Ulmgar è seduto sull'ultimo gradino, con la borsa aperta. Dentro ci sono soltanto tappi.
 -> (ulmgar_colpito) ulmgar_ferito
 Ulmgar: Trecentododici. Ne ho aperti trecentododici, prima che arrivaste. Sono vecchio, i tappi sono duri.
+Ulmgar: Avevo tolto le bende dalla borsa per farci stare i tappi. Quarant'anni che la porto, e non l'avevo mai vuotata.
 -> ulmgar_parla
 
 === ulmgar_ferito
 Ha una mano sul fianco, e tra le dita è rosso. Con l'altra continua a mettere i tappi in fila, per dieci.
-Ulmgar: Trecentododici. La spalla no, quella è vecchia. Il resto me l'hai fatto tu, ma il punto è pulito. Ti ho insegnato bene.
+Ulmgar: Trecentododici. La spalla no, quella è vecchia. Il resto me l'hai fatto tu, ma il punto è pulito.
+Ulmgar: Tra le costole, senza toccare niente di importante. Ti ho insegnato bene. Avevi undici anni e ricucivi le galline.
 -> ulmgar_parla
 
 === ulmgar_parla
 Maerin: Ne sono usciti anche di quelli con le spine. Uno poteva ucciderti.
 Ulmgar: Sì. Aveva ragione. Poi però se n'è andato anche lui.
+Ulmgar: Mi è venuto vicino alla faccia. Io ho detto: fai pure. È rimasto lì un po', e poi è salito con gli altri. Non so perché. Mi sarebbe piaciuto saperlo.
 Maerin: Perché adesso? Per nove anni non hai aperto nemmeno la bocca.
+Maerin: Potevi farlo quando avevo dodici anni. Potevi farlo la sera della festa. Perché stasera?
 Ulmgar: Per quello. Ho visto te, con la penna in mano, e ho riconosciuto la calligrafia.
+Ulmgar: Non la tua. La mia. Il modo di tenere fermo il foglio con due dita, mentre firmi una cosa che non vuoi leggere due volte.
+Ulmgar: Io un foglio l'ho scritto, e poi ti ho fatto la tisana per nove anni. Tu ne hai firmati undici in una settimana. Ho pensato: almeno uno dei due apra qualcosa.
+Maerin: Non è la stessa cosa. Io lo faccio perché finisca.
+Ulmgar: Lo dicevo anch'io. Con le stesse parole.
 Tira fuori un foglio dalla giacca. È bianco. In fondo c'è già la firma.
 Ulmgar: Il prossimo, quello che spiega come sono andate le cose, scrivilo tu. Io ho firmato prima. Così non devi chiedermelo.
 * Prendi il foglio, e brucialo. -> ulmgar_brucia
@@ -7720,6 +8804,7 @@ Ulmgar: Tieni la penna leggera. Se premi, si vede da dietro.
 ~ ulmgar_preso = si
 Sulle scale si ferma, e si volta.
 Ulmgar: Stasera la tisana fattela da sola. È nel barattolo blu. Due cucchiai, non tre.
+Ulmgar: Con tre viene amara, e tu poi non la bevi.
 Poi la porta si chiude. Haldrek è rimasto in fondo alla cantina, e sta raccogliendo i vetri con le mani.
 -> notte_caldrecht
 
@@ -7728,17 +8813,23 @@ sfondo: sala
 Notte. Qualcuno bussa allo studio. È Caldrecht, in maniche di camicia. Maerin non lo aveva mai visto senza il mantello.
 Caldrecht: Ho fatto la tua domanda. Quella del foglio. «Perché soffiano altri vasi?»
 Maerin: A chi?
-Caldrecht: Al vecchio. Mi ha risposto: per le scorte. Gli ho detto che dopo la nona non ci sarà più niente da mettere nei vasi. Ha riso.
+Maerin: Si sieda. Ha la faccia di uno che ha fatto le scale di corsa.
+Caldrecht: Al vecchio. Mi ha risposto: per le scorte.
+Caldrecht: Gli ho detto che dopo la nona non ci sarà più niente da mettere nei vasi. Ha riso. In trent'anni non l'avevo mai sentito. Ha un riso piccolo, da ragazzo.
 Caldrecht si siede. Si guarda intorno, come se cercasse da bere, e poi non lo cerca più.
-Caldrecht: Non le spegne, Maerin. Le raccoglie. È un bicchiere grande. Mi ha mentito trent'anni fa, e io gli ho costruito il bicchiere.
+Caldrecht: Non le spegne, Maerin. Le raccoglie. È un bicchiere grande.
+Caldrecht: Io avevo ventinove anni. Mi portò lassù e mi fece vedere i disegni. Mi disse: un colpo solo, e nessuno soffre più, né loro né noi. Era una frase così pulita.
+Caldrecht: Mi ha mentito trent'anni fa, e io gli ho costruito il bicchiere. Ho fatto staccare otto campane. Ho fatto morire tua madre... Per la dispensa di un vecchio.
 -> notte_ferma
 
 === notte_ferma
 Maerin: E la gente? La nebbia finisce lo stesso?
 Caldrecht: Finisce. Ma lui no. Non finisce mai più.
+Caldrecht: Tutte le luci della valle in un bronzo solo, e lui con la chiave. Una al giorno, hai visto come fa. Fai il conto di quanti giorni sono.
 Maerin: Quindi funziona.
 Caldrecht: Ho detto: non finisce mai più.
 Maerin: Ho sentito. Al vecchio penso io, dopo. Prima la nona.
+Maerin: Centosessanta case hanno dormito, l'altra notte. Io questo lo so contare. Il resto lo sistemo quando la nebbia non c'è più.
 Caldrecht la guarda. Non è arrabbiato. Ha la faccia di chi apre un armadio e ci trova uno specchio.
 Caldrecht: Io la fermo. Domattina, davanti al consiglio. Ho ancora quaranta guardie, e una firma che vale più della tua.
 Maerin: Mi ha insegnato lei che si chiede una cosa sola, ogni mattina.
@@ -7750,8 +8841,10 @@ Maerin: Allora domani la chiedo io.
 sfondo: sala
 Caldrecht è seduto per terra, con la schiena contro il tavolo. Si è tolto la corona da solo. L'ha posata accanto a sé, come si posa un cappello.
 Caldrecht: Trent'anni. Ogni sera pensavo: domani lo capirà qualcuno più bravo di me.
+Caldrecht: Qualcuno che trova l'altro modo. Uno giovane, con la testa fresca. Per questo ti ho fatta sedere. E tu hai capito tutto, e vai avanti lo stesso.
 Maerin: Mi dispiace.
-Caldrecht: Lo so. È questo che ti farà andare lontano.
+Maerin: Le guardie hanno scelto da sole. Io ho solo chiesto.
+Caldrecht: Lo so. È questo che ti farà andare lontano, credimi.
 * «Portatelo di sotto. Con una coperta.» -> caldrecht_sotto
 * «Resti. Ogni mattina mi chiederà una cosa.» -> caldrecht_resta
 
@@ -7764,6 +8857,7 @@ Lo portano via in due. Sulla porta chiede se può avere i registri vecchi, da ri
 ~ caldrecht_tavolo = si
 Caldrecht: E tu le farai?
 Maerin: Le farà lei. Io le passo la penna.
+Caldrecht: Ah, ecco.
 Caldrecht ride, una volta sola. Poi si alza, e va a sedersi al posto più lontano. È una sedia scomoda. Non se n'era mai accorto.
 -> seggio_corona
 
@@ -7772,7 +8866,8 @@ Caldrecht ride, una volta sola. Poi si alza, e va a sedersi al posto più lontan
 ~ grubbok_con_noi = 0
 ~ ghesk_con_noi = si
 Tibbolt ha lasciato l'elmo in portineria, con un biglietto: «Torno dopo le feste. Forse non queste.» Grubbok non ha lasciato niente, e ha pagato il conto.
-Ghesk: Sulla porta serve qualcuno. Se vuole, resto io, signora. È un motivo piccolo, ma ci sono abituata.
+Ghesk: Sulla porta serve qualcuno. Se vuole, resto io, signora.
+Ghesk: È un motivo piccolo, ma ci sono abituata. Ho fatto nove anni di buche per un motivo anche più piccolo.
 Ardreth si inginocchia per prima. Lo fa bene, come in una parata. Poi Drusk, che non sa quale ginocchio si usa. Poi le guardie, tutte.
 Haldrek resta in piedi. Non per protesta. Sta guardando le tazze sul davanzale.
 Ardreth: Che cosa ordina la Reggente?
@@ -7786,18 +8881,21 @@ sfondo: torre
 Hanno appeso la nona. Per arrivarci si salgono novantanove gradini, e il quarto scricchiola.
 Drusk: Quando suona, da Brannoth si sente?
 Maerin: Si sente dappertutto.
+Maerin: Kessrin l'ha calcolato, prima di chiudersi là dentro. Fino ai sassi bianchi, e oltre.
 Drusk: Allora Nyssel la sente anche se si tappa le orecchie. Bene. No. Non so se è bene.
+Drusk: Non mi parla da quando le ho tolto la capra di braccio. Lascia il mio piatto sulla soglia e chiude la porta. Ha imparato da me, a tenere il punto.
 Si guarda intorno, come se qualcuno potesse avere preso nota.
 Drusk: Va benissimo, volevo dire. Signora.
 Maerin: Drusk. Non mi devi chiamare signora.
-Drusk: Mi viene così. È un po' che mi viene.
+Drusk: Eh. Mi viene così. È un po' che mi viene.
 -> mattina_strada
 
 === mattina_strada
 Dalla finestra si vede la strada della torre. È piena. Da lontano sembra la gente della festa.
 Ardreth: Non è la festa. Metà ha i picconi. E in mezzo c'è la nebbia.
 Maerin: Insieme?
-Ardreth: Insieme. Camminano piano, per non lasciare indietro nessuno. Non l'avevo mai visto fare.
+Ardreth: Insieme. Camminano piano, per non lasciare indietro nessuno.
+Ardreth: Ho visto un uomo fermarsi ad aspettare una luce che era rimasta impigliata in una siepe. Non l'avevo mai visto fare. Non so in quale rapporto si scrive.
 -> (thessik_andata) strada_thessik
 Ghesk: Davanti c'è Tarrob, quello delle rape. Ha un forcone raddrizzato male.
 -> portone_nona
@@ -7811,10 +8909,12 @@ sfondo: torre
 Il portone ha tenuto. Sulla strada ci sono picconi, un forcone, uno zoccolo. La nebbia si è ritirata fino alla curva, e aspetta.
 -> (contadini_feriti) portone_conto
 Haldrek: Se ne sono andati piano, portandosi via i loro. Anche quelli che non erano i loro.
+Haldrek: Due minatori hanno raccolto nel cappello le luci cadute. Con le mani, una per una. Io stavo sopra il portone con una lancia, e li ho guardati fare.
 -> portone_jorrin
 
 === portone_conto
 Haldrek: Quello con il braccio fasciato è tornato. Lo stesso di Brannoth. Ha usato l'altro braccio.
+Haldrek: Mi ha riconosciuto. Mi ha guardato come si guarda una porta chiusa. Sono abituato, a fare la porta. Oggi mi è pesato.
 -> portone_jorrin
 
 === portone_jorrin
@@ -7824,11 +8924,14 @@ Ghesk: Nome?
 Jorrin: Jorrin. Ottava campana.
 -> (jorrin_vero) jorrin_domanda
 Jorrin: È passata una settimana. È lucida?
+Jorrin: Cioè, io ho preparato tutto. Il gancio, il ceppo, il cartello. Mia zia chiede tutti i giorni. Ditele solo se è lucida, e torno a casa, giuro!
 Maerin è alla finestra, dietro il vetro. Potrebbe aprirla. È una finestra come tutte le altre.
 -> citta_fine
 
 === jorrin_domanda
-Jorrin: Ditele che ci ho pensato. A quello che voglio fare la sera. Voglio salire a farle compagnia. Ditele solo questo.
+Jorrin: Ditele che ci ho pensato. A quello che voglio fare la sera.
+Jorrin: Ci ho messo tanto perché cercavo una cosa grande. Poi ho capito che era piccola. Voglio salire a farle compagnia. Non suono, sto lì. Porto io da mangiare.
+Jorrin: Ditele solo questo.
 Maerin è alla finestra, dietro il vetro. Potrebbe aprirla. È una finestra come tutte le altre.
 -> citta_fine
 
@@ -7837,7 +8940,9 @@ sfondo: sala
 Pomeriggio. Manca poco. La tavola è ancora apparecchiata per dodici. Sono seduti in quattro, e la quinta sedia è vuota.
 Ardreth: Haldrek non è sceso a mangiare.
 Drusk: L'ho visto io. Saliva. Aveva lo scudo.
+Drusk: Gli ho detto: c'è lo stufato. Mi ha messo una mano sulla spalla. Non l'aveva mai fatto. Non ha detto niente, ecco.
 Ghesk: Sarà andato a controllare la corda. È uno che controlla.
+Ghesk: Stamattina ha lucidato lo scudo. Chi lucida lo scudo per salire una scala? Bah. Non sono affari miei.
 Maerin si alza. Lascia il cucchiaio accanto al piatto, dritto.
 ~ haldrek_via = si
 -> scale_nona
@@ -7847,8 +8952,11 @@ sfondo: sala
 Le scale sono piene di spine rotte. In fondo al corridoio c'è la porta stretta. È aperta.
 Il vecchio è in piedi, senza appoggiarsi. Ha le guance rosa. Sta lavando un bicchiere, e fischietta.
 Primo Campanaro: Reggente. Sei la ventiduesima. Ti hanno detto che cosa fa?
+Primo Campanaro: Certo che te l'hanno detto. Il ragazzo, Caldrecht, è venuto a chiedermelo con una faccia. Io li chiamo tutti ragazzo. Dopo un po' si somigliano.
 Maerin: Che cosa farà domani? Dopo?
+Maerin: Quando la valle è vuota e lei ha la chiave. Che cosa fa?
 Primo Campanaro: Domani? Domani è uguale a oggi. È questo il bello. Per sempre, uguale a oggi.
+Primo Campanaro: Mi alzo, guardo il fiume, mangio una pera. Ho avuto trecento estati e non me ne sono stancato. Chi dice che ci si stanca non ha mai provato.
 Maerin: E lei?
 Primo Campanaro: Io bevo poco. Non se ne accorgerà nessuno. Ne vuoi?
 Le porge il bicchiere. La luce, dentro, si alza e si abbassa. A guardarla da vicino, ha il ritmo di uno che dorme.
@@ -7858,6 +8966,7 @@ Le porge il bicchiere. La luce, dentro, si alza e si abbassa. A guardarla da vic
 === bicchiere_no
 ~ bicchiere_rifiutato = si
 Primo Campanaro: Lo diceva anche il primo. Poi ha avuto quarant'anni, e un ginocchio.
+Primo Campanaro: Lo lascio qui, sul davanzale. Non scade.
 Maerin è già sulle scale. Dietro di lei il vecchio ha ricominciato a fischiettare.
 -> corda_nona_prima
 
@@ -7897,8 +9006,11 @@ Un anno dopo. Aldervane, festa del grano. Il cielo è limpido da dodici mesi. No
 Il primo raccolto è stato il più ricco di sempre. Ne hanno parlato per tutto l'inverno.
 Drusk: Signora. I campi. Sono venuto a dirglielo io, prima che lo leggesse.
 Maerin: Dica.
+Maerin: E non stare in piedi sulla porta, Drusk. Entra.
 Drusk: Abbiamo seminato a marzo. Siamo ad agosto. Non è nato niente. Neanche l'erba. Neanche le ortiche.
+Drusk: Ho scavato con le mani, per vedere. I semi sono lì, come li abbiamo messi. Asciutti. Non c'è un verme, signora. Io la terra senza vermi non l'avevo mai vista.
 Ardreth: Dormono tutti, Reggente. In tutta la valle, la notte, non si sente un rumore. L'ho controllato casa per casa.
+Ardreth: Nessuno bussa. È quello che avevo chiesto. Faccio la ronda lo stesso, e non so dire perché.
 Il vecchio, in fondo al palco, beve un sorso piccolo. Ha i capelli scuri, adesso.
 -> anno_discorso
 
@@ -7915,6 +9027,7 @@ Tira fuori un foglio, e lo apre. In fondo c'era già una firma. Lei ha dovuto sc
 
 === anno_fine
 Maerin: Cittadini. Se la terra non dà frutto, la colpa è di qualcuno.
+Maerin: Lo troveremo. E basta.
 La piazza ascolta. Non vola una mosca. Non ce ne sono più.
 FINE: Che bel silenzio
 
@@ -7924,6 +9037,9 @@ Lo stocco cade. Rimbalza due volte sui gradini, e poi continua a scendere da sol
 Haldrek: Ci hai messo meno di quanto pensassi.
 Maerin: Quanto pensavi?
 Haldrek: Sei.
+Haldrek: Ho fatto il conto stanotte. Quanti ne reggo, senza scudo, prima di non poterti più parlare. Sei. Mi sembravano abbastanza per dirti tutto.
+Maerin: E che cosa dovevi dirmi?
+Haldrek: Hmpf. Adesso non me lo ricordo più. Siediti qui. Sei bianca come un lenzuolo.
 -> ferma_corda
 
 === ferma_ferito
@@ -7931,7 +9047,9 @@ Haldrek si guarda la camicia. Poi guarda lei. Si siede sul primo gradino, con mo
 Haldrek: Dammi una mano. No, l'altra. Quella trema.
 Maerin preme forte, come le ha insegnato Ulmgar. Sotto le dita è caldo.
 Maerin: Perché non hai alzato lo scudo?
+Maerin: L'hai scelto largo apposta. Me l'hai detto cento volte. Ci stavamo dietro in due. Perché non l'hai alzato?
 Haldrek: Perché ti saresti fermata allo scudo. Volevo che ti fermassi tu.
+Haldrek: Alla torre nessuno mi ha mai lasciato il modo di fermarmi. C'era sempre un ordine in mezzo. Io a te in mezzo non volevo mettere niente.
 -> ferma_corda
 
 === ferma_corda
@@ -7946,6 +9064,7 @@ Il vecchio la sta aspettando sulla porta stretta, con il bicchiere vuoto in mano
 Primo Campanaro: Non ho sentito niente.
 Maerin: No.
 Primo Campanaro: E io, stasera?
+Primo Campanaro: Ragazza. Io ho trecento anni. Non so più come si fa, una sera senza. Non me lo ricordo.
 Maerin gli passa davanti. Dietro di lei, dopo un poco, si sente il bicchiere posato sul tavolo.
 Nella notte aprono la cantina, i lampioni, le celle. Lo fa Maerin, una serratura alla volta, con la chiave calda di Caldrecht.
 -> (sirrel_presa) ferma_sirrel
@@ -7960,10 +9079,12 @@ sfondo: villaggio
 Dieci giorni dopo. Aldervane, la piazza. Hanno messo le sedie in cerchio. Per metà ci sono seduti gli uomini, per metà qualcosa che brilla poco.
 Mancano i posti di quelli del nido. Qualcuno ha pensato di lasciare le sedie lo stesso. Sono molte, e arrivano fin dietro la fontana.
 In mezzo c'è uno sgabello. È basso, e zoppica. Maerin ci si siede.
-Ulmgar: La domanda la faccio io, perché l'ho fatta aspettare nove anni. Lo sapevi, che cosa stavi facendo?
+Ulmgar: La domanda la faccio io, perché l'ho fatta aspettare nove anni.
+Ulmgar: Non la faccio da giudice. Non posso, e lo sanno tutti qui. La faccio perché è la stessa che dovevano fare a me. Lo sapevi, che cosa stavi facendo?
 Maerin: Sì.
 Ulmgar: Dall'inizio?
 Maerin: Dalla prima sera che mi avete dato la chiave. Sì. Lo sapevo benissimo.
+Maerin: Avevo i numeri. Novantuno bambini, centosessanta case. Li ho ancora. Non mi hanno ingannata. Ho contato, e ho scelto che cosa contare.
 -> (ommu_andato) processo_ommu
 -> processo_anuun
 
@@ -7976,6 +9097,7 @@ Maerin non chiede scusa. Ci ha pensato per dieci giorni, e non ha trovato una sc
 === processo_anuun
 Nyssel: Io voglio sapere quando ci ridà la campana. No. Non la voglio più. Voglio sapere e basta.
 Thessik: Io voglio che venga lei, a spiegarlo a mia figlia.
+Thessik: Io ci ho provato. Mi ha chiesto: allora perché? Ancora quelle due parole. Venga lei, si sieda sul nostro gradino, e glielo dica con la sua bocca.
 Parlano fino a sera. Poi fino al mattino. Non si mettono d'accordo.
 -> (sirrel_libera) processo_faretra
 -> processo_fine
@@ -7991,6 +9113,7 @@ Maerin: E io?
 Haldrek: Tu torni domani. E dopodomani. Dicono che ci vorrà un po'.
 Maerin: Quanto?
 Haldrek: Una ha proposto 3288 sere.
+Haldrek: Io ci sono. Porto lo sgabello buono, che questo zoppica. Tu vieni, ti siedi e rispondi, e basta.
 Maerin beve. È la tisana del barattolo blu. Sa di prato. Qualcuno ci ha messo tre cucchiai, invece di due.
 FINE: La corda tagliata
 
@@ -8002,18 +9125,23 @@ Si torna dagli altri.
 -> (tibbolt_visto) tibbolt_ancora
 Tibbolt: Non tirate! Sono solo! Ho lasciato giù anche la lancia. No, ce l'ho in mano. Scusate, è l'abitudine.
 Maerin: Caporale Tibbolt. Che cosa ci fai qui?
+Maerin: Metti giù quella lancia, prima di farti male. Ecco.
 Tibbolt: Non sono più caporale. Nel rapporto ho scritto che vi avevo fermati. Poi mi hanno chiesto: e dove sono?
+Tibbolt: Diciassette anni su quella torretta. Ho visto passare tre capitani e un numero di capre che non vi dico. Mai un richiamo. E inciampo su una domanda così.
 Haldrek: E tu?
 Tibbolt: Ho detto: torno subito. È stato tre giorni fa, o quasi.
 Maerin: Che cosa sai fare?
-Tibbolt: Tengo la lancia, cucino male e dormo leggero. E se qualcuno ha paura, di solito ne ho di più io. Aiuta.
+Maerin: Te lo chiedo sul serio. Abbiamo poco pane, e ogni bocca la devo contare.
+Tibbolt: Tengo la lancia, cucino male e dormo leggero.
+Tibbolt: E se qualcuno ha paura, di solito ne ho di più io. Aiuta. Uno si guarda intorno, vede me e si sente un leone.
 * «C'è posto anche per te.» -> tibbolt_si
 * «Torna a casa, Tibbolt.» -> tibbolt_no
 
 === tibbolt_ancora
 Tibbolt è ancora seduto dov'era. Si è fatto un cuscino con il mantello.
 Maerin: Non eri tornato a casa?
-Tibbolt: Stavo per alzarmi. Poi ho pensato: se passano di nuovo, magari ci ripensano. Ci avete ripensato?
+Tibbolt: Stavo per alzarmi. Poi ho pensato: se passano di nuovo, magari ci ripensano.
+Tibbolt: A casa c'è mia madre, che ha detto a tutti che sono caporale. Non ho fretta di spiegarle. Ci avete ripensato?
 * «Sì. Vieni con noi.» -> tibbolt_si
 * «No. Torna a casa.» -> tibbolt_no
 
@@ -8032,6 +9160,7 @@ Wenlow: Hai cambiato idea, o passavi soltanto?
 === nevrin_ancora
 Nevrin è dietro la fucina, seduto al buio.
 Nevrin: Non ho ancora trovato il modo di dirtelo. Ci sto provando.
+Nevrin: Stanotte ho messo insieme la prima frase. Poi ho sentito i passi e l'ho persa.
 * «Vieni lo stesso. Me lo dirai quando puoi.» -> nevrin_si
 * «Allora torno quando l'hai trovato.» -> nevrin_no
 
@@ -8044,6 +9173,7 @@ Drusk: Allora? Vi serve uno senza pazienza, o ne avete trovato un altro?
 === kessrin_ancora
 Kessrin sta soffiando su una brace piccola, tenuta fra due sassi.
 Kessrin: Sono ancora qui. E non ho bruciato niente, puoi chiedere in giro.
+Kessrin: Be', una frittata. Ma quella non conta, era mia.
 * «L'ho chiesto. Vieni con noi.» -> kessrin_si
 * «Aspetta ancora.» -> kessrin_no
 
@@ -8059,6 +9189,7 @@ Grubbok: Come vedi, il prezzo non è salito. È un'offerta.
 Tibbolt: Davvero? Così? Alla torre c'era una prova scritta.
 Haldrek: Come l'hai passata?
 Tibbolt: Ho copiato.
+Tibbolt: Da uno che aveva copiato da me l'anno prima. Non so ancora chi dei due sapesse le risposte.
 -> citta_torna
 
 === tibbolt_no
@@ -8069,12 +9200,16 @@ Non si alza.
 
 === wenlow_chiede
 -> (wenlow_visto) wenlow_ancora
-Wenlow: Tu sei Maerin. Io sono Wenlow. A Brannoth faccio nascere la gente. L'altra notte, grazie a voi, non ho dovuto fare il mestiere opposto.
+Wenlow: Tu sei Maerin. Io sono Wenlow. A Brannoth faccio nascere la gente.
+Wenlow: Trentun persone in quel paese, e ventidue le ho tirate fuori io. Le conosco dalla testa. L'altra notte, grazie a voi, non ho dovuto fare il mestiere opposto.
 Maerin: Abbiamo fatto quello che si doveva.
 Wenlow: Sì. E avete un medico solo per tutti, a cui tremano le mani.
 Maerin: A Ulmgar? Non gli ho mai visto tremare le mani.
+Maerin: Mi ha ricucito un ginocchio a sette anni, e ha fatto punti così piccoli che non si vede il segno.
 Wenlow: Gli tremano quando qualcuno dice «Bruma». Guardale, la prossima volta.
+Wenlow: Io guardo le mani per mestiere. Uno che trema solo a una parola non è malato. Ha qualcosa da tenere fermo.
 Maerin: Vuoi venire con noi?
+Maerin: Non so dove andiamo, di preciso. Dietro a una campana. Poi si vede.
 Wenlow: Voglio che torniate tutti interi. Se per farlo devo venire, vengo.
 * «Prendi la borsa, allora.» -> wenlow_si
 * «La tua gente ha più bisogno di te.» -> wenlow_no
@@ -8093,9 +9228,12 @@ Wenlow: Forse. Pensaci ancora, però. Io le borse le disfo piano.
 -> (wenlow_telo_visto) wenlow_telo_ancora
 Una donna con una borsa di cuoio guarda il telo sotto il campanile. Non guarda Maerin.
 Wenlow: Quella è la campana di Brannoth. L'ho sentita ogni volta che nasceva qualcuno.
+Wenlow: Si usa così, da noi. Il padre corre al campanile e dà un colpo solo, fuori orario. Ventidue volte l'ho sentita, con le mani ancora bagnate.
 Maerin: L'abbiamo tolta ai soldati. Ma quando siamo tornati era tardi.
-Wenlow: Lo so. Ero nel bosco, con quaranta persone e due coperte. Ci abbiamo messo due giorni ad arrivare fin qui.
+Wenlow: Lo so. Ero nel bosco, con trenta persone e due coperte.
+Wenlow: Una donna all'ottavo mese, tre vecchi che non camminano. Ci abbiamo messo due giorni ad arrivare fin qui.
 Maerin: Stanno tutti bene?
+Maerin: La donna all'ottavo mese. I vecchi. Stanno bene?
 Wenlow: Adesso me lo chiedi. Che cosa ne fate, di quella campana?
 * «È vostra. Quando rifarete il campanile, la porto io.» -> wenlow_campana
 * «Ad Aldervane ne serve una, adesso.» -> wenlow_via
@@ -8104,7 +9242,8 @@ Wenlow: Adesso me lo chiedi. Che cosa ne fate, di quella campana?
 ~ wenlow_con_noi = si
 Wenlow: La porti tu. A piedi.
 Maerin: A piedi.
-Wenlow: Allora vengo a controllare che ci arrivi viva. Fammi vedere quel braccio. E non dirmi che non fa male.
+Wenlow: Allora vengo a controllare che ci arrivi viva.
+Wenlow: Fammi vedere quel braccio. Lo tieni contro il fianco da quando sei entrata. E non dirmi che non fa male.
 -> citta_torna
 
 === wenlow_via
@@ -8117,11 +9256,15 @@ Si siede accanto al telo, con la borsa sulle ginocchia. Come chi ha tempo.
 -> (nevrin_visto) nevrin_ancora
 Dietro la fucina c'è un ragazzo pallido. Quando vede un lampione acceso, cambia lato della strada.
 Maerin: Ti nascondi da qualcuno?
-Nevrin: Da quello con il registro. Sono Nevrin. Lavoravo alle vetrerie. Sono uscito a prendere aria un mese fa, e non sono rientrato.
+Maerin: Non ti faccio niente. Ho visto che cambi strada, tutto qui.
+Nevrin: Da quello con il registro. Sono Nevrin. Lavoravo alle vetrerie.
+Nevrin: Sono uscito a prendere aria un mese fa, e non sono rientrato. Ho lasciato là il grembiule, la canna, tutto. Anche la paga di due settimane.
 Maerin: Ti trattavano male?
 Nevrin: No. Bene. È questo che non riesco a spiegare.
+Nevrin: Il maestro mi chiamava per nome. A mezzogiorno c'era la minestra calda. Dormivo in una stanza con la stufa. Non ero mai stato così bene in vita mia.
 Maerin: Che cosa facevi, là dentro?
-Nevrin: I vasi. Li soffiavo io. Per favore, non chiedermi che cosa ci mettevano. Non sono sicuro. E ho paura di esserlo.
+Nevrin: I vasi. Li soffiavo io.
+Nevrin: Per favore, non chiedermi che cosa ci mettevano. Non sono sicuro. E ho paura di esserlo.
 Ha una spada lunga e sottile, trasparente. L'ha fatta con l'ultimo vetro.
 * «Resta con noi. Quando vuoi dirmelo, me lo dici.» -> nevrin_si
 * «Se non mi dici la verità, non posso aiutarti.» -> nevrin_no
@@ -8142,11 +9285,14 @@ Torna dietro la fucina, dove la luce dei lampioni non arriva.
 === grubbok_chiede
 -> (grubbok_visto) grubbok_ancora
 Grubbok è seduto sulla fontana. Ha un elmo nuovo e una cesta vuota.
-Grubbok: Le cipolle sono finite, e alla torre hanno saputo che vi ho avvisati. Sono disoccupato.
+Grubbok: Uff. Le cipolle sono finite, e alla torre hanno saputo che vi ho avvisati. Sono disoccupato.
+Grubbok: Dodici anni di ponte. Mi hanno mandato un foglio di tre righe. Alla terza c'era scritto di restituire l'elmo. Questo l'ho comprato.
 Maerin: Mi dispiace, Grubbok.
+Maerin: Ti hanno cacciato per colpa mia. Per le cipolle.
 Grubbok: A me no. Ho deciso di assumervi. Cioè, di farmi assumere. Costo cento rintocchi.
 Maerin: Cento rintocchi? E che cosa sai fare?
 Grubbok: Sto in mezzo a una strada, e nessuno passa. Ti sembra poco? Hai visto quanto è difficile spostarmi.
+Grubbok: E conosco tutti i regolamenti della torre. Tutti. Se c'è una porta che si apre con un timbro, io so quale.
 * (rintocchi >= 100) Dagli cento rintocchi -> grubbok_paga
 * (pieta >= 2) «Ti ho già lasciato andare una volta. Siamo pari.» -> grubbok_pari
 * «Adesso no.» -> grubbok_no
@@ -8162,7 +9308,7 @@ Grubbok: Questa è falsa. Dalla a qualcuno della torre.
 ~ grubbok_con_noi = si
 Grubbok: Pari? Un gabelliere non è mai pari con nessuno.
 Maerin: Allora mi devi qualcosa.
-Grubbok: Ecco, vedi? Lo sapevo che eri portata. E va bene. Ma il vitto è a carico tuo.
+Grubbok: Ecco, vedi? Lo sapevo che eri portata. E va bene. Ma il vitto è a carico tuo, da regolamento.
 -> citta_torna
 
 === grubbok_no
@@ -8176,7 +9322,9 @@ Drusk ha un braccio fasciato e la scure appoggiata alle ginocchia.
 Drusk: Tu sei quella che l'altra notte continuava a dirmi di calmarmi.
 Maerin: Ti sei calmato?
 Drusk: Mi avete dovuto stendere. Però, quando mi sono svegliato, il granaio aveva ancora le porte. E Nyssel anche la capra.
+Drusk: Io quella notte non vedevo niente. Lupi, gente, era tutto uguale. Tu mi dicevi calmati, e io sentivo solo che qualcuno mi parlava. Non mi parlava nessuno da ore.
 Maerin: Siamo venuti per aiutarvi.
+Maerin: Hai un bel braccio, a proposito. Haldrek ha ancora il segno sullo scudo.
 Drusk: Lo dicevate mentre vi tiravo la scure. Ci vuole pazienza. Se vi serve uno che non ne ha, eccomi.
 * «Vieni.» -> drusk_si
 * «Prima guarisci.» -> drusk_no
@@ -8186,7 +9334,9 @@ Drusk: Lo dicevate mentre vi tiravo la scure. Ci vuole pazienza. Se vi serve uno
 Drusk è seduto sotto le mura, senza la scure. Gliel'ha presa Nonna Yrsel, per la legna.
 Drusk: Potevi lasciarmi là fuori. Ero venuto a farti del male.
 Maerin: Lo so. Ne avevi motivo.
-Drusk: Mia sorella ha aspettato una notte intera, davanti a un campanile vuoto. Poi mi ha detto che le hai lasciato il pane.
+Maerin: Ho visto il fumo e sono andata dall'altra parte. Non te lo racconto diverso.
+Drusk: Mia sorella ha aspettato una notte intera, davanti a un campanile vuoto. Da sola. Io la cercavo nel bosco e lei era lì, con la capra.
+Drusk: Poi mi ha detto che le hai lasciato il pane.
 Maerin: Era poco.
 Drusk: Era poco. Ma lei l'ha diviso con la capra, quindi le è bastato. Che cosa vuoi da me?
 * «Aiutami a non arrivare più tardi.» -> drusk_si
@@ -8194,7 +9344,7 @@ Drusk: Era poco. Ma lei l'ha diviso con la capra, quindi le è bastato. Che cosa
 
 === drusk_si
 ~ drusk_con_noi = si
-Drusk: Va bene. Ma cammino davanti io. Così, se cambiate strada, me ne accorgo.
+Drusk: Va bene. Ma cammino davanti io. Così, se cambiate strada, me ne accorgo. Ecco.
 -> citta_torna
 
 === drusk_no
@@ -8208,7 +9358,11 @@ Kessrin ha i polsi legati con un nastro. Si potrebbe slegare da sola, e non lo f
 Sirrel: Ti ho portato l'acqua. Non è avvelenata.
 Kessrin: Peccato. Avrei saputo che cosa meritavo.
 Maerin: Perché lavoravi per loro?
+Maerin: Sirrel dice che non sei cattiva. Io ho visto solo il fumo.
 Kessrin: Mi avevano promesso un forno. Per il pane. Prima, però, c'era sempre un'altra cosa da fondere.
+Kessrin: Una catena, un cancello, una campana. Ogni volta dicevano: questa, e poi il forno.
+Kessrin: E io ero brava, capisci? Mi piaceva essere brava. È stato quello. Il forno, in teoria, era il motivo. In pratica era la scusa.
+Sirrel: Tsk. Almeno questo lo dici.
 Sirrel: Maerin, garantisco io per lei. Male, ma garantisco.
 * «Slegala.» -> kessrin_si
 * «Non ancora.» -> kessrin_no
@@ -8217,9 +9371,11 @@ Sirrel: Maerin, garantisco io per lei. Male, ma garantisco.
 -> (kessrin_visto) kessrin_ancora
 Kessrin è alla fucina, sorvegliata da Angrith. Più che sorvegliata, sta attizzando il fuoco.
 Kessrin: Stanotte non sono riuscita ad accendere la torcia. Io, che accendo anche i sassi bagnati.
+Kessrin: Avevo l'esca, la pietra, il vento giusto. Guardavo quel tetto e pensavo: lì sotto c'è una che fa il pane. E la mano non partiva.
 Maerin: Me ne sono accorta.
 Kessrin: Sirrel dice che posso restare solo se me lo chiedi tu.
 Maerin: E tu che cosa vuoi?
+Maerin: Lascia stare Sirrel. Te lo sto chiedendo io.
 Kessrin: Un posto dove il fuoco serva a scaldare qualcosa.
 * «Allora resta.» -> kessrin_si
 * «Devo pensarci.» -> kessrin_no

@@ -20,8 +20,34 @@ const Mem = {
   scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
 };
-const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', passa: true, veloce: false }, Mem.leggi('opzioni', {}));
+const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', passa: true, veloce: false, testo: 'normale' }, Mem.leggi('opzioni', {}));
 if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchia scelta «scontri in grande»
+
+// Ognuno parla col suo passo: più di 1 è lento, meno di 1 è svelto. Chi non c'è vale 1.
+const PASSO_VOCE = { Ulmgar: 1.3, Drusk: 1.25, Ommu: 1.15, Jorrin: .8, Kessrin: .8 };
+// Testo che si scrive poco a poco. Il resto c'è già, invisibile, così le righe non saltano.
+// Respira sulla punteggiatura: poco sulla virgola, di più sul punto e sui puntini. «scossa» è chiamata quando la frase
+// comincia con un verso breve («Hmpf.», «Mh…», «Tsk!») e a ogni esclamativo: chi disegna ci fa sobbalzare il ritratto.
+// Torna { finito(), completa(), ferma() }. La velocità è nelle Opzioni: lento, normale, subito. Con «subito» niente pause né scosse.
+function scrittura(nodo, testo, fine, chi, scossa) {
+  const vis = el('span', {}), inv = el('span', { className: 'da-scrivere' }), base = { lento: 42, normale: 20 }[Opz.testo], ritmo = base * (PASSO_VOCE[chi] || 1); let n = 0, t = null, chiuso = false;
+  const mostra = () => { vis.textContent = testo.slice(0, n); inv.textContent = testo.slice(n); }, chiudi = () => { if (chiuso) return; chiuso = true; clearTimeout(t); n = testo.length; mostra(); if (fine) fine(); };
+  const verso = /^[«"“]?[\p{L}']{1,5}[.!…]/u.test(testo), fineFrase = /[\s»"”]/;
+  const pausa = (c, dopo) => c === '…' || (c === '.' && dopo === '.') ? 7 : /[.!?:]/.test(c) && (!dopo || fineFrase.test(dopo)) ? (n < 9 && verso ? 16 : 10) : /[,;—–]/.test(c) ? 4 : 1;
+  const passo = () => { n++; mostra(); const c = testo[n - 1]; if (c === '!' && testo[n] !== '!' && scossa) scossa(); if (n >= testo.length) return chiudi(); t = setTimeout(passo, ritmo * pausa(c, testo[n])); };
+  nodo.replaceChildren(vis, inv); nodo.setAttribute('aria-hidden', 'true');
+  if (FERMO || !base || !testo) chiudi(); else { mostra(); if (verso && scossa) scossa(); t = setTimeout(passo, 90); }
+  return { finito: () => chiuso, completa: chiudi, ferma() { clearTimeout(t); chiuso = true; } };
+}
+// Quanti riquadri di fila dice la stessa persona, e a quale siamo: [2, 3] è il secondo di tre.
+function trattoDi(voci, i) {
+  const s = voci[i] && voci[i].speaker, pari = x => x && x.type === 'text' && !x.heading && x.speaker === s; if (!s) return [1, 1];
+  let a = i, b = i; while (pari(voci[a - 1])) a--; while (pari(voci[b + 1])) b++; return [i - a + 1, b - a + 1];
+}
+// Il segno in fondo al riquadro: i pallini dicono quanti riquadri ha ancora chi parla, la freccia se continua lui.
+function segnoDi([k, n]) {
+  return el('span', { className: 'segno' + (k < n ? ' continua' : ''), 'aria-hidden': 'true' }, n > 1 && el('span', { className: 'pallini' }, Array.from({ length: Math.min(n, 6) }, (_, i) => el('i', { className: i < Math.min(k, 6) ? 'pieno' : '' }))), el('b', {}, k < n ? '▼' : '◆'));
+}
 
 let tAvviso;
 function avviso(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 3200); }
@@ -61,6 +87,10 @@ const Sprite = {
   copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
   // Primo piano: testa e spalle.
   volto(u, gira) { const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
+  // Ritratto per i dialoghi: testa e spalle, nelle quattro pose del respiro (la quarta ha gli occhi chiusi).
+  ritratto(u, gira) {
+    const cod = this.codice(u), c = D.tela(44, 44); c.pose = [0, 1, 2, 3].map(f => this.di(cod, 'idle', f, gira)); c.posa = 0; c.getContext('2d').drawImage(c.pose[0], -10, -4); return c;
+  },
   fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
 };
 

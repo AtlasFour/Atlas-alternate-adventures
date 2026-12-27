@@ -98,7 +98,7 @@ Da fare una volta sola, nelle impostazioni del repo:
 
 Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso, segnapunti con tabellone (anche su foto), bonus finali, storico e classifica. La diretta tra telefoni funziona solo nella versione aperta da Claude, che ha un database. I dati delle espansioni stanno in `carcassonne/dati.js`; le regole vengono dai manuali ufficiali elencati in `MANUALI`; il campo `dubbi` segna quelle da ricontrollare. Test: `node carcassonne/tests/logica.test.js`.
 
-## La nona campana (gioco tattico)
+## Le cronache di Aldervane: La nona campana (gioco tattico)
 
 Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia a bivi ed editor. Mondo, personaggi, mappe e grafica sono originali.
 
@@ -115,9 +115,11 @@ Nella cartella `tattica/` c'è un gioco tattico a turni per telefono, con storia
 - **La corda**: una mappa con `corda: true` è una scena a due con un comando solo, senza preparazione e senza clessidra.
 - **Danni**: danno = forza + potenza dell'arma − difesa, almeno 1. Al livello 1 un nemico comune regge almeno tre colpi e un attacco doppio non basta mai ad abbatterlo: lo controlla una prova automatica.
 - **Schermo di battaglia**: barra sottile in basso; dati, previsione, dialoghi e scontri compaiono in un riquadro sopra la barra (`#pop`). Nel menu si sceglie come mostrare gli scontri, quali, e dove tenere la squadra.
+- **Titolo e veste**: `arte.js` disegna con il codice, senza file esterni, il logo («Le cronache di», ALDERVANE in lettere di bronzo, «La nona campana» sul nastro rosso, campana con la cifra IX che oscilla), la bruma, le cornici di carta e i fregi; il foglio di stile le riceve come `--cornice`, `--cornice-notte` e `--grana`. Il logo vale per la storia compresa nel gioco: le storie dell'editor mostrano il loro titolo scritto.
+- **Dialoghi**: il testo si scrive poco a poco (`scrittura` in `comune.js`): primo tocco lo completa, secondo prosegue. Respira su virgole, punti e puntini; il ritratto sobbalza sugli esclamativi e sui versi brevi a inizio battuta («Hmpf.», «Mh…»). `PASSO_VOCE` è la tabella di chi parla più lento o più svelto. Se la stessa persona dice più riquadri di fila cambia solo il testo: i rombi in basso dicono quanti sono e la freccia se continua. Un riquadro regge 170 caratteri. Nelle Opzioni (e nel menu di battaglia) c'è la velocità del testo: lento, normale, subito. «Rileggi» mostra le ultime quaranta battute; non si salvano.
 - **Promozioni**: dal livello 5, due classi avanzate per ogni classe di partenza, ciascuna con un talento.
 - **Legami**: tre dialoghi per coppia. Il grado raggiunto è nella storia come `legame_<a>_<b>`, con i nomi in ordine alfabetico. Un nemico con `se` compare solo se la storia ricorda quella parola; con `debole` colpisce più piano.
 - **Sprite**: `sprite-forge.js` è la Forgia dei personaggi; ogni aspetto è un codice corto.
 - **Editor**: mappe, squadra, città e legami, storia con mappa dei bivi, prova della battaglia, esporta e importa. Le storie dell'utente restano sul dispositivo.
-- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `disegni.js` (mondo a caselle da 32 px con bordi raccordati da soli). Le immagini sono in `mondo.png` e `fondali.png`: autori e licenze in `tattica/CREDITI.md`.
+- **File**: `regole.js` (regole pure, numeri in `COSTANTI`), `campagna.js` (storia compresa), `battaglia.js`, `gioco.js`, `citta.js`, `editor.js`, `arte.js` (logo, cornici e fregi disegnati dal codice), `disegni.js` (mondo a caselle da 32 px con bordi raccordati da soli). Le immagini sono in `mondo.png` e `fondali.png`: autori e licenze in `tattica/CREDITI.md`.
 - **Test**: `node tattica/tests/regole.test.js` per le regole; `node tattica/tests/partite.test.js [strada] [partite] [--bilancio]` fa giocare al computer tutte le strade (con `--bilancio` stampa quanto spesso vince).
