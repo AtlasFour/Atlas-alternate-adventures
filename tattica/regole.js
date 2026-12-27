@@ -17,7 +17,7 @@
     livelloMax: 40,
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
-    maxArmi: 3,
+    maxArmi: 3, coppia: 3,
     nostre: { arma: .75, vita: .9 }, // la squadra: armi meno potenti e un decimo di vita in meno dei nemici
     rintocco: { danno: 9, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
@@ -77,6 +77,13 @@
     sussurro: { nome: 'Sussurro', tipo: 'cura', pot: 11, mira: 100, crit: 0, peso: 0, min: 1, max: 1 },
     chiarore: { nome: 'Chiarore', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 2, min: 1, max: 2 },
     vetro: { nome: 'Lama di vetro', tipo: 'spada', pot: 6, mira: 90, crit: 10, peso: 4, min: 1, max: 1 },
+    // Armi nate da un legame di terzo grado: "di" chi la usa, "con" l'altro. Non si comprano e non si vendono.
+    lamacapitana: { nome: 'Spada della capitana', tipo: 'spada', pot: 8, mira: 90, crit: 5, peso: 5, min: 1, max: 1, di: 'maerin', con: 'ardreth' },
+    arcostorto: { nome: 'Arco storto', tipo: 'arco', pot: 8, mira: 80, crit: 20, peso: 5, min: 2, max: 2, di: 'sirrel', con: 'kessrin' },
+    scurepadre: { nome: 'Scure del padre', tipo: 'ascia', pot: 10, mira: 75, crit: 0, peso: 9, min: 1, max: 1, di: 'drusk', con: 'ulmgar' },
+    mezzavanga: { nome: 'Mezza vanga', tipo: 'ascia', pot: 9, mira: 80, crit: 0, peso: 10, min: 1, max: 1, contro: 'pesante', di: 'ghesk', con: 'ulmgar' },
+    bollitore: { nome: 'Bollitore', tipo: 'cura', pot: 22, mira: 100, crit: 0, peso: 2, min: 1, max: 1, di: 'ulmgar', con: 'maerin' },
+    mestolo: { nome: 'Mestolo di Brannoth', tipo: 'cura', pot: 21, mira: 100, crit: 0, peso: 2, min: 1, max: 1, di: 'wenlow', con: 'drusk' },
     zanne: { nome: 'Zanne', tipo: 'artigli', pot: 5, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
   };
 
@@ -178,7 +185,37 @@
     quaderno: { nome: 'Quaderno a righe', gruppo: 'Squadra', testo: '+50% di esperienza.' },
     lanterna: { nome: 'Lanterna cieca', gruppo: 'Squadra', testo: '+3 danni contro la Bruma, ma le sue creature cercano te.' },
   };
-  const ha = (u, p) => u.pegno === p;
+  // I pegni di coppia nascono da un legame di terzo grado. Li porta uno dei due; se stanno entro due caselle valgono per tutti e due.
+  // "fa": gli effetti, con i nomi dei pegni qui sopra o di quelli nuovi (ristoro, filo, lume). "piu": punti in più nello scontro.
+  const VICINI = 'Entro due caselle vale per tutti e due.';
+  const coppia = (a, b, nome, testo, fa, piu) => ({ nome, gruppo: 'Coppia', testo, coppia: [a, b], fa: fa || [], piu: piu || {} });
+  Object.assign(PEGNI, {
+    cinghia: coppia('haldrek', 'maerin', 'Cinghia dello scudo', '−2 danni subiti, e nessun critico contro di te.', ['campanello'], { difesa: 2 }),
+    foglia: coppia('maerin', 'sirrel', 'Sasso con la foglia', '+4 danni al primo colpo su chi ha la vita piena, e +10 alla mira.', ['sasso'], { mira: 10 }),
+    chiave: coppia('haldrek', 'ulmgar', 'Chiave della locanda', 'A inizio turno recuperi 4 di vita.', ['ristoro']),
+    benda: coppia('ulmgar', 'sirrel', 'Benda annodata', 'Una volta a battaglia, un colpo mortale ti lascia con 1 di vita.', ['bottone']),
+    campanaccio: coppia('maerin', 'drusk', 'Campanaccio della capra', '+1 passo.', ['suole']),
+    fibbia: coppia('haldrek', 'kessrin', 'Fibbia rifusa', '−1 danno subito, e altri −3 dagli attacchi a distanza.', ['scaglia'], { difesa: 1 }),
+    gavetta: coppia('ardreth', 'haldrek', 'Gavetta calda', 'Cure e pozioni ti rendono la metà in più, e subisci 1 danno in meno.', ['tazza'], { difesa: 1 }),
+    tondo: coppia('maerin', 'ommu', 'Bottone tondo', '+15 a schivare.', [], { schiva: 15 }),
+    scheggia: coppia('ardreth', 'ommu', 'Scheggia dei due passi', 'Dopo aver attaccato puoi spostarti ancora di 2 caselle.', ['fune']),
+    fiore: coppia('haldrek', 'tibbolt', 'Fiore nell’elmo', '+10 alla mira, e nessun critico contro di te.', ['campanello'], { mira: 10 }),
+    ricevuta: coppia('grubbok', 'tibbolt', 'Ricevuta numero uno', '+50% di esperienza e +10 al critico.', ['quaderno'], { crit: 10 }),
+    rocchetto: coppia('wenlow', 'ulmgar', 'Rocchetto buono', 'Le cure che fai rendono 5 in più.', ['filo']),
+    vasetto: coppia('nevrin', 'kessrin', 'Vasetto storto', '+10 alla mira, e rimanda un terzo del danno a chi ti colpisce con la magia.', ['specchietto'], { mira: 10 }),
+    multa: coppia('maerin', 'grubbok', 'Multa stracciata', 'Annulla lo svantaggio contro la classe che ti batte.', ['medaglia']),
+    lampada: coppia('maerin', 'thessik', 'Lampada da fronte', '+3 danni contro la Bruma e +10 alla mira.', ['lume'], { mira: 10 }),
+    cucchiaio: coppia('ghesk', 'haldrek', 'Cucchiaio con il nome', 'I compagni accanto a te a inizio turno hanno +1 passo.', ['fischietto']),
+    giacca: coppia('maerin', 'skarth', 'Giacca senza strappi', 'Boschi, colline e paludi costano un passo solo, e +10 a schivare.', ['mantello'], { schiva: 10 }),
+  });
+  const puoPortare = (eroe, p) => !PEGNI[p].coppia || PEGNI[p].coppia.includes(eroe);
+  // I pegni di coppia che un compagno vicino divide con u in questo momento.
+  const insieme = (st, u) => !st || !st.unita || !u.eroe || u.lato !== 'noi' ? [] : st.unita.filter(o => o.id !== u.id && o.eroe && o.lato === 'noi' && o.pegno && o.pegno !== u.pegno && (PEGNI[o.pegno].coppia || []).includes(u.eroe) && PEGNI[o.pegno].coppia.includes(o.eroe) && dist(o, u) <= 2).map(o => o.pegno);
+  const suoi = (u, st) => [...(PEGNI[u.pegno] ? [u.pegno] : []), ...insieme(st, u)];
+  const ha = (u, p, st) => suoi(u, st).some(k => k === p || (PEGNI[k].fa || []).includes(p));
+  const piu = (u, k, st) => suoi(u, st).reduce((s, p) => s + ((PEGNI[p].piu || {})[k] || 0), 0);
+  // Le armi nate da un legame colpiscono più forte (o curano di più) con l'altro vicino.
+  const inCoppia = (st, u, w) => !!(w && w.con && st && st.unita && st.unita.some(o => o.eroe === w.con && o.lato === u.lato && dist(o, u) <= 2));
   const passi = u => CLASSI[u.classe].mov + (ha(u, 'suole') ? 1 : 0) + (u.fischio ? 1 : 0);
   const chiave = (a, b) => [a, b].sort().join('_');
   const grado = punti => COSTANTI.legami.filter(s => punti >= s).length;
@@ -253,7 +290,7 @@
     fischia(st); return st;
   }
   // Il fischietto vale per tutto il turno di chi, all'inizio, ce l'aveva accanto.
-  function fischia(st) { for (const u of st.unita) if (u.lato === st.fase && !u.guida && st.unita.some(o => o.id !== u.id && o.lato === u.lato && ha(o, 'fischietto') && dist(o, u) === 1)) u.fischio = 1; else delete u.fischio; }
+  function fischia(st) { for (const u of st.unita) if (u.lato === st.fase && !u.guida && (st.unita.some(o => o.id !== u.id && o.lato === u.lato && ha(o, 'fischietto', st) && dist(o, u) === 1) || (!ha(u, 'suole') && ha(u, 'suole', st)))) u.fischio = 1; else delete u.fischio; }
   const armaBase = cl => Object.keys(ARMI).find(a => CLASSI[cl].armi.includes(ARMI[a].tipo) && ARMI[a].tipo !== 'cura');
 
   const terreno = (st, x, y) => TERRENI[(st.righe[y] || '')[x]] || TERRENI.M;
@@ -262,7 +299,7 @@
   const trova = (st, id) => st.unita.find(u => u.id === id);
   function costo(st, u, x, y) {
     const t = terreno(st, x, y);
-    if (t.aspro && (talento(u, 'passo') || ha(u, 'mantello'))) return 1;
+    if (t.aspro && (talento(u, 'passo') || ha(u, 'mantello', st))) return 1;
     return t.costo + (t.aspro && (CLASSI[u.classe].tag || []).includes('pesante') ? 1 : 0);
   }
 
@@ -309,7 +346,7 @@
   }
 
   const segno = u => CLASSI[u.classe].segno;
-  const vantaggio = (a, b) => SEGNI[segno(a)].batte === segno(b) ? (ha(b, 'medaglia') ? 0 : 1) : SEGNI[segno(b)].batte === segno(a) ? (ha(a, 'medaglia') ? 0 : -1) : 0;
+  const vantaggio = (a, b, st) => SEGNI[segno(a)].batte === segno(b) ? (ha(b, 'medaglia', st) ? 0 : 1) : SEGNI[segno(b)].batte === segno(a) ? (ha(a, 'medaglia', st) ? 0 : -1) : 0;
   const velocita = (u, w) => u.stat.vel - Math.max(0, (w ? w.peso : 0) - CLASSI[u.classe].cos);
   const accanto = (st, u, t) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1 && (!t || talento(o, t)));
   // Somma dei gradi di legame con i compagni entro due caselle (al massimo 4).
@@ -317,27 +354,27 @@
   const intesa = (st, u) => st.unita.some(o => o.id !== u.id && o.lato === u.lato && dist(o, u) === 1) ? COSTANTI.intesa : 0;
 
   function colpoDi(st, a, d, wa, wd) {
-    const t = terreno(st, d.x, d.y), tri = vantaggio(a, d), magia = wa.tipo === 'magia';
+    const t = terreno(st, d.x, d.y), tri = vantaggio(a, d, st), magia = wa.tipo === 'magia';
     const la = legame(st, a), ld = legame(st, d), solo = talento(a, 'solitario') && !accanto(st, a) ? 15 : 0, tagD = CLASSI[d.classe].tag || [];
     const eff = (wa.contro && tagD.includes(wa.contro)) || (talento(a, 'luce') && tagD.includes('bruma'));
     const forza = (magia ? a.stat.mag : a.stat.for) + Math.round(potenza(a, wa) * (eff ? COSTANTI.efficace : 1)) + (tri > 0 ? COSTANTI.triDanno : tri * COSTANTI.triMeno)
-      + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0) + (ha(a, 'lanterna') && tagD.includes('bruma') ? 3 : 0);
-    const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0) + (ha(d, 'scaglia') && dist(a, d) > 1 ? 3 : 0);
-    const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo - (ha(a, 'dado') ? 10 : 0) + (st.unita.some(o => o.id !== a.id && o.lato === a.lato && ha(o, 'nastro') && dist(o, a) === 1) ? 10 : 0);
-    const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d) + ld * 5 + (talento(d, 'agile') ? 15 : 0);
-    const netto = forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo, danno = Math.max(1, netto + (ha(a, 'sasso') && d.pv >= d.stat.pv ? 4 : 0));
+      + (la >= 3 ? 1 : 0) + (magia && talento(a, 'ardore') ? 3 : 0) + (talento(a, 'furia') && a.pv <= a.stat.pv / 2 ? 4 : 0) + ((ha(a, 'lanterna', st) || ha(a, 'lume', st)) && tagD.includes('bruma') ? 3 : 0) + (inCoppia(st, a, wa) ? COSTANTI.coppia : 0);
+    const riparo = (ld >= 3 ? 1 : 0) + (accanto(st, d, 'scudo') ? 2 : 0) + (ha(d, 'scaglia', st) && dist(a, d) > 1 ? 3 : 0) + piu(d, 'difesa', st);
+    const mira = wa.mira + a.stat.abi * 2 + Math.floor(a.stat.fort / 2) + tri * COSTANTI.triMira + intesa(st, a) + la * 5 + solo + piu(a, 'mira', st) - (ha(a, 'dado', st) ? 10 : 0) + (st.unita.some(o => o.id !== a.id && o.lato === a.lato && ha(o, 'nastro', st) && dist(o, a) === 1) ? 10 : 0);
+    const schiva = velocita(d, wd) * 2 + d.stat.fort + t.schiva + intesa(st, d) + ld * 5 + (talento(d, 'agile') ? 15 : 0) + piu(d, 'schiva', st);
+    const netto = forza - (magia ? d.stat.res : d.stat.dif) - t.dif - riparo, danno = Math.max(1, netto + (ha(a, 'sasso', st) && d.pv >= d.stat.pv ? 4 : 0));
     return {
       danno, primo: danno - Math.max(1, netto), // "primo": la parte che vale solo finché la vita è piena
       mira: limita(mira - schiva, 0, 100),
-      crit: ha(d, 'campanello') ? 0 : limita(wa.crit + Math.floor(a.stat.abi / 2) + solo + (ha(a, 'dado') ? 15 : 0) - d.stat.fort, 0, 100),
+      crit: ha(d, 'campanello', st) ? 0 : limita(wa.crit + Math.floor(a.stat.abi / 2) + solo + (ha(a, 'dado', st) ? 15 : 0) + piu(a, 'crit', st) - d.stat.fort, 0, 100),
       tri, eff: !!eff, legame: la,
-      volte: velocita(a, wa) - velocita(d, wd) >= (ha(a, 'laccio') ? 2 : COSTANTI.doppio) ? 2 : 1,
+      volte: velocita(a, wa) - velocita(d, wd) >= (ha(a, 'laccio', st) ? 2 : COSTANTI.doppio) ? 2 : 1,
     };
   }
   // Danno di tutti i colpi, se vanno a segno. "resto": la vita che rimane a chi li prende.
   const totale = c => c ? c.danno * c.volte - (c.volte > 1 ? c.primo : 0) : 0;
-  const resto = (u, c) => { const r = u.pv - totale(c); return r > 0 ? r : salvabile(u) && (c.volte < 2 || c.danno < u.pv) ? 1 : 0; };
-  const salvabile = u => ha(u, 'bottone') && !u.cucito;
+  const resto = (u, c, st) => { const r = u.pv - totale(c); return r > 0 ? r : salvabile(u, st) && (c.volte < 2 || c.danno < u.pv) ? 1 : 0; };
+  const salvabile = (u, st) => ha(u, 'bottone', st) && !u.cucito;
   // Che cosa succede se `a` attacca `d` da dove si trova ora (o da pos).
   // Chi ha in mano un'arma che tira e il bersaglio accanto passa a quella da vicino, se ce l'ha: la più utile. -1 se non c'è niente da cambiare.
   function daVicino(st, a, d) {
@@ -350,13 +387,13 @@
     const st2 = pos ? Object.assign({}, st, { unita: st.unita.map(u => u.id === a.id ? a : u) }) : st;
     const wa = ARMI[a.armi[indice === undefined ? attiva(a) : indice]];
     const id = attiva(d), wd = id >= 0 ? ARMI[d.armi[id]] : null, r = dist(a, d);
-    const risponde = !!wd && !ha(a, 'guanto') && d.ia !== 'quieto' && aTiro(d, wd, r);
+    const risponde = !!wd && !ha(a, 'guanto', st) && d.ia !== 'quieto' && aTiro(d, wd, r);
     return { a: colpoDi(st2, a, d, wa, wd), d: risponde ? colpoDi(st2, d, a, wd, wa) : null, armaA: wa, armaD: wd };
   }
 
   function guadagna(st, u, exp) { // ritorna l'evento per la schermata
     if (u.lato !== 'noi' || u.guida || u.pv <= 0 || u.liv >= COSTANTI.livelloMax) return null;
-    exp = limita(Math.round(exp * (ha(u, 'quaderno') ? 1.5 : 1)), 1, 100);
+    exp = limita(Math.round(exp * (ha(u, 'quaderno', st) ? 1.5 : 1)), 1, 100);
     const ev = { tipo: 'exp', id: u.id, exp, da: u.exp };
     u.exp += exp;
     if (u.exp >= 100) {
@@ -388,10 +425,10 @@
       const colpito = (caso(st) + caso(st)) * 50 < c.mira;
       const critico = colpito && caso(st) * 100 < c.crit;
       let danno = colpito ? Math.min(y.pv, (c.danno - (y.pv < y.stat.pv ? c.primo : 0)) * (critico ? COSTANTI.critico : 1)) : 0;
-      const tiene = danno >= y.pv && salvabile(y); if (tiene) { danno = y.pv - 1; y.cucito = 1; }
+      const tiene = danno >= y.pv && salvabile(y, st); if (tiene) { danno = y.pv - 1; y.cucito = 1; }
       y.pv -= danno; danni[x.id] = (danni[x.id] || 0) + danno;
       ev.push({ tipo: 'colpo', da: x.id, a: y.id, colpito, critico, danno, pv: y.pv }); if (tiene) ev.push({ tipo: 'tiene', id: y.id });
-      if (danno && ha(y, 'specchietto') && (x === a ? p.armaA : p.armaD).tipo === 'magia') { const q = Math.min(x.pv - 1, Math.max(1, Math.floor(danno / 3))); x.pv -= q; if (q) ev.push({ tipo: 'riflesso', id: x.id, danno: q, pv: x.pv }); }
+      if (danno && ha(y, 'specchietto', st) && (x === a ? p.armaA : p.armaD).tipo === 'magia') { const q = Math.min(x.pv - 1, Math.max(1, Math.floor(danno / 3))); x.pv -= q; if (q) ev.push({ tipo: 'riflesso', id: x.id, danno: q, pv: x.pv }); }
     }
     for (const [x, y] of [[a, d], [d, a]]) {
       if (x.lato !== 'noi' || x.pv <= 0) continue;
@@ -400,13 +437,13 @@
       const g = guadagna(st, x, e); if (g) ev.push(g);
     }
     for (const u of [a, d]) if (u.pv <= 0) { ev.push({ tipo: 'cade', id: u.id }); togli(st, u); }
-    for (const [x, y] of [[a, d], [d, a]]) if (y.pv <= 0 && x.pv > 0 && ha(x, 'dente')) { const q = Math.min(5, x.stat.pv - x.pv); x.pv += q; if (q) ev.push({ tipo: 'cura', da: x.id, a: x.id, quanto: q }); }
+    for (const [x, y] of [[a, d], [d, a]]) if (y.pv <= 0 && x.pv > 0 && ha(x, 'dente', st)) { const q = Math.min(5, x.stat.pv - x.pv); x.pv += q; if (q) ev.push({ tipo: 'cura', da: x.id, a: x.id, quanto: q }); }
     a.fatto = true;
     controlla(st);
     return ev;
   }
   // Con la fune da carro, dopo l'attacco restano due passi.
-  const puoScostarsi = (st, u) => !st.esito && ha(u, 'fune') && u.pv > 0 && u.ia !== 'fermo';
+  const puoScostarsi = (st, u) => !st.esito && ha(u, 'fune', st) && u.pv > 0 && u.ia !== 'fermo';
   function scosta(st, u, x, y) { u.x = x; u.y = y; controlla(st); return []; }
   const lascia = (st, u) => { if (u.pegno && u.daDove) { (st.presi = st.presi || []).push({ pegno: u.pegno, da: u.daDove, chi: u.nome }); delete u.pegno; } };
   function togli(st, u) {
@@ -422,15 +459,15 @@
     if (!st.punti || !a.eroe || !b.eroe || a.eroe === b.eroe || a.lato !== 'noi' || b.lato !== 'noi') return;
     const k = chiave(a.eroe, b.eroe); st.punti[k] = Math.min(6, (st.punti[k] || 0) + n); // al massimo 6 a battaglia
   }
-  const potereCura = u => { const w = u.armi.map(a => ARMI[a]).filter(a => a.tipo === 'cura').sort((a, b) => b.pot - a.pot)[0]; return w ? w.pot + Math.floor(u.stat.mag / 2) : 0; };
-  const rende = (u, q) => ha(u, 'tazza') ? Math.round(q * 1.5) : q; // quanto vale una cura per chi la riceve
+  const potereCura = (u, st) => { const w = u.armi.map(a => ARMI[a]).filter(a => a.tipo === 'cura').sort((a, b) => b.pot - a.pot)[0]; return w ? w.pot + Math.floor(u.stat.mag / 2) + (ha(u, 'filo', st) ? 5 : 0) + (inCoppia(st, u, w) ? 5 : 0) : 0; };
+  const rende = (u, q, st) => ha(u, 'tazza', st) ? Math.round(q * 1.5) : q; // quanto vale una cura per chi la riceve
   function cura(st, a, d) {
-    const q = Math.min(rende(d, potereCura(a)), d.stat.pv - d.pv); d.pv += q; a.fatto = true;
+    const q = Math.min(rende(d, potereCura(a, st), st), d.stat.pv - d.pv); d.pv += q; a.fatto = true;
     const ev = [{ tipo: 'cura', da: a.id, a: d.id, quanto: q }], g = guadagna(st, a, 12); if (g) ev.push(g); avvicina(st, a, d, 2);
     controlla(st); return ev;
   }
   function bevi(st, u) {
-    const q = Math.min(rende(u, 10), u.stat.pv - u.pv); u.pv += q; u.pozioni--; u.fatto = true; controlla(st);
+    const q = Math.min(rende(u, 10, st), u.stat.pv - u.pv); u.pv += q; u.pozioni--; u.fatto = true; controlla(st);
     return [{ tipo: 'cura', da: u.id, a: u.id, quanto: q }];
   }
   // La campana: chi comanda, in piedi su una campana, ferisce tutta la Bruma vicina. Non insegna niente (nessuna esperienza) e la storia tiene il conto.
@@ -539,7 +576,7 @@
     }
     fischia(st);
     st.unita.filter(u => u.lato === st.fase).forEach(u => {
-      const t = terreno(st, u.x, u.y), q = Math.min((t.cura ? Math.ceil(u.stat.pv * t.cura) : 0) + (accanto(st, u, 'eco') ? 3 : 0), u.stat.pv - u.pv);
+      const t = terreno(st, u.x, u.y), q = Math.min((t.cura ? Math.ceil(u.stat.pv * t.cura) : 0) + (accanto(st, u, 'eco') ? 3 : 0) + (ha(u, 'ristoro', st) ? 4 : 0), u.stat.pv - u.pv);
       if (q > 0) { u.pv += q; ev.push({ tipo: 'cura', da: u.id, a: u.id, quanto: q }); }
     });
     return ev;
@@ -566,7 +603,7 @@
         const att = totale(f.a) * m, sub = f.d ? f.d.danno * f.d.mira / 100 * f.d.volte : 0;
         const uccide = f.a.danno >= d.pv ? 25 * m : f.a.danno * f.a.volte >= d.pv ? 15 * m * m : 0;
         const rischio = u.lato === 'noi' && u.capo ? 1.2 : 0.4;
-        prova(att + uccide - sub * rischio + (d.capo ? 3 : d.guida ? 9 : 0) + (ha(d, 'lanterna') && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i });
+        prova(att + uccide - sub * rischio + (d.capo ? 3 : d.guida ? 9 : 0) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i });
       });
     }
     if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? (st.bussa ? 0 : -2) : 1), 0); if (n > 0) prova(n * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
@@ -619,6 +656,7 @@
       e.armi.forEach(a => { if (!ARMI[a] || !CLASSI[e.classe].armi.includes(ARMI[a].tipo)) err.push(`${e.nome} (${CLASSI[e.classe].nome}) non sa usare ${ARMI[a] ? ARMI[a].nome : a}`); });
     }
     for (const l of camp.legami || []) for (const k of ['a', 'b']) if (!camp.eroi.some(e => e.id === l[k])) err.push(`Un legame cita «${l[k]}», che non esiste`);
+    for (const l of camp.legami || []) if (l.dono && !(PEGNI[l.dono] || {}).coppia && !(ARMI[l.dono] || {}).di) err.push(`Il legame tra ${l.a} e ${l.b} regala «${l.dono}», che non esiste`);
     for (const id in camp.mappe) {
       const m = camp.mappe[id], w = m.righe[0].length, dove = `Mappa «${m.nome}»: `;
       const passa = (x, y) => y >= 0 && y < m.righe.length && x >= 0 && x < w && (TERRENI[m.righe[y][x]] || TERRENI.M).costo < 99;
@@ -655,5 +693,5 @@
     return err;
   }
 
-  return { PEGNI, ha, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

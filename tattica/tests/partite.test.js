@@ -21,8 +21,20 @@ const FATTI = {
   portone_nona: { con: ['ghesk'], senza: ['tibbolt', 'grubbok', 'thessik'], vars: s => ({ thessik_andata: s % 2 }) }, scale_nona: { senza: ['haldrek'], vars: () => ({ haldrek_via: 1 }) },
 };
 const DONI = { cappella: ['suole'], granaio: ['nastro'], carro: ['nastro'], lanterne: ['quaderno'], processo: ['bottone'] };
-function simula(id, squadra, seme, vars) {
-  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars });
+// --legami: i legami crescono come in partita, con una cena ogni due battaglie. --doni: in più, al terzo grado arriva l'oggetto della coppia.
+const conDoni = process.argv.includes('--doni'), conLegami = conDoni || process.argv.includes('--legami');
+function cresce(punti, dati, sq, st, giro) {
+  for (const k in st.punti || {}) punti[k] = (punti[k] || 0) + st.punti[k];
+  const qui = i => sq.find(e => e.id === i), coppie = CAMP.legami.filter(l => qui(l.a) && qui(l.b)), p = l => punti[R.chiave(l.a, l.b)] || 0;
+  if (giro % 2) { const l = coppie.filter(l => p(l) < 12).sort((a, b) => p(b) - p(a))[0]; if (l) punti[R.chiave(l.a, l.b)] = p(l) + 3; }
+  if (conDoni) for (const l of coppie) if (R.grado(p(l)) >= 3 && !dati[l.dono]) {
+    const w = R.ARMI[l.dono]; if (w) { const e = qui(w.di); if (e.armi.length > 2) e.armi.splice(1, 1); e.armi.unshift(l.dono); e.arma = 0; dati[l.dono] = 1; continue; }
+    const e = [qui(l.a), qui(l.b)].find(e => !e.pegno) || [qui(l.a), qui(l.b)].find(e => !R.PEGNI[e.pegno].coppia); if (e) { e.pegno = l.dono; dati[l.dono] = 1; }
+  }
+}
+const gradi = punti => Object.fromEntries(Object.entries(punti).map(([k, n]) => [k, R.grado(n)]));
+function simula(id, squadra, seme, vars, legami) {
+  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars, legami });
   for (let g = 0; g < 80 && !st.esito; g++) {
     for (const uid of st.unita.filter(u => u.lato === st.fase).map(u => u.id)) {
       const u = R.trova(st, uid); if (!u || st.esito || u.fatto) continue;
@@ -35,10 +47,11 @@ function simula(id, squadra, seme, vars) {
 }
 const nuovo = i => R.creaEroe(CAMP.eroi.find(e => e.id === i));
 for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
-  const tot = {};
+  const tot = {}; let doniTot = 0;
   for (let s = 1; s <= N; s++) {
     let sq = CAMP.eroi.filter(e => !e.cond).map(R.creaEroe); const bivio = s % 2 ? 'granaio' : 'carro', via = [...CAP1, bivio, ...COMUNE, ...STRADE[strada]];
     const vars = { [s % 2 ? 'villaggio_salvo' : 'campana_presa']: 1, [s % 2 ? 'guerra' : 'tregua']: 1, [s % 4 < 2 ? 'luce_difesa' : 'luce_lasciata']: 1, [BOSCO[s % 3]]: 1, [s % 2 ? 'grubbok_nemico' : 'grubbok_a_casa']: 1, [s % 4 ? 'luce_spenta' : 'luce_con_noi']: 1 }; if (vars.taglio) vars.bosco_tagliato = 1;
+    const punti = {}, dati = {}; let giro = 0;
     for (const id of via) {
       const f = FATTI[id] || {}, media = () => sq.reduce((a, e) => a + e.liv, 0) / sq.length;
       if (id === 'ponte') sq.push(...CAMP.dallInizio.map(nuovo)); // Ulmgar e Sirrel arrivano dopo i campi
@@ -46,16 +59,19 @@ for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
       const fuori = sq.filter(e => (f.senza || []).includes(e.id)); sq = sq.filter(e => !fuori.includes(e)); fuori.forEach(e => { vars[e.id + '_con_noi'] = 0; }); if (f.vars) Object.assign(vars, f.vars(s));
       sq.sort((a, b) => (b.capo ? 99 : b.liv) - (a.capo ? 99 : a.liv)); // in campo vanno i più forti
       let st, k = 0; const t = tot[id] = tot[id] || { v: 0, n: 0, turni: 0, caduti: 0, liv: 0, prima: 0 }; vars.tocchi = vars.vicini_feriti = 0; t.liv += media(); t.m = (t.m || 0) + 1;
-      do { st = simula(id, sq, s * 1000 + k, vars); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; if (!k && st.esito === 'vittoria') t.prima++; } while (st.esito !== 'vittoria' && ++k < 25);
+      do { st = simula(id, sq, s * 1000 + k, vars, conLegami ? gradi(punti) : undefined); t.n++; if (!st.esito) t.stalli = (t.stalli || 0) + 1; if (!k && st.esito === 'vittoria') t.prima++; } while (st.esito !== 'vittoria' && ++k < 25);
       if (st.esito !== 'vittoria') break;
       t.v++; t.turni += st.turno; t.caduti += st.caduti.length; if (st.obiettivo.tipo === 'scorta') t.carri = (t.carri || 0) + 1 - st.salvi / CAMP.mappe[id].scorta.length;
       const vivi = {}; st.unita.filter(u => u.lato === 'noi' && u.eroe).forEach(u => { vivi[u.eroe] = u; });
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
       const trovati = [...(st.presi || []).map(x => x.pegno), ...(DONI[id] || [])]; for (const p of trovati) { const chi = p === 'lanterna' ? sq.filter(e => !e.pegno && !e.capo).sort((a, b) => b.stat.dif - a.stat.dif)[0] : sq.find(e => !e.pegno); if (chi) chi.pegno = p; } // i pegni trovati vanno a chi non ne ha
+      if (conLegami) cresce(punti, dati, sq, st, giro++);
       Object.assign(vars, st.vars); if (!CAP1.includes(id)) sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
     }
+    doniTot += Object.keys(dati).length;
   }
+  if (mostra && conDoni) console.log(strada, 'doni a partita', (doniTot / N).toFixed(1));
   for (const id in tot) {
     const t = tot[id]; if (mostra) console.log(strada.padEnd(8), id.padEnd(14), 'vinte', (Math.round(100 * t.v / t.n) + '%').padStart(4), 'livello', (t.liv / t.m).toFixed(1).padStart(4), 'turni', (t.turni / t.v).toFixed(1), 'caduti', (t.caduti / t.v).toFixed(1), ...(t.stalli ? ['stalli ' + t.stalli] : []), ...(t.carri === undefined ? [] : ['persi per strada', Math.round(100 * t.carri / t.v) + '%']));
     assert.ok((t.stalli || 0) / t.n < 0.05, id + ' si blocca spesso'); assert.ok(t.v / t.n > 0.15, id + ' troppo difficile');

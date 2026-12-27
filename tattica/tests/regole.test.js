@@ -49,6 +49,25 @@ const duo = (pa, pd, extra) => {
   const st = R.creaBattaglia(mini(['.......', '.......', '.......'], [{ classe: 'spadaccino', x: 3, y: 0 }, { classe: 'lupo', x: 6, y: 2 }]), 'm', [eroe()]), a = st.unita.find(u => u.lato === 'noi'), d = st.unita.find(u => u.lato === 'loro');
   Object.assign(a, { x: 2, y: 0 }, pa); Object.assign(d, pd); if (extra) extra(st, a, d); return { st, a, d, p: R.previsione(st, a, d) };
 };
+// Due compagni di un legame, più il lupo e lo spadaccino di sempre.
+const due = (chi, con, px, pa) => { const q = duo(Object.assign({ eroe: chi }, pa)); q.st.unita.push(q.b = Object.assign(R.copia(q.a), { id: 'z', eroe: con, x: 1, y: 0, pegno: '' }, px)); q.conti = () => R.previsione(q.st, q.a, q.d); return q; };
+prova('doni dei legami: ogni coppia ha il suo, e vale per tutti e due solo da vicino', () => {
+  const C = require('../campagna.js'), doni = C.legami.map(l => l.dono); assert.equal(new Set(doni).size, C.legami.length);
+  for (const l of C.legami) { const p = R.PEGNI[l.dono], w = R.ARMI[l.dono]; assert.ok(p ? p.coppia.includes(l.a) && p.coppia.includes(l.b) : [w.di, w.con].sort().join() === [l.a, l.b].sort().join(), l.dono);
+    if (w) { const e = C.eroi.find(x => x.id === w.di); for (const c of [e.classe, ...R.promozioni(e.classe)]) assert.ok(R.CLASSI[c].armi.includes(w.tipo), w.nome + ' / ' + c); assert.ok(!w.prezzo); } }
+  assert.ok(R.puoPortare('sirrel', 'foglia') && !R.puoPortare('drusk', 'foglia') && R.puoPortare('drusk', 'sasso'));
+  // il compagno porta il sasso con la foglia: entro due caselle vale anche per me, più in là no, e a un estraneo mai
+  const f = due('maerin', 'sirrel', {}), base = f.conti().a; f.b.pegno = 'foglia'; assert.equal(f.conti().a.primo, 4); assert.equal(f.conti().a.mira, Math.min(100, base.mira + 10));
+  f.b.y = 2; assert.equal(R.dist(f.a, f.b), 3); assert.equal(f.conti().a.primo || 0, 0); f.b.y = 0; f.a.eroe = 'drusk'; assert.equal(f.conti().a.primo || 0, 0);
+  const c = due('haldrek', 'maerin', {}), prima = c.conti().d.danno; c.b.pegno = 'cinghia'; assert.equal(c.conti().d.danno, Math.max(1, prima - 2)); assert.equal(c.conti().d.crit, 0);
+  const g = due('maerin', 'drusk', { pegno: 'campanaccio' }), m = R.CLASSI[g.a.classe].mov; R.fischia(g.st); assert.equal(R.passi(g.a), m + 1); assert.equal(R.passi(g.b), m + 1);
+  const h = due('haldrek', 'ulmgar', { pegno: 'chiave' }, { pv: 5 }); h.b.pv = 5; h.st.unita = h.st.unita.filter(u => u !== h.d); h.st.unita.find(u => u.lato === 'loro').ia = 'fermo'; R.passa(h.st); R.passa(h.st); assert.equal(h.a.pv, 9); assert.equal(h.b.pv, 9);
+});
+prova('armi dei legami: più forti con il compagno vicino', () => {
+  const q = due('drusk', 'ulmgar', {}, { armi: ['scurepadre'], arma: 0 }), con = q.conti().a.danno; q.b.y = 2; assert.equal(con, q.conti().a.danno + R.COSTANTI.coppia);
+  const k = due('ulmgar', 'maerin', {}, { classe: 'curatrice', armi: ['brace', 'bollitore'], arma: 0 }), cura = R.potereCura(k.a, k.st); k.b.y = 2; assert.equal(cura, R.potereCura(k.a, k.st) + 5);
+  const w = due('wenlow', 'ulmgar', { pegno: 'rocchetto' }, { classe: 'curatrice', armi: ['brace', 'rintocco'], arma: 0 }), n = R.potereCura(w.a, w.st); w.b.pegno = ''; assert.equal(n, R.potereCura(w.a, w.st) + 5);
+});
 const CAMP_PEGNI = () => require('../campagna.js').storia;
 prova('pegni: attacco, difesa e squadra cambiano i conti dello scontro', () => {
   const b = duo().p; assert.ok(b.d); assert.equal(duo({ pegno: 'guanto' }).p.d, null);
