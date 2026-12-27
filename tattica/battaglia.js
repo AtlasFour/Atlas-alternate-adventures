@@ -321,7 +321,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
       prosegui = () => { if (!scritto.finito()) scritto.completa(); else via(); };
       if (!stesso) { riquadro = b; pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); if (viaOra) viaOra(); }))); }
-      if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
+      adatta(b, b.querySelector('.detto')); if (u) centra(v(u).x, v(u).y, true); b.focus({ preventScroll: true });
     });
   }
   function riletti() { // i dialoghi già sentiti in questa battaglia

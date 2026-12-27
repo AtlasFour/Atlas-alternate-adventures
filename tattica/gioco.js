@@ -193,7 +193,7 @@ function scena(p) {
     const scossa = () => { if (chiParla) { const v = chiParla.el; v.classList.remove('attacca'); void v.offsetWidth; v.classList.add('attacca'); clearTimeout(v.dopo); v.dopo = setTimeout(() => v.classList.remove('attacca'), 320); } }; if (!stesso && !FERMO) scossa();
     P.procedi = procedi; segno.replaceWith(segnoDi(p.tratto || (p.fermo ? [1, 1] : trattoDi(sc.items, corsa.stato.index)))); voce.textContent = (it.speaker ? it.speaker + ': ' : '') + it.text;
     if (chiParla) chiParla.el.classList.add('dice'); b.classList.remove('finito');
-    P.scritto = scrittura(detto, it.text, () => { b.classList.add('finito'); if (chiParla) chiParla.el.classList.remove('dice'); }, it.speaker, scossa);
+    P.scritto = scrittura(detto, it.text, () => { b.classList.add('finito'); if (chiParla) chiParla.el.classList.remove('dice'); }, it.speaker, scossa); adatta(b, detto);
     const u = Registro[Registro.length - 1]; if (it.text && !(u && u.testo === it.text && u.chi === it.speaker)) { Registro.push({ chi: it.speaker, testo: it.text }); if (Registro.length > 40) Registro.shift(); }
     b.focus({ preventScroll: true });
   }

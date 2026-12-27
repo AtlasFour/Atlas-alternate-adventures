@@ -95,9 +95,23 @@ const Sprite = {
 };
 
 // Busto in una nicchia ad arco, davanti a un pezzo di panorama. Il disegno è a pixel, la cornice la fa lo stile.
+// Si inquadrano testa e petto: la testa si cerca nelle colonne di mezzo, così armi e bastoni alzati non spostano l'inquadratura.
+const inquadrature = {};
+function inquadra(im, chiave, loro) {
+  if (inquadrature[chiave]) return inquadrature[chiave];
+  const c = D.tela(64, 64), g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 64, 64).data, cx = loro ? 33 : 31;
+  let y = 0; const piena = r => { let n = 0; for (let x = cx - 7; x <= cx + 7; x++) if (d[(r * 64 + x) * 4 + 3] > 60) n++; return n >= 5; }; while (y < 40 && !piena(y)) y++;
+  return inquadrature[chiave] = [cx - 15, Math.min(y - 3, 28)];
+}
 function arco(u, dove, lato) {
-  const c = D.tela(44, 50), g = c.getContext('2d'), loro = lato === 'loro'; g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 50, 170, 44, 50, 0, 0, 44, 50); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 44, 50);
-  g.drawImage(Sprite.di(Sprite.codice(u), 'idle', 0, loro), -10, 2); return el('span', { className: 'busto ' + (lato || '') }, c);
+  const c = D.tela(30, 34), g = c.getContext('2d'), loro = lato === 'loro', cod = Sprite.codice(u), im = Sprite.di(cod, 'idle', 0, loro), [x, y] = inquadra(im, cod + loro, loro);
+  g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 57, 178, 30, 34, 0, 0, 30, 34); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 30, 34);
+  g.drawImage(im, -x, -y); return el('span', { className: 'busto ' + (lato || '') }, c);
+}
+// Il riquadro delle battute ha sempre la stessa altezza: le poche battute troppo lunghe si stringono un poco.
+function adatta(riquadro, detto) {
+  detto.style.fontSize = ''; let px = parseFloat(getComputedStyle(detto).fontSize); const fondo = () => riquadro.getBoundingClientRect().bottom - parseFloat(getComputedStyle(riquadro).paddingBottom) + 3;
+  while (detto.getBoundingClientRect().bottom > fondo() && px > 14) detto.style.fontSize = (px -= .5) + 'px';
 }
 // Le opzioni, uguali dal titolo e in battaglia. «dopo» ridispone lo schermo quando serve.
 function vociOpzioni(dopo) {
