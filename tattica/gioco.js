@@ -117,6 +117,7 @@ function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) cors
   if (camp.id === CAMPAGNA.id && !corsa.nomi) corsa = Aspetti.rinomina(corsa); // partita cominciata con i nomi vecchi
   if ((corsa.v || 0) < 2) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])]) if (e.stat) { e.stat.pv += 4; if (e.pv) e.pv += 4; } // con le armi più leggere tutti hanno più vita
   if ((corsa.v || 0) < 3) for (const e of [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []).filter(u => u.lato === 'noi' && u.eroe)]) if (e.stat) { e.stat.pv = Math.max(1, Math.round(e.stat.pv * R.COSTANTI.nostre.vita)); if (e.pv) e.pv = Math.min(e.pv, e.stat.pv); } // la squadra ha un decimo di vita in meno
+  if (camp.id === CAMPAGNA.id) [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])].forEach(Aspetti.alTiro);
   corsa.v = 3; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if ((camp.traslochi || {})[corsa.stato.scene]) { corsa.stato.scene = camp.traslochi[corsa.stato.scene]; corsa.stato.index = 0; corsa.battaglia = null; } if (corsa.battaglia && corsa.battaglia.mappa !== '~pattuglia' && !camp.mappe[corsa.battaglia.mappa]) corsa.battaglia = null;
   if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
 

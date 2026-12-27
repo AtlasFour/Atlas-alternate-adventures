@@ -25,7 +25,7 @@
     nyssel: { species: 'bimbo', hair: 'lunghi', beard: 'nessuna', head: 'niente', torso: 'tunica', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'nessuna', offhand: 'niente', colors: { ...C, skin: 9, hair: 19, eyes: 0, cloth: 36, armor: 14, trim: 5, pants: 15, boots: 14, gloves: 9, belt: 15 } },
     morwick: { species: 'umano', hair: 'corti', beard: 'lunga', head: 'niente', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'lungo', weapon: 'bastone', offhand: 'niente', colors: { ...C, skin: 11, hair: 6, eyes: 0, cloth: 41, armor: 14, trim: 16, pants: 13, boots: 13, gloves: 11, belt: 15, cloak: 14, lining: 15, hilt: 15, magic: 15 } },
     pellwick: { species: 'umano', hair: 'corti', beard: 'nessuna', head: 'cappuccio', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'bastone', offhand: 'tomo', colors: { ...C, skin: 8, hair: 1, eyes: 0, cloth: 2, armor: 1, trim: 23, pants: 1, boots: 1, gloves: 1, belt: 23, hilt: 1, magic: 22 } },
-    tibbolt: { species: 'umano', hair: 'corti', beard: 'corta', head: 'elmo cornuto', torso: 'cuoio', shoulders: 'tondi', cloak: 'nessuno', weapon: 'lancia', offhand: 'niente', colors: { ...C, skin: 9, hair: 15, eyes: 0, cloth: 41, armor: 18, trim: 16, pants: 14, boots: 13, gloves: 14, belt: 15 } },
+    tibbolt: { species: 'umano', hair: 'corti', beard: 'corta', head: 'elmo cornuto', torso: 'cuoio', shoulders: 'tondi', cloak: 'nessuno', weapon: 'arco', offhand: 'niente', colors: { ...C, skin: 9, hair: 15, eyes: 0, cloth: 41, armor: 18, trim: 16, pants: 14, boots: 13, gloves: 14, belt: 15 } },
     wenlow: { species: 'umano', hair: 'coda', beard: 'nessuna', head: 'niente', torso: 'veste lunga', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'bastone', offhand: 'niente', colors: { ...C, skin: 12, hair: 13, eyes: 0, cloth: 26, armor: 5, trim: 18, pants: 14, boots: 13, gloves: 12, belt: 22 } },
     grubbok: { species: 'nano', hair: 'nessuno', beard: 'lunga', head: 'niente', torso: 'tunica', shoulders: 'nessuno', cloak: 'nessuno', weapon: 'ascia', offhand: 'niente', colors: { ...C, skin: 9, hair: 20, eyes: 0, cloth: 18, armor: 14, trim: 25, pants: 1, boots: 13, gloves: 14, belt: 17 } },
     nevrin: { species: 'umano', hair: 'lunghi', beard: 'nessuna', head: 'niente', torso: 'cuoio', shoulders: 'nessuno', cloak: 'lungo', weapon: 'spada', offhand: 'niente', colors: { ...C, skin: 8, hair: 4, eyes: 34, cloth: 34, armor: 14, trim: 6, pants: 32, boots: 13, gloves: 9, belt: 14, cloak: 32, lining: 34, blade: 35, hilt: 36 } },
@@ -107,5 +107,11 @@
     ordina(c.legami, ''); if (c.stato) ordina(c.stato.vars, 'legame_'); if (c.battaglia) { ordina(c.battaglia.punti, ''); ordina(c.battaglia.vars, 'legame_'); ordina(c.battaglia.legami, ''); }
     c.nomi = 2; return c;
   }
-  return { SPECIALI, codice, rinomina };
+  // Tibbolt era un lanciere: chi lo ha già in squadra lo ritrova arciere, con archi al posto delle lance e lo stesso livello.
+  function alTiro(u) {
+    if (!u || (u.eroe !== 'tibbolt' && u.id !== 'tibbolt' && u.sprite !== '@tibbolt')) return;
+    const cl = { lanciere: 'arciere', alfiere: 'battitore', picchiere: 'falco' }[u.classe]; if (!cl) return;
+    u.classe = cl; const archi = ['arco', 'arcolungo', 'arcocorno']; u.armi = [...new Set((u.armi || []).map(a => archi.includes(a) || (a === 'lama' && cl === 'battitore') ? a : { lancia: 'arco', giavellotto: 'arcolungo' }[a] || 'arcocorno'))]; u.arma = 0;
+  }
+  return { SPECIALI, codice, rinomina, alTiro };
 });

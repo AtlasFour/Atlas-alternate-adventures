@@ -167,8 +167,8 @@
     g.drawImage(fatte[nome], 0, 0); c.className = 'icona'; c.setAttribute('aria-hidden', 'true'); return c;
   }
 
-  // Il segno di una classe: scudo, lama o incanto. Il fondo dice quale, il bordo da che parte sta. Disegnato in grande: resta netto a ogni misura.
-  const FONDO = { scudo: '#b9781a', lama: '#1f7566', incanto: '#7a3a94' }, fatti = {};
+  // Il segno di una classe: scudo, lama, tiro o incanto. Il fondo dice quale, il bordo da che parte sta. Disegnato in grande: resta netto a ogni misura.
+  const FONDO = { scudo: '#b9781a', lama: '#1f7566', tiro: '#34589c', incanto: '#7a3a94' }, fatti = {};
   function segno(nome, lato) {
     const k = nome + (lato || ''); if (fatti[k]) return fatti[k];
     const c = fatti[k] = tela(72, 72), g = c.getContext('2d'), r = (col, i, t) => { g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(i, i, 72 - 2 * i, 72 - 2 * i, t); else g.rect(i, i, 72 - 2 * i, 72 - 2 * i); g.fill(); };

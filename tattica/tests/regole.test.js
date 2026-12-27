@@ -18,12 +18,13 @@ prova('danni: al livello 1 un nemico comune regge almeno tre colpi, e mai un att
     const p = R.previsione({ righe: ['.....'], w: 5, h: 1, unita: [a, d], gradi: {} }, a, d).a, n = Math.ceil(d.pv / p.danno); assert.ok(n >= 3, `${e.nome} contro ${c}: ${n} colpi`); assert.ok(p.danno * p.volte < d.pv, `${e.nome} abbatte ${c} con un attacco`);
   }
 });
-prova('segni: scudo > lama > incanto > scudo, qualunque sia l’arma', () => {
-  for (const [a, b] of [['lanciere', 'spadaccino'], ['spadaccino', 'fuochista'], ['fuochista', 'corazziere'], ['bastione', 'ombra'], ['falco', 'spettro']]) {
+prova('segni: scudo > lama > tiro > incanto > scudo, qualunque sia l’arma', () => {
+  for (const [a, b] of [['lanciere', 'spadaccino'], ['spadaccino', 'arciere'], ['arciere', 'fuochista'], ['fuochista', 'corazziere'], ['bastione', 'ombra'], ['falco', 'spettro'], ['duellante', 'battitore']]) {
     const st = R.creaBattaglia(mini(['...', '...'], [{ classe: b, x: 1, y: 0 }]), 'm', [eroe({ classe: a, armi: [R.armaBase(a)] })]), [x, y] = st.unita;
     assert.equal(R.vantaggio(x, y), 1); assert.equal(R.vantaggio(y, x), -1); assert.equal(R.previsione(st, x, y).a.tri, 1);
     const pari = R.copia(y); pari.classe = a; assert.equal(R.vantaggio(x, pari), 0);
   }
+  for (const [a, b] of [['scudo', 'tiro'], ['lama', 'incanto']]) assert.ok(R.SEGNI[a].batte !== b && R.SEGNI[b].batte !== a);
   for (const c in R.CLASSI) assert.ok(R.SEGNI[R.CLASSI[c].segno], c + ' senza segno');
 });
 prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {

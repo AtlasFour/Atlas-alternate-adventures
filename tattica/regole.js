@@ -45,10 +45,11 @@
     'c': { nome: 'Casa', costo: 99, schiva: 0, dif: 0 },
   };
 
-  // Sasso, carta, forbici: ogni classe porta un segno, e il segno decide il vantaggio (l'arma no).
+  // Un cerchio di quattro: ogni classe porta un segno, ne batte uno, ne teme un altro ed è alla pari col terzo, e il segno decide il vantaggio (l'arma no).
   const SEGNI = {
     scudo: { nome: 'Scudo', batte: 'lama', testo: 'Lo scudo ferma la lama' },
-    lama: { nome: 'Lama', batte: 'incanto', testo: 'La lama spezza l’incanto' },
+    lama: { nome: 'Lama', batte: 'tiro', testo: 'La lama arriva addosso a chi tira' },
+    tiro: { nome: 'Tiro', batte: 'incanto', testo: 'La freccia parte prima dell’incanto' },
     incanto: { nome: 'Incanto', batte: 'scudo', testo: 'L’incanto trapassa lo scudo' },
   };
   const TIPI = { spada: 'Spada', ascia: 'Ascia', lancia: 'Lancia', arco: 'Arco', magia: 'Magia', cura: 'Cura', artigli: 'Artigli' };
@@ -86,7 +87,7 @@
     lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 4, cos: 9, armi: ['lancia'], base: [24, 5, 0, 5, 5, 2, 4, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
     predone: { nome: 'Predone', segno: 'scudo', mov: 4, cos: 11, armi: ['ascia'], base: [25, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
     corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 3, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [26, 7, 0, 4, 2, 1, 8, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
-    arciere: { nome: 'Arciere', segno: 'lama', mov: 4, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente', shoulders: 'nessuno' } },
+    arciere: { nome: 'Arciere', segno: 'tiro', mov: 4, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente', shoulders: 'nessuno' } },
     ombra: { nome: 'Ombra', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
     fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 4, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo', shoulders: 'nessuno' } },
     curatrice: { nome: 'Erborista', segno: 'incanto', mov: 4, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
