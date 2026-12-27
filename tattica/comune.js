@@ -20,7 +20,7 @@ const Mem = {
   scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
 };
-const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', passa: true, veloce: false, testo: 'normale' }, Mem.leggi('opzioni', {}));
+const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', mano: 'dx', passa: true, veloce: false, testo: 'normale' }, Mem.leggi('opzioni', {}));
 if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchia scelta «scontri in grande»
 
 // Ognuno parla col suo passo: più di 1 è lento, meno di 1 è svelto. Chi non c'è vale 1.
@@ -46,7 +46,7 @@ function trattoDi(voci, i) {
 }
 // Il segno in fondo al riquadro: i pallini dicono quanti riquadri ha ancora chi parla, la freccia se continua lui.
 function segnoDi([k, n]) {
-  return el('span', { className: 'segno' + (k < n ? ' continua' : ''), 'aria-hidden': 'true' }, n > 1 && el('span', { className: 'pallini' }, Array.from({ length: Math.min(n, 6) }, (_, i) => el('i', { className: i < Math.min(k, 6) ? 'pieno' : '' }))), el('b', {}, k < n ? '▼' : '◆'));
+  return el('span', { className: 'segno' + (k < n ? ' continua' : ''), 'aria-hidden': 'true' }, n > 1 && el('span', { className: 'pallini' }, Array.from({ length: Math.min(n, 6) }, (_, i) => el('i', { className: i < Math.min(k, 6) ? 'pieno' : '' }))), el('b', {}, Arte.icona('avanti')));
 }
 
 let tAvviso;
@@ -94,9 +94,22 @@ const Sprite = {
   fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
 };
 
+// Busto in una nicchia ad arco, davanti a un pezzo di panorama. Il disegno è a pixel, la cornice la fa lo stile.
+function arco(u, dove, lato) {
+  const c = D.tela(44, 50), g = c.getContext('2d'), loro = lato === 'loro'; g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 50, 170, 44, 50, 0, 0, 44, 50); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 44, 50);
+  g.drawImage(Sprite.di(Sprite.codice(u), 'idle', 0, loro), -10, 2); return el('span', { className: 'busto ' + (lato || '') }, c);
+}
+// Le opzioni, uguali dal titolo e in battaglia. «dopo» ridispone lo schermo quando serve.
+function vociOpzioni(dopo) {
+  const segna = () => { Mem.scrivi('opzioni', Opz); if (dopo) dopo(); };
+  const casella = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; segna(); } }), t);
+  const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; segna(); } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
+  return [el('div', { className: 'due' }, scelta('Mano che gioca', 'mano', { dx: 'Destra', sx: 'Sinistra' }), scelta('Compagni', 'fila', { basso: 'Sul foglio', lato: 'In colonna' }), scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' })), casella('Animazioni veloci', 'veloce'), casella('Passa il turno da solo quando hanno agito tutti', 'passa')];
+}
+
 const App = {
   schermo: null,
-  mostra(nodo) { if (!this.schermo || this.schermo.id !== nodo.id) nodo.classList.add('entra'); if (this.schermo && this.schermo.via) this.schermo.via(); this.schermo = nodo; $('app').replaceChildren(nodo); return nodo; },
+  mostra(nodo) { if (!this.schermo || this.schermo.id !== nodo.id) nodo.classList.add('entra'); $('app').classList.toggle('mancino', Opz.mano === 'sx'); if (this.schermo && this.schermo.via) this.schermo.via(); this.schermo = nodo; $('app').replaceChildren(nodo); return nodo; },
   campagne() { return [CAMPAGNA, ...Mem.leggi('campagne', [])]; },
   campagna(id) { return this.campagne().find(c => c.id === id); },
 };

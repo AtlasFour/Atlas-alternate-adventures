@@ -1,65 +1,8 @@
-// Disegni fatti dal codice: il logo del titolo, la campana, le cornici di carta e i ritratti di chi parla.
-// Niente file esterni: tutto nasce da piccole griglie di punti, così funziona anche aprendo index.html dal disco.
+// Disegni fatti dal codice: la campana del titolo, le icone a tratto, gli ornamenti a penna, la grana della carta.
+// Il mondo e i personaggi sono a pixel; carta, scritte e icone sono nette. Niente file esterni: funziona anche aprendo index.html dal disco.
 (function (root) {
   'use strict';
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  const griglia = (w, h) => Array.from({ length: h }, () => new Uint8Array(w));
-
-  // ---- Lettere: maiuscole da iscrizione, aste grosse e grazie corte. Ogni lettera è una prova «questo punto è pieno?».
-  // Misure in parti dell'altezza; T asta grossa, t asta sottile.
-  const LETTERE = {
-    L: { w: .6, f: (x, y, W, T, t) => (x >= .06 && x < .06 + T) || (y > 1 - t * 1.25 && x >= .06 && x < W - .02) || (x > W - .02 - t * .8 && x < W - .02 && y > 1 - t * 2.6) || (y < t * .7 && x < .06 + T + .07) },
-    A: { w: .82, f: (x, y, W, T, t) => { const c = W / 2, a = (W / 2 - .03) * y, sx = c - a - t * .55, dx = c + a + t * .55; // gambe che si aprono dall'alto
-      return (x >= sx && x < sx + t * 1.25 && y > .0) || (x <= dx && x > dx - T * 1.05) || (y > .58 && y < .58 + t && x > sx && x < dx) || (y < t * .9 && Math.abs(x - c) < T * .62) || (y > 1 - t * .7 && (Math.abs(x - sx - t * .6) < t * 1.5 || Math.abs(x - dx + T * .5) < T * .95)); } },
-    N: { w: .8, f: (x, y, W, T, t) => { const a = .05, b = W - .05, d = a + (b - a - T * 1.05) * y; return (x >= a && x < a + t * 1.3) || (x <= b && x > b - t * 1.3) || (x >= d && x < d + T * 1.05) || (y < t * .7 && x < a + t * 1.3 + .06) || (y > 1 - t * .7 && x < a + t * 1.3 + .08) || (y < t * .7 && x > b - t * 1.3 - .08); } },
-    O: { w: .86, f: (x, y, W, T, t) => { const u = (x - W / 2) / (W / 2 - .02), v = (y - .5) / .52, i = (x - W / 2) / (W / 2 - .02 - T), j = (y - .5) / (.52 - t * 1.1); return u * u + v * v <= 1 && i * i + j * j > 1; } },
-    C: { w: .8, f: (x, y, W, T, t) => { const k = W * 1.1, u = (x - k / 2) / (k / 2 - .02), v = (y - .5) / .52, i = (x - k / 2) / (k / 2 - .02 - T), j = (y - .5) / (.52 - t * 1.1); const anello = u * u + v * v <= 1 && i * i + j * j > 1;
-      return (anello && !(x > W * .6 && y > .3 && y < .7) && x < W - .02) || (x > W - .02 - t * 1.1 && x < W - .02 && ((y > .1 && y < .34) || (y > .68 && y < .9))); } },
-    M: { w: 1.06, f: (x, y, W, T, t) => { const a = .05, b = W - .05, c = W / 2, yy = Math.min(y, .8) / .8, s = a + t * .4 + (c - T * .5 - a - t * .4) * yy, d = b - t * .4 - (b - t * .4 - c - T * .5) * yy; return (x >= a && x < a + t * 1.3) || (x <= b && x > b - T) || (y <= .8 && x >= s && x < s + T) || (y <= .8 && x <= d && x > d - t * 1.3) || (y > .7 && y <= .8 && Math.abs(x - c) < T * .5) || (y > 1 - t * .7 && (x < a + t * 1.3 + .07 || x > b - T - .07)) || (y < t * .7 && x < a + .04); } },
-    D: { w: .84, f: (x, y, W, T, t) => { const a = .06, rx = W * .52, cx = W - .02 - rx, u = (x - cx) / rx, v = (y - .5) / .5, i = (x - cx) / (rx - T), j = (y - .5) / (.5 - t * 1.1); return (x >= a && x < a + T) || (x >= a && x <= cx && (y < t * 1.1 || y > 1 - t * 1.1)) || (x > cx && u * u + v * v <= 1 && i * i + j * j > 1) || ((y < t * .7 || y > 1 - t * .7) && x < a); } },
-    E: { w: .64, f: (x, y, W, T, t) => (x >= .06 && x < .06 + T) || ((y < t * 1.2 || y > 1 - t * 1.2) && x >= .06 && x < W - .02) || (Math.abs(y - .48) < t * .6 && x >= .06 && x < W * .78) || (x > W - .02 - t * .8 && x < W - .02 && (y < t * 2.5 || y > 1 - t * 2.5)) || ((y < t * .7 || y > 1 - t * .7) && x < .06) },
-    R: { w: .8, f: (x, y, W, T, t) => { const a = .06, h = .54, cx = W - .08 - h / 2, u = (x - cx) / (h / 2), v = (y - h / 2) / (h / 2), i = (x - cx) / (h / 2 - T * .95), j = (y - h / 2) / (h / 2 - t * 1.1), q = Math.max(0, (y - h + t)) / (1 - h + t), g = a + T + .04 + (W - .02 - T - a - T - .04) * q; return (x >= a && x < a + T) || (x >= a && x <= cx && (y < t * 1.1 || (y > h - t * 1.1 && y < h))) || (x > cx && u * u + v * v <= 1 && i * i + j * j > 1) || (y >= h - t && x >= g && x < g + T) || (y > 1 - t * .7 && x < a + T + .07) || (y < t * .7 && x < a); } },
-    V: { w: .82, f: (x, y, W, T, t) => { const c = W / 2, a = (W / 2 - .03) * (1 - y) * .92, sx = c - a - T * .6, dx = c + a + t * .7; return (x >= sx && x < sx + T * 1.05) || (x <= dx && x > dx - t * 1.3) || (y < t * .7 && (Math.abs(x - sx - T * .5) < T * .95 || Math.abs(x - dx + t * .6) < t * 1.5)); } },
-    H: { w: .82, f: (x, y, W, T, t) => (x >= .06 && x < .06 + T) || (x <= W - .06 && x > W - .06 - T) || (Math.abs(y - .48) < t * .6 && x > .06 && x < W - .06) || ((y < t * .7 || y > 1 - t * .7) && (x < .06 + T + .06 || x > W - .12 - T)) },
-    I: { w: .4, f: (x, y, W, T, t) => (Math.abs(x - W / 2) < T / 2) || ((y < t * .7 || y > 1 - t * .7) && Math.abs(x - W / 2) < T / 2 + .08) },
-    P: { w: .7, f: (x, y, W, T, t) => { const a = .06, h = .56, cx = W - .02 - h / 2, u = (x - cx) / (h / 2), v = (y - h / 2) / (h / 2), i = (x - cx) / (h / 2 - T * .95), j = (y - h / 2) / (h / 2 - t * 1.1); return (x >= a && x < a + T) || (x >= a && x <= cx && (y < t * 1.1 || (y > h - t * 1.1 && y < h))) || (x > cx && u * u + v * v <= 1 && i * i + j * j > 1) || (y > 1 - t * .7 && x < a + T + .08) || (y < t * .7 && x < a); } },
-  };
-  // Una lettera alta H punti: ogni punto si prova in nove posti, e resta pieno se lo sono almeno cinque.
-  function lettera(ch, H, grosso) {
-    const L = LETTERE[ch], T = grosso / H, t = Math.max(1.6, grosso * .5) / H, w = Math.round(L.w * H), m = griglia(w, H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { let n = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (L.f((x + (a + .5) / 3) / H, (y + (b + .5) / 3) / H, w / H, T, t)) n++; m[y][x] = n >= 5 ? 1 : 0; }
-    return m;
-  }
-  function parola(testo, H, grosso, stacco) {
-    const pezzi = [...testo].map(ch => ch === ' ' ? griglia(Math.round(H * .42), H) : lettera(ch, H, grosso)), w = pezzi.reduce((a, p) => a + p[0].length + stacco, -stacco), m = griglia(w, H); let x0 = 0;
-    for (const p of pezzi) { for (let y = 0; y < H; y++) for (let x = 0; x < p[0].length; x++) if (p[y][x]) m[y][x0 + x] = 1; x0 += p[0].length + stacco; }
-    return m;
-  }
-
-  // ---- Metallo: faccia a fasce con una riga d'orizzonte, filo chiaro in alto, spessore sotto, contorno scuro.
-  const BRONZO = { alto: ['#fff6cf', '#ffe08a', '#f6c356', '#e39f3a'], basso: ['#b9642a', '#d98a35', '#f0b04a', '#c9772f'], luce: '#fffbe6', ombra: '#7a3c1c', fianco: ['#6b2f1b', '#4a1f18'], bordo: '#1d0f1c' };
-  const FERRO = { alto: ['#fffbea', '#fff1cf', '#f6e2b4', '#e6cb96'], basso: ['#b48c5c', '#cfab76', '#ead29f', '#cfab76'], luce: '#ffffff', ombra: '#6e5238', fianco: ['#4c3a33', '#33252a'], bordo: '#1d0f1c' };
-  function metallo(g, m, x0, y0, tinta, fondo) {
-    const H = m.length, W = m[0].length, c = (x, y) => y >= 0 && y < H && x >= 0 && x < W && m[y][x], P = (x, y, k) => { g.fillStyle = k; g.fillRect(x0 + x, y0 + y, 1, 1); };
-    // contorno e ombra: ogni punto pieno, o sceso di «fondo», allarga una macchia scura
-    g.fillStyle = 'rgba(20,10,30,.45)'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) g.fillRect(x0 + x - 1, y0 + y + fondo + 1, 3, 3);
-    g.fillStyle = tinta.bordo; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) g.fillRect(x0 + x - 1, y0 + y - 1, 3, 3 + fondo);
-    for (let k = fondo; k >= 1; k--) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) P(x, y + k, tinta.fianco[k > fondo / 2 ? 1 : 0]);
-    const oriz = Math.round(H * .54);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) {
-      const su = y < oriz, f = su ? tinta.alto : tinta.basso, q = su ? y / oriz : (y - oriz) / (H - oriz); let k = f[Math.min(3, Math.floor(q * 4 + (H < 20 ? 0 : (x + y) % 2 ? .18 : -.18)))] || f[0];
-      if (!c(x, y - 1)) k = tinta.luce; else if (!c(x, y + 1) || (H >= 20 && !c(x + 1, y))) k = tinta.ombra; else if (!c(x - 1, y) && su) k = tinta.alto[0];
-      P(x, y, k);
-    }
-  }
-
-  // Scritta piccola: tinta piena con contorno scuro e un filo d'ombra sotto. Il metallo, a questa misura, la impasta.
-  function piatto(g, m, x0, y0, chiaro, scuro) {
-    const H = m.length, W = m[0].length;
-    g.fillStyle = 'rgba(20,10,30,.45)'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) g.fillRect(x0 + x - 1, y0 + y + 1, 3, 3);
-    g.fillStyle = '#1d0f1c'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) g.fillRect(x0 + x - 1, y0 + y - 1, 3, 4);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x]) { g.fillStyle = y >= H - 3 ? scuro : chiaro; g.fillRect(x0 + x, y0 + y, 1, 1); }
-  }
 
   // ---- La campana: il profilo è una curva, l'ombra gira come su un vaso. «piega» la fa pendere di qualche punto.
   const CAMP = { w: 47, h: 58 };
@@ -91,27 +34,6 @@
     for (const x of [-13, 10]) { g.fillStyle = '#2a2030'; g.fillRect(cx + x, y0 - 1, 4, 8); g.fillStyle = '#8d8a96'; g.fillRect(cx + x + 1, y0, 1, 6); }
   }
 
-  // ---- Il logo. Torna un nodo con due tele: la campana dietro, che oscilla a scatti, e le scritte davanti.
-  // In alto la campana, poi «LE CRONACHE DI» piccolo, «ALDERVANE» grande di bronzo, e il sottotitolo sul nastro rosso.
-  function logo() {
-    const su = parola('LE CRONACHE DI', 11, 2, 2), giu = parola('ALDERVANE', 23, 5, 1), sotto = parola('LA NONA CAMPANA', 11, 2, 1), W = Math.max(giu[0].length, sotto[0].length + 24) + 8, ys = 48, yg = ys + 11 + 5, yn = yg + 23 + 10, Hh = yn + 11 + 8;
-    const dietro = tela(W, Hh), davanti = tela(W, Hh), g = davanti.getContext('2d'), cx = W >> 1;
-    piatto(g, su, (W - su[0].length) >> 1, ys, '#fff6dc', '#e9cf9c');
-    // nastro rosso sotto la parola grande, con le code a punta
-    const nw = sotto[0].length + 24, nx = (W - nw) >> 1, ny = yn - 4, nh = 20, mz = ny + 10; g.fillStyle = '#1d0f1c'; g.fillRect(nx, ny, nw, nh); g.fillStyle = '#7f2416'; g.fillRect(nx + 1, ny + 1, nw - 2, nh - 2); g.fillStyle = '#b83a25'; g.fillRect(nx + 1, ny + 1, nw - 2, nh - 5); g.fillStyle = '#d9583c'; g.fillRect(nx + 1, ny + 1, nw - 2, 1); g.fillStyle = '#e6b655'; g.fillRect(nx + 3, ny + 2, nw - 6, 1); g.fillRect(nx + 3, ny + nh - 5, nw - 6, 1);
-    for (let i = 0; i < 7; i++) for (const y of [mz - i - 1, mz + i]) { g.clearRect(nx, y, 7 - i, 1); g.clearRect(nx + nw - 7 + i, y, 7 - i, 1); g.fillStyle = '#1d0f1c'; g.fillRect(nx + 7 - i, y, 1, 1); g.fillRect(nx + nw - 8 + i, y, 1, 1); }
-    piatto(g, sotto, (W - sotto[0].length) >> 1, yn, '#fff6dc', '#f0d9a8');
-    metallo(g, giu, (W - giu[0].length) >> 1, yg, BRONZO, 4);
-    const disegna = p => { const h = dietro.getContext('2d'); h.clearRect(0, 0, W, Hh); campana(h, cx, 1, p, true); }; disegna(0);
-    dietro.className = 'logo-campana'; davanti.className = 'logo-scritta';
-    // il riflesso passa solo sulle lettere di bronzo: la loro sagoma fa da maschera
-    const sagoma = tela(W, Hh), q = sagoma.getContext('2d'), gx = (W - giu[0].length) >> 1; q.fillStyle = '#fff'; giu.forEach((r, y) => r.forEach((v, x) => { if (v) q.fillRect(gx + x, yg + y, 1, 1); }));
-    const lampo = document.createElement('i'); lampo.className = 'logo-lampo'; const u = `url(${sagoma.toDataURL()})`; lampo.style.webkitMaskImage = u; lampo.style.maskImage = u;
-    const nodo = document.createElement('div'); nodo.className = 'logo'; nodo.style.setProperty('--lw', W); nodo.style.setProperty('--lh', Hh); nodo.append(dietro, davanti, lampo); nodo.setAttribute('aria-hidden', 'true');
-    nodo.oscilla = disegna; nodo.largo = W; nodo.alto = Hh;
-    return nodo;
-  }
-
   // ---- Bruma: una striscia di nebbia a puntini che si ripete senza giunta, da far scorrere piano.
   function nebbia(seme) {
     const W = 192, H = 30, c = tela(W, H), g = c.getContext('2d'), k = 2 * Math.PI / W, s = seme || 0;
@@ -122,40 +44,54 @@
     c.className = 'nebbia'; c.setAttribute('aria-hidden', 'true'); return c;
   }
 
-  // ---- Cornici e carta: piccole immagini che il foglio di stile stira lungo i bordi.
-  // Angoli smussati, filo scuro, legno, filo d'oro. Il centro resta vuoto: lo riempie lo sfondo dell'elemento.
-  function cornice(legno, legno2, oro) {
-    const n = 15, c = tela(n, n), g = c.getContext('2d'), anello = (i, k) => { g.fillStyle = k; g.fillRect(i, i, n - 2 * i, n - 2 * i); };
-    anello(0, '#1d0f1c'); anello(1, legno2); anello(2, legno); anello(3, oro); anello(4, '#1d0f1c'); g.clearRect(5, 5, n - 10, n - 10);
-    // smusso: via il punto d'angolo, e una borchia d'oro in ogni canto
-    for (const [x, y] of [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1]]) g.clearRect(x, y, 1, 1);
-    for (const [x, y] of [[1, 1], [n - 4, 1], [1, n - 4], [n - 4, n - 4]]) { g.fillStyle = '#1d0f1c'; g.fillRect(x, y, 3, 3); g.fillStyle = oro; g.fillRect(x + (x > 2 ? 0 : 1), y + (y > 2 ? 0 : 1), 2, 2); g.fillStyle = '#fff3c0'; g.fillRect(x + 1, y + 1, 1, 1); }
-    return c.toDataURL();
+  // ---- Icone a tratto, 24×24, nette a ogni misura. Il colore è quello del testo.
+  const ICONE = {
+    campana: '<path d="M12 3v2M6 17c1.5-1.5 1.8-3 1.8-6A4.2 4.2 0 0 1 12 6.6 4.200 4.200 0 0 1 16.200 11c0 3 .3 4.500 1.800 6zM10.300 19.500a1.900 1.900 0 0 0 3.400 0"/>',
+    libro: '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500V19"/>',
+    partite: '<path d="M6 4h12v16l-6-4-6 4z"/>', stella: '<path d="m12 4 2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800L7 19l1.100-5.500L4 9.700 9.600 9z"/>',
+    opzioni: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>',
+    occhio: '<path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.600"/>', menu: '<path d="M5 7.500h14M5 12h14M5 16.500h14"/>',
+    clessidra: '<path d="M7 3.500h10M7 20.500h10M8 3.500c0 5 3 6 4 8.500 1-2.500 4-3.500 4-8.500M8 20.500c0-5 3-6 4-8.500 1 2.500 4 3.500 4 8.500"/>',
+    spada: '<path d="M19.500 4.500 9 15M19.500 4.500l-4.200.5L7 13.200 10.800 17l8.200-8.300zM5 13l6 6M7.500 16.500 4 20"/>', scudo: '<path d="M12 3.500 19 6v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',
+    lancia: '<path d="M4 20 14.500 9.500M20 4l-1.500 6-4-.5-.5-4z"/>', ascia: '<path d="M6 20.500 15 5M9.500 6.500c3-3.500 7-3.500 9.500-1.500-.3 3.500-1.500 6.500-5 8-.5-2.500-2-4-4.500-6.500z"/>', arco: '<path d="M6 4c9 1 13 5 14 14M6 4l14 14M4 20l9.500-9.500M4 20l.5-3.500M4 20l3.500-.5"/>',
+    magia: '<path d="M11 5c.7 4.600 3.400 7.300 8 8-4.600.7-7.300 3.400-8 8-.7-4.600-3.400-7.300-8-8 4.600-.7 7.300-3.400 8-8zM19 2.500v5M16.500 5h5"/>', artigli: '<path d="M6 4c1.500 5 1.500 10-1 16M12 4c1.500 5 1.500 10-1 16M18 4c1.500 5 1.500 10-1 16"/>', cura: '<path d="M19.500 4.500C10 4 5 8 5 13c0 3 2 5 5 5 6 0 9.500-5 9.500-13.500zM4 20.500C7 15 10 12 14.500 9.500"/>',
+    attesa: '<path d="M9 6v12M15 6v12"/>', indietro: '<path d="M9.500 6 4.500 11l5 5M4.500 11H15a4.500 4.500 0 0 1 0 9h-3"/>', pozione: '<path d="M9.500 3.500h5M10.500 3.500v5L6.200 16a3 3 0 0 0 2.700 4.500h6.200a3 3 0 0 0 2.700-4.500l-4.300-7.500v-5M8 14h8"/>',
+    parla: '<path d="M4.500 5.500h15v10h-8l-4 4v-4h-3z"/>', piede: '<path d="M8 4v8.500c0 1.500-2 2-2 4V20h13v-2c0-2.500-5-2-5-5.500V4z"/>', avanti: '<path d="M8 5.500v13l10-6.500z"/>', prossimo: '<path d="m7 5 6.500 7L7 19M17.500 5v14"/>', bandiera: '<path d="M6 21V4M6 5c4-2 7 2 12 0v8c-5 2-8-2-12 0"/>',
+    squadra: '<circle cx="9" cy="8.500" r="3"/><path d="M3.500 19c0-4 2-6 5.500-6s5.500 2 5.500 6M15 6a3 3 0 0 1 1 5.500M17 13.500c2.500.5 3.700 2.500 3.700 5.500"/>', casa: '<path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9M10 19v-5h4v5"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+    cuore: '<path d="M12 19.500C6 15.500 4 12.500 4 9.500a4 4 0 0 1 8-1.200 4 4 0 0 1 8 1.200c0 3-2 6-8 10z"/>', piu: '<path d="M12 5v14M5 12h14"/>', meno: '<path d="M5 12h14"/>', rileggi: '<path d="M6 4h12v16H6zM9 8.500h6M9 12h6M9 15.500h4"/>',
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svg(vista, dentro, classe) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vista); s.setAttribute('class', classe || ''); s.setAttribute('aria-hidden', 'true'); s.innerHTML = dentro; return s; }
+  const icona = (nome, classe) => svg('0 0 24 24', ICONE[nome] || '', 'ico ' + (classe || ''));
+  // Campanella piccola, per gli elenchi. Spenta = finale non ancora trovato.
+  const sonaglio = spenta => icona('campana', 'sonaglio' + (spenta ? ' spenta' : ''));
+
+  // ---- Ornamenti a penna. Il tralcio è un'onda che si spegne, con un ricciolo di qua e uno di là; ogni ricciolo si stringe a spirale.
+  const n1 = v => v.toFixed(1);
+  function tralcio() {
+    const onda = x => 17 + 4.5 * Math.sin(x / 13.5) * (1 - x / 150), punti = [], pal = []; for (let x = 0; x <= 96; x += 3) punti.push(`${n1(x)} ${n1(onda(x))}`); let d = 'M' + punti.join('L');
+    [[8, -1, 7], [24, 1, 7.4], [40, -1, 6.6], [56, 1, 6], [71, -1, 5], [84, 1, 4]].forEach(([x, su, r]) => { let a = Math.atan2(onda(x + 2) - onda(x), 2), px = x, py = onda(x); d += `M${n1(px)} ${n1(py)}`; for (let i = 0; i < 26; i++) { const s = r * .3 * Math.pow(.945, i); px += Math.cos(a) * s; py += Math.sin(a) * s; a += su * .33; d += `L${n1(px)} ${n1(py)}`; } pal.push([px, py, r * .13 + .35]); });
+    pal.push([99, onda(96), 1.3]); return svg('0 0 102 34', `<path d="${d}"/>` + pal.map(([x, y, r]) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="currentColor" stroke="none"/>`).join(''), 'tralcio');
   }
-  // Grana della carta: pochi puntini più scuri e più chiari, sempre gli stessi.
+  // Fregio: due riccioli che si guardano, con un rombo in mezzo.
+  function fregio(classe) {
+    const mezzo = `<path d="M80 9 84 14 80 19 76 14z" fill="currentColor"/>`, ala = `<path d="M70 14C56 6 48 22 34 14S12 9 4 14M70 14c-6 6-14 6-14 0s7-5 8-1M34 14c4-6 10-7 11-2s-5 5-6 1M34 14c-4 6-10 7-11 2s5-5 6-1"/><circle cx="4" cy="14" r="1.600" fill="currentColor"/>`;
+    return svg('0 0 160 28', `${ala}<g transform="matrix(-1 0 0 1 160 0)">${ala}</g>${mezzo}`, 'fregio ' + (classe || ''));
+  }
+  // L'angolo della cornice di pagina: si gira con lo stile per gli altri tre.
+  const angolo = classe => svg('0 0 60 60', '<path d="M4 58V24C4 11 11 4 24 4h34M9 58V27c0-11 7-18 18-18h31M9 30c10 0 12-6 12-9s-3-5-5.500-4-2 5 1 5M30 9c0 10-6 12-9 12"/><circle cx="21" cy="21" r="2.200" fill="currentColor" stroke="none"/>', 'angolo ' + classe);
+  const cornice = () => { const c = document.createElement('div'); c.className = 'cornice'; c.setAttribute('aria-hidden', 'true'); c.append(...['so', 'se', 'no', 'ne'].map(angolo)); return c; };
+  // Carta: fibre e macchioline appena visibili, sempre le stesse.
   function grana() {
-    const n = 48, c = tela(n, n), g = c.getContext('2d'); const caso = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
-    for (let i = 0; i < 130; i++) { const x = Math.floor(caso(i) * n), y = Math.floor(caso(i + 500) * n), q = Math.floor(caso(i + 900) * 5); g.fillStyle = q < 3 ? 'rgba(120,84,40,.1)' : 'rgba(255,255,255,.3)'; g.fillRect(x, y, q === 0 ? 2 : 1, 1); }
+    const n = 180, c = tela(n, n), g = c.getContext('2d'); const caso = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }; g.lineCap = 'round';
+    for (let i = 0; i < 190; i++) { const x = 8 + caso(i) * (n - 16), y = 8 + caso(i + 500) * (n - 16), a = caso(i + 900) * 6.3, l = 2 + caso(i + 300) * 6; g.strokeStyle = i % 3 ? 'rgba(120,84,40,.07)' : 'rgba(255,255,255,.22)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + 1, y + Math.sin(a) * l * .5 - 1, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(110,70,30,.1)'; g.beginPath(); g.arc(8 + caso(i + 40) * (n - 16), 8 + caso(i + 77) * (n - 16), .5 + caso(i) * .8, 0, 7); g.fill(); }
     return c.toDataURL();
   }
-  // Fregio: due righe con un rombo al centro, per i titoli.
-  function fregio(tinta) {
-    const c = tela(61, 7), g = c.getContext('2d'); g.fillStyle = tinta || '#e6b655'; g.fillRect(0, 3, 24, 1); g.fillRect(37, 3, 24, 1); g.fillRect(0, 2, 1, 3); g.fillRect(60, 2, 1, 3); for (let i = 0; i < 4; i++) { g.fillRect(30 - i, i, 2 * i + 1, 1); g.fillRect(30 - i, 6 - i, 2 * i + 1, 1); } g.fillRect(25, 3, 2, 1); g.fillRect(34, 3, 2, 1); g.clearRect(30, 3, 1, 1);
-    c.className = 'fregio'; c.setAttribute('aria-hidden', 'true'); return c;
-  }
-  function veste() {
-    const r = document.documentElement.style;
-    r.setProperty('--cornice', `url(${cornice('#4a2d1c', '#7a4c2a', '#e6b655')})`); r.setProperty('--cornice-notte', `url(${cornice('#18323b', '#2f5360', '#e6b655')})`); r.setProperty('--grana', `url(${grana()})`);
-  }
-  if (typeof document !== 'undefined') try { veste(); } catch (e) { /* senza cornici si gioca lo stesso */ }
+  if (typeof document !== 'undefined') try { document.documentElement.style.setProperty('--grana', `url(${grana()})`); } catch (e) { /* senza grana la carta resta liscia */ }
 
-  // Campanella piccola, per i pulsanti e gli elenchi.
-  const CAMPANELLA = ['....nn....', '...nkkn...', '..nkllkn..', '..nlgggn..', '.nlggggdn.', '.nlggggdn.', '.nlggggdn.', 'nllggggddn', 'nkkkkkkkkn', '.nnnkknnn.', '....nn....'];
-  const TINTE = { n: '#1d0f1c', k: '#a9642a', l: '#fff3c0', g: '#eeb04a', d: '#7c4322' };
-  function sonaglio(spenta) {
-    const c = tela(10, 11), g = c.getContext('2d'); CAMPANELLA.forEach((r, y) => [...r].forEach((k, x) => { if (TINTE[k]) { g.fillStyle = spenta && k !== 'n' ? { k: '#6f6a66', l: '#b9b3a8', g: '#938d84', d: '#5a5552' }[k] : TINTE[k]; g.fillRect(x, y, 1, 1); } }));
-    c.className = 'sonaglio'; c.setAttribute('aria-hidden', 'true'); return c;
-  }
+  // I segni delle classi, pieni, per i bolli sulla mappa e nei fogli.
+  const PIENI = { scudo: 'M12 4 18.500 6.300v5.200c0 4.200-2.700 7-6.500 8.500-3.800-1.500-6.500-4.300-6.500-8.500V6.300z', lama: 'M20 4l-5 .7L7.800 12 6 10.200 4.500 11.700l3.200 3.200L4.500 18 6 19.500l3.100-3.200 3.200 3.200 1.500-1.500L12 16.200 19.300 9z', incanto: 'M12 2.500c.9 5.600 3.900 8.600 9.500 9.500-5.600.9-8.600 3.900-9.500 9.500-.9-5.600-3.900-8.600-9.500-9.500 5.600-.9 8.600-3.900 9.500-9.500z' };
 
-  root.Arte = { logo, nebbia, sonaglio, fregio, campana, parola, metallo, lettera, BRONZO, FERRO, tela };
+  root.Arte = { nebbia, sonaglio, fregio, cornice, tralcio, icona, campana, PIENI, tela };
 })(window);

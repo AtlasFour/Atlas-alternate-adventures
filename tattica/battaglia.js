@@ -1,18 +1,33 @@
 // Schermata di battaglia: disegna lo stato di Regole e traduce i tocchi in mosse.
+// La mappa con un margine attorno: il terreno del bordo prosegue, le case e i segni no, e gli alberi si infittiscono.
+function oltre(righe, fx, fy) {
+  const w = righe[0].length, h = righe.length, lim = (v, n) => Math.max(0, Math.min(n - 1, v)), caso = (x, y) => ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return Array.from({ length: h + 2 * fy }, (_, j) => Array.from({ length: w + 2 * fx }, (_, i) => {
+    const x = i - fx, y = j - fy, qx = lim(x, w), qy = lim(y, h), c = righe[qy][qx], via = Math.abs(x - qx) + Math.abs(y - qy); if (!via) return c;
+    if (c === '_' || c === '#') return '#'; if ('~w:=Mb'.includes(c)) return c === 'M' && caso(x, y) > .7 ? 't' : c;
+    return D.suolo(righe, qx, qy) === 'sasso' ? '#' : caso(x, y) < .3 + via * .08 ? 't' : '.';
+  }).join(''));
+}
+const romano = n => { let s = ''; for (const [v, r] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { s += r; n -= v; } return s; };
 function Battaglia(camp, st, fine, salva, prova) {
   let fase = 'libero', sel = null, reach = null, bers = null, origine = null, mostraMinacce = false, vivo = true, occupato = false, guarda = null;
   const vuota = () => ({ muovi: new Set(), colpi: new Set(), cure: new Set(), suono: new Set() });
   let zone = vuota(), attore = null, minacce = null, cam = { x: 0, y: 0 }, lato = 48, dpr = 1;
   const foto = [], viste = {}; // foto: stati precedenti per la clessidra; viste: posizione disegnata di ogni unità
-  const mappaCamp = camp.mappe[st.mappa] || {}, acqua = /~/.test(st.righe.join('')), fondi = [D.mappa(st.righe, 0, true), acqua && !FERMO ? D.mappa(st.righe, 1, true) : null], cose = D.oggetti(st.righe), velo = D.luce(st.righe, mappaCamp.luce);
+  const mappaCamp = camp.mappe[st.mappa] || {}, acqua = /~/.test(st.righe.join(''));
+  // Il mondo continua oltre il bordo della mappa, più scuro: così la battaglia riempie lo schermo. FX e FY sono le caselle aggiunte per lato.
+  const FX = 6, FY = 14, largo = oltre(st.righe, FX, FY), fondi = [D.mappa(largo, 0, true), acqua && !FERMO ? D.mappa(largo, 1, true) : null], velo = D.luce(largo, mappaCamp.luce);
+  const cose = D.oggetti(largo).map(c => Object.assign(c, { x: c.x - FX * D.T, y: c.y - FY * D.T, base: c.base - FY }));
   let parlante = null, prosegui = null; // chi parla ora sulla mappa; cosa fa il prossimo tocco durante un dialogo
   const onde = []; // cerchi che si allargano dalla campana
   const lampi = [], ombre = []; // numeri e scintille sulla mappa; chi è appena caduto
-  const tela = el('canvas', { 'aria-label': 'Mappa della battaglia' }), campo = el('div', { id: 'campo' }, tela), pop = el('div', { id: 'pop' }), pan = el('div', { id: 'pannello' }), fila = el('div', { id: 'fila', role: 'group', 'aria-label': 'La tua squadra' }), mezzo = el('div', { id: 'mezzo' }, fila, campo);
-  const obT = el('div', { className: 'ob' }), bMin = el('button', { type: 'button', title: 'Zone pericolose', 'aria-label': 'Mostra le caselle che i nemici possono colpire', 'aria-pressed': 'false', onclick: () => { mostraMinacce = !mostraMinacce; bMin.setAttribute('aria-pressed', mostraMinacce); ricalcola(); } }, 'Pericoli');
-  const nodo = el('section', { id: 'battaglia', className: 'piena' }, el('div', { className: 'testa' }, obT, bMin, el('button', { type: 'button', 'aria-label': 'Menu', onclick: menu }, 'Menu')), mezzo, pan); campo.append(pop);
-  // La squadra sta in una riga sopra la barra, oppure di lato: lo decide il giocatore.
-  function disponi() { nodo.classList.toggle('di-lato', Opz.fila === 'lato'); if (Opz.fila === 'lato') mezzo.prepend(fila); else nodo.insertBefore(fila, pan); }
+  const tela = el('canvas', { 'aria-label': 'Mappa della battaglia' }), campo = el('div', { id: 'campo' }, tela), pop = el('div', { id: 'pop' }), pan = el('div', { id: 'pannello' }), fila = el('div', { id: 'fila', role: 'group', 'aria-label': 'La tua squadra' }), basso = el('div', { id: 'basso' }, fila, el('div', { className: 'banco' }, pop, pan));
+  const bPiu = el('button', { type: 'button', 'aria-label': 'Ingrandisci la mappa', onclick: () => scatto(1.3) }, Arte.icona('piu')), bMeno = el('button', { type: 'button', 'aria-label': 'Rimpicciolisci la mappa', onclick: () => scatto(1 / 1.3) }, Arte.icona('meno'));
+  const zoom = el('div', { id: 'zoom' }, bPiu, bMeno);
+  const obT = el('div', { className: 'ob' }), bMin = el('button', { type: 'button', title: 'Zone pericolose', 'aria-label': 'Mostra le caselle che i nemici possono colpire', 'aria-pressed': 'false', onclick: () => { mostraMinacce = !mostraMinacce; bMin.setAttribute('aria-pressed', mostraMinacce); ricalcola(); } }, Arte.icona('occhio'));
+  const nodo = el('section', { id: 'battaglia', className: 'piena' }, campo, el('div', { className: 'testa' }, obT, el('div', { className: 'arnesi' }, bMin, el('button', { type: 'button', 'aria-label': 'Menu', onclick: menu }, Arte.icona('menu')), zoom)), basso);
+  // I ritratti stanno sul bordo del foglio, dalla parte del pollice, oppure in colonna: lo decide il giocatore.
+  function disponi() { nodo.classList.toggle('di-lato', Opz.fila === 'lato'); $('app').classList.toggle('mancino', Opz.mano === 'sx'); }
   disponi();
   const g = tela.getContext('2d');
   const nome = u => u.nome, v = u => viste[u.id] || (viste[u.id] = { x: u.x, y: u.y, anim: 'idle', t: Math.random() * 700, gira: u.lato === 'loro' });
@@ -27,24 +42,31 @@ function Battaglia(camp, st, fine, salva, prova) {
     bPiu.disabled = n >= MASSIMO - 1; bMeno.disabled = n <= minimo + .5;
   }
   const scatto = k => { const t = sel || (guarda && guarda.unita), W = tela.width / dpr, H = tela.height / dpr; if (t) centra(t.x, t.y, true); ingrandisci(lato * k, t ? (t.x + .5) * lato - cam.x : W / 2, t ? (t.y + .5) * lato - cam.y : H / 2); if (t) centra(t.x, t.y, true); Mem.scrivi('opzioni', Opz); };
-  const bPiu = el('button', { type: 'button', 'aria-label': 'Ingrandisci la mappa', onclick: () => scatto(1.3) }, '+'), bMeno = el('button', { type: 'button', 'aria-label': 'Rimpicciolisci la mappa', onclick: () => scatto(1 / 1.3) }, '−');
-  const zoom = el('div', { id: 'zoom' }, bPiu, bMeno);
   function misura() {
     const r = campo.getBoundingClientRect(); if (!r.width) return;
     dpr = Math.min(2, devicePixelRatio || 1); // oltre 2 non si vede la differenza e il telefono scalda
-    base = Math.max(40, Math.min(72, r.width / st.w, Math.max(r.height / st.h, r.width / st.w * .8)));
+    base = Math.max(38, Math.min(72, r.width / st.w));
     minimo = Math.min(base, Math.max(18, Math.min(r.width / st.w, r.height / st.h))); const cx = (cam.x + tela.width / dprPrima / 2) / lato, cy = (cam.y + tela.height / dprPrima / 2) / lato; dprPrima = dpr;
     lato = Math.floor(limita(base * (Opz.zoom || 1)) * dpr) / dpr; cam.x = cx * lato - r.width / 2; cam.y = cy * lato - r.height / 2;
     tela.width = r.width * dpr; tela.height = r.height * dpr; tela.style.width = r.width + 'px'; tela.style.height = r.height + 'px'; ferma(); bPiu.disabled = lato >= MASSIMO - 1; bMeno.disabled = lato <= minimo + .5;
   }
-  function ferma() { // la mappa non esce dallo schermo; se è più piccola resta al centro
-    const W = tela.width / dpr, H = tela.height / dpr, mw = st.w * lato, mh = st.h * lato;
-    cam.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, cam.x)); cam.y = Math.max(0, Math.min(Math.max(0, mh - H + pop.offsetHeight), cam.y)); // sotto si può scorrere quanto copre il riquadro
+  // Quanto coprono, sopra e sotto, i comandi che galleggiano sulla mappa.
+  const margini = () => ({ su: nodo.querySelector('.testa').offsetHeight, giu: basso.lastChild.offsetHeight + (nodo.classList.contains('di-lato') ? 6 : 34) });
+  function ferma() { // la mappa si ferma dove finiscono i comandi; se è più piccola resta al centro dello spazio libero
+    const W = tela.width / dpr, H = tela.height / dpr, mw = st.w * lato, mh = st.h * lato, { su, giu } = margini(), libero = H - su - giu;
+    cam.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, cam.x));
+    cam.y = mh <= libero ? -su - (libero - mh) / 2 : Math.max(-su, Math.min(mh - H + giu, cam.y));
   }
   function centra(x, y, seFuori) {
-    const W = tela.width / dpr, H = tela.height / dpr - pop.offsetHeight, px = (x + .5) * lato - cam.x, py = (y + .5) * lato - cam.y;
-    if (seFuori && px > lato && px < W - lato && py > lato * 1.2 && py < H - lato * .7) return;
-    cam.x = (x + .5) * lato - W / 2; cam.y = (y + .5) * lato - H / 2; ferma();
+    const W = tela.width / dpr, H = tela.height / dpr, { su, giu } = margini(), px = (x + .5) * lato - cam.x, py = (y + .5) * lato - cam.y;
+    if (seFuori && px > lato && px < W - lato && py > su + lato * .8 && py < H - giu - lato * .6) return;
+    cam.x = (x + .5) * lato - W / 2; cam.y = (y + .5) * lato - su - (H - su - giu) / 2; ferma();
+  }
+  // Il posto dove si può andare: un cerchio di carta tratteggiato. Si disegna una volta per misura.
+  let _posa = null; function posa(L) {
+    if (_posa && _posa.width === Math.ceil(L)) return _posa; const c = _posa = D.tela(Math.ceil(L), Math.ceil(L)), h = c.getContext('2d'), r = L * .34; h.translate(L / 2, L / 2);
+    h.fillStyle = 'rgba(251,243,223,.36)'; h.beginPath(); h.arc(0, 0, r, 0, 7); h.fill(); h.setLineDash([2 * Math.PI * r / 20, 2 * Math.PI * r / 20]);
+    for (const [k, w] of [['rgba(51,36,26,.55)', 3], ['#fbf3df', 1.7]]) { h.strokeStyle = k; h.lineWidth = w * dpr; h.beginPath(); h.arc(0, 0, r, 0, 2 * Math.PI); h.stroke(); } return c;
   }
   let prima = 0;
   const chiave = (x, y) => x + ',' + y;
@@ -52,8 +74,8 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (!vivo) return; requestAnimationFrame(disegna);
     const dt = Math.min(60, ora - prima); prima = ora;
     const L = lato * dpr, ox = Math.round(-cam.x * dpr), oy = Math.round(-cam.y * dpr), P = L / D.T, onda = FERMO ? .5 : .5 + .5 * Math.sin(ora / 260);
-    g.imageSmoothingEnabled = false; g.fillStyle = '#18323b'; g.fillRect(0, 0, tela.width, tela.height);
-    g.drawImage((fondi[1] && ora % 1400 > 700 ? fondi[1] : fondi[0]), ox, oy, L * st.w, L * st.h);
+    g.imageSmoothingEnabled = false; g.fillStyle = '#2b2118'; g.fillRect(0, 0, tela.width, tela.height);
+    g.drawImage((fondi[1] && ora % 1400 > 700 ? fondi[1] : fondi[0]), ox - FX * L, oy - FY * L, L * (st.w + 2 * FX), L * (st.h + 2 * FY));
     // Una zona: velo sulle caselle, tratteggio facoltativo, contorno solo verso l'esterno.
     const zona = (set, colore, bordo, spesso, tratto) => {
       for (const k of set) {
@@ -64,9 +86,9 @@ function Battaglia(camp, st, fine, salva, prova) {
         if (!set.has(chiave(x, y - 1))) g.fillRect(X, Y, L, s); if (!set.has(chiave(x, y + 1))) g.fillRect(X, Y + L - s, L, s); if (!set.has(chiave(x - 1, y))) g.fillRect(X, Y, s, L); if (!set.has(chiave(x + 1, y))) g.fillRect(X + L - s, Y, s, L);
       }
     };
-    if (zone.muovi.size) { zona(zone.muovi, 'rgba(34,84,236,.46)', '#d6efff', 1.5); g.fillStyle = 'rgba(214,239,255,.28)'; for (const k of zone.muovi) { const [x, y] = k.split(',').map(Number); g.fillRect(ox + (x + 1) * L - dpr, oy + y * L, dpr, L); g.fillRect(ox + x * L, oy + (y + 1) * L - dpr, L, dpr); } }
-    if (zone.colpi.size) zona(zone.muovi.size ? new Set([...zone.colpi].filter(k => !zone.muovi.has(k))) : zone.colpi, 'rgba(226,58,36,.36)', '#ff9c84', 2, 'rgba(255,190,170,.3)');
-    if (zone.cure.size) zona(zone.muovi.size ? new Set([...zone.cure].filter(k => !zone.muovi.has(k))) : zone.cure, 'rgba(46,200,120,.38)', '#b8ffd8', 2, 'rgba(210,255,230,.3)');
+    if (zone.muovi.size) { zona(zone.muovi, 'rgba(251,243,223,.1)', 'rgba(251,243,223,.5)', 1); const p = posa(L); for (const k of zone.muovi) { const [x, y] = k.split(',').map(Number); g.drawImage(p, ox + x * L, oy + y * L); } }
+    if (zone.colpi.size) zona(zone.muovi.size ? new Set([...zone.colpi].filter(k => !zone.muovi.has(k))) : zone.colpi, 'rgba(163,39,28,.34)', '#d4402c', 2, 'rgba(255,214,190,.24)');
+    if (zone.cure.size) zona(zone.muovi.size ? new Set([...zone.cure].filter(k => !zone.muovi.has(k))) : zone.cure, 'rgba(38,122,84,.36)', '#a8e6bf', 2, 'rgba(226,255,236,.26)');
     if (zone.suono.size) zona(zone.suono, 'rgba(255,214,90,.24)', '#ffe08a', 2);
     if (minacce) zona(minacce, 'rgba(214,60,170,.16)', '#ff7ad0', 2);
     if (!occupato && fase !== 'azione' && fase !== 'previsione') for (const c of campane) { zona(new Set([chiave(c.x, c.y)]), `rgba(255,214,90,${.12 + .22 * onda})`, '#ffe08a', 2); }
@@ -84,8 +106,13 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (u.guida && !mappaCamp.scortati) carretto(cx + L * .3, base - L * .06, Math.max(1, Math.round(L / 17)));
       g.drawImage(Sprite.bordato(codice(u), q.anim, Sprite.fotogramma(q.anim, q.t), q.gira, u.lato), Math.round(cx - L2 / 2 - k), Math.round(base - 60 * k), Math.round(L2 + 2 * k), Math.round(L2 + 2 * k)); g.filter = 'none'; g.globalAlpha = 1;
     }
-    if (velo) { g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(velo, ox, oy, L * st.w, L * st.h); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
+    if (velo) { g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(velo, ox - FX * L, oy - FY * L, L * (st.w + 2 * FX), L * (st.h + 2 * FY)); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
     if (!FERMO && ['notte', 'bruma', 'interno'].includes(mappaCamp.luce)) for (let i = 0; i < 12; i++) { const a = ora / 2600 + i * 2.4, x = ((i * 173) % 997) / 997 * st.w + Math.sin(a) * .7, y = ((i * 389) % 991) / 991 * st.h + Math.cos(a * .8) * .6, f = Math.max(0, Math.sin(ora / 700 + i * 1.7)), z = 3 * dpr; g.fillStyle = `rgba(255,232,140,${.25 * f})`; g.fillRect(ox + x * L - z, oy + y * L - z, z * 3, z * 3); g.fillStyle = `rgba(255,248,200,${.9 * f})`; g.fillRect(ox + x * L, oy + y * L, z, z); }
+    { // fuori dai bordi cala l'ombra, e un filo chiaro dice dove finisce la mappa
+      const a = ox, b = oy, c = ox + L * st.w, d = oy + L * st.h, W = tela.width, H = tela.height; g.fillStyle = 'rgba(38,24,14,.5)';
+      if (b > 0) g.fillRect(0, 0, W, b); if (d < H) g.fillRect(0, d, W, H - d); if (a > 0) g.fillRect(0, b, a, d - b); if (c < W) g.fillRect(c, b, W - c, d - b);
+      g.strokeStyle = 'rgba(251,243,223,.55)'; g.lineWidth = 1.5 * dpr; g.strokeRect(a, b, c - a, d - b);
+    }
     // Sopra a tutto: vita, corone, bersagli, numeri.
     for (const u of st.unita) {
       const q = v(u), cx = ox + (q.x + .5) * L, base = oy + (q.y + .93) * L;
@@ -109,7 +136,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     for (let i = lampi.length - 1; i >= 0; i--) {
       const e = lampi[i]; e.t += dt; if (e.t > 1000) { lampi.splice(i, 1); continue; } const a = Math.min(1, (1000 - e.t) / 300), X = ox + (e.x + .5) * L, Y = oy + (e.y + .1) * L - Math.min(1, e.t / 350) * L * .45;
       g.globalAlpha = a; if (!FERMO) for (let j = 0; j < 8; j++) { const w = j * .785 + e.x, d = Math.min(1, e.t / 450) * L * .7, s = (e.t < 500 ? 4 : 2) * dpr; g.fillStyle = e.col; g.fillRect(X + Math.cos(w) * d - s / 2, oy + (e.y + .45) * L + Math.sin(w) * d * .8 - s / 2, s, s); }
-      g.font = `700 ${Math.round(L * .5)}px "Pixelify Sans",sans-serif`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#1c1420'; g.lineJoin = 'round'; g.strokeText(e.testo, X, Y); g.fillStyle = e.col; g.fillText(e.testo, X, Y); g.globalAlpha = 1;
+      g.font = `700 ${Math.round(L * .56)}px "Grenze Gotisch",serif`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#1c1420'; g.lineJoin = 'round'; g.strokeText(e.testo, X, Y); g.fillStyle = e.col; g.fillText(e.testo, X, Y); g.globalAlpha = 1;
     }
   }
   // Un albero, una cassa o una roccia davanti a qualcuno diventano trasparenti.
@@ -131,21 +158,17 @@ function Battaglia(camp, st, fine, salva, prova) {
   const lampo = (x, y, testo, col) => lampi.push({ x, y, testo: String(testo), col, t: 0 });
 
   // ---------- pannello ----------
-  // Busto su un pezzo di panorama, nella cornice del suo colore.
-  function busto(u, w, h) {
-    const c = D.tela(w, h), x = c.getContext('2d'), loro = u.lato === 'loro', dove = D.dietro(st.righe, u.x, u.y) || { bruma: 'bruma', notte: 'torre', interno: 'sala' }[mappaCamp.luce] || 'bosco'; x.imageSmoothingEnabled = false;
-    x.drawImage(D.sfondo(dove), 40, 170, w, h, 0, 0, w, h); x.fillStyle = loro ? 'rgba(150,30,20,.34)' : 'rgba(24,84,170,.3)'; x.fillRect(0, 0, w, h);
-    x.drawImage(Sprite.di(codice(u), 'idle', 0, loro), Math.round(w / 2 - 32), h > 40 ? -3 : -8); return el('span', { className: 'busto ' + u.lato }, c);
-  }
+  // Busto in una nicchia ad arco, con un pezzo di panorama dietro.
+  const busto = u => arco(u, D.dietro(st.righe, u.x, u.y) || { bruma: 'bruma', notte: 'torre', interno: 'sala' }[mappaCamp.luce] || 'bosco', u.lato);
   // Barra della vita. Con "poi" mostra quanta ne resterebbe: la parte che si perde lampeggia.
   const barra = (u, poi) => { const f = u.pv / u.stat.pv, p = poi === undefined ? f : poi / u.stat.pv; return el('div', { className: 'barra-vita' + (f <= .3 ? ' poca' : f <= .6 ? ' media' : '') }, el('i', { className: 'persa', style: `width:${Math.max(0, f * 100)}%` }), el('i', { style: `width:${Math.max(0, p * 100)}%` })); };
-  const dato = (icona, nome, val) => el('span', { className: 'dato' }, icona && D.icona(icona), nome && el('small', {}, nome), el('b', {}, String(val)));
-  const azione = (icona, testo, fn, classe) => el('button', { type: 'button', className: 'az ' + (classe || ''), onclick: fn }, icona && D.icona(icona), el('span', {}, testo));
+  const dato = (icona, nome, val) => el('span', { className: 'dato' }, icona && Arte.icona(icona), nome && el('small', {}, nome), el('b', {}, String(val)));
+  const azione = (icona, testo, fn, classe) => el('button', { type: 'button', className: 'az ' + (classe || ''), onclick: fn }, icona && Arte.icona(icona), el('span', {}, testo));
   function riga(u) {
-    const w = R.arma(u) || R.ARMI[u.armi[0]], magico = w.tipo === 'magia' || w.tipo === 'cura', loro = u.lato === 'loro';
-    return el('button', { type: 'button', className: 'unita ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => scheda(u) }, busto(u, 42, 42), el('span', { className: 'chi' },
-      el('span', { className: 'targa' }, el('b', { className: 'px' }, nome(u)), D.bollo(R.segno(u), u.lato, 'Segno: ' + R.SEGNI[R.segno(u)].nome), R.CLASSI[u.classe].nome !== nome(u) && el('span', {}, R.CLASSI[u.classe].nome), el('span', { className: 'liv' }, 'Liv ' + u.liv)),
-      el('span', { className: 'pv' }, barra(u), el('b', {}, `${u.pv}/${u.stat.pv}`), dato(magico ? 'magia' : 'spada', '', u.stat[magico ? 'mag' : 'for']), dato('scudo', '', u.stat.dif), dato('piede', '', R.CLASSI[u.classe].mov))));
+    const w = R.arma(u) || R.ARMI[u.armi[0]], magico = w.tipo === 'magia' || w.tipo === 'cura', loro = u.lato === 'loro', cl = R.CLASSI[u.classe].nome;
+    return el('button', { type: 'button', className: 'unita ' + u.lato, 'aria-label': 'Scheda di ' + nome(u), onclick: () => scheda(u) }, loro && busto(u), el('span', { className: 'chi' },
+      el('span', { className: 'targa' }, el('b', { className: 'px' }, nome(u)), el('span', { className: 'grado' }, D.bollo(R.segno(u), u.lato, 'Segno: ' + R.SEGNI[R.segno(u)].nome), `${cl !== nome(u) ? cl + ', l' : 'L'}iv. ${u.liv}`)),
+      el('span', { className: 'pv' }, barra(u), el('b', {}, `${u.pv} su ${u.stat.pv}`), dato(magico ? 'magia' : 'spada', '', u.stat[magico ? 'mag' : 'for']), dato('scudo', '', u.stat.dif), dato('piede', '', R.CLASSI[u.classe].mov))));
   }
   const stat = u => el('div', { className: 'stat' }, R.STAT.slice(1).map(k => el('span', {}, { for: 'Forza', mag: 'Magia', abi: 'Abil.', vel: 'Vel.', fort: 'Fort.', dif: 'Difesa', res: 'Resist.' }[k], el('b', {}, String(u.stat[k])))), el('span', {}, 'Passi', el('b', {}, String(R.CLASSI[u.classe].mov))));
   // «Batte Lama, teme Incanto», con i segni disegnati.
@@ -153,7 +176,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Scheda completa: tocco sul ritratto, o pressione lunga nella fila.
   function scheda(u) {
     const t = R.TALENTI[R.CLASSI[u.classe].talento];
-    foglio(nome(u), riga(u), regolaSegno(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { style: 'display:grid;grid-template-columns:40px 1fr;gap:0 10px;align-items:center' }, Object.assign(D.icona(w.tipo), { style: 'width:32px;height:32px;grid-row:span 2' }), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${R.potenza(u, w)}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
+    foglio(nome(u), riga(u), regolaSegno(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { className: 'arsenale' }, Arte.icona(w.tipo), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u)}, ${gittata(u, a)}` : `potenza ${R.potenza(u, w)}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`)); })), btn('Chiudi', chiudi, 'si'));
     $('foglio').querySelector('.unita').disabled = true;
   }
   const gittata = (u, a) => { const w = R.ARMI[a], p = w.tipo === 'cura' ? { min: 1, max: R.raggioCura(u) } : R.portata(u, w); return 'distanza ' + (p.min === p.max ? p.max : `${p.min}–${p.max}`); };
@@ -162,31 +185,30 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Le armi sempre a portata di dito: mentre si muove, prima di agire e nella previsione.
   function armi() {
     const lontano = i => fase === 'previsione' && !R.aTiro(sel, R.ARMI[sel.armi[i]], R.dist(sel, bers));
-    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, D.icona(w.tipo), el('span', {}, el('b', {}, w.nome), el('small', {}, tacche(sel, a), cura ? `cura ${R.potereCura(sel)}` : `pot. ${R.potenza(sel, w)}`))), { disabled: lontano(i) }); }));
+    return el('div', { className: 'armi', role: 'group', 'aria-label': 'Arma in mano' }, sel.armi.map((a, i) => { const w = R.ARMI[a], cura = w.tipo === 'cura'; return Object.assign(el('button', { type: 'button', className: cura ? 'cura' : '', 'aria-pressed': sel.arma === i, 'aria-label': `${w.nome}, ${gittata(sel, a)}`, onclick: () => { sel.arma = origine.arma = i; if (fase === 'scelto') zonaMossa(); else if (fase === 'azione') zonaBersagli(); ui(); } }, Arte.icona(w.tipo), el('span', {}, el('b', {}, w.nome), el('small', {}, tacche(sel, a), cura ? `cura ${R.potereCura(sel)}` : `pot. ${R.potenza(sel, w)}`))), { disabled: lontano(i) }); }));
   }
   // La squadra di lato: grigio chi ha già agito. Un tocco lo prende in mano, tenendo premuto si apre la scheda.
   function laterale() {
     const noi = st.unita.filter(u => u.lato === 'noi' && !u.guida), mio = st.fase === 'noi' && !occupato, pronti = noi.filter(u => !u.fatto);
     const poi = () => { const i = noi.indexOf(sel), dopo = [...noi.slice(i + 1), ...noi.slice(0, i + 1)].find(u => !u.fatto && u !== sel); if (dopo) prendi(dopo); };
     const su = fila.firstChild ? [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] : [0, 0]; fila.replaceChildren(el('div', {}, noi.map(u => {
-      const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), D.bollo(R.segno(u), 'noi'), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#6fd07e' : f > .3 ? '#f2bd4b' : '#ff7a55'}` }), fatto && el('span', { 'aria-hidden': 'true' }, '✓'));
+      const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), D.bollo(R.segno(u), 'noi'), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#4f8a4a' : f > .3 ? '#cf8a1d' : '#c22f1f'}` }));
       let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; scheda(u); }, 450); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
-    })), zoom, Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, '▶'), { disabled: !mio || !pronti.some(u => u !== sel) })); [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] = su;
+    })), Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, Arte.icona('prossimo')), { disabled: !mio || !pronti.some(u => u !== sel) })); [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] = su;
   }
   function prendi(u) {
     centra(u.x, u.y, true); if (occupato || st.fase !== 'noi' || st.esito || sel === u) return;
-    if (sel && (sel.x !== origine.x || sel.y !== origine.y)) { avviso(`${nome(sel)} torna al suo posto`); Object.assign(sel, origine); Object.assign(v(sel), { x: sel.x, y: sel.y }); }
+    if (sel) { const n = nome(sel); if (rimetti()) avviso(`${n} torna al suo posto`); }
     lascia(); if (!u.fatto) return scegli(u); guarda = { x: u.x, y: u.y, unita: u }; ui();
   }
-  const ruota = () => el('button', { type: 'button', className: 'ruota', 'aria-label': 'Chi batte chi: scudo batte lama, lama batte incanto, incanto batte scudo', onclick: () => foglio('Chi batte chi', ...['scudo', 'lama', 'incanto'].map(s => el('p', { style: 'margin:0' }, D.bollo(s), ` ${R.SEGNI[s].testo}.`)), el('p', { className: 'tenue' }, 'Chi è in vantaggio colpisce più spesso e più forte. Il segno è accanto alla vita di ciascuno.'), btn('Chiudi', chiudi, 'si')) }, ...['scudo', 'lama', 'incanto', 'scudo'].flatMap((s, i) => [i ? el('span', {}, '▸') : '', D.bollo(s)]));
+  const chiBatte = () => foglio('Chi batte chi', ...['scudo', 'lama', 'incanto'].map(s => el('p', { className: 'segni' }, D.bollo(s), ` ${R.SEGNI[s].testo}.`)), el('p', { className: 'tenue' }, 'Chi è in vantaggio colpisce più spesso e più forte. Il segno è accanto alla vita di ciascuno.'), btn('Chiudi', chiudi, 'si'));
+  const ruota = (pronti, nemici) => el('button', { type: 'button', className: 'ruota', 'aria-label': `${pronti} pronti, ${nemici} nemici. Chi batte chi: scudo batte lama, lama batte incanto, incanto batte scudo`, onclick: chiBatte }, el('span', { className: 'conta' }, el('b', {}, String(pronti)), pronti === 1 ? ' pronto, ' : ' pronti, ', el('b', {}, String(nemici)), nemici === 1 ? ' nemico' : ' nemici'), el('span', { className: 'giro' }, ...['scudo', 'lama', 'incanto', 'scudo'].flatMap((s, i) => [i ? el('i', {}, '›') : '', D.bollo(s)])));
   function testa() {
-    const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo];
-    if (o.tipo === 'scorta') { const n = st.unita.filter(u => u.guida).length; return obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${n} in strada`)); }
-    if (st.entro) { const n = st.entro - st.turno + 1; return obT.replaceChildren(el('b', {}, `Turno ${st.turno} di ${st.entro}`), el('span', {}, n === 1 ? t + ' ora!' : t)); }
-    const tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0;
-    obT.replaceChildren(el('b', {}, 'Turno ' + st.turno), el('span', {}, tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t));
+    const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo], tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0, manca = st.entro ? st.entro - st.turno + 1 : 0;
+    const sotto = o.tipo === 'scorta' ? `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${st.unita.filter(u => u.guida).length} in strada` : manca ? (manca === 1 ? t + ' ora!' : t) : tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t;
+    obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : 'Il tuo turno'), el('i', {}, sotto)));
   }
-  // In basso c'è solo una barra sottile. I particolari stanno in un riquadro sopra la barra, e solo quando servono.
+  // In basso c'è un foglio: comandi in fondo, e sopra i particolari, solo quando servono.
   const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); ferma(); if (sel) centra(sel.x, sel.y, true); if (bers) centra(bers.x, bers.y, true); };
   // Le campane che il capo squadra può usare in questa battaglia.
   const bruma = u => (R.CLASSI[u.classe].tag || []).includes('bruma'), capo = () => st.unita.find(u => u.capo && u.lato === 'noi');
@@ -194,18 +216,18 @@ function Battaglia(camp, st, fine, salva, prova) {
   const vicina = () => sel && sel.capo && !R.campanaMuta(st) && campane.filter(c => reach && reach[chiave(c.x, c.y)] && reach[chiave(c.x, c.y)].libera).map(c => ({ c, n: R.udita(st, Object.assign({}, sel, c)).filter(o => o.lato !== sel.lato).length })).sort((a, b) => b.n - a.n)[0];
   function ui() {
     if (mappaCamp.corda && !prosegui) return corda.ui();
-    testa(); laterale();
-    pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => { b = b.filter(Boolean); return el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...b); };
+    testa(); laterale(); nodo.classList.toggle('attende', occupato || st.fase !== 'noi');
+    pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => { b = b.filter(Boolean); return el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...(Opz.mano === 'sx' ? b : b.reverse())); }; // l'azione più importante sta sotto il pollice
     if (occupato || st.fase !== 'noi') return mostra(attore && riga(attore), el('p', { className: 'nota' }, st.fase === 'loro' ? 'Turno nemico…' : ''));
     if (fase === 'scelto') {
       const q = vicina();
-      return mostra([riga(sel), armi()], bot(azione('spada', q ? 'Agisci qui' : 'Agisci da qui', () => { apriAzione(); }, q ? '' : 'oro'), q && azione('cura', 'Alla campana', async () => { await muovi(q.c.x, q.c.y); apriAzione(); }, 'oro'), azione('indietro', 'Lascia', lascia)));
+      return mostra([riga(sel), armi()], bot(azione('spada', q ? 'Agisci qui' : 'Agisci da qui', () => { apriAzione(); }, q ? '' : 'oro'), q && azione('campana', 'Alla campana', async () => { await muovi(q.c.x, q.c.y); apriAzione(); }, 'oro'), azione('indietro', 'Lascia', lascia)));
     }
     if (fase === 'azione') {
       const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u)), qui = campane.length && R.allaCampana(st, sel); let nota = null;
       if (bz.length) b.push(azione(R.ARMI[sel.armi[R.attiva(sel)]].tipo, 'Attacca', () => scegliBersaglio(bz[0]), 'rosso'));
       if (qui) {
-        const n = R.udita(st, sel).filter(o => o.lato !== sel.lato).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione('cura', st.bussa ? 'Bussa' : 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
+        const n = R.udita(st, sel).filter(o => o.lato !== sel.lato).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione('campana', st.bussa ? 'Bussa' : 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
         nota = el('p', { className: 'suggerimento' }, st.bussa ? (muta ? `Aspetta che rispondano: si potrà bussare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Bussa tre volte: ${n === 1 ? 'un nemico' : n + ' nemici'} di Bruma nel cerchio d’oro si ferma${n === 1 ? '' : 'no'} ad ascoltare e per questo turno non attacca${n === 1 ? '' : 'no'}.` : `Nessuna creatura di Bruma entro ${k.raggio} caselle.`) : muta ? `La campana vibra ancora: si potrà suonare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Suona: toglie ${k.danno} di vita alla Bruma nel cerchio d’oro (${n === 1 ? 'un nemico' : n + ' nemici'}).` : `Nessuna creatura di Bruma entro ${k.raggio} caselle. Aspetta qui che si avvicinino.`);
       }
       if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));
@@ -216,8 +238,8 @@ function Battaglia(camp, st, fine, salva, prova) {
     }
     if (fase === 'previsione') {
       const p = R.previsione(st, sel, bers), tolto = x => x ? x.danno * x.volte : 0, resta = Math.max(0, bers.pv - tolto(p.a)), mio = p.d && p.a.danno < bers.pv ? Math.max(0, sel.pv - tolto(p.d)) : sel.pv;
-      const nota = p.a.eff ? ['bene', 'Efficace!'] : p.a.tri ? [p.a.tri > 0 ? 'bene' : 'male', (p.a.tri > 0 ? '▲ ' : '▼ ') + R.SEGNI[R.segno(p.a.tri > 0 ? sel : bers)].testo] : p.a.legame ? ['bene', `Legame +${p.a.legame * 5}`] : ['', 'contro'];
-      const parte = (u, x, poi, w) => el('div', { className: 'parte ' + u.lato }, el('div', { className: 'capo' }, busto(u, 34, 34), el('div', {}, el('b', { className: 'nome' }, D.bollo(R.segno(u), u.lato), nome(u)), barra(u, poi), el('div', { className: 'conto' }, String(u.pv), ' → ', el('b', { className: poi ? '' : 'zero' }, String(poi))))),
+      const nota = p.a.eff ? ['bene', 'Efficace!'] : p.a.tri ? [p.a.tri > 0 ? 'bene' : 'male', R.SEGNI[R.segno(p.a.tri > 0 ? sel : bers)].testo] : p.a.legame ? ['bene', `Legame +${p.a.legame * 5}`] : ['', 'contro'];
+      const parte = (u, x, poi, w) => el('div', { className: 'parte ' + u.lato }, el('div', { className: 'capo' }, busto(u), el('div', {}, el('b', { className: 'nome' }, D.bollo(R.segno(u), u.lato), nome(u)), barra(u, poi), el('div', { className: 'conto' }, String(u.pv), ' › ', el('b', { className: poi ? '' : 'zero' }, String(poi))))),
         x ? el('div', { className: 'tre' }, [['Danno', x.danno + (x.volte > 1 ? '×2' : '')], ['Mira', x.mira + '%'], ['Critico', x.crit + '%']].map(([k, n]) => el('span', {}, el('small', {}, k), el('b', {}, n)))) : el('div', { className: 'tre muto' }, w ? 'Non risponde' : 'Disarmato'));
       return mostra([el('div', { className: 'scontro' }, parte(sel, p.a, mio, p.armaA), parte(bers, p.d, resta, p.armaD), el('span', { className: 'esito ' + nota[0] }, nota[1])), sel.armi.length > 1 && armi()],
         bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; bers = null; zonaBersagli(); ui(); })));
@@ -225,10 +247,11 @@ function Battaglia(camp, st, fine, salva, prova) {
     const pronti = st.unita.filter(u => u.lato === 'noi' && !u.fatto).length;
     const nemici = st.unita.filter(u => u.lato === 'loro').length, t = guarda && !guarda.unita && R.terreno(st, guarda.x, guarda.y);
     const info = guarda && guarda.unita ? [riga(guarda.unita), regolaSegno(guarda.unita)]
-      : t ? el('div', { className: 'unita luogo' }, el('span', { className: 'busto' }, (() => { const c = D.tela(32, 32); c.getContext('2d').drawImage(D.casella(st.righe[guarda.y][guarda.x], guarda.x, guarda.y), 0, 0); return c; })()), el('span', { className: 'chi' }, el('span', { className: 'targa' }, el('b', { className: 'px' }, t.nome)), el('span', { className: 'dati' }, t.costo > 90 ? el('span', { className: 'dato' }, 'Non si passa') : [dato('piede', 'Costo', t.costo), dato('', 'Schivata', '+' + t.schiva), dato('scudo', 'Difesa', '+' + t.dif), t.cura ? dato('cura', '', 'Cura ogni turno') : null])))
+      : t ? el('div', { className: 'unita luogo' }, el('span', { className: 'busto' }, (() => { const c = D.tela(32, 32); c.getContext('2d').drawImage(D.mappa(largo.slice(guarda.y + FY - 1, guarda.y + FY + 2).map(r => r.slice(guarda.x + FX - 1, guarda.x + FX + 2))), -32, -32); return c; })()), el('span', { className: 'chi' }, el('span', { className: 'targa' }, el('b', { className: 'px' }, t.nome)), el('span', { className: 'dati' }, t.costo > 90 ? el('span', { className: 'dato' }, 'Non si passa') : [dato('piede', 'Costo', t.costo), dato('', 'Schivata', '+' + t.schiva), dato('scudo', 'Difesa', '+' + t.dif), t.cura ? dato('cura', '', 'Cura ogni turno') : null])))
       : null;
-    const oro = azione('attesa', String(st.clessidre), riavvolgi, 'stretto'); oro.disabled = !foto.length || !st.clessidre; oro.setAttribute('aria-label', `Clessidra: torna indietro di una mossa, ne restano ${st.clessidre}`);
-    mostra(info, el('div', { className: 'riposo' }, el('span', { className: 'conta' }, el('b', {}, pronti === 1 ? '1 pronto' : pronti + ' pronti'), el('span', {}, nemici === 1 ? '1 nemico' : nemici + ' nemici')), ruota(), oro, azione('scudo', 'Fine turno', () => pronti ? conferma('Finire il turno?', `${pronti === 1 ? 'Un compagno può' : pronti + ' compagni possono'} ancora agire.`, 'Fine turno', turnoNemico) : turnoNemico(), pronti ? '' : 'oro')));
+    const oro = azione('clessidra', String(st.clessidre), riavvolgi, 'stretto'); oro.disabled = !foto.length || !st.clessidre; oro.setAttribute('aria-label', `Clessidra: torna indietro di una mossa, ne restano ${st.clessidre}`);
+    const passa = azione('bandiera', 'Fine turno', () => pronti ? conferma('Finire il turno?', `${pronti === 1 ? 'Un compagno può' : pronti + ' compagni possono'} ancora agire.`, 'Fine turno', turnoNemico) : turnoNemico(), pronti ? '' : 'rosso'), pezzi = [ruota(pronti, nemici), oro, passa];
+    mostra(info, el('div', { className: 'riposo' }, ...(Opz.mano === 'sx' ? pezzi.reverse() : pezzi)));
   }
   const bersagli = u => st.unita.filter(o => o.lato !== u.lato && u.armi.some(a => R.aTiro(u, R.ARMI[a], R.dist(u, o)))).sort((a, b) => a.pv - b.pv);
   const curabili = u => R.potereCura(u) ? st.unita.filter(o => o.lato === u.lato && o.id !== u.id && o.pv < o.stat.pv && R.dist(o, u) <= R.raggioCura(u)).sort((a, b) => a.pv / a.stat.pv - b.pv / b.stat.pv) : [];
@@ -292,7 +315,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     return new Promise(fine => {
       parlante = u || null; if (u) centra(v(u).x, v(u).y, true);
       const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, stesso = riquadro && riquadro.isConnected && riquadro.chi === (it.speaker || '') && it.speaker;
-      const b = stesso ? riquadro : el('button', { type: 'button', className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui() }, u && busto(u, 46, 46), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
+      const b = stesso ? riquadro : el('button', { type: 'button', className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui() }, u && busto(u), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
       b.chi = it.speaker || ''; b.setAttribute('aria-label', (chi ? chi + ': ' : '') + it.text); b.classList.remove('finita'); b.lastChild.replaceWith(segnoDi(tratto || [1, 1]));
       const scritto = scrittura(b.querySelector('.detto'), it.text, () => b.classList.add('finita'), it.speaker, () => { const c = b.querySelector('.busto'); if (c) { c.classList.remove('scossa'); void c.offsetWidth; c.classList.add('scossa'); } }), orologio = setInterval(() => { if (!vivo) via(); }, 200);
       const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
@@ -339,9 +362,9 @@ function Battaglia(camp, st, fine, salva, prova) {
     const lui = () => st.unita.find(u => u.lato === 'loro'), lei = () => st.unita.find(u => u.lato === 'noi'), colpi = () => st.vars.colpi_dati || 0;
     const mostraFerma = () => { if (vivo && !ferma && !occupato && !prosegui && !st.esito) { ferma = true; ui(); } };
     function pannello() {
-      obT.replaceChildren(el('b', {}, 'La corda'), el('span', {}, '')); bMin.hidden = true; fila.replaceChildren(); pan.dataset.fase = 'libero'; zone = vuota(); clearTimeout(attende); if (!occupato && !ferma) attende = setTimeout(mostraFerma, 12000);
+      obT.replaceChildren(el('span', {}, el('b', { className: 'px' }, 'La corda'))); bMin.hidden = true; fila.replaceChildren(); pan.dataset.fase = 'libero'; zone = vuota(); clearTimeout(attende); if (!occupato && !ferma) attende = setTimeout(mostraFerma, 12000);
       const h = lui(); if (!h || st.esito) return mostra(null, el('p', { className: 'nota' }, '')); nodo.classList.toggle('corda', true);
-      mostra(el('div', { className: 'alla-corda' }, busto(h, 48, 48), el('div', { style: 'flex:1' }, el('b', { className: 'px' }, 'Haldrek'), barra(h))), !occupato && el('div', { className: 'bottoni' }, azione('', 'Attacca', colpo), ferma && azione('', 'Fermati', smetti)));
+      mostra(el('div', { className: 'alla-corda' }, busto(h), el('div', { style: 'flex:1' }, el('b', { className: 'px' }, 'Haldrek'), barra(h))), !occupato && el('div', { className: 'bottoni' }, ferma && azione('', 'Fermati', smetti), azione('', 'Attacca', colpo)));
     }
     async function colpo() {
       if (occupato || st.esito) return; occupato = true; ferma = false; ui(); const m = lei(), h = lui();
@@ -369,7 +392,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     let ritmo = Opz.veloce ? 2.2 : 1, corre = true;
     const sx = a.lato === 'noi' ? a : d, dx = sx === a ? d : a; // noi sempre a sinistra
     const pose = { [sx.id]: { u: sx, x: 0, anim: 'idle', t: 0 }, [dx.id]: { u: dx, x: 1, anim: 'idle', t: 300 } };
-    const W = D.LS, H = 118, TERRA = 86, c = el('canvas', { width: W, height: H }), scena = el('div', { className: 'scena' }, c), sotto = el('div', { className: 'sotto' }), mini = Opz.scontri !== 'grande', box = el('div', { id: 'duello', className: mini ? 'mini' : '', onclick: () => { ritmo = 4; } }, scena, sotto); if (mini) { pop.replaceChildren(box); centra(d.x, d.y, true); } else mezzo.append(box);
+    const W = D.LS, H = 118, TERRA = 86, c = el('canvas', { width: W, height: H }), scena = el('div', { className: 'scena' }, c), sotto = el('div', { className: 'sotto' }), mini = Opz.scontri !== 'grande', box = el('div', { id: 'duello', className: mini ? 'mini' : '', onclick: () => { ritmo = 4; } }, scena, sotto); if (mini) { pop.replaceChildren(box); centra(d.x, d.y, true); } else nodo.append(box);
     const stato = () => sotto.replaceChildren(...[sx, dx].map(u => el('div', { className: u.lato }, el('div', { className: 'n', style: 'font-weight:700' }, nome(u)), vita(u.pv, u.stat.pv), el('div', { className: 'tenue' }, `${Math.max(0, u.pv)}/${u.stat.pv} · ${(R.ARMI[u.armi[R.attiva(u)]] || R.ARMI[u.armi[0]]).nome}`)))); stato();
     const x2 = c.getContext('2d'); let t0 = performance.now(), scossa = 0, lampoB = 0; const scintille = [];
     // Il palco si dipinge una volta: panorama scelto dal terreno, suolo sotto i piedi di ciascuno, qualcosa ai lati.
@@ -397,12 +420,12 @@ function Battaglia(camp, st, fine, salva, prova) {
     corre = false; box.remove(); ferma();
   }
 
-  async function annuncia(t, col) { if (FERMO) { avviso(t); return; } const f = el('div', { id: 'fase', className: 'px', style: 'background:' + col }, t); campo.append(f); await attesa(Opz.veloce ? 600 : 1100); f.remove(); }
+  async function annuncia(t, col) { if (FERMO) { avviso(t); return; } const f = el('div', { id: 'fase', className: 'px ' + col }, t); campo.append(f); await attesa(Opz.veloce ? 600 : 1100); f.remove(); }
   async function turnoNemico() {
     if (occupato || st.esito) return; scatta(); lascia(); guarda = null; occupato = true;
     const ev = R.passa(st), carri = ev.filter(e => e.tipo === 'carro' || e.tipo === 'salvo');
     if (carri.length) { for (const e of carri) if (e.tipo === 'carro') { const [x, y] = e.strada[0]; Object.assign(viste[e.id] || {}, { x, y }); } await racconta(carri); if (!vivo) return; if (st.esito) { occupato = false; ricalcola(); return finita(); } }
-    ui(); await annuncia('Turno nemico', 'rgba(184,58,37,.92)'); await racconta(ev.filter(e => !carri.includes(e))); await arrivati(ev);
+    ui(); await annuncia('Turno nemico', 'loro'); await racconta(ev.filter(e => !carri.includes(e))); await arrivati(ev);
     for (const id of st.unita.filter(u => u.lato === 'loro' && !u.fatto).map(u => u.id)) {
       const u = R.trova(st, id); if (!vivo) return; if (!u || st.esito) continue;
       attore = u; ui(); const m = R.decidi(st, u), r = R.raggiungibili(st, u);
@@ -413,7 +436,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     }
     attore = null;
     if (!vivo) return;
-    if (!st.esito) { const e3 = R.passa(st); if (!st.esito) { ricalcola(); testa(); await annuncia('Tocca a te', 'rgba(31,107,138,.94)'); await racconta(e3); attore = null; await parlano({ quando: 'turno', turno: st.turno }); } }
+    if (!st.esito) { const e3 = R.passa(st); if (!st.esito) { ricalcola(); testa(); await annuncia('Tocca a te', 'noi'); await racconta(e3); attore = null; await parlano({ quando: 'turno', turno: st.turno }); } }
     occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y, true); ui();
   }
   function riavvolgi() {
@@ -430,19 +453,24 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   function menu() {
     if (occupato) return;
-    const interr = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; Mem.scrivi('opzioni', Opz); } }), t);
-    const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; Mem.scrivi('opzioni', Opz); if (k === 'fila') { disponi(); misura(); ui(); } } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
-    foglio('Menu', el('div', { className: 'due' }, scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Squadra', 'fila', { basso: 'In basso', lato: 'Di lato' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' })), interr('Animazioni veloci', 'veloce'), interr('Passa il turno da solo quando hanno agito tutti', 'passa'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'),
-      el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); }), btn('Chiudi', chiudi, 'no')));
+    foglio('Menu', el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), btn('Chi batte chi', chiBatte), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); })),
+      el('h3', {}, 'Opzioni'), ...vociOpzioni(() => { disponi(); misura(); ui(); }), el('div', { className: 'lente' }, el('span', {}, 'Mappa'), btn('Più lontana', () => scatto(1 / 1.3)), btn('Più vicina', () => scatto(1.3))), el('h3', {}, 'Da ricordare'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama spezza l’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'), btn('Chiudi', chiudi, 'si'));
   }
 
+  // Chi si era già spostato torna da dove era partito.
+  function rimetti() { const u = sel; if (!u || (u.x === origine.x && u.y === origine.y)) return false; Object.assign(u, origine); Object.assign(v(u), { x: u.x, y: u.y }); return true; }
   async function tocca(x, y) {
     if (prosegui) return prosegui();
     if (mappaCamp.corda) return corda.tocca();
-    if (occupato || st.fase !== 'noi' || st.esito || x < 0 || y < 0 || x >= st.w || y >= st.h) return;
+    if (occupato || st.fase !== 'noi' || st.esito) return;
+    if (x < 0 || y < 0 || x >= st.w || y >= st.h) { rimetti(); return sel || guarda ? (guarda = null, lascia()) : undefined; }
     const u = R.unitaIn(st, x, y), k = x + ',' + y;
-    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); fase = 'azione'; bers = null; zonaBersagli(); return ui(); }
-    if (fase === 'azione') { if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return; const i = pan.querySelector('.indietro'); if (i) { i.classList.remove('lampo'); void i.offsetWidth; i.classList.add('lampo'); } return; }
+    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; bers = null; zonaBersagli(); return ui(); } }
+    if (fase === 'azione' || fase === 'previsione') {
+      if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return;
+      const prima = nome(sel), tornato = rimetti(); // uno spazio libero, o un'altra persona: chi era scelto si lascia
+      if (tornato) avviso(`${prima} torna al suo posto`); lascia(); if (!u) return;
+    }
     if (fase === 'scelto') {
       if (u && u.id === sel.id) return apriAzione();
       if (u && u.lato === 'loro' && R.minaccia(st, sel).has(k)) { // tocco diretto sul nemico: trova da solo la casella migliore

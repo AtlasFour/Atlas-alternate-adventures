@@ -37,6 +37,7 @@ function Citta(idScena) {
   const eroi = () => eroiDisponibili().map(e => eroeInCorsa(e.id));
   const borsa = () => el('p', { className: 'tenue', style: 'margin:0' }, `Hai ${soldi()} rintocchi`);
   const cantiere = (id, riapri) => { const k = CANTIERI[id]; return campo ? '' : corsa.cantieri.includes(id) ? el('p', { className: 'tenue', style: 'margin:0' }, 'Ampliata: ' + k.testo) : btn(`Amplia per ${k.costo}: ${k.testo}`, () => { if (paga(k.costo)) { corsa.cantieri.push(id); vars['cantiere_' + id] = 1; salvaCorsa(); torna(); riapri(); avviso(k.nome + ': lavori finiti'); } }); };
+  const testa = (nome, chi) => el('div', { className: 'testa' }, el('div', { className: 'ob' }, el('span', {}, el('b', { className: 'px' }, nome), el('i', {}, `${soldi()} rintocchi`))), el('div', { className: 'arnesi' }, el('button', { type: 'button', 'aria-label': 'Titolo', onclick: () => titolo() }, Arte.icona('casa')), el('button', { type: 'button', 'aria-label': 'Squadra', onclick: chi }, Arte.icona('squadra'))));
   const chiusa = () => btn('Chiudi', () => { chiudi(); torna(); }, 'no');
 
   function campanile() {
@@ -44,11 +45,11 @@ function Citta(idScena) {
     foglio(campo ? 'Allenamento' : 'Campanile', borsa(), el('h3', {}, 'Promozioni'), alti.length ? el('div', { className: 'elenco' }, alti.map(e => voceEroe(e, 'Scegli la nuova classe', () => promuovi(e)))) : el('p', { style: 'margin:0' }, `Dal livello ${R.COSTANTI.promozione} un compagno può cambiare classe, una volta sola.`),
       el('h3', {}, campo ? 'Esercizi' : 'Cortile d’armi'), indietro.length ? el('div', { className: 'elenco' }, indietro.map(e => voceEroe(e, 'Allena per 40: sale di un livello', () => { if (paga(40)) { const ev = R.allena(e, corsa.seme = (corsa.seme * 31 + 5) | 0); salvaCorsa(); campanile(); avviso(`${e.nome} sale al livello ${ev.livello}`); } }))) : el('p', { className: 'tenue', style: 'margin:0' }, 'Nessuno è rimasto indietro.'), cantiere('campanile', campanile), chiusa());
   }
-  const voceEroe = (e, sotto, fn) => el('button', { type: 'button', className: 'voce', onclick: fn }, Sprite.copia(e), el('span', {}, el('b', {}, `${e.nome}, livello ${e.liv}`), el('div', { className: 'tenue' }, `${R.CLASSI[e.classe].nome} · ${sotto}`)));
+  const voceEroe = (e, sotto, fn) => el('button', { type: 'button', className: 'voce', onclick: fn }, arco(e, corsa.sfondo), el('span', {}, el('b', {}, `${e.nome}, livello ${e.liv}`), el('div', { className: 'tenue' }, `${R.CLASSI[e.classe].nome} · ${sotto}`)));
   function promuovi(e) {
     foglio('Promuovi ' + e.nome, el('p', { style: 'margin:0' }, 'La scelta è definitiva.'), ...R.promozioni(e.classe).map(id => {
       const c = R.CLASSI[id], dopo = Object.assign(R.copia(e), { classe: id }), su = R.STAT.map((k, i) => c.bonus[i] ? `${R.NOMI_STAT[k]} +${c.bonus[i]}` : '').filter(Boolean), passi = c.mov - R.CLASSI[e.classe].mov; if (passi) su.push(`Passi +${passi}`);
-      return el('div', { style: 'border:2px solid var(--riga);border-radius:4px;padding:10px;display:grid;gap:6px' }, el('div', { className: 'scheda' }, Sprite.copia(dopo), el('div', {}, el('h3', {}, c.nome), el('div', {}, el('b', {}, R.TALENTI[c.talento].nome + ': '), R.TALENTI[c.talento].testo))), el('div', { className: 'tenue' }, su.join(', ') + '. Usa: ' + c.armi.map(a => R.TIPI[a].toLowerCase()).join(', ') + '.'),
+      return el('div', { className: 'riquadro' }, el('div', { className: 'scheda' }, Sprite.copia(dopo), el('div', {}, el('h3', {}, c.nome), el('div', {}, el('b', {}, R.TALENTI[c.talento].nome + ': '), R.TALENTI[c.talento].testo))), el('div', { className: 'tenue' }, su.join(', ') + '. Usa: ' + c.armi.map(a => R.TIPI[a].toLowerCase()).join(', ') + '.'),
         btn('Diventa ' + c.nome, () => { R.promuovi(e, id); salvaCorsa(); $('foglio').replaceChildren(); torna(); festa(e); }, 'si'));
     }), btn('Non ora', campanile, 'no'));
   }
@@ -69,7 +70,7 @@ function Citta(idScena) {
       btn('Legami e conversazioni', () => Citta.legami(torna), 'si'), cantiere('locanda', locanda), chiusa());
   }
   function piazza() {
-    const voci = l => el('div', { className: 'elenco' }, presenti(l).sort((a, b) => nuovo(b) - nuovo(a)).map(x => el('button', { type: 'button', className: 'voce', onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } }, Sprite.copia(x.e), el('span', {}, el('b', {}, x.e.nome), x.n.scena ? el('div', { className: 'tenue' }, 'Vuole parlarti') : ''), nuovo(x) ? el('i', { className: 'nota' }, '!') : '')));
+    const voci = l => el('div', { className: 'elenco' }, presenti(l).sort((a, b) => nuovo(b) - nuovo(a)).map(x => el('button', { type: 'button', className: 'voce', onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } }, arco(x.e, corsa.sfondo), el('span', {}, el('b', {}, x.e.nome), x.n.scena ? el('div', { className: 'tenue' }, 'Vuole parlarti') : ''), nuovo(x) ? el('i', { className: 'nota' }, '!') : '')));
     foglio('Piazza', presenti(citta.gente).length ? voci(citta.gente) : el('p', {}, 'La piazza è vuota.'), presenti(citta.compagni).length && el('h3', {}, 'La squadra'), presenti(citta.compagni).length && voci(citta.compagni), chiusa());
   }
   const gente = n => Object.assign({ classe: 'spadaccino', id: n.nome }, n);
@@ -94,16 +95,16 @@ function Citta(idScena) {
     const TF = { r: '#c4432b', o: '#ff7a50', g: '#ffd76a', b: '#fff6dc', w: '#7a4a28', W: '#4a2d28', s: '#939bab', S: '#5a5866' };
     '.......r........|.......rr.......|......rrr..r....|...r..rorr.r....|...rr.roorrr....|...rrroooorr....|..rroooogoorr...|..rrooggggoor...|..roogggggoorr..|..roogbbggoor...|...rogbbbgorr...|.W.wrogbbgorw.W.|.wwwwwwwwwwwwww.|SsWWwwwwwwwwWWsS|.SsSsSsSsSsSsS..'.split('|').forEach((r, y) => [...r].forEach((k, x) => { if (TF[k]) { g.fillStyle = TF[k]; g.fillRect(x * 3, y * 2.6 | 0, 3, 3); } }));
     const novita = si => si ? el('i', {}, '!') : '';
-    return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, el('div', { className: 'testa' }, btn('Titolo', () => titolo()), el('div', { className: 'ob' }, el('b', {}, campo.nome), el('div', {}, `${soldi()} rintocchi`)), btn('Squadra', squadra)),
+    return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, testa(campo.nome, squadra),
       el('div', { className: 'radura' + (qui.length > 6 ? ' folla' : '') }, D.sfondo(campo.sfondo || 'bosco'), el('div', { className: 'cerchio' }, falo, ...qui.map(x => el('button', { type: 'button', className: 'seduto', 'aria-label': 'Parla con ' + x.e.nome, onclick: () => parla(x, torna) }, Sprite.copia(x.e), el('span', { className: 'px' }, x.e.nome, novita(nuovo(x))))))),
-      el('div', { className: 'sottocampo' }, btn(['Cena e legami', novita(nuovi)], locanda), btn(['Allenamento', novita(promo)], campanile), btn('Armi', fucina), btn('Riparti', porta, 'si'))));
+      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena e legami', locanda, nuovi], ['stella', 'Allenamento', campanile, promo], ['spada', 'Armi', fucina]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
   }
   const apri = { campanile, fucina, erbe, locanda };
   const quadro = el('div', { className: 'quadro' }, disegnaCitta(corsa.cantieri, vars.citta_difesa));
   const posto = (nome, [x, y, w, h], fn, novita) => quadro.append(el('button', { type: 'button', className: 'posto', style: `left:${x / 1.6}%;top:${y / 2.24}%;width:${w / 1.6}%;height:${h / 2.24}%`, 'aria-label': nome + (novita ? ', novità' : ''), onclick: fn }, el('span', { className: 'px' }, nome, novita ? el('i', {}, '!') : '')));
   for (const k in CANTIERI) posto(CANTIERI[k].nome, CANTIERI[k].px, apri[k], (k === 'locanda' && nuovi) || (k === 'campanile' && promo));
   posto('Piazza', [38, 158, 84, 32], piazza, [...presenti(citta.gente), ...presenti(citta.compagni)].some(nuovo)); posto('Porta', [56, 192, 48, 32], porta);
-  App.mostra(el('section', { id: 'citta', className: 'piena' }, el('div', { className: 'testa' }, btn('Titolo', () => titolo()), el('div', { className: 'ob' }, el('b', {}, citta.nome), el('div', {}, `${soldi()} rintocchi`)), btn('Squadra', () => foglio('Squadra', el('div', { className: 'elenco' }, eroi().map(e => schedaEroe(e))), btn('Chiudi', chiudi, 'si')))), el('div', { className: 'attorno' }, quadro),
+  App.mostra(el('section', { id: 'citta', className: 'piena' }, testa(citta.nome, () => foglio('Squadra', el('div', { className: 'elenco' }, eroi().map(e => schedaEroe(e))), btn('Chiudi', chiudi, 'si'))), el('div', { className: 'attorno' }, quadro),
     el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : 'Tocca un edificio per entrare.'), btn('Riparti', porta, 'si'))));
 }
 const nomeDi = id => (camp.eroi.find(e => e.id === id) || { nome: id }).nome;
@@ -115,6 +116,6 @@ Citta.legami = function (torna) {
   foglio('Legami', el('p', { className: 'tenue', style: 'margin:0' }, 'Crescono finendo il turno vicini, curandosi e cenando insieme. Entro due caselle, ogni grado dà +5 a colpire e a schivare.'),
     el('div', { className: 'elenco' }, l.map(x => {
       const k = R.chiave(x.a, x.b), s = corsa.legami[k] || { punti: 0, visti: 0 }, si = pronti.includes(x), soglia = R.COSTANTI.legami[s.visti];
-      return el('div', { className: 'voce legame' }, Sprite.copia(eroeInCorsa(x.a)), Sprite.copia(eroeInCorsa(x.b), true), el('span', {}, el('b', {}, `${nomeDi(x.a)} e ${nomeDi(x.b)}`), el('div', { className: 'tenue' }, s.visti >= 3 ? 'Legame completo' : `Grado ${s.visti} · ${Math.min(s.punti, soglia)} di ${soglia} punti`)), si ? btn('Parla', () => { chiudi(); dialogo(x.testi[s.visti], 'villaggio', () => { s.visti++; corsa.stato.vars['legame_' + k] = s.visti; salvaCorsa(); torna(); Citta.legami(torna); avviso(`${nomeDi(x.a)} e ${nomeDi(x.b)}: grado ${s.visti}`); }); }, 'si') : '');
+      return el('div', { className: 'voce legame' }, arco(eroeInCorsa(x.a), 'villaggio'), arco(eroeInCorsa(x.b), 'villaggio'), el('span', {}, el('b', {}, `${nomeDi(x.a)} e ${nomeDi(x.b)}`), el('div', { className: 'tenue' }, s.visti >= 3 ? 'Legame completo' : `Grado ${s.visti} · ${Math.min(s.punti, soglia)} di ${soglia} punti`)), si ? btn('Parla', () => { chiudi(); dialogo(x.testi[s.visti], 'villaggio', () => { s.visti++; corsa.stato.vars['legame_' + k] = s.visti; salvaCorsa(); torna(); Citta.legami(torna); avviso(`${nomeDi(x.a)} e ${nomeDi(x.b)}: grado ${s.visti}`); }); }, 'si') : '');
     })), !l.length && el('p', {}, 'In questa storia non ci sono legami.'), btn('Chiudi', chiudi, 'no'));
 };

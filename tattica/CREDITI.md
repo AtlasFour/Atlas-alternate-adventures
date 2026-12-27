@@ -18,4 +18,4 @@ I personaggi nascono da `sprite-forge.js`. Terreni, case, alberi, oggetti e pano
 
 ## Caratteri
 
-Pixelify Sans e Atkinson Hyperlegible, licenza SIL Open Font License.
+Alegreya (Juan Pablo del Peral, Huerta Tipográfica) e Grenze Gotisch (Omnibus-Type), licenza SIL Open Font License: testi in `font/`.

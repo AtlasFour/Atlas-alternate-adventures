@@ -35,7 +35,7 @@ function Editor(orig, scheda) {
     const disegna = () => {
       const f = D.mappa(m.righe), k = 48; tela.width = W() * k; tela.height = H() * k; const g = tela.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0, tela.width, tela.height);
       g.strokeStyle = 'rgba(20,40,48,.22)'; g.beginPath(); for (let x = 1; x < W(); x++) { g.moveTo(x * k, 0); g.lineTo(x * k, H() * k); } for (let y = 1; y < H(); y++) { g.moveTo(0, y * k); g.lineTo(W() * k, y * k); } g.stroke();
-      g.font = 'bold 24px "Atkinson Hyperlegible",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 24px Alegreya,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       m.partenze.forEach(([x, y], i) => { g.fillStyle = 'rgba(31,107,138,.88)'; g.fillRect(x * k + 5, y * k + 5, k - 10, k - 10); g.fillStyle = '#fff'; g.fillText(i + 1, (x + .5) * k, (y + .54) * k); });
       const o = m.obiettivo; if (R.conTraguardo(o)) { g.strokeStyle = '#ffd65a'; g.lineWidth = 6; g.strokeRect(o.x * k + 4, o.y * k + 4, k - 8, k - 8); }
       if (o.tipo === 'scorta') (m.scorta || []).forEach(q => { g.fillStyle = 'rgba(138,90,52,.92)'; g.fillRect(q.x * k + 5, q.y * k + 5, k - 10, k - 10); g.fillStyle = '#fff'; g.fillText('C', (q.x + .5) * k, (q.y + .54) * k); });

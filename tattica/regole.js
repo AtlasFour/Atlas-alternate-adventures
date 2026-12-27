@@ -81,21 +81,21 @@
 
   // base: valori al livello 1 per i nemici; cres: crescita percentuale per livello.
   const CLASSI = {
-    campanara: { nome: 'Campanara', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [23, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
-    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 5, cos: 7, armi: ['spada'], base: [24, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
-    lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 5, cos: 9, armi: ['lancia'], base: [24, 5, 0, 5, 5, 2, 4, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
-    predone: { nome: 'Predone', segno: 'scudo', mov: 5, cos: 11, armi: ['ascia'], base: [25, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
-    corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 4, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [26, 7, 0, 4, 2, 1, 8, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
-    arciere: { nome: 'Arciere', segno: 'lama', mov: 5, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente', shoulders: 'nessuno' } },
-    ombra: { nome: 'Ombra', segno: 'lama', mov: 6, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
-    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 5, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo', shoulders: 'nessuno' } },
-    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 5, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
-    lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 6, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [25, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
-    spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 4, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [22, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
+    campanara: { nome: 'Campanara', segno: 'lama', mov: 4, cos: 6, armi: ['spada'], base: [23, 5, 2, 7, 8, 6, 4, 2], cres: [75, 45, 20, 50, 55, 55, 30, 30], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    spadaccino: { nome: 'Spadaccino', segno: 'lama', mov: 4, cos: 7, armi: ['spada'], base: [24, 4, 0, 7, 8, 2, 3, 1], cres: [70, 40, 5, 50, 55, 30, 20, 20], look: { weapon: 'spada', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    lanciere: { nome: 'Lanciere', segno: 'scudo', mov: 4, cos: 9, armi: ['lancia'], base: [24, 5, 0, 5, 5, 2, 4, 1], cres: [80, 45, 5, 40, 35, 30, 35, 15], look: { weapon: 'lancia', torso: 'cuoio', species: 'umano', offhand: 'niente' } },
+    predone: { nome: 'Predone', segno: 'scudo', mov: 4, cos: 11, armi: ['ascia'], base: [25, 6, 0, 3, 4, 0, 3, 0], cres: [85, 50, 5, 30, 30, 20, 25, 10], look: { weapon: 'ascia', torso: 'nudo', species: 'umano', offhand: 'niente' } },
+    corazziere: { nome: 'Corazziere', segno: 'scudo', mov: 3, cos: 13, armi: ['lancia', 'ascia'], tag: ['pesante'], base: [26, 7, 0, 4, 2, 1, 8, 1], cres: [85, 45, 5, 30, 20, 25, 50, 15], look: { weapon: 'lancia', torso: 'piastre', head: 'elmo chiuso', offhand: 'scudo tondo', species: 'umano' } },
+    arciere: { nome: 'Arciere', segno: 'lama', mov: 4, cos: 7, armi: ['arco'], base: [24, 5, 1, 6, 5, 2, 3, 2], cres: [70, 45, 10, 50, 40, 30, 20, 20], look: { species: 'umano', weapon: 'arco', torso: 'cuoio', offhand: 'niente', shoulders: 'nessuno' } },
+    ombra: { nome: 'Ombra', segno: 'lama', mov: 5, cos: 6, armi: ['spada'], base: [21, 4, 1, 8, 10, 4, 2, 2], cres: [65, 35, 10, 55, 60, 40, 15, 25], look: { weapon: 'pugnale', head: 'cappuccio', torso: 'cuoio', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    fuochista: { nome: 'Fuochista', segno: 'incanto', mov: 4, cos: 5, armi: ['magia'], base: [23, 1, 6, 5, 5, 3, 2, 5], cres: [55, 10, 55, 45, 40, 35, 15, 45], look: { species: 'umano', weapon: 'bastone', torso: 'veste lunga', offhand: 'tomo', shoulders: 'nessuno' } },
+    curatrice: { nome: 'Erborista', segno: 'incanto', mov: 4, cos: 5, armi: ['cura', 'magia'], base: [21, 1, 5, 4, 6, 5, 2, 6], cres: [55, 10, 50, 35, 45, 55, 15, 50], look: { weapon: 'bastone', torso: 'veste lunga', species: 'umano', offhand: 'niente', shoulders: 'nessuno' } },
+    lupo: { nome: 'Lupo della Bruma', segno: 'lama', mov: 5, cos: 8, armi: ['artigli'], tag: ['bestia', 'bruma'], base: [25, 6, 0, 5, 8, 0, 2, 0], cres: [75, 45, 5, 40, 50, 15, 20, 10], look: { species: 'lupo', weapon: 'nessuna', offhand: 'niente', head: 'niente', torso: 'nudo', shoulders: 'nessuno', cloak: 'nessuno' } },
+    spettro: { nome: 'Spettro', segno: 'incanto', tag: ['bruma'], mov: 3, cos: 8, armi: ['magia', 'spada', 'lancia'], base: [22, 5, 6, 4, 5, 0, 3, 4], cres: [70, 40, 45, 35, 35, 15, 25, 35], look: { species: 'scheletro', cloak: 'strappato', offhand: 'niente', head: 'cappuccio' } },
   };
 
   // Lo sciame è fatto di Bruma: le campane feriscono anche lui.
-  CLASSI.sciame = { nome: 'Sciame di luci', segno: 'incanto', tag: ['bruma'], mov: 6, cos: 3, armi: ['cura', 'magia'], base: [21, 1, 6, 6, 7, 6, 1, 6], cres: [50, 5, 50, 45, 50, 50, 10, 50], look: { weapon: 'nessuna', torso: 'veste lunga', head: 'cappuccio', offhand: 'sfera' } };
+  CLASSI.sciame = { nome: 'Sciame di luci', segno: 'incanto', tag: ['bruma'], mov: 5, cos: 3, armi: ['cura', 'magia'], base: [21, 1, 6, 6, 7, 6, 1, 6], cres: [50, 5, 50, 45, 50, 50, 10, 50], look: { weapon: 'nessuna', torso: 'veste lunga', head: 'cappuccio', offhand: 'sfera' } };
 
   // Talenti delle classi avanzate: una regola in più per ciascuna.
   const TALENTI = {
@@ -114,19 +114,19 @@
   const V = (pv, fo, mag, abi, vel, fort, dif, res) => [pv, fo, mag, abi, vel, fort, dif, res];
   [
     ['campanara', 'bronzo', 'Voce di bronzo', 'eco', V(3, 1, 3, 1, 1, 2, 1, 3), { armi: ['spada', 'cura'], dono: 'rintocco' }],
-    ['campanara', 'rintoccante', 'Lama che rintocca', 'solitario', V(3, 3, 0, 3, 2, 0, 1, 1), { armi: ['spada'], mov: 6 }],
+    ['campanara', 'rintoccante', 'Lama che rintocca', 'solitario', V(3, 3, 0, 3, 2, 0, 1, 1), { armi: ['spada'], mov: 5 }],
     ['spadaccino', 'duellante', 'Duellante', 'solitario', V(3, 2, 0, 3, 2, 1, 1, 1), {}],
-    ['spadaccino', 'errante', 'Lama errante', 'passo', V(3, 2, 0, 2, 2, 1, 2, 1), { mov: 6 }],
+    ['spadaccino', 'errante', 'Lama errante', 'passo', V(3, 2, 0, 2, 2, 1, 2, 1), { mov: 5 }],
     ['lanciere', 'alfiere', 'Alfiere', 'scudo', V(4, 2, 0, 1, 1, 2, 2, 2), { armi: ['lancia', 'spada'], dono: 'lama' }],
     ['lanciere', 'picchiere', 'Picchiere', 'furia', V(4, 3, 0, 2, 2, 0, 1, 0), {}],
-    ['predone', 'spaccamonti', 'Spaccamonti', 'passo', V(5, 3, 0, 1, 1, 1, 2, 0), { mov: 6 }],
+    ['predone', 'spaccamonti', 'Spaccamonti', 'passo', V(5, 3, 0, 1, 1, 1, 2, 0), { mov: 5 }],
     ['predone', 'furente', 'Furente', 'furia', V(4, 4, 0, 2, 2, 0, 0, 0), {}],
     ['corazziere', 'bastione', 'Bastione', 'scudo', V(5, 1, 0, 1, 0, 1, 4, 3), {}],
-    ['corazziere', 'ariete', 'Ariete', 'furia', V(4, 4, 0, 2, 2, 0, 1, 0), { mov: 5 }],
+    ['corazziere', 'ariete', 'Ariete', 'furia', V(4, 4, 0, 2, 2, 0, 1, 0), { mov: 4 }],
     ['arciere', 'falco', 'Occhio di falco', 'falco', V(3, 2, 0, 3, 1, 1, 1, 1), {}],
-    ['arciere', 'battitore', 'Battitore', 'passo', V(4, 2, 0, 1, 3, 1, 2, 1), { armi: ['arco', 'spada'], dono: 'lama', mov: 6 }],
+    ['arciere', 'battitore', 'Battitore', 'passo', V(4, 2, 0, 1, 3, 1, 2, 1), { armi: ['arco', 'spada'], dono: 'lama', mov: 5 }],
     ['ombra', 'notturno', 'Lama notturna', 'solitario', V(2, 3, 0, 3, 1, 1, 0, 1), {}],
-    ['ombra', 'funambolo', 'Funambolo', 'agile', V(3, 1, 0, 2, 3, 2, 1, 1), { mov: 7 }],
+    ['ombra', 'funambolo', 'Funambolo', 'agile', V(3, 1, 0, 2, 3, 2, 1, 1), { mov: 6 }],
     ['fuochista', 'piromante', 'Piromante', 'ardore', V(3, 0, 3, 2, 1, 1, 1, 2), {}],
     ['fuochista', 'lanternaio', 'Portalanterna', 'luce', V(4, 0, 2, 1, 1, 2, 2, 3), { armi: ['magia', 'cura'], dono: 'rintocco' }],
     ['curatrice', 'maestrerbe', 'Mano d’oro', 'mani', V(4, 0, 3, 1, 1, 2, 1, 3), {}],
@@ -134,7 +134,7 @@
     ['sciame', 'costellazione', 'Costellazione', 'eco', V(4, 0, 2, 1, 1, 2, 2, 3), {}],
     ['sciame', 'bufera', 'Bufera di luci', 'agile', V(3, 0, 3, 2, 2, 1, 1, 1), {}],
     ['spettro', 'roveto', 'Roveto', 'furia', V(4, 3, 3, 1, 1, 0, 2, 1), {}],
-    ['spettro', 'spina', 'Spina', 'solitario', V(3, 2, 2, 3, 3, 0, 1, 1), { mov: 5 }],
+    ['spettro', 'spina', 'Spina', 'solitario', V(3, 2, 2, 3, 3, 0, 1, 1), { mov: 4 }],
   ].forEach(([da, id, nome, talento, bonus, x]) => {
     const c = CLASSI[da];
     CLASSI[id] = { nome, segno: c.segno, da, talento, bonus, dono: x.dono, mov: x.mov || c.mov, cos: c.cos + 1, armi: x.armi || c.armi, tag: c.tag, base: c.base.map((v, i) => v + bonus[i]), cres: c.cres, look: Object.assign({}, c.look, { shoulders: 'tondi', cloak: 'lungo' }) };
