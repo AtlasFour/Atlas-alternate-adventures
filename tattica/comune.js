@@ -20,7 +20,7 @@ const Mem = {
   scrivi(k, v) { try { localStorage.setItem('tattica-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   togli(k) { try { localStorage.removeItem('tattica-' + k); } catch (e) { /* memoria non disponibile */ } },
 };
-const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', mano: 'dx', passa: true, veloce: false, testo: 'normale' }, Mem.leggi('opzioni', {}));
+const Opz = Object.assign({ scontri: 'riquadro', scontriDi: 'tutti', fila: 'basso', mano: 'dx', passa: true, veloce: false, testo: 'normale', musica: '2', effetti: '2' }, Mem.leggi('opzioni', {}));
 if (Opz.duelli === false) Opz.scontri = 'mappa'; delete Opz.duelli; // la vecchia scelta «scontri in grande»
 
 // Ognuno parla col suo passo: più di 1 è lento, meno di 1 è svelto. Chi non c'è vale 1.
@@ -82,6 +82,7 @@ function avviso(t) { $('avviso').textContent = t; $('avviso').hidden = false; cl
 // Foglio dal basso. foglio(titolo, figli...) lo apre, chiudi() lo chiude.
 let fuocoPrima = null, allaChiusura = null;
 function foglio(titolo, ...figli) {
+  if ($('foglio').hidden) Suono.fai('foglio', .5);
   if ($('foglio').hidden) fuocoPrima = document.activeElement;
   allaChiusura = null;
   const box = el('div', { className: 'carta', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo, tabIndex: -1 }, el('h2', {}, titolo), ...figli);
@@ -136,11 +137,12 @@ function arco(u, dove, lato) {
   g.drawImage(im, -x, -y); return el('span', { className: 'busto ' + (lato || '') }, c);
 }
 // Le opzioni, uguali dal titolo e in battaglia. «dopo» ridispone lo schermo quando serve.
+const LIVELLI = { 3: 'Alta', 2: 'Media', 1: 'Bassa', 0: 'Spenta' };
 function vociOpzioni(dopo) {
-  const segna = () => { Mem.scrivi('opzioni', Opz); if (dopo) dopo(); };
+  const segna = () => { Mem.scrivi('opzioni', Opz); Suono.regola(); if (dopo) dopo(); };
   const casella = (t, k) => el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: Opz[k], onchange: e => { Opz[k] = e.target.checked; segna(); } }), t);
   const scelta = (t, k, voci) => el('label', { className: 'scelta' }, t, el('select', { onchange: e => { Opz[k] = e.target.value; segna(); } }, Object.entries(voci).map(([v, n]) => el('option', { value: v, selected: Opz[k] === v }, n))));
-  return [el('div', { className: 'due' }, scelta('Mano che gioca', 'mano', { dx: 'Destra', sx: 'Sinistra' }), scelta('Compagni', 'fila', { basso: 'Sul foglio', lato: 'In colonna' }), scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' })), casella('Animazioni veloci', 'veloce'), casella('Passa il turno da solo quando hanno agito tutti', 'passa')];
+  return [el('div', { className: 'due' }, scelta('Mano che gioca', 'mano', { dx: 'Destra', sx: 'Sinistra' }), scelta('Compagni', 'fila', { basso: 'Sul foglio', lato: 'In colonna' }), scelta('Scontri', 'scontri', { riquadro: 'In un riquadro', grande: 'A schermo grande', mappa: 'Solo sulla mappa' }), scelta('Quali mostrare', 'scontriDi', { tutti: 'Tutti', miei: 'Solo i miei attacchi' }), scelta('Testo dei dialoghi', 'testo', { lento: 'Lento', normale: 'Normale', subito: 'Subito' }), scelta('Musica', 'musica', LIVELLI), scelta('Effetti', 'effetti', LIVELLI)), casella('Animazioni veloci', 'veloce'), casella('Passa il turno da solo quando hanno agito tutti', 'passa')];
 }
 
 const App = {

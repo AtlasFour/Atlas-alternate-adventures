@@ -5,6 +5,19 @@
 })(typeof self !== 'undefined' ? self : this, {
   id: 'nona-campana', titolo: 'Le cronache di Aldervane',
   descrizione: 'Otto campane tengono lontana la Bruma. La nona non ha mai suonato. Una sera ne manca una, ed era il turno di Maerin.',
+  // La musica segue il luogo (sfondo della scena) e la luce della mappa. Qui solo le eccezioni: i nomi sono quelli di musica.js.
+  musiche: {
+    scene: {
+      inizio: 'festa', ceneri: 'triste', allarme: 'notte', dopo_selce: 'triste', dopo_zeno: 'triste', processo: 'sala', consiglio: 'sala', confessione: 'triste', jorrin_vero: 'triste', piazza_polvere: 'triste', saluto_drusk: 'triste', nona: 'torre', registro_fine: 'finale',
+      casa_nyssel: 'triste', anno_meta: 'finale', piazza_notte: 'triste', ardreth_addio: 'triste', vero_voto: 'finale', tace_festa: 'festa', casa_festa: 'festa',
+      cerchio_tomba: 'triste', corda_nona_prima: 'vento', suona_nona: 'vento', anno_dopo: 'triste', corda_ferma: 'vento', ferma_ferito: 'triste', ferma_processo: 'sala', processo_fine: 'finale',
+    },
+    mappe: {
+      cappella: 'capo', rovi: 'capo', sala: 'capo', suilen: 'capo', fonderia: 'capo', vetrata: 'capo', gancio: 'capo', ponte_ardreth: 'capo', porta_torre: 'capo', seggio_nona: 'capo',
+      nona: 'fine', buca_grande: 'fine', sassi_bianchi: 'fine', sala_rivolta: 'fine', portone_nona: 'fine', scale_nona: 'fine', corda_nona: 'vento',
+    },
+    finali: { 'Che bel silenzio': 'vento' },
+  },
   continua: {}, // che cosa si legge ai finali provvisori: adesso non ce ne sono più
   compiuti: {
     'I prati tornano': 'La strada delle radici è finita. Le altre tre partono dalla stessa sala, con una scelta diversa.',

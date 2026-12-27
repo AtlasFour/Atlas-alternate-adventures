@@ -280,7 +280,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   async function cammina(u, passi) {
     const q = v(u); q.anim = 'walk'; const ms = Opz.veloce ? 55 : 110;
     for (let i = 1; i < passi.length && vivo; i++) {
-      const [x0, y0] = passi[i - 1], [x, y] = passi[i]; if (x !== x0) q.gira = x < x0;
+      const [x0, y0] = passi[i - 1], [x, y] = passi[i]; if (x !== x0) q.gira = x < x0; if (!Opz.veloce || i % 2) Suono.passo(D.suolo(st.righe, x, y));
       if (FERMO) { q.x = x; q.y = y; continue; }
       const t0 = performance.now(); let p = 0; while (p < 1 && vivo) { await new Promise(requestAnimationFrame); p = Math.min(1, (performance.now() - t0) / ms); q.x = x0 + (x - x0) * p; q.y = y0 + (y - y0) * p; }
     }
@@ -333,22 +333,23 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
     if (ev.duello) {
       const [a, d] = ev.duello; await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev);
-      for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
+      for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); await parlano({ quando: 'cade', chi: [u] }, [u]); }
       for (const x of [a, d]) { const u = R.trova(st, x.id); if (u && u.pv <= u.stat.pv / 2) await parlano({ quando: 'ferito', chi: [u] }); }
     }
     for (const e of ev) {
       if (e.tipo === 'carro') { const u = R.trova(st, e.id) || (ev.find(s => s.tipo === 'salvo' && s.chi.id === e.id) || {}).chi; if (!u) continue; const via = !R.trova(st, u.id); if (via) st.unita.push(u); centra(u.x, u.y, true); await cammina(u, e.strada); if (via) st.unita = st.unita.filter(o => o !== u); continue; }
       if (e.tipo === 'salvo') { lampo(e.chi.x, e.chi.y, 'Salvo', '#8dffc0'); avviso(`${nome(e.chi)} è al sicuro`); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'salvo', chi: [e.chi] }, [e.chi]); continue; }
-      if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
-      if (e.tipo === 'tocco') { const o = mappaCamp.campana || st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
+      if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai(st.bussa ? 'botta' : 'campana', .9); centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
+      if (e.tipo === 'tocco') { const o = mappaCamp.campana || st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); Suono.fai('campana'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
       if (e.tipo === 'apre') { avviso('Si fanno da parte'); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'apre' }, e.chi); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       const u = R.trova(st, e.id || e.a);
-      if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); ui(); await attesa(Opz.veloce ? 250 : 600); }
-      if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} si unisce a te!`); await attesa(900); }
-      if (e.tipo === 'arriva') { centra(u.x, u.y); avviso(`Rinforzi nemici: ${nome(u)}`); await attesa(Opz.veloce ? 350 : 750); }
+      if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); Suono.fai('cura', .8); ui(); await attesa(Opz.veloce ? 250 : 600); }
+      if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} si unisce a te!`); Suono.fai('unito', .7); await attesa(900); }
+      if (e.tipo === 'arriva') { centra(u.x, u.y); avviso(`Rinforzi nemici: ${nome(u)}`); Suono.fai('corno', .4); await attesa(Opz.veloce ? 350 : 750); }
       if (e.tipo === 'exp' && e.livello && u) await new Promise(r => {
+        Suono.fai('livello', .8);
         foglio(`${nome(u)} sale al livello ${e.livello}`, el('div', { className: 'scheda' }, Sprite.volto(u), el('div', { className: 'stat', style: 'grid-template-columns:1fr 1fr;font-size:16px' }, R.STAT.map(k => el('span', {}, el('span', {}, R.NOMI_STAT[k]), el('b', { style: e.su[k] ? 'color:var(--rosso)' : '' }, u.stat[k] + (e.su[k] ? ' +1' : '')))))), btn('Avanti', chiudi, 'si')); allaChiusura = r;
       });
     }
@@ -369,7 +370,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     async function colpo() {
       if (occupato || st.esito) return; occupato = true; ferma = false; ui(); const m = lei(), h = lui();
       if (R.dist(m, h) > 1) { const r = R.raggiungibili(st, m), p = Object.values(r).filter(p => p.libera && R.dist(p, h) === 1).sort((a, b) => a.c - b.c)[0]; if (p) { await cammina(m, R.percorso(r, p.x, p.y)); m.x = p.x; m.y = p.y; } else { m.x = v(m).x = h.x; m.y = v(m).y = h.y + 1; } }
-      v(m).anim = 'attack'; v(m).t = 0; await attesa(FERMO ? 0 : 380); const n = colpi() + 1, male = n > FRASI.length ? h.pv : Math.floor(h.stat.pv / 6.2);
+      v(m).anim = 'attack'; v(m).t = 0; Suono.colpo('spada'); await attesa(FERMO ? 0 : 380); const n = colpi() + 1, male = n > FRASI.length ? h.pv : Math.floor(h.stat.pv / 6.2);
       v(h).colpito = 340; h.pv = Math.max(0, h.pv - male); lampo(h.x, h.y, male, '#ffb0a0'); st.vars.colpi_dati = n; await attesa(FERMO ? 0 : 420); v(m).anim = 'idle';
       if (n > FRASI.length) { const q = v(h); ombre.push({ x: q.x, y: q.y, cod: codice(h), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); st.unita = st.unita.filter(u => u !== h); st.vars.haldrek_caduto = 1; return chiude(); }
       salva(st); await dice({ speaker: 'Haldrek', text: FRASI[n - 1] }, h, () => { }); parlante = prosegui = null; occupato = false; if (vivo) ui();
@@ -384,9 +385,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Scontro ravvicinato, con i due sprite in grande. Un tocco lo accelera.
   async function duello(a, d, ev) {
     centra(d.x, d.y, true);
-    const colpi = ev.filter(e => e.tipo === 'colpo'), exp = ev.find(e => e.tipo === 'exp');
+    const armaDi = id => (R.ARMI[(u => u.armi[R.attiva(u)] || u.armi[0])(id === a.id ? a : d)] || {}).tipo, colpi = ev.filter(e => e.tipo === 'colpo'), exp = ev.find(e => e.tipo === 'exp');
     if (Opz.scontri === 'mappa' || FERMO || (Opz.scontriDi === 'miei' && a.lato === 'loro')) {
-      for (const c of colpi) { const q = viste[c.da], z = viste[c.a]; if (q) { q.anim = 'attack'; q.t = 0; } if (z && c.colpito) { z.anim = 'hurt'; z.t = 0; z.colpito = 340; } if (z) lampo(z.x, z.y, c.colpito ? c.danno : 'Mancato', c.critico ? '#ffe08a' : c.colpito ? '#ffd0c2' : '#fff'); avviso(c.colpito ? `${nome(c.da === a.id ? a : d)}: ${c.danno} danni${c.critico ? ', critico!' : ''}` : `${nome(c.da === a.id ? a : d)} manca il colpo`); await attesa(Opz.veloce ? 300 : 650); for (const w of [q, z]) if (w) w.anim = 'idle'; }
+      for (const c of colpi) { Suono.colpo(armaDi(c.da)); setTimeout(() => Suono.arriva(armaDi(c.da), c), 110); const q = viste[c.da], z = viste[c.a]; if (q) { q.anim = 'attack'; q.t = 0; } if (z && c.colpito) { z.anim = 'hurt'; z.t = 0; z.colpito = 340; } if (z) lampo(z.x, z.y, c.colpito ? c.danno : 'Mancato', c.critico ? '#ffe08a' : c.colpito ? '#ffd0c2' : '#fff'); avviso(c.colpito ? `${nome(c.da === a.id ? a : d)}: ${c.danno} danni${c.critico ? ', critico!' : ''}` : `${nome(c.da === a.id ? a : d)} manca il colpo`); await attesa(Opz.veloce ? 300 : 650); for (const w of [q, z]) if (w) w.anim = 'idle'; }
       return;
     }
     let ritmo = Opz.veloce ? 2.2 : 1, corre = true;
@@ -411,7 +412,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     requestAnimationFrame(quadro); const passo = ms => attesa(ms / ritmo); await passo(420);
     for (const k of colpi) {
       const q = pose[k.da], z = pose[k.a], posa = (o, n) => { o.anim = n; o.t = 0; };
-      posa(q, 'attack'); await passo(250);
+      posa(q, 'attack'); Suono.colpo(armaDi(k.da)); await passo(250); Suono.arriva(armaDi(k.da), k);
       const num = el('div', { className: 'num px', style: z.x ? 'right:16%' : 'left:16%' }, k.colpito ? (k.critico ? 'Critico ' : '') + k.danno : 'Mancato'); scena.append(num);
       if (k.colpito) { posa(z, 'hurt'); if (k.danno) { scossa = k.critico ? 380 : 160; if (k.critico) lampoB = 200; for (let i = 0; i < (k.critico ? 22 : 11); i++) scintille.push({ x: z.x ? W - 44 : 42, y: TERRA - 16, vx: (Math.random() - .5) * .16, vy: -.12 * Math.random(), t: 0, c: ['#fff6dc', '#ffd65a', '#ff8a4c'][i % 3] }); } z.u.pv = k.pv; stato(); }
       await passo(420); posa(q, 'idle'); if (z.u.pv <= 0) { posa(z, 'death'); await passo(800); } else posa(z, 'idle'); num.remove(); await passo(120);
@@ -420,7 +421,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     corre = false; box.remove(); ferma();
   }
 
-  async function annuncia(t, col) { if (FERMO) { avviso(t); return; } const f = el('div', { id: 'fase', className: 'px ' + col }, t); campo.append(f); await attesa(Opz.veloce ? 600 : 1100); f.remove(); }
+  async function annuncia(t, col) { if (col === 'loro') Suono.fai('gong', .5); if (FERMO) { avviso(t); return; } const f = el('div', { id: 'fase', className: 'px ' + col }, t); campo.append(f); await attesa(Opz.veloce ? 600 : 1100); f.remove(); }
   async function turnoNemico() {
     if (occupato || st.esito) return; scatta(); lascia(); guarda = null; occupato = true;
     const ev = R.passa(st), carri = ev.filter(e => e.tipo === 'carro' || e.tipo === 'salvo');
@@ -440,12 +441,12 @@ function Battaglia(camp, st, fine, salva, prova) {
     occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y, true); ui();
   }
   function riavvolgi() {
-    if (!foto.length || !st.clessidre) return; const n = st.clessidre - 1, detti = st.detti, p = foto.pop();
+    if (!foto.length || !st.clessidre) return; Suono.brano(musicaBattaglia(camp, st.mappa)); const n = st.clessidre - 1, detti = st.detti, p = foto.pop();
     for (const k of Object.keys(st)) delete st[k]; Object.assign(st, p, { clessidre: n, detti }); for (const k in viste) delete viste[k];
     occupato = false; guarda = attore = null; ombre.length = 0; lascia(); ricalcola(); salva(st); ui(); avviso('Un passo indietro');
   }
   async function finita() {
-    const vinta = st.esito === 'vittoria'; if (vinta) await parlano({ quando: 'vittoria' }); if (!vivo) return; salva(st); $('foglio').dataset.fisso = '1'; const via = f => () => { delete $('foglio').dataset.fisso; chiudi(); f(); };
+    const vinta = st.esito === 'vittoria'; if (vinta) await parlano({ quando: 'vittoria' }); if (!vivo) return; salva(st); Suono.brano(vinta ? 'vittoria' : 'triste'); $('foglio').dataset.fisso = '1'; const via = f => () => { delete $('foglio').dataset.fisso; chiudi(); f(); };
     const m = camp.mappe[st.mappa] || {}, patt = st.mappa === '~pattuglia';
     const caduti = st.caduti.map(id => (camp.eroi.find(e => e.id === id) || {}).nome).filter(Boolean);
     foglio(vinta ? 'Vittoria' : 'Sconfitta', el('p', {}, vinta ? `In ${st.turno} ${st.turno === 1 ? 'turno' : 'turni'}. ${caduti.length ? 'Caduti: ' + caduti.join(', ') + '.' : 'Tutti in piedi.'}${!prova && (m.premio || patt) ? ` Ricevi ${m.premio || 50} rintocchi.` : ''}` : st.scaduto ? mappaCamp.scaduto || 'Il tempo è finito.' : 'Il capo squadra è caduto.'),
@@ -510,7 +511,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   tela.addEventListener('wheel', e => { e.preventDefault(); const p = qui(e); ingrandisci(lato * Math.exp(-e.deltaY * .0015), p.x, p.y); }, { passive: false });
 
   const ro = new ResizeObserver(misura); ro.observe(campo);
-  nodo.via = () => { vivo = false; ro.disconnect(); };
+  Suono.brano(musicaBattaglia(camp, st.mappa));
+  const lontane = mappaCamp.corda ? setInterval(() => Suono.fai('lontana', .5), 11000) : 0; // alla corda niente musica: vento, e ogni tanto una campana
+  nodo.via = () => { vivo = false; clearInterval(lontane); ro.disconnect(); };
   nodo.st = st; nodo.tocca = tocca; nodo.punto = (x, y) => { const r = tela.getBoundingClientRect(); return [r.left + (x + .5) * lato - cam.x, r.top + (y + .5) * lato - cam.y]; };
   App.mostra(nodo); misura(); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y); ui(); requestAnimationFrame(disegna);
   if (st.esito) finita(); else { if (st.fase === 'loro') { st.fase = 'noi'; ui(); } if (st.turno === 1) parlano({ quando: 'inizio' }).then(() => { if (vivo) salva(st); }); }

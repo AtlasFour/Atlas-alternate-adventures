@@ -29,7 +29,9 @@ function fondale(nome) {
 function crediti() {
   foglio('Crediti', el('p', { style: 'margin:0' }, el('b', {}, 'Personaggi, storia e regole: '), 'Le cronache di Aldervane: La nona campana.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Terreni, alberi, case e oggetti: '), 'Liberated Pixel Cup, revisione di Eliza Wyatt (DeathsDarling) con opere di Lanea Zimmerman (Sharm), Hyptosis, Demetrius, BlueCarrot16, YuriNikolai e Richard Kettering (Jetrel). Licenza OGA-BY 3.0, con ritagli e modifiche. github.com/ElizaWy/LPC'),
-    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0, ricomposti con alberi e case della stessa raccolta.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'), btn('Chiudi', chiudi, 'si'));
+    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0, ricomposti con alberi e case della stessa raccolta.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Musiche: '), 'dalla colonna sonora di 0 A.D., © Wildfire Games (www.wildfiregames.com): Omri Lahav, Allan Brown, Sam Gossner, Boris Hansen e i musicisti del progetto. Licenza CC BY-SA 3.0. Magical Theme di remaxim, CC BY 3.0, e Boss Theme dei compositori di Flare: Empyrean Campaign, Brandon Morris e remaxim, © Clint Bellanger e collaboratori, CC BY-SA 3.0. Vento di Luke.RUSTLTD, CC0. Brani accorciati e riportati allo stesso volume. L’elenco completo è in Opzioni, Musiche.'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Effetti: '), '0 A.D. (Wildfire Games) e Flare, CC BY-SA 3.0; campane di Fun Gi Development, CC BY 3.0; rubberduck e yd, CC0. Testi delle licenze: creativecommons.org/licenses'), btn('Chiudi', chiudi, 'si'));
 }
 // "Capitolo 5: Il posto a tavola" di una partita salvata: è l'ultimo titolo di capitolo prima della scena in cui si trova.
 function doveSiamo(c) {
@@ -42,7 +44,7 @@ function schedaPartita(c) {
   return { cap, nome: nome || '', sotto: [stradaDi(c), `livello ${liv}`, c.quando && new Date(c.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ') };
 }
 function titolo(id) {
-  Registro.length = 0; camp = App.campagna(id || (camp && camp.id) || Mem.leggi('ultima', CAMPAGNA.id)) || CAMPAGNA; Mem.scrivi('ultima', camp.id);
+  Suono.brano('titolo'); Registro.length = 0; camp = App.campagna(id || (camp && camp.id) || Mem.leggi('ultima', CAMPAGNA.id)) || CAMPAGNA; Mem.scrivi('ultima', camp.id);
   storia = leggiStoria(camp).story; const tutte = partite().filter(x => x.c), ultima = tutte.slice().sort((a, b) => (b.c.quando || 0) - (a.c.quando || 0))[0], veri = finaliVeri(), f = finali(camp.id).filter(x => veri.some(e => e.id === x));
   const s = ultima && schedaPartita(ultima.c), nostra = camp.id === CAMPAGNA.id;
   const voce = (icona, testo, fn, nome) => el('button', { type: 'button', 'aria-label': nome || testo, onclick: fn }, Arte.icona(icona), el('span', {}, testo));
@@ -67,14 +69,14 @@ function finestra(c) {
   const lumi = FERMO ? '' : Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 41 + 9) % 94}%;top:${38 + (i * 29) % 50}%;animation-delay:-${(i * 2.3).toFixed(1)}s;animation-duration:${11 + i % 5 * 2}s` }));
   const nodo = el('div', { className: 'finestra' }, el('div', { className: 'vetro' }, panorama, !FERMO && Arte.nebbia(1), !FERMO && Arte.nebbia(4), lumi, campana, el('div', { className: 'gente', 'aria-hidden': 'true' }, quadri)));
   // La campana respira piano; toccata, si slancia e si smorza. Si ridisegna solo quando cambia posa.
-  let t = 0, ora = 0, colpo = 14, id = 0; const suona = () => { colpo = t; if (!FERMO) { const o = el('u', {}); cerchi.append(o); setTimeout(() => o.remove(), 1900); } };
+  let t = 0, ora = 0, colpo = 14, id = 0; const suona = () => { colpo = t; Suono.fai('campana'); if (!FERMO) { const o = el('u', {}); cerchi.append(o); setTimeout(() => o.remove(), 1900); } };
   const passo = () => { t++; const d = t - colpo, p = d >= 0 && d < 26 ? Math.round(6 * Math.sin(d * .95) * Math.exp(-d / 9)) : [0, 1, 1, 1, 0, -1, -1, -1][(t >> 2) % 8]; if (p !== ora) pende(ora = p); if (t % 2 === 0) quadri.forEach((q, i) => { const n = Sprite.fotogramma('idle', t * 120 + i * 260); if (n !== q.n) posa(q, q.n = n); }); };
   nodo.avvia = () => { if (!FERMO) id = setInterval(passo, 120); }; nodo.via = () => clearInterval(id); return nodo;
 }
 const finaliVeri = () => storia.endings.filter(e => !(camp.continua || {})[e.title]);
 function apri(n) { posto = n; corsa = Mem.leggi(chiaveCorsa(n), null); chiudi(); if (corsa) riprendi(); else titolo(); }
 function opzioni() {
-  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
+  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
 }
 // Ogni finale è una vetrata: spenta finché non lo si trova.
 const PAESI = { radici: 'monte', guado: 'bruma', rivolta: 'villaggio', nona: 'torre' };
@@ -158,7 +160,7 @@ function rileggi() {
 // La scena resta la stessa da una battuta all'altra: cambiano solo i volti che entrano o escono e il testo nel riquadro.
 let Palco = null;
 function scena(p) {
-  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; if (!p.fermo && nome !== corsa.sfondo) corsa.palco = null; corsa.sfondo = nome; // luogo nuovo: chi c'era prima esce di scena
+  const it = p.item || {}, sc = storia.scenes[corsa.stato.scene], nome = p.sfondo || (sc && sc.background) || corsa.sfondo || 'torre'; if (!p.fermo && nome !== corsa.sfondo) corsa.palco = null; corsa.sfondo = nome; if (!p.fermo) musicaScena(corsa.stato.scene, nome, !!(sc && sc.background)); // luogo nuovo: chi c'era prima esce di scena
   if (p.kind === 'text' && !p.fermo) corsa.palco = E.nextStage(corsa.palco, it, storia.meta.protagonista);
   const procedi = p.procedi || (() => { corsa.stato.index++; avanti(); });
   let P = Palco && Palco.nodo === App.schermo && Palco.nodo.isConnected && Palco.sfondo === nome && Palco.fermo === !!p.fermo ? Palco : null;
@@ -246,7 +248,7 @@ function finale(it) {
   if (camp.prosegue) return primaParte(it);
   const amici = (camp.legami || []).filter(l => l.epilogo && (corsa.legami[R.chiave(l.a, l.b)] || {}).visti >= 3 && !corsa.persi.includes(l.a) && !corsa.persi.includes(l.b));
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); } Mem.togli(chiaveCorsa(posto));
-  const c = fondale(corsa.sfondo);
+  Suono.brano('finale'); const c = fondale(corsa.sfondo);
   App.mostra(el('section', { className: 'piena fine-storia' }, c, el('div', { className: 'velo-fine', 'aria-hidden': 'true' }), el('div', { className: 'carta pila scorri fine' }, testata('Finale', it.title), ...amici.map(l => el('p', { style: 'margin:0' }, l.epilogo)), elencoFinali(storia.endings, f, '???'), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
@@ -257,6 +259,7 @@ function epiloghi(t) {
 }
 // La storia non è finita: la partita resta salvata, e si può tornare all'ultima scelta.
 function primaParte(it) {
+  Suono.brano(((camp.musiche || {}).finali || {})[it.title] || 'finale');
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); }
   App.mostra(el('section', { className: 'piena fine-storia' }, fondale(corsa.sfondo), el('div', { className: 'velo-fine', 'aria-hidden': 'true' }), el('div', { className: 'carta pila scorri fine' }, testata((camp.compiuti || {})[it.title] ? 'Finale' : 'Per ora la storia si ferma qui', it.title), el('p', { style: 'margin:0' }, (camp.compiuti || {})[it.title] || (camp.continua || {})[it.title] || 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
     ...epiloghi(it.title),
