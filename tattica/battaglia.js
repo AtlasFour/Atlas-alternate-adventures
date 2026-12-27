@@ -222,7 +222,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Scheda completa: tocco sul ritratto, o pressione lunga nella fila.
   function scheda(u) {
     const t = R.TALENTI[R.CLASSI[u.classe].talento];
-    foglio(nome(u), riga(u), regolaSegno(u), stat(u), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), capoMossa(u), u.pegno && segnoPegno(u.pegno), ...R.insieme(st, u).map(p => segnoPegno(p)), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { className: 'arsenale' }, Arte.icona(w.tipo), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u, st)}, ${gittata(u, a)}` : `potenza ${R.potenza(u, w)}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`, w.con ? ', ' + vicinoA(w) : '')); })), btn('Chiudi', chiudi, 'si'));
+    foglio(nome(u), riga(u), regolaSegno(u), stat(u), u.ospite && el('p', { className: 'tenue', style: 'margin:0' }, 'Ospite: combatte con te in questo scontro, oltre ai quattro della squadra.'), t && el('p', { style: 'margin:0' }, el('b', {}, t.nome + ': '), t.testo), capoMossa(u), u.pegno && segnoPegno(u.pegno), ...R.insieme(st, u).map(p => segnoPegno(p)), el('div', { className: 'elenco' }, u.armi.map(a => { const w = R.ARMI[a]; return el('div', { className: 'arsenale' }, Arte.icona(w.tipo), el('b', {}, w.nome), el('div', { className: 'tenue' }, w.tipo === 'cura' ? `cura ${R.potereCura(u, st)}, ${gittata(u, a)}` : `potenza ${R.potenza(u, w)}, mira ${w.mira}, critico ${w.crit || 0}, ${gittata(u, a)}`, w.con ? ', ' + vicinoA(w) : '')); })), btn('Chiudi', chiudi, 'si'));
     $('foglio').querySelector('.unita').disabled = true;
   }
   const gittata = (u, a) => { const w = R.ARMI[a], p = w.tipo === 'cura' ? { min: 1, max: R.raggioCura(u) } : R.portata(u, w); return 'distanza ' + (p.min === p.max ? p.max : `${p.min}–${p.max}`); };
@@ -429,7 +429,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (e.tipo === 'tiene' || e.tipo === 'riflesso') { const u = R.trova(st, e.id); if (!u) continue; const q = v(u); if (e.tipo === 'tiene') { lampo(q.x, q.y, 'Tiene!', '#ffe08a'); avviso(`${nome(u)} resta in piedi con 1 di vita`); } else { q.colpito = 340; lampo(q.x, q.y, e.danno, '#cfe6ff'); avviso(`Il vetro rimanda ${e.danno} danni`); } ui(); await attesa(Opz.veloce ? 250 : 650); continue; }
       const u = R.trova(st, e.id || e.a);
       if (e.tipo === 'cura' && e.quanto) { u && centra(u.x, u.y, true); lampo(u.x, u.y, '+' + e.quanto, '#8dffc0'); avviso(`${nome(u)} recupera ${e.quanto} di vita`); Suono.fai('cura', .8); ui(); await attesa(Opz.veloce ? 250 : 600); }
-      if (e.tipo === 'unito') { const w = u || e.fuori; delete viste[e.id]; await parlano({ quando: 'parla', chi: [w] }); avviso(e.fuori ? `${nome(w)} si unisce a te! In campo siete già in quattro: ti aspetta fuori` : `${nome(w)} si unisce a te!`); Suono.fai('unito', .7); await attesa(900); }
+      if (e.tipo === 'unito') { delete viste[e.id]; await parlano({ quando: 'parla', chi: [u] }); avviso(`${nome(u)} combatte con te: dal prossimo turno decidi tu le sue mosse`); Suono.fai('unito', .7); await attesa(900); }
       if (e.tipo === 'arriva') { centra(u.x, u.y, true); avviso(`Rinforzi nemici: ${nome(u)}`); Suono.fai('corno', .4); await attesa(Opz.veloce ? 350 : 750); }
       if (e.tipo === 'exp' && e.livello && u) await new Promise(r => {
         Suono.fai('livello', .8);

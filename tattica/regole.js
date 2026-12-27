@@ -634,11 +634,11 @@
   // Un nemico che è anche un eroe della campagna si può convincere: solo il capo squadra può parlargli.
   const convincibile = (st, a, d) => a.capo && a.lato === 'noi' && d.lato === 'loro' && !!d.eroe && dist(a, d) === 1;
   function parla(st, a, d) {
-    lascia(st, d); const piena = st.unita.filter(o => o.lato === 'noi' && !o.guida).length >= COSTANTI.inCampo;
-    Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false }); st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true;
-    if (piena) st.unita = st.unita.filter(o => o !== d); // in campo si è già in quattro: entra in squadra e aspetta fuori
+    lascia(st, d);
+    // ospite: ai nostri ordini per questo scontro, senza occupare uno dei quattro posti
+    Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false, ospite: 1 }); st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true;
     controlla(st);
-    return [Object.assign({ tipo: 'unito', id: d.id }, piena ? { fuori: d } : {})];
+    return [{ tipo: 'unito', id: d.id }];
   }
   // ---------- dialoghi in battaglia ----------
   // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.

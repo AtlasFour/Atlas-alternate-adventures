@@ -69,7 +69,6 @@ for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
       const trovati = [...(st.presi || []).map(x => x.pegno), ...(DONI[id] || [])]; for (const p of trovati) { const chi = p === 'lanterna' ? sq.filter(e => !e.pegno && !e.capo).sort((a, b) => b.stat.dif - a.stat.dif)[0] : sq.find(e => !e.pegno); if (chi) chi.pegno = p; } // i pegni trovati vanno a chi non ne ha
-      for (const e of CAMP.eroi) if (st.vars[e.id + '_con_noi'] && !vars[e.id + '_con_noi'] && !sq.some(o => o.id === e.id)) sq.push(R.cresciuto(R.creaEroe(e), Math.round(media()) - 1, s)); // convinto con la squadra già al completo
       R.riposo(sq.filter(e => !vivi[e.id] && !st.caduti.includes(e.id)), sq.filter(e => vivi[e.id]), s * 1000 + k);
       if (conLegami) cresce(punti, dati, sq, st, giro++);
       Object.assign(vars, st.vars); if (!CAP1.includes(id)) sq.forEach(u => { if (R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[s % 2]); }); // come nelle visite in città
