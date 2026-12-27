@@ -94,6 +94,7 @@ function Editor(orig, scheda) {
       el('div', { className: 'due' }, campo('Una campana suona ogni… turni (0 = mai)', m.suonaOgni || 0, v => { v = Math.max(0, Math.min(20, +v || 0)); if (v) m.suonaOgni = v; else { delete m.suonaOgni; delete m.nostra; } }, { type: 'number', min: 0, max: 20 }),
         scelta('Quella campana suona', { loro: 'Contro di noi', noi: 'Per noi' }, m.nostra ? 'noi' : 'loro', v => { if (v === 'noi') m.nostra = true; else delete m.nostra; })),
       campo('Chi non combatte si sposta al turno (0 = mai)', m.aprono || 0, v => { v = Math.max(0, Math.min(40, +v || 0)); if (v) m.aprono = v; else delete m.aprono; }, { type: 'number', min: 0, max: 40 }),
+      el('label', { className: 'riga' }, el('input', { type: 'checkbox', checked: !!m.imboscata, onchange: e => { if (e.target.checked) m.imboscata = true; else delete m.imboscata; salva(); } }), 'Imboscata: non si scelgono i posti'),
       campo('Premio in rintocchi', m.premio || 0, v => { m.premio = Math.max(0, +v || 0); }, { type: 'number', min: 0, max: 999 }),
       scelta('Se la battaglia è persa', scene, m.sconfitta || '', v => { if (v) m.sconfitta = v; else delete m.sconfitta; }),
       el('div', { className: 'due' }, campo('Larghezza', W(), v => misura(+v || W(), H()), { type: 'number', min: 6, max: 16 }), campo('Altezza', H(), v => misura(W(), +v || H()), { type: 'number', min: 6, max: 24 })),

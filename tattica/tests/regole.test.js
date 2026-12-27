@@ -27,6 +27,17 @@ prova('segni: scudo > lama > tiro > incanto > scudo, qualunque sia l’arma', ()
   for (const [a, b] of [['scudo', 'tiro'], ['lama', 'incanto']]) assert.ok(R.SEGNI[a].batte !== b && R.SEGNI[b].batte !== a);
   for (const c in R.CLASSI) assert.ok(R.SEGNI[R.CLASSI[c].segno], c + ' senza segno');
 });
+prova('posti: ci si scambia solo sulle caselle di partenza, e mai in un’imboscata', () => {
+  const c = mini(['....', '....'], [{ classe: 'predone', x: 3, y: 0 }]); c.mappe.m.partenze.push([1, 1]); const st = R.creaBattaglia(c, 'm', [eroe(), eroe({ id: 'b', capo: false })]), [a, b] = st.unita;
+  assert.equal(R.scambia(st, a, 0, 1), false); st.schiera = c.mappe.m.partenze; assert.equal(R.scambia(st, a, 0, 1), true); assert.deepEqual([a.x, a.y, b.x, b.y], [0, 1, 0, 0]);
+  assert.equal(R.scambia(st, a, 1, 1), true); assert.deepEqual([a.x, a.y], [1, 1]); assert.equal(R.scambia(st, a, 3, 0), false); assert.equal(R.scambia(st, a, 2, 0), false);
+  assert.equal(R.imboscata({}, {}), false); assert.equal(R.imboscata({ imboscata: true }, {}), true); assert.equal(R.imboscata({ imboscata: 'tregua' }, {}), false); assert.equal(R.imboscata({ imboscata: 'tregua' }, { tregua: 1 }), true);
+});
+prova('armi: con il nemico accanto si passa da sola a quella da vicino', () => {
+  const con = (classe, armi, arma, x) => { const st = R.creaBattaglia(mini(['....', '....'], [{ classe: 'predone', x, y: 0 }]), 'm', [eroe({ classe, armi })]); st.unita[0].arma = arma; return R.daVicino(st, st.unita[0], st.unita[1]); };
+  assert.equal(con('battitore', ['arco', 'lama'], 0, 1), 1); assert.equal(con('battitore', ['arco', 'lama'], 1, 1), -1); assert.equal(con('battitore', ['arco', 'lama'], 0, 2), -1);
+  assert.equal(con('predone', ['accetta', 'scure'], 0, 1), 1); assert.equal(con('arciere', ['arco'], 0, 1), -1); assert.equal(con('curatrice', ['rintocco', 'brace'], 0, 1), -1);
+});
 prova('dialoghi in battaglia: una volta sola, il più preciso, condizioni e turni', () => {
   const c = mini(['...', '...'], [{ classe: 'predone', nome: 'Grubbok il Gabelliere', x: 1, y: 0 }]); c.dialoghi = [{ quando: 'cade', testo: 'x' }];
   c.mappe.m.dialoghi = [{ quando: 'scontro', chi: 'Grubbok', testo: 'a' }, { quando: 'scontro', chi: 'Grubbok', con: 'a', testo: 'b' }, { quando: 'turno', turno: 2, se: '!pace', testo: 'c' }, { quando: 'turno', turno: 3, se: 'pace', testo: 'd' }];

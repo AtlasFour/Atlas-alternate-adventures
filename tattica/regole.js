@@ -192,6 +192,13 @@
   // ---------- battaglia ----------
   // Un nemico con "se" c'è solo se la storia ricorda quella cosa; con "!" davanti, solo se non la ricorda.
   const presente = (n, vs) => !n.se || (n.se[0] === '!' ? !(vs || {})[n.se.slice(1)] : !!(vs || {})[n.se]);
+  // Prima di combattere si scelgono i posti, tranne in un'imboscata: vera sempre, o solo se la storia ricorda qualcosa.
+  const imboscata = (m, vs) => !!m.imboscata && (m.imboscata === true || presente({ se: m.imboscata }, vs));
+  function scambia(st, u, x, y) { // va su una casella di partenza; chi c'era prende il suo posto
+    if (!(st.schiera || []).some(p => p[0] === x && p[1] === y) || !st.schiera.some(p => p[0] === u.x && p[1] === u.y)) return false;
+    const o = st.unita.find(k => k.x === x && k.y === y); if (o && (o === u || o.lato !== 'noi' || o.guida)) return false;
+    if (o) { o.x = u.x; o.y = u.y; } u.x = x; u.y = y; return true;
+  }
   function creaBattaglia(camp, idMappa, squadra, opz) {
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
@@ -301,6 +308,12 @@
     };
   }
   // Che cosa succede se `a` attacca `d` da dove si trova ora (o da pos).
+  // Chi ha in mano un'arma che tira e il bersaglio accanto passa a quella da vicino, se ce l'ha: la più utile. -1 se non c'è niente da cambiare.
+  function daVicino(st, a, d) {
+    const ora = ARMI[a.armi[a.arma]]; if (dist(a, d) !== 1 || (ora && ora.tipo !== 'cura' && portata(a, ora).max === 1)) return -1;
+    let m = -1, quanto = -1; a.armi.forEach((k, i) => { const w = ARMI[k]; if (w.tipo === 'cura' || portata(a, w).max > 1) return; const p = previsione(st, a, d, i).a, val = p.danno * p.mira * p.volte; if (val > quanto) { quanto = val; m = i; } });
+    return m;
+  }
   function previsione(st, a0, d, indice, pos) {
     const a = Object.assign({}, a0, pos || {});
     const st2 = pos ? Object.assign({}, st, { unita: st.unita.map(u => u.id === a.id ? a : u) }) : st;
@@ -582,5 +595,5 @@
     return err;
   }
 
-  return { COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

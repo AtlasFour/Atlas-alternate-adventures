@@ -214,12 +214,17 @@ const mappaDi = id => id === '~pattuglia' ? R.pattuglia(eroiDisponibili(), corsa
 function prepara(id, prova) {
   const m = mappaDi(id); if (m.corda && !prova) { const st = R.creaBattaglia(camp, id, eroiDisponibili().filter(e => e.capo), { mappa: m, vars: corsa.stato.vars, seme: 1 }); corsa.battaglia = st; salvaCorsa(); return combattimento(st, prova); }
   const tutti = eroiDisponibili(), max = m.partenze.length, prima = corsa.schiera || [], scelti = new Set(tutti.sort((a, b) => b.capo - a.capo || prima.includes(b.id) - prima.includes(a.id)).slice(0, max).map(e => e.id)); // si riparte da chi era in campo l'ultima volta
-  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) }); corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
-  const conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
+  const via = btn('Comincia', () => { if (id !== '~pattuglia' && !prova) corsa.schiera = [...scelti]; const st = R.creaBattaglia(camp, id, tutti.filter(e => scelti.has(e.id)).map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
+    if (!sorpresa && max > 1) { // si scelgono i posti; se la battaglia è la stessa di prima, si riparte da quelli già scelti
+      st.schiera = m.partenze.map(p => p.slice()); const ieri = corsa.posti && corsa.posti.mappa === id ? corsa.posti.posti : {};
+      for (const u of st.unita) if (u.lato === 'noi' && ieri[u.eroe]) R.scambia(st, u, ...ieri[u.eroe]);
+    }
+    corsa.battaglia = st; if (!prova) salvaCorsa(); combattimento(st, prova); }, 'si');
+  const sorpresa = R.imboscata(m, corsa.stato.vars), conto = el('p', { className: 'tenue' }), agg = () => { conto.textContent = `In campo ${scelti.size} su ${Math.min(max, tutti.length)}`; via.disabled = !scelti.size; }; agg();
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.className = 'pianta';
   App.mostra(el('section', { id: 'prepara', className: 'piena' }, el('div', { className: 'scorri foglio-pagina' }, el('p', { className: 'numero' }, 'Prima della battaglia'), el('h2', {}, m.nome), Arte.fregio(),
     el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
-    el('div', { className: 'testa-elenco' }, el('h3', {}, 'La squadra'), conto), tutti.length > max && el('p', { className: 'tenue' }, 'Tocca la casella per scegliere chi viene.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); }))),
+    el('div', { className: 'testa-elenco' }, el('h3', {}, 'La squadra'), conto), tutti.length > max && el('p', { className: 'tenue' }, 'Tocca la casella per scegliere chi viene.'), sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), el('div', { className: 'elenco' }, tutti.map(e => { const b = el('input', { type: 'checkbox', checked: scelti.has(e.id), disabled: e.capo, 'aria-label': 'Porta ' + e.nome, onchange: () => { if (b.checked && scelti.size >= max) { b.checked = false; avviso('Non ci sono altri posti'); } else scelti[b.checked ? 'add' : 'delete'](e.id); agg(); } }); return schedaEroe(e, b); }))),
     el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
 }
 function combattimento(st, prova) {
@@ -229,7 +234,7 @@ function combattimento(st, prova) {
     if (come === 'ritirata') { corsa.battaglia = null; return avanti(); }
     if (prova) return prova();
     dopoBattaglia(fine, come === 'sconfitta');
-  }, s => { if (!prova) { corsa.battaglia = s; salvaCorsa(); } }, !!prova);
+  }, s => { if (!prova) { corsa.battaglia = s; if (s.posti) corsa.posti = { mappa: s.mappa, posti: s.posti }; salvaCorsa(); } }, !!prova);
 }
 function dopoBattaglia(st, persa) {
   const vars = corsa.stato.vars; Object.assign(vars, st.vars, { turni: st.turno, caduti: st.caduti.length });

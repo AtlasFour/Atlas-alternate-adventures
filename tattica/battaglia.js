@@ -117,6 +117,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     if (zone.colpi.size) zona(zone.muovi.size ? new Set([...zone.colpi].filter(k => !zone.muovi.has(k))) : zone.colpi, 'rgba(163,39,28,.34)', '#d4402c', 2, 'rgba(255,214,190,.24)');
     if (zone.cure.size) zona(zone.muovi.size ? new Set([...zone.cure].filter(k => !zone.muovi.has(k))) : zone.cure, 'rgba(38,122,84,.36)', '#a8e6bf', 2, 'rgba(226,255,236,.26)');
     if (zone.suono.size) zona(zone.suono, 'rgba(255,214,90,.24)', '#ffe08a', 2);
+    if (st.schiera) zona(new Set(st.schiera.map(p => chiave(...p))), `rgba(70,150,255,${.24 + .12 * onda})`, '#a9dcff', 2);
     if (minacce) zona(minacce, 'rgba(214,60,170,.16)', '#ff7ad0', 2);
     if (!occupato && fase !== 'azione' && fase !== 'previsione') for (const c of campane) { zona(new Set([chiave(c.x, c.y)]), `rgba(255,214,90,${.12 + .22 * onda})`, '#ffe08a', 2); }
     const o = st.obiettivo; if (R.conTraguardo(o)) { const X = ox + o.x * L, Y = oy + o.y * L; zona(new Set([chiave(o.x, o.y)]), `rgba(255,214,90,${.3 + .2 * onda})`, '#fff0b0', 2); const f = g.createLinearGradient(0, Y - L * 1.6, 0, Y + L); f.addColorStop(0, 'rgba(255,232,150,0)'); f.addColorStop(1, `rgba(255,232,150,${.35 + .2 * onda})`); g.fillStyle = f; g.fillRect(X + L * .12, Y - L * 1.6, L * .76, L * 2.5); }
@@ -222,11 +223,12 @@ function Battaglia(camp, st, fine, salva, prova) {
     const poi = () => { const i = noi.indexOf(sel), dopo = [...noi.slice(i + 1), ...noi.slice(0, i + 1)].find(u => !u.fatto && u !== sel); if (dopo) prendi(dopo); };
     const su = fila.firstChild ? [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] : [0, 0]; fila.replaceChildren(el('div', {}, noi.map(u => {
       const f = u.pv / u.stat.pv, fatto = u.fatto && st.fase === 'noi', b = el('button', { type: 'button', className: (fatto ? 'fatto' : '') + (sel === u || (guarda && guarda.unita === u) ? ' preso' : ''), 'aria-label': `${nome(u)}, vita ${u.pv} su ${u.stat.pv}${fatto ? ', ha già agito' : ''}` }, Sprite.volto(u), D.bollo(R.segno(u), 'noi'), el('i', { style: `--v:${f * 100}%;--c:${f > .6 ? '#4f8a4a' : f > .3 ? '#cf8a1d' : '#c22f1f'}` }));
-      let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; prendi(u); scheda(u); }, 650); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
-    })), Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, Arte.icona('prossimo')), { disabled: !mio || !pronti.some(u => u !== sel) })); [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] = su;
+      let t = 0, lungo = false; b.onpointerdown = () => { lungo = false; t = setTimeout(() => { lungo = true; if (!st.schiera) prendi(u); scheda(u); }, 650); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t); b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lungo) prendi(u); }; return b;
+    })), Object.assign(el('button', { type: 'button', className: 'poi', 'aria-label': 'Prossimo compagno pronto', onclick: poi }, Arte.icona('prossimo')), { disabled: !mio || !!st.schiera || !pronti.some(u => u !== sel) })); [fila.firstChild.scrollLeft, fila.firstChild.scrollTop] = su;
   }
   function prendi(u) {
     centra(u.x, u.y, true); if (occupato || st.fase !== 'noi' || st.esito || sel === u) return;
+    if (st.schiera) return disponiti(u.x, u.y);
     if (sel) { const n = nome(sel); if (rimetti()) avviso(`${n} torna al suo posto`); }
     lascia(); if (!u.fatto) return scegli(u); guarda = { x: u.x, y: u.y, unita: u }; ui();
   }
@@ -235,7 +237,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   function testa() {
     const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo], tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0, manca = st.entro ? st.entro - st.turno + 1 : 0;
     const sotto = o.tipo === 'scorta' ? `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${st.unita.filter(u => u.guida).length} in strada` : manca ? (manca === 1 ? t + ' ora!' : t) : tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t;
-    obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : 'Il tuo turno'), el('i', {}, sotto)));
+    obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : st.schiera ? 'Scegli i posti' : 'Il tuo turno'), el('i', {}, sotto)));
   }
   // In basso c'è un foglio: comandi in fondo, e sopra i particolari, solo quando servono.
   const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); if (sel) inquadra(sel, bers); };
@@ -248,6 +250,10 @@ function Battaglia(camp, st, fine, salva, prova) {
     testa(); laterale(); nodo.classList.toggle('attende', occupato || st.fase !== 'noi');
     pan.dataset.fase = occupato || st.fase !== 'noi' ? 'attesa' : fase; const bot = (...b) => { b = b.filter(Boolean); return el('div', { className: 'bottoni' + (b.length > 3 ? ' fitti' : '') }, ...(Opz.mano === 'sx' ? b : b.reverse())); }; // l'azione più importante sta sotto il pollice
     if (occupato || st.fase !== 'noi') return mostra(attore && riga(attore), el('p', { className: 'nota' }, st.fase === 'loro' ? 'Turno nemico…' : ''));
+    if (st.schiera) {
+      const dritta = el('p', { className: 'suggerimento' }, sel ? `Dove va ${nome(sel)}? Tocca il posto o un compagno.` : 'Tocca due compagni per scambiarli di posto.');
+      return mostra([sel ? riga(sel) : guarda && guarda.unita && [riga(guarda.unita), regolaSegno(guarda.unita)], dritta].flat(), bot(azione('bandiera', 'Si combatte', inizia, 'rosso'), sel && azione('indietro', 'Lascia', lascia)));
+    }
     if (fase === 'scelto') {
       const q = vicina();
       return mostra([riga(sel), armi()], bot(azione('spada', q ? 'Agisci qui' : 'Agisci da qui', () => { apriAzione(); }, q ? '' : 'oro'), q && azione('campana', 'Alla campana', async () => { await muovi(q.c.x, q.c.y); apriAzione(); }, 'oro'), azione('indietro', 'Lascia', lascia)));
@@ -271,7 +277,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       const parte = (u, x, poi, w) => el('div', { className: 'parte ' + u.lato }, el('div', { className: 'capo' }, busto(u), el('div', {}, el('b', { className: 'nome' }, D.bollo(R.segno(u), u.lato), nome(u)), barra(u, poi), el('div', { className: 'conto' }, String(u.pv), ' › ', el('b', { className: poi ? '' : 'zero' }, String(poi))))),
         x ? el('div', { className: 'tre' }, [['Danno', x.danno + (x.volte > 1 ? '×2' : '')], ['Mira', x.mira + '%'], ['Critico', x.crit + '%']].map(([k, n]) => el('span', {}, el('small', {}, k), el('b', {}, n)))) : el('div', { className: 'tre muto' }, w ? 'Non risponde' : 'Disarmato'));
       return mostra([el('div', { className: 'scontro' }, parte(sel, p.a, mio, p.armaA), parte(bers, p.d, resta, p.armaD), el('span', { className: 'esito ' + nota[0] }, nota[1])), sel.armi.length > 1 && armi()],
-        bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; bers = null; zonaBersagli(); ui(); })));
+        bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; sel.arma = origine.arma; bers = null; zonaBersagli(); ui(); })));
     }
     const pronti = st.unita.filter(u => u.lato === 'noi' && !u.fatto).length;
     const nemici = st.unita.filter(u => u.lato === 'loro').length, t = guarda && !guarda.unita && R.terreno(st, guarda.x, guarda.y);
@@ -320,6 +326,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   async function muovi(x, y) { occupato = true; ui(); zone = vuota(); await cammina(sel, R.percorso(reach, x, y)); sel.x = x; sel.y = y; occupato = false; }
   function scegliBersaglio(o) {
     bers = o; fase = 'previsione'; const r = R.dist(sel, o), ok = i => { const w = R.ARMI[sel.armi[i]]; return w && R.aTiro(sel, w, r); };
+    const corpo = R.daVicino(st, sel, o); if (corpo >= 0) { sel.arma = corpo; avviso(`${nome(sel)} impugna: ${R.ARMI[sel.armi[corpo]].nome}`); } // accanto non si tira: dal riquadro si può sempre cambiare
     if (!ok(sel.arma)) sel.arma = sel.armi.findIndex((a, i) => ok(i));
     zone = Object.assign(vuota(), { colpi: new Set([o.x + ',' + o.y]) }); v(sel).gira = o.x < sel.x || (o.x === sel.x && v(sel).gira); ui();
   }
@@ -504,14 +511,29 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
 
   // Chi si era già spostato torna da dove era partito.
-  function rimetti() { const u = sel; if (!u || (u.x === origine.x && u.y === origine.y)) return false; Object.assign(u, origine); Object.assign(v(u), { x: u.x, y: u.y }); return true; }
+  function rimetti() { const u = sel; if (!u) return false; if (u.x === origine.x && u.y === origine.y) { u.arma = origine.arma; return false; } Object.assign(u, origine); Object.assign(v(u), { x: u.x, y: u.y }); return true; }
+  // Prima di combattere: un tocco su un compagno, uno sul posto nuovo o su chi deve lasciarglielo.
+  function disponiti(x, y) {
+    const u = R.unitaIn(st, x, y), mio = u && u.lato === 'noi' && !u.guida, prima = sel;
+    if (prima && u === prima) return lascia();
+    if (prima && R.scambia(st, prima, x, y)) { for (const w of [prima, u]) if (w) Object.assign(v(w), { x: w.x, y: w.y }); Suono.passo(D.suolo(st.righe, x, y)); guarda = null; lascia(); ricalcola(); return salva(st); }
+    lascia(); if (mio) { sel = u; origine = { x: u.x, y: u.y, arma: u.arma }; guarda = null; v(u).anim = 'walk'; return ui(); }
+    guarda = x < 0 || y < 0 || x >= st.w || y >= st.h ? null : { x, y, unita: u }; if (u && u.lato === 'loro') zone = Object.assign(vuota(), { colpi: visibili(R.minaccia(st, u, u.ia === 'fermo')) }); ui();
+  }
+  function inizia() {
+    st.posti = {}; for (const u of st.unita) if (u.lato === 'noi' && u.eroe) st.posti[u.eroe] = [u.x, u.y];
+    delete st.schiera; guarda = null; lascia(); salva(st); apertura();
+  }
+  // Dopo le prime parole la visuale torna sui nostri.
+  const apertura = () => parlano({ quando: 'inizio' }).then(() => { if (!vivo) return; salva(st); if (!sel) inquadra(...st.unita.filter(u => u.lato === 'noi' && !u.guida), capo() || st.unita[0]); });
   async function tocca(x, y) {
     if (prosegui) return prosegui();
     if (mappaCamp.corda) return corda.tocca();
     if (occupato || st.fase !== 'noi' || st.esito) return;
+    if (st.schiera) return disponiti(x, y);
     if (x < 0 || y < 0 || x >= st.w || y >= st.h) { rimetti(); return sel || guarda ? (guarda = null, lascia()) : undefined; }
     const u = R.unitaIn(st, x, y), k = x + ',' + y;
-    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; apertoIl = performance.now(); bers = null; zonaBersagli(); return ui(); } }
+    if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; sel.arma = origine.arma; apertoIl = performance.now(); bers = null; zonaBersagli(); return ui(); } }
     if (fase === 'azione' || fase === 'previsione') {
       if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return performance.now() - apertoIl > 350 ? attendi() : undefined; // un altro tocco su chi si è mosso: resta lì e aspetta
       const prima = nome(sel), tornato = rimetti(); // uno spazio libero, o un'altra persona: chi era scelto si lascia
@@ -562,7 +584,6 @@ function Battaglia(camp, st, fine, salva, prova) {
   nodo.via = () => { vivo = false; clearInterval(lontane); ro.disconnect(); };
   nodo.st = st; nodo.visuale = () => Object.assign({ lato, giu: margini().giu, giuMax, su: margini().su, H: tela.height / dpr }, cam); nodo.tocca = tocca; nodo.punto = (x, y) => { const r = tela.getBoundingClientRect(); return [r.left + (x + .5) * lato - cam.x, r.top + (y + .5) * lato - cam.y]; };
   App.mostra(nodo); misura(); const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y); ui(); requestAnimationFrame(disegna);
-  // Dopo le prime parole la visuale torna sui nostri.
-  if (st.esito) finita(); else { if (st.fase === 'loro') { st.fase = 'noi'; ui(); } if (st.turno === 1) parlano({ quando: 'inizio' }).then(() => { if (!vivo) return; salva(st); if (!sel) inquadra(...st.unita.filter(u => u.lato === 'noi' && !u.guida), c); }); }
+  if (st.esito) finita(); else if (st.schiera) inquadra(...st.schiera.map(([x, y]) => ({ x, y })), c); else { if (st.fase === 'loro') { st.fase = 'noi'; ui(); } if (st.turno === 1) apertura(); }
   return nodo;
 }

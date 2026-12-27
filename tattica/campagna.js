@@ -98,7 +98,7 @@
   ],
   mappe: {
     campi: {
-      nome: 'I campi della festa', luce: 'tramonto', premio: 40, partenze: [[3, 7], [4, 7]], obiettivo: { tipo: 'tutti' },
+      nome: 'I campi della festa', luce: 'tramonto', premio: 40, imboscata: true, partenze: [[3, 7], [4, 7]], obiettivo: { tipo: 'tutti' },
       righe: ['t.....tt', '..:.....', 't.:..h..', '..::....', 'c..:..t.', '...C...c', '.w.:....', '...::.t.', 't...:...', 'tt..:..t'],
       nemici: [
         { classe: 'lupo', debole: true, liv: 1, x: 5, y: 3 }, { classe: 'lupo', debole: true, liv: 1, x: 1, y: 3 }, { classe: 'lupo', debole: true, liv: 1, x: 3, y: 1 },
@@ -168,7 +168,7 @@
       ],
     },
     primanotte: {
-      nome: 'La prima notte di Bruma', luce: 'notte', premio: 80, partenze: [[3, 7], [4, 7], [2, 7], [5, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
+      nome: 'La prima notte di Bruma', luce: 'notte', premio: 80, imboscata: true, partenze: [[3, 7], [4, 7], [2, 7], [5, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['tw....wt', '..t..t..', 'w......w', '.h....t.', '...::...', 't.F::F.t', '...CC...', '.t.::...', 'w......h', '...::..w', 't.w..t..', 'tt....tt'],
       nemici: [
         { classe: 'lupo', liv: 3, x: 1, y: 2 }, { classe: 'lupo', liv: 3, x: 6, y: 2 }, { classe: 'spettro', arma: 'lama', liv: 2, x: 3, y: 1 }, { classe: 'lupo', liv: 2, x: 7, y: 9 },
@@ -277,7 +277,7 @@
       ],
     },
     ceneri: {
-      nome: 'I campi bruciati', luce: 'tramonto', premio: 100, partenze: [[2, 11], [3, 11], [1, 11], [4, 11], [2, 10]], obiettivo: { tipo: 'raggiungi', x: 5, y: 0 },
+      nome: 'I campi bruciati', luce: 'tramonto', premio: 100, imboscata: true, partenze: [[2, 11], [3, 11], [1, 11], [4, 11], [2, 10]], obiettivo: { tipo: 'raggiungi', x: 5, y: 0 },
       righe: ['tt.h.:.t', 'h..bb:bh', '.bbbb:bb', 'bkbb::bb', 'bbbb:bkb', 'cbkb:bbb', 'bbb::Cbb', 'bkb:bbbk', 'bbb:bbbb', 'tb::bkbb', '..:bbb.t', '..::..tt'],
       nemici: [
         { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di cenere', liv: 6, x: 6, y: 7 }, { classe: 'spettro', arma: 'brace', liv: 6, x: 3, y: 4, ia: 'guardia' },
@@ -398,7 +398,7 @@
       ],
     },
     processo: {
-      nome: 'Il processo in piazza', premio: 100, partenze: [[3, 5], [4, 5], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'tutti' },
+      nome: 'Il processo in piazza', premio: 100, imboscata: true, partenze: [[3, 5], [4, 5], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'tutti' },
       righe: ['cc.::.cc', 'c..::..c', '..t::t..', '...::...', '..:::::.', '..:FF:..', '..::::..', '...::...', '.t....t.', 'c..::..c', 'c..::..c', 'cc.::.cc'],
       nemici: [
         { classe: 'fuochista', nome: 'Ispettore Pellwick', sprite: '@pellwick', liv: 12, x: 3, y: 1, capo: true, ia: 'guardia', se: 'luce_difesa' }, { classe: 'lanciere', liv: 11, x: 3, y: 2, se: 'luce_difesa' }, { classe: 'spadaccino', liv: 11, x: 5, y: 1, se: 'luce_difesa' },
@@ -420,7 +420,7 @@
       ],
     },
     miniera: {
-      nome: 'La miniera di bronzo', luce: 'interno', premio: 100, partenze: [[3, 12], [4, 12], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
+      nome: 'La miniera di bronzo', luce: 'interno', premio: 100, imboscata: 'tregua', partenze: [[3, 12], [4, 12], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
       righe: ['####_###', '#__F___#', '#_##_#_#', '#__#___#', '##___#_#', '#_~~___#', '#_~~_#_#', '#____#_#', '#_#____#', '#_#_##_#', '#______#', '##____##', '##____##'],
       nemici: [
         { classe: 'corazziere', liv: 14, x: 4, y: 2, ia: 'guardia', se: 'guerra' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 15, x: 3, y: 4, se: 'guerra' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 15, x: 4, y: 6, se: 'guerra' }, { classe: 'arciere', liv: 15, x: 6, y: 3, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 15, x: 1, y: 5, se: 'guerra' }, { classe: 'spadaccino', liv: 15, x: 1, y: 1, turno: 4, se: 'guerra' },
@@ -459,7 +459,7 @@
       ],
     },
     cortile: {
-      nome: 'Il cortile delle campane', luce: 'tramonto', premio: 120, partenze: [[3, 10], [4, 10], [2, 9], [5, 9], [3, 11]], obiettivo: { tipo: 'capo' },
+      nome: 'Il cortile delle campane', luce: 'tramonto', premio: 120, imboscata: 'tregua', partenze: [[3, 10], [4, 10], [2, 9], [5, 9], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['###__###', '#_F__F_#', '#______#', '##_::_##', '...::...', '.t.::.t.', '...::...', '..C::...', '...::...', '...::...', '.h.::.h.', 't..::..t'],
       nemici: [
         { classe: 'lanciere', nome: 'Capitano Strannoc', liv: 14, x: 3, y: 1, capo: true, ia: 'guardia', se: 'guerra' }, { classe: 'corazziere', liv: 13, x: 3, y: 3, se: 'guerra' }, { classe: 'spadaccino', liv: 13, x: 4, y: 3, se: 'guerra' }, { classe: 'arciere', liv: 13, x: 2, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 13, x: 5, y: 1, ia: 'guardia', se: 'guerra' }, { classe: 'predone', liv: 13, x: 1, y: 4, se: 'guerra' }, { classe: 'lanciere', liv: 13, x: 7, y: 6, turno: 3, se: 'guerra' },
@@ -1317,7 +1317,7 @@
       ],
     },
     tavolo_acqua: {
-      nome: 'Un tavolo in mezzo al fiume', luce: 'notte', premio: 170, partenze: [[3, 6], [4, 6], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
+      nome: 'Un tavolo in mezzo al fiume', luce: 'notte', premio: 170, imboscata: true, partenze: [[3, 6], [4, 6], [2, 6], [5, 6], [3, 7]], obiettivo: { tipo: 'resisti', turni: 6 },
       righe: ['tt.::.tt', '...::...', '..h::...', 't..::..t', '~~~==~~~', '~______~', '~______~', '~______~', '~~~==~~~', 't..::..t', '...::...', '.h.::...', '...::..t', 'tt.::.tt'],
       nemici: [
         { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 0, y: 0 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 22, x: 2, y: 1 }, { classe: 'spettro', nome: 'Hessur', arma: 'fulmine', liv: 24, x: 4, y: 2, ia: 'guardia' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 22, x: 5, y: 0 },
