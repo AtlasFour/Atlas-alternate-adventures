@@ -61,7 +61,7 @@ function titolo(id) {
 }
 // La finestra del campanile: si vede il posto in cui si è arrivati, con chi è in viaggio. La campana si può toccare.
 function finestra(c) {
-  const vars = c ? c.stato.vars : {}, tutti = camp.eroi.filter(e => c ? !vars[e.id + '_via'] && (!e.cond || vars[e.cond.toLowerCase()]) && !(c.persi || []).includes(e.id) : !e.cond || (camp.dallInizio || []).includes(e.id)), schiera = (c && c.schiera) || [];
+  const vars = c ? c.stato.vars : {}, tutti = rosa(c).filter(e => c ? !vars[e.id + '_via'] && (!e.cond || vars[e.cond.toLowerCase()]) && !(c.persi || []).includes(e.id) : !e.cond || (camp.dallInizio || []).includes(e.id)), schiera = (c && c.schiera) || [];
   const gente = tutti.sort((a, b) => !!b.capo - !!a.capo || schiera.includes(b.id) - schiera.includes(a.id)).slice(0, 4).map(e => (c && c.eroi && c.eroi[e.id]) || e), quadri = gente.map((u, i) => { const t = D.tela(64, 64); t.cod = Sprite.codice(u); t.gira = i === 2; return t; });
   const posa = (t, n) => { const g = t.getContext('2d'); g.clearRect(0, 0, 64, 64); g.drawImage(Sprite.di(t.cod, 'idle', n, t.gira), 0, 0); }; quadri.forEach(t => posa(t, 0));
   const bronzo = D.tela(60, 66), pende = p => { const g = bronzo.getContext('2d'); g.clearRect(0, 0, 60, 66); Arte.campana(g, 30, 4, p, true); }; pende(0);
@@ -191,8 +191,11 @@ function arrivi() {
      Math.round(vecchi.reduce((a, x) => a + x.liv, 0) / Math.max(1, vecchi.length)) - 1, corsa.seme); avviso(`${e.nome} ${corsa.eroi[e.id] && corsa.passati && corsa.passati.includes(e.id) ? 'torna nella' : 'si unisce alla'} squadra`); }
   corsa.noti = ora.map(e => e.id); corsa.passati = [...new Set([...(corsa.passati || []), ...corsa.noti])];
 }
+// Chi può stare in squadra: i compagni della storia e, dopo, i personaggi dell'editor arruolati in questa partita (vedi arruola.js).
+// corsa.assunti tiene la loro scheda intera, ritratto compreso: la partita funziona anche se poi si cancellano dall'editor.
+function rosa(c = corsa) { return [...camp.eroi, ...((c && c.assunti) || [])]; }
 function eroiDisponibili() {
-  return camp.eroi.filter(e => !corsa.stato.vars[e.id + '_via'] && (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
+  return rosa().filter(e => !corsa.stato.vars[e.id + '_via'] && (!e.cond || corsa.stato.vars[e.cond.toLowerCase()]) && !corsa.persi.includes(e.id)).map(e => corsa.eroi[e.id] || R.creaEroe(e));
 }
 // Chi parla: prima chi si chiama proprio così, poi chi porta quel nome insieme a un titolo («Capitana Ardreth»).
 function perNome(n) {
@@ -290,9 +293,9 @@ function schieramento({ max, prova, torna }) {
   };
   disegna(); return nodo;
 }
-function squadra(torna) { const qui = () => squadra(torna); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
+function squadra(torna, assume) { const qui = () => squadra(torna, assume); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), assume && btn('Arruola un tuo personaggio', () => Arruola(torna)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
-function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(camp.eroi.find(e => e.id === id))); }
+function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(rosa().find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
 const mappaDi = id => id === '~pattuglia' ? R.pattuglia(inCampo(), corsa.visita.seme) : camp.mappe[id];
 
@@ -321,13 +324,13 @@ function combattimento(st, prova) {
     dopoBattaglia(fine, come === 'sconfitta');
   }, s => { if (!prova) { corsa.battaglia = s; if (s.posti) corsa.posti = { mappa: s.mappa, posti: s.posti }; salvaCorsa(); } }, !!prova);
 }
-const eroeDa = (u, fasciato) => Object.assign({ id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }, fasciato ? { fasciato: 1 } : {});
+const eroeDa = (u, fasciato) => Object.assign({ id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, ...(u.figura ? { figura: u.figura } : null), capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }, fasciato ? { fasciato: 1 } : {});
 function dopoBattaglia(st, persa) {
   const vars = corsa.stato.vars; Object.assign(vars, st.vars, { turni: st.turno, caduti: st.caduti.length });
   for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = eroeDa(u); }
   for (const e of Object.values(corsa.eroi)) delete e.fasciato; // chi era fasciato ha avuto il tempo di riprendersi
   for (const u of st.aterra || []) if (u.eroe) corsa.eroi[u.eroe] = eroeDa(u, true); // chi cade tiene quello che ha imparato, ma torna fasciato
-  for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = camp.eroi.find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
+  for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = rosa().find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
   for (const k in st.punti || {}) if (Citta.coppia(k)) { const l = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; l.punti += st.punti[k]; }
   if (!persa) { const via = new Set(st.unita.filter(u => u.lato === 'noi' && u.eroe).map(u => u.eroe)), su = R.riposo(eroiDisponibili().filter(e => !via.has(e.id) && !st.caduti.includes(e.id)).map(e => eroeInCorsa(e.id)), st.unita.filter(u => via.has(u.eroe)), corsa.seme); if (su.length) avviso(`Chi aspettava si è allenato: ${su.map(e => e.nome).join(', ')}, un livello in più`); }
   for (const x of st.presi || []) if (ricevi(x.pegno, st.mappa === '~pattuglia' ? '' : x.da)) daVedere.push(x.pegno);

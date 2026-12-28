@@ -20,7 +20,7 @@ function Citta(idScena) {
   corsa.brano = null; Suono.brano(((camp.musiche || {}).scene || {})[idScena] || (campo ? 'campo' : 'citta'));
   if (!corsa.visita || corsa.visita.scena !== idScena) { corsa.visita = { scena: idScena, pattuglia: false, cena: false, seme: (corsa.seme = (corsa.seme * 31 + 71) | 0) }; salvaCorsa(); }
   { // attorno al fuoco c'è chi sa fasciare: le ferite si sistemano da sole
-    const feriti = eroiDisponibili().filter(e => e.fasciato), mani = campo && eroiDisponibili().filter(e => ['ulmgar', 'wenlow'].includes(e.id));
+    const feriti = eroiDisponibili().filter(e => e.fasciato), mani = campo ? eroiDisponibili().filter(e => ['ulmgar', 'wenlow'].includes(e.id)) : [];
     if (feriti.length && mani.length) { const chi = mani[0]; for (const e of feriti) delete eroeInCorsa(e.id).fasciato; salvaCorsa(); const altri = feriti.filter(e => e !== chi).map(e => e.nome); setTimeout(() => avviso(altri.length ? `${chi.nome} rifà le fasciature a ${altri.join(' e ')}` : `${chi.nome} si rifà la fasciatura da sé`), 400); }
   }
   const torna = () => Citta(idScena), soldi = () => vars.rintocchi || 0;
@@ -77,7 +77,7 @@ function Citta(idScena) {
     const voci = l => el('div', { className: 'griglia' }, l.map(x => persona(x.e, { nota: x.n.scena ? '!' : nuovo(x) ? '•' : '', spento: !nuovo(x), onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } })));
     const tutti = [...presenti(citta.gente), ...presenti(citta.compagni)], vuole = tutti.filter(x => x.n.scena), altri = l => presenti(l).filter(x => !x.n.scena), g = altri(citta.gente), c = altri(citta.compagni);
     foglio('Piazza', ...[['Vuole parlarti', vuole], ['Gente del posto', g], ['I tuoi compagni', c]].filter(([, l]) => l.length).flatMap(([t, l]) => [el('h3', {}, t), voci(l)]),
-      tutti.length ? tutti.some(x => nuovo(x) && !x.n.scena) && el('p', { className: 'tenue' }, 'Il puntino rosso segna chi ha qualcosa di nuovo da dire.') : el('p', {}, 'La piazza è vuota.'), chiusa());
+      tutti.length ? tutti.some(x => nuovo(x) && !x.n.scena) && el('p', { className: 'tenue' }, 'Il puntino rosso segna chi ha qualcosa di nuovo da dire.') : el('p', {}, 'La piazza è vuota.'), btn('Arruola un tuo personaggio', () => Arruola(torna)), chiusa());
   }
   const gente = n => Object.assign({ classe: 'spadaccino', id: n.nome }, n);
   // Chi c'è adesso ("se"), che cosa dice (vince l'ultima frase valida) e se l'abbiamo già sentita.
@@ -103,7 +103,7 @@ function Citta(idScena) {
     '.......r........|.......rr.......|......rrr..r....|...r..rorr.r....|...rr.roorrr....|...rrroooorr....|..rroooogoorr...|..rrooggggoor...|..roogggggoorr..|..roogbbggoor...|...rogbbbgorr...|.W.wrogbbgorw.W.|.wwwwwwwwwwwwww.|SsWWwwwwwwwwWWsS|.SsSsSsSsSsSsS..'.split('|').forEach((r, y) => [...r].forEach((k, x) => { if (TF[k]) { g.fillStyle = TF[k]; g.fillRect(x * 3, y * 2.6 | 0, 3, 3); } }));
     return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, testa(campo.nome),
       el('div', { className: 'radura' + (qui.length > 6 ? ' folla' : '') }, D.sfondo(campo.sfondo || 'bosco'), el('div', { className: 'cerchio' }, falo, ...qui.map(x => el('button', { type: 'button', className: 'seduto', 'aria-label': 'Parla con ' + x.e.nome, onclick: () => parla(x, torna) }, Sprite.copia(x.e), el('span', { className: 'px' }, x.e.nome, x.n.scena ? el('i', {}, '!') : nuovo(x) ? el('i', { className: 'punto' }) : ''))))),
-      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena', locanda, nuovi], ['stella', 'Allena', campanile, promo], ['spada', 'Armi', fucina], ['squadra', 'Squadra', () => squadra(torna), pegnoLibero()]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
+      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena', locanda, nuovi], ['stella', 'Allena', campanile, promo], ['spada', 'Armi', fucina], ['squadra', 'Squadra', () => squadra(torna, true), pegnoLibero()]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
   }
   const apri = { campanile, fucina, erbe, locanda };
   const quadro = el('div', { className: 'quadro' }, disegnaCitta(corsa.cantieri, vars.citta_difesa));
@@ -114,9 +114,9 @@ function Citta(idScena) {
   const inPiazza = [...presenti(citta.gente), ...presenti(citta.compagni)], folla = el('span', { className: 'gente', 'aria-hidden': 'true' }, inPiazza.slice().sort((a, b) => !!b.n.scena - !!a.n.scena || nuovo(b) - nuovo(a)).slice(0, 3).map(x => Sprite.copia(x.e)));
   posto('Piazza', [30, 176, 88, 42], piazza, inPiazza.some(x => x.n.scena)); quadro.lastChild.prepend(folla);
   App.mostra(el('section', { id: 'citta', className: 'piena' }, testa(citta.nome), el('div', { className: 'attorno' }, quadro),
-    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : inPiazza.some(nuovo) ? 'In piazza c’è chi ha qualcosa di nuovo da dire.' : 'Tocca un edificio per entrare.'), btn([Arte.icona('squadra'), 'Squadra', novita(pegnoLibero())], () => squadra(torna)), btn('Riparti', porta, 'si'))));
+    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : inPiazza.some(nuovo) ? 'In piazza c’è chi ha qualcosa di nuovo da dire.' : 'Tocca un edificio per entrare.'), btn([Arte.icona('squadra'), 'Squadra', novita(pegnoLibero())], () => squadra(torna, true)), btn('Riparti', porta, 'si'))));
 }
-const nomeDi = id => (camp.eroi.find(e => e.id === id) || { nome: id }).nome;
+const nomeDi = id => (rosa().find(e => e.id === id) || { nome: id }).nome;
 Citta.coppia = k => (camp.legami || []).find(l => R.chiave(l.a, l.b) === k);
 // Un legame può dipendere dalla storia: "se" apre la conversazione, "varianti" ne cambia il testo.
 Citta.testo = (l, i) => { const v = (l.varianti || []).filter(x => ricorda(x.se, corsa.stato.vars) && x.testi[i]).pop(); return v ? v.testi[i] : l.testi[i]; };
