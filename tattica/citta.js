@@ -77,7 +77,7 @@ function Citta(idScena) {
     const voci = l => el('div', { className: 'griglia' }, l.map(x => persona(x.e, { nota: x.n.scena ? '!' : nuovo(x) ? '•' : '', spento: !nuovo(x), onclick: () => { chiudi(); parla(x, () => { torna(); piazza(); }); } })));
     const tutti = [...presenti(citta.gente), ...presenti(citta.compagni)], vuole = tutti.filter(x => x.n.scena), altri = l => presenti(l).filter(x => !x.n.scena), g = altri(citta.gente), c = altri(citta.compagni);
     foglio('Piazza', ...[['Vuole parlarti', vuole], ['Gente del posto', g], ['I tuoi compagni', c]].filter(([, l]) => l.length).flatMap(([t, l]) => [el('h3', {}, t), voci(l)]),
-      tutti.length ? tutti.some(x => nuovo(x) && !x.n.scena) && el('p', { className: 'tenue' }, 'Il puntino rosso segna chi ha qualcosa di nuovo da dire.') : el('p', {}, 'La piazza è vuota.'), btn('Arruola un tuo personaggio', () => Arruola(torna)), chiusa());
+      tutti.length ? tutti.some(x => nuovo(x) && !x.n.scena) && el('p', { className: 'tenue' }, 'Il puntino rosso segna chi ha qualcosa di nuovo da dire.') : el('p', {}, 'La piazza è vuota.'), Assunti.mostra() && btn('Arruola un tuo personaggio', () => Arruola(torna)), chiusa());
   }
   const gente = n => Object.assign({ classe: 'spadaccino', id: n.nome }, n);
   // Chi c'è adesso ("se"), che cosa dice (vince l'ultima frase valida) e se l'abbiamo già sentita.

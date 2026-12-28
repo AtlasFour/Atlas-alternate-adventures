@@ -23,7 +23,7 @@ Ogni posto ne tiene uno: arma, schiena, mano che si vede, braccio, petto, cintur
 - I valori sono quelli della classe (`statDi`), uguali per tutti.
 - In una storia il personaggio porta con sé la ricetta (`sprite: '@figura'`, `figura: {…}`): funziona anche su un altro telefono. Se qui lo si modifica, volto e sprite si aggiornano; classe e armi si cambiano nella storia.
 - Compagni, capi e comparse della storia prendono lo sprite dal ritratto, sempre: se cambia uno cambia l'altro. Le prime 33 voci di `figure-ricette.js` sono compagni e capi; chi sta dopo e non ha uno `sprite` nella mappa (guardie, minatori, spine) tiene la divisa della sua classe, così le classi nemiche si riconoscono da lontano.
-- Nella storia del gioco un personaggio nuovo si arruola in città o in una sosta (`arruola.js`): paga le armi che porta, parte vicino al livello della squadra, e la sua scheda intera resta nella partita (`corsa.assunti`). Chi porta il nome di qualcuno della storia non può entrare; le creature della Bruma solo quando ce n'è già una in squadra.
+- Nella storia del gioco un personaggio nuovo si arruola in città o in una sosta (`arruola.js`), dal capitolo indicato in `arruolaDal` (il 2; una storia che non lo indica non ha limiti): paga le armi che porta, parte vicino al livello della squadra, e la sua scheda intera resta nella partita (`corsa.assunti`). Chi porta il nome di qualcuno della storia non può entrare; le creature della Bruma solo quando ce n'è già una in squadra.
 - Un codice della Forgia scelto a mano nell'editor delle storie vince su tutto.
 
 ## Aggiungere un pezzo

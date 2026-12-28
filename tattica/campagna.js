@@ -81,6 +81,7 @@
   // Chi comincia da un capitolo più avanti ha già in borsa i primi di questa lista.
   pegniPronti: ['suole', 'gettone', 'dente', 'nastro', 'fischietto', 'dado', 'sasso', 'quaderno', 'fune', 'scaglia', 'sperone', 'piccone', 'rovo', 'bottone', 'medaglia', 'tizzone', 'penna', 'borchia', 'sigillo', 'specchietto', 'laccio', 'guanto', 'campanello', 'canto', 'fazzoletto', 'batacchio', 'mantello', 'tazza', 'lanterna'],
   traslochi: { verita: 'porte_torre', tre_colpi: 'porte_torre', suona: 'porte_torre', bruma: 'porte_torre', fine_alba: 'porte_torre', fine_veglia: 'porte_torre', fine_silenzio: 'porte_torre', fine_cannoni: 'porte_torre' }, // scene tolte: chi era lì riparte da qui
+  arruolaDal: 2, // da quale capitolo si arruolano i personaggi dell'editor: nel primo la squadra è piccola e le battaglie sono pensate per lei
   dallInizio: ['sirrel', 'ulmgar'], // nelle partite cominciate prima del capitolo 1 nuovo erano già in squadra
   eroi: [
     { id: 'maerin', nome: 'Maerin', classe: 'campanara', liv: 1, capo: true, armi: ['stocco'], sprite: '@maerin', stat: { pv: 24, for: 6, mag: 2, abi: 8, vel: 9, fort: 8, dif: 5, res: 3 } },

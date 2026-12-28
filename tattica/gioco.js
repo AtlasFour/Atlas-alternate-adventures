@@ -293,7 +293,7 @@ function schieramento({ max, prova, torna }) {
   };
   disegna(); return nodo;
 }
-function squadra(torna, assume) { const qui = () => squadra(torna, assume); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), assume && btn('Arruola un tuo personaggio', () => Arruola(torna)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
+function squadra(torna, assume) { const qui = () => squadra(torna, assume); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), assume && Assunti.mostra() && btn('Arruola un tuo personaggio', () => Arruola(torna)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
 function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(rosa().find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));

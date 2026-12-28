@@ -2,6 +2,9 @@
 // Combattono, crescono, portano pegni e si promuovono come tutti. Non hanno dialoghi né legami scritti.
 const Assunti = {
   id: k => 'mio_' + k,
+  // In una storia può valere solo da un certo capitolo (arruolaDal). Chi è già arruolato resta, e si può sempre congedare.
+  aperto() { return !camp.arruolaDal || +(doveSiamo(corsa).match(/\d+/) || [1])[0] >= camp.arruolaDal; },
+  mostra() { return Assunti.aperto() || !!(corsa.assunti || []).length; },
   // La Bruma entra in squadra solo quando la storia l'ha già fatta entrare.
   bruma(e) { return e.figura.specie === 'bruma' || (R.CLASSI[e.classe].tag || []).includes('bruma'); },
   brumaConNoi() { return camp.id !== CAMPAGNA.id || eroiDisponibili().some(e => (R.CLASSI[e.classe].tag || []).includes('bruma')); },
@@ -19,7 +22,7 @@ const Assunti = {
   richiama(id) { delete corsa.stato.vars[id + '_via']; arrivi(); salvaCorsa(); },
 };
 function Arruola(torna) {
-  const vars = corsa.stato.vars, soldi = vars.rintocchi || 0, presi = corsa.assunti || [], liberi = Object.keys(Figure.mie()).filter(k => Figure.nuova(k) && !presi.some(e => e.id === Assunti.id(k))).map(Assunti.scheda), qui = () => Arruola(torna);
+  const vars = corsa.stato.vars, soldi = vars.rintocchi || 0, presi = corsa.assunti || [], aperto = Assunti.aperto(), liberi = !aperto ? [] : Object.keys(Figure.mie()).filter(k => Figure.nuova(k) && !presi.some(e => e.id === Assunti.id(k))).map(Assunti.scheda), qui = () => Arruola(torna);
   const nomi = l => l.map(a => R.ARMI[a].nome).join(', '), via = () => { chiudi(); torna(); };
   const riga = (e, sotto, fn) => el('button', { type: 'button', className: 'voce', disabled: !fn, onclick: fn || null }, arco(e, corsa.sfondo), el('span', {}, el('b', {}, e.nome), el('div', { className: 'tenue' }, sotto)));
   const offerta = e => {
@@ -36,7 +39,7 @@ function Arruola(torna) {
     return riga(x, `${R.CLASSI[x.classe].nome}, livello ${x.liv} · ${fuori ? 'congedato, tocca per richiamarlo' : 'in squadra, tocca per congedarlo'}`, () => fuori ? (Assunti.richiama(e.id), torna(), qui()) : conferma(`Congedare ${e.nome}?`, 'Lascia la squadra e rimette il suo pegno nella borsa. Lo puoi richiamare in città o in una sosta, senza pagare di nuovo.', 'Congeda', () => { Assunti.congeda(e.id); torna(); qui(); }));
   };
   foglio('Arruola', el('p', { className: 'tenue', style: 'margin:0' }, `Hai ${soldi} rintocchi`),
-    liberi.length ? el('div', { className: 'elenco' }, liberi.map(offerta)) : el('p', { style: 'margin:0' }, presi.length ? 'I tuoi personaggi sono già tutti arruolati.' : 'Qui trovi i personaggi che crei nell’editor. Non ne hai ancora nessuno.'),
+    liberi.length ? el('div', { className: 'elenco' }, liberi.map(offerta)) : el('p', { style: 'margin:0' }, !aperto ? `Per arruolare altri si aspetta il capitolo ${camp.arruolaDal}.` : presi.length ? 'I tuoi personaggi sono già tutti arruolati.' : 'Qui trovi i personaggi che crei nell’editor. Non ne hai ancora nessuno.'),
     !!presi.length && el('h3', {}, 'Già arruolati'), !!presi.length && el('div', { className: 'elenco' }, presi.map(mio)),
-    btn('Crea un personaggio', () => { salvaCorsa(); chiudi(); EditorFigure(); }), btn('Chiudi', via, 'no'));
+    aperto && btn('Crea un personaggio', () => { salvaCorsa(); chiudi(); EditorFigure(); }), btn('Chiudi', via, 'no'));
 }
