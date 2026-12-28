@@ -92,11 +92,15 @@ const Copione = (() => {
   const foto = (c, k) => nostra(c) ? JSON.stringify(rit[k] || null) : JSON.stringify(testo(c, k));
   const riporta = (c, k, f) => metti(c, k, () => { const v = JSON.parse(f); if (!nostra(c)) return scrivi(c, { [k]: v }); if (v) rit[k] = v; else delete rit[k]; rifai(c, k); });
   // Ogni ritocco cerca la sua riga: al suo posto, poi vicino, poi in tutto il gioco. Così un aggiornamento della storia non lo perde.
+  const nuda = t => t.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  // Se la riga di prima c'è ancora, il confronto è esatto: anche cambiare solo la punteggiatura è un ritocco.
+  function gia(o, x) { if (o[x.n] === x.da) return x.a.length > 0 && x.a.every((t, j) => o[+x.n + j] === t); if (!x.a.length) return !o.includes(x.da); if (x.a.length === 1 && x.a[0] === x.da) return true; const come = o.includes(x.da) ? t => t : nuda, v = o.map(come), a = x.a.map(come); return v.some((_, i) => a.every((t, j) => v[i + j] === t)); }
   function posa(l) {
     let altrove = null; const tocchi = new Set(); let messi = 0;
     for (const x of Array.isArray(l) ? l : []) {
       if (!x || typeof x.k !== 'string' || typeof x.da !== 'string' || !Array.isArray(x.a) || !x.a.every(t => typeof t === 'string' && !/\n/.test(t) && !/^\s*={2,}/.test(t))) continue;
       let k = x.k, o = testo(originale(), k), n = +x.n;
+      if (o && gia(o, x)) continue; // è già entrato nel gioco con un aggiornamento
       if (!o || o[n] !== x.da) {
         const vicini = o ? o.map((t, i) => t === x.da ? i : -1).filter(i => i >= 0).sort((a, b) => Math.abs(a - n) - Math.abs(b - n)) : [];
         if (vicini.length) n = vicini[0]; else {

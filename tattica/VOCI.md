@@ -116,3 +116,17 @@ Conteggio: `python3 firme.py` (dentro la cartella testi).
 - **Maerin dà del tu a Ghesk** dopo la sala, su tutte le strade.
 - **Lo stato di servizio** («trentun anni di…») è solo di Ghesk. Il polso di Haldrek si ferma alla gag del quarto gradino.
 - **Niente lingua da regolamento in battaglia:** mai «turno» in bocca a un personaggio («Teniamo fino all'alba», «il bronzo deve riposare»).
+
+## Settimo giro: la mano dell'autore (vale più di tutto quello che precede)
+
+Regole ricavate dalle correzioni dell'autore al capitolo 1. Dove contraddicono le sezioni sopra (per esempio il limite ai secondi riquadri, o «la gente risponde di lato»), vincono queste. Le correzioni dell'autore non si ritoccano.
+
+1. **Un riquadro, un'idea.** Un riquadro lungo si divide dove cambia il pensiero: la risposta secca da sola («Jorrin.»), poi la spiegazione; il fatto, poi il commento; il ragionamento, poi l'ordine («Andiamo.» da solo). La battuta comica o l'affondo prende il suo riquadro («La sinistra.»). Di solito 1-2 frasi e meno di 90-100 caratteri. Non si spezza una frase sola, né un ragionamento che vive tutto insieme; una battuta già corta resta com'è.
+2. **La risposta risponde.** Ogni battuta raccoglie una parola o il senso di quella prima. «Le conti anche quando sei di riposo?» «Non sono mai di riposo.» Se non lo fa, si riscrive la risposta, o si aggiusta la domanda.
+3. **Italiano parlato, non tradotto.** Via le frasi ellittiche senza verbo o senza articolo («Con quel vestito?» → «Vuoi correre con quel vestito?»; «Lupi veri scapperebbero» → «Dei lupi veri scapperebbero»), i calchi («La mia maniera è lenta»), le immagini che in quella situazione non dicono niente («Si sono fatti più piccoli» → «Il suono sembra fargli male!»). Prova: qualcuno lo direbbe così, ad alta voce, in quel momento?
+4. **Verbi al loro posto.** Condizionale per le ipotesi («un colpo lo darebbe»), futuro per quello che deve succedere («farà male»), ausiliari e pronomi interi.
+5. **Si taglia quello che non aggiunge.** Le spallette vuote («E io?»), le code che ripetono («Questo è proprio niente.»), le esitazioni finte («No. Sì. Corri.»), le «E» e gli «Allora» in testa quando non legano niente.
+6. **Un po' di voce, dove serve.** «dai!», «Hm?», un punto esclamativo quando si grida, i puntini quando si conta o ci si perde in un pensiero. Pochi, e secondo le firme di ognuno.
+7. **Non si toccano** fatti, indizi, nomi, numeri che tornano, tono e carattere di chi parla. Nel dubbio la battuta resta com'era.
+
+**Difetti più frequenti trovati nei capitoli 1-2** (da cercare anche negli altri): fatto + commento + ordine nello stesso riquadro; rinforzi annunciati senza verbo («Un altro, da destra» → «Ne arriva un altro, da destra!»); domanda seguita da altro, che resta senza risposta (la domanda va in fondo); presente al posto del futuro o del congiuntivo («Se dicevo… avevano» → «Se avessi detto… avrebbero»); due punti usati come colla fra due frasi; una parola ripetuta appena detta da un altro.

@@ -32,6 +32,11 @@ prova('se la storia si aggiorna, il ritocco ritrova la sua battuta; se non c’�
   let c = nuovo(); const r = trova(c, 's/ponte', 'battuta'); Q.cambia(c, 's/ponte', r, ['Maerin: Ritoccata.']); const l = JSON.parse(mem.ritocchi); c = nuovo([{ ...l[0], n: l[0].n + 3 }]); assert.equal(Q.testo(c, 's/ponte')[r.n], 'Maerin: Ritoccata.');
   c = nuovo([{ k: 's/ponte', n: 2, da: 'Riga che non c’è mai stata.', a: ['x'] }, { k: 'mappe/__proto__/x', n: 0, da: 'a', a: ['b'] }, { k: 's/ponte', n: r.n, da: r.t, a: ['=== furba'] }, null]); assert.equal(c.storia, ORIG.storia); assert.equal(Q.persi().length, 2); assert.equal(Q.lista().length, 2);
 });
+prova('un ritocco già entrato nel gioco non si ripete e non resta appeso', () => {
+  const o = Q.testo(ORIG, 's/ponte'), i = o.findIndex((t, i) => Q.leggi(t).tipo === 'battuta' && Q.leggi(o[i + 1]).tipo === 'battuta'); const c = nuovo([{ k: 's/ponte', n: i, da: 'Vecchia riga.', a: [o[i].replace(/\.$/, ''), o[i + 1]] }, { k: 's/ponte', n: i, da: o[i], a: [o[i], o[i + 1]] }, { k: 's/ponte', n: 1, da: 'Riga tolta.', a: [] }]);
+  assert.equal(c.storia, ORIG.storia); assert.deepEqual(Q.lista(), []);
+  const d = nuovo([{ k: 's/ponte', n: i, da: o[i], a: [o[i].replace(/\.$/, '...')] }]); assert.equal(Q.testo(d, 's/ponte')[i], o[i].replace(/\.$/, '...'));
+});
 prova('quello che si scrive non diventa mai un comando', () => {
   for (const t of ['* una scelta -> casa', '~ soldi + 900', '=== casa', '-> casa', 'FINE: qui', '# titolo', '// zitto', '@ lampo', '> freccia', 'sfondo: torre', 'Nota: due punti', 'Riga\ndoppia', '(piano) andiamo']) for (const r of [{ tipo: 'narra' }, { tipo: 'battuta', chi: 'Maerin', espr: 'ira' }, { tipo: 'battuta', chi: 'Yrsel', espr: '', sottinteso: true }, { tipo: 'scelta', se: '', verso: 'casa' }]) {
     const g = Q.componi({ ...r, testo: t }), p = E.parse('=== x\n' + (r.sottinteso && !/^Yrsel: /.test(g) ? 'Yrsel: ' : '') + g + '\n=== casa\nciao'), i = p.story.scenes.x.items; assert.equal(i.length, 1, g); assert.deepEqual(p.errors, [], g); assert.equal(i[0].speaker, r.chi, g); assert.equal(i[0].type, r.tipo === 'scelta' ? 'choice' : 'text', g); assert(!i[0].cond, g); if (r.tipo !== 'scelta') assert.equal(i[0].text, t.replace(/\s+/g, ' '), g); }
