@@ -76,7 +76,7 @@ function finestra(c) {
 const finaliVeri = () => storia.endings.filter(e => !(camp.continua || {})[e.title]);
 function apri(n) { posto = n; corsa = Mem.leggi(chiaveCorsa(n), null); chiudi(); if (corsa) riprendi(); else titolo(); }
 function opzioni() {
-  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
+  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Leggi e cambia i dialoghi', () => { chiudi(); Copione.apri(camp); }), btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
 }
 // Ogni finale è una vetrata: spenta finché non lo si trova.
 const PAESI = { radici: 'monte', guado: 'bruma', rivolta: 'villaggio', nona: 'torre' };
@@ -211,8 +211,9 @@ function dialogo(testo, sfondo, poi) {
 }
 // Le ultime battute, per chi ha toccato troppo in fretta. Non si salvano: valgono finché il gioco resta aperto.
 const Registro = [];
-function rileggi() {
-  foglio('Ultime battute', Registro.length ? el('div', { className: 'registro' }, Registro.map(r => el('p', { className: r.chi ? '' : 'narra' }, r.chi && el('b', { className: 'px' }, r.chi), r.testo))) : el('p', {}, 'Qui nessuno ha ancora parlato.'), btn('Chiudi', chiudi, 'si'));
+function rileggi(ferma) {
+  const qui = !ferma && corsa && corsa.stato.scene, n = posto; // dalla scena in corso si può andare a cambiarne le battute, e poi riprendere da lì
+  foglio('Ultime battute', Registro.length ? el('div', { className: 'registro' }, Registro.map(r => el('p', { className: r.chi ? '' : 'narra' }, r.chi && el('b', { className: 'px' }, r.chi), r.testo))) : el('p', {}, 'Qui nessuno ha ancora parlato.'), qui && el('div', { className: 'due' }, btn('Cambia i testi', () => { chiudi(); const it = storia.scenes[qui].items[corsa.stato.index], k = 's/' + qui, r = it && Copione.righe(camp, k).find(r => !r.tolta && Copione.rigaDi(camp, k) + r.i === it.line); Copione.apri(camp, { k, i: r && r.i }, () => { storia = leggiStoria(camp).story; apri(n); }); }), btn('Chiudi', chiudi, 'si')), !qui && btn('Chiudi', chiudi, 'si'));
   const r = $('foglio').querySelector('.registro'); if (r) r.scrollTop = r.scrollHeight;
 }
 // La scena resta la stessa da una battuta all'altra: cambiano solo i volti che entrano o escono e il testo nel riquadro.
@@ -223,7 +224,7 @@ function scena(p) {
   const procedi = p.procedi || (() => { corsa.stato.index++; avanti(); });
   let P = Palco && Palco.nodo === App.schermo && Palco.nodo.isConnected && Palco.sfondo === nome && Palco.fermo === !!p.fermo ? Palco : null;
   if (!P) {
-    const sotto = el('div', { className: 'sotto' }), barra = el('div', { className: 'barra' }, ...[['casa', 'Titolo', () => titolo()], ['rileggi', 'Rileggi', rileggi], p.fermo ? null : ['squadra', 'Squadra', () => squadra()]].filter(Boolean).map(([i, t, f]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t)));
+    const sotto = el('div', { className: 'sotto' }), barra = el('div', { className: 'barra' }, ...[['casa', 'Titolo', () => titolo()], ['rileggi', 'Rileggi', () => rileggi(p.fermo)], p.fermo ? null : ['squadra', 'Squadra', () => squadra()]].filter(Boolean).map(([i, t, f]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t)));
     const era = App.schermo && App.schermo.id === 'storia', nodo = el('section', { id: 'storia', className: 'piena' + (era ? ' cambia' : '') }, fondale(nome), el('div', { className: 'ombra-scena', 'aria-hidden': 'true' }), sotto, barra);
     P = Palco = { nodo, sfondo: nome, fermo: !!p.fermo, sotto, volti: {}, giro: 0 }; App.mostra(nodo);
     // i ritratti respirano: una posa nuova ogni tanto, e ogni qualche secondo un battito di ciglia
