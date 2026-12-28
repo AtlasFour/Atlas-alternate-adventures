@@ -1,5 +1,5 @@
 // Le figure: proporzioni fisse, pezzi che esistono, niente che voli via dalla testa.
-const assert = require('assert'); global.Figura = require('../figure-motore.js'); global.FIGURE = require('../figure-ricette.js'); const F = require('../figure.js'), C = require('../campagna.js');
+const assert = require('assert'); global.R = require('../regole.js'); global.SpriteForge = require('../sprite-forge.js'); const A = require('../aspetti.js'); global.Figura = require('../figure-motore.js'); global.FIGURE = require('../figure-ricette.js'); const F = require('../figure.js'), C = require('../campagna.js');
 let n = 0; const prova = (t, f) => { f(); n++; console.log('ok', t); }, copia = o => JSON.parse(JSON.stringify(o)), px = r => Figura.genera(r).pixel;
 prova('ogni ricetta passa intera il controllo', () => { for (const k in FIGURE) assert(JSON.stringify(px(F.valida(copia(FIGURE[k])))) === JSON.stringify(px(FIGURE[k])), k); });
 prova('stessa ricetta, stessi pixel; nessuna figura doppia', () => { const v = new Map(); for (const k in FIGURE) { const f = JSON.stringify(px(FIGURE[k])); assert.equal(f, JSON.stringify(px(FIGURE[k]))); assert(!v.has(f), k); v.set(f, k); } });
@@ -17,4 +17,13 @@ prova('chiunque parli ha una figura', () => {
   const NON = ['FINE', 'Ci vuole più di quanto sembri', 'Le sere in cui ha suonato']; assert.deepEqual([...voci, ...C.eroi.map(u => u.nome), ...C.comparse.map(u => u.nome)].filter(k => !NON.includes(k) && !F.chiave(sprite[k] || { nome: k })), []);
 });
 prova('nessuno prende il volto di un altro', () => { for (const [nome, sprite, k] of [['Spina vecchia', '@skarth', 'spina_vecchia'], ['Capitano Strannoc', '', 'strannoc'], ['Mastro delle armi', '@dorrek', 'strannoc'], ['Tenente Brask', '', 'brask'], ['Nonna Yrsel', '', 'yrsel'], ['Guardia del cancello', '', 'guardia'], ['Uno qualunque', '', null]]) assert.equal(F.chiave({ nome, sprite }), k, nome); });
+prova('ogni figura ha uno sprite valido e in mano l’arma giusta, con ogni classe', () => {
+  const MANO = { spada: ['spada', 'spadone', 'pugnale'], ascia: ['ascia', 'mazza'], lancia: ['lancia'], arco: ['arco'], magia: ['bastone', 'falce', 'nessuna'], cura: ['bastone', 'falce', 'nessuna'] }, S = SpriteForge;
+  for (const k in FIGURE) for (const classe of F.classi()) for (const a of F.armiPer(classe)) { const r = F.valida({ ...copia(FIGURE[k]), classe, armi: [a] }); assert.deepEqual([r.classe, r.armi], [classe, [a]]); const h = F.sprite(r), d = S.decode(S.encode(h)); for (const p in S.OPTIONS) assert.equal(d[p], h[p], k + ' ' + p + ' ' + h[p]); assert(MANO[R.ARMI[a].tipo].includes(d.weapon), k + a + d.weapon); }
+});
+prova('classe e armi sbagliate non entrano; le armi con un padrone nemmeno', () => { const b = { specie: 'umano', veste: 'tunica' }, g = (classe, armi) => F.valida({ ...b, classe, armi }); assert.equal(g('lupo').classe, undefined); assert.equal(g('constructor').classe, undefined); assert.equal(g('duellante').classe, undefined); assert.deepEqual(g('predone', ['scurepadre', 'arco', 'maglio', 'maglio', 'scure', 'accetta']).armi, ['maglio', 'scure']); assert.deepEqual(F.lotta(g('curatrice')).armi, ['rintocco', 'brace']); });
+prova('un personaggio messo in una storia combatte e porta il suo volto', () => {
+  const camp = copia(C), e = F.eroe('cerusico', 3); e.nome = 'Torvek'; e.id = 'torvek'; camp.eroi.push(e); assert.deepEqual(R.verifica(camp), []); const m = Object.keys(camp.mappe)[0], n = F.eroe('durrag'); camp.mappe[m].nemici.push({ nome: 'Brannok', classe: n.classe, arma: n.armi[0], sprite: n.sprite, figura: n.figura, liv: 1, x: 0, y: 0 });
+  const st = R.creaBattaglia(camp, m, [R.creaEroe(e)], {}), u = st.unita.find(x => x.nome === 'Torvek'), v = st.unita.find(x => x.nome === 'Brannok'); global.Opz = { ritratti: true }; for (const x of [u, v]) { assert(F.abito(x), x.nome); assert(F.di(x)); A.codice(x, SpriteForge, R, F.sprite(F.abito(x), x)); } assert.equal(F.di(u).maschera, 'becco'); assert.equal(F.abito({ nome: 'Haldrek', sprite: '@haldrek' }), null);
+});
 console.log(n + ' prove passate');

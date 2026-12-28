@@ -118,7 +118,7 @@ const Sprite = {
     }
     return this.mem.get(k);
   },
-  codice(u) { return u._codice || Aspetti.codice(u, S, R); },
+  codice(u) { if (u._codice) return u._codice; const r = Figure.abito(u); return Aspetti.codice(u, S, R, r && Figure.sprite(r, u)); },
   copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
   // Primo piano: testa e spalle.
   volto(u, gira) { const f = Figure.di(u); if (f) { const c = D.tela(64, 64), l = Figure.posa(f, gira); c.getContext('2d').drawImage(l, -l.viso[0] + 12, -l.viso[1] + 8); return c; } const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },

@@ -74,8 +74,9 @@
   const semeDi = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   // Codice della Forgia per un'unità o un personaggio.
   // Chi è promosso guadagna spallacci o mantello: si vede a colpo d'occhio.
-  function codice(u, S, R) {
-    const c = codiceBase(u, S, R); if (!R.CLASSI[u.classe] || !R.CLASSI[u.classe].da || !u.sprite) return c;
+  // `figura`: l'aspetto già pronto di chi viene dall'editor dei personaggi.
+  function codice(u, S, R, figura) {
+    const c = figura ? S.encode(figura) : codiceBase(u, S, R); if (!R.CLASSI[u.classe] || !R.CLASSI[u.classe].da || !u.sprite) return c;
     const h = S.decode(c);
     if (h.cloak === 'nessuno') { h.cloak = 'lungo'; h.colors.cloak = h.colors.cloth; h.colors.lining = h.colors.trim; } else if (h.shoulders === 'nessuno') h.shoulders = 'tondi';
     return S.encode(h);

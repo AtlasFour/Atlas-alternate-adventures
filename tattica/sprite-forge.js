@@ -19,8 +19,8 @@
   const OPTIONS = {
     species: ['umano', 'elfo', 'nano', 'orco', 'goblin', 'scheletro', 'lupo', 'bimbo'],
     hair: ['nessuno', 'corti', 'lunghi', 'coda', 'cresta'],
-    beard: ['nessuna', 'corta', 'lunga'],
-    head: ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta'],
+    beard: ['nessuna', 'corta', 'lunga', 'fazzoletto', 'becco', 'maschera di ferro'],
+    head: ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta', 'cappello a tesa', 'cilindro', 'elmo aperto', 'berretto', 'fascia'],
     torso: ['nudo', 'tunica', 'cuoio', 'piastre', 'veste lunga'],
     shoulders: ['nessuno', 'tondi', 'a punte'],
     cloak: ['nessuno', 'lungo', 'strappato'],
@@ -120,7 +120,7 @@
   /** Personaggio casuale ma ripetibile. fixed: scelte bloccate, es. {species:'goblin'}; theme: nome tema */
   function random(seed, fixed, theme) {
     const r = rng(seed == null ? Math.random() * 2 ** 32 : seed), pick = a => a[r() * a.length | 0], o = {};
-    for (const k in OPTIONS) o[k] = pick(OPTIONS[k]);
+    for (const k in OPTIONS) o[k] = pick(k === 'beard' ? OPTIONS[k].slice(0, 3) : k === 'head' ? OPTIONS[k].slice(0, 6) : OPTIONS[k]); // le voci aggiunte dopo non cambiano chi nasce da un numero già usato
     if (r() < .45) o.head = 'niente';
     if (r() < .5) o.beard = 'nessuna';
     if (o.weapon === 'nessuna') o.weapon = 'spada';
@@ -636,7 +636,13 @@
         }
       }
       // barba
-      if (h.beard !== 'nessuna' && !wolf && h.head !== 'elmo chiuso') {
+      const velo = { fazzoletto: 'trim', 'maschera di ferro': 'armor', becco: 'belt' }[h.beard];
+      if (velo && h.head !== 'elmo chiuso') { // maschere: coprono dal naso in giù, il becco sporge
+        L.poly(velo, [[hx - rx + 1, hy + 1.4], [hx + 1, hy + 2], [hx + rx + .4, hy + 1.6], [hx + rx - .6, hy + 6], [hx + 2, hy + 8], [hx - rx + 2, hy + 6]]);
+        L.on(velo); if (velo === 'armor') { L.px('', DEEP, [[hx + 2, hy + 4], [hx + 4, hy + 4], [hx + 2, hy + 5], [hx + 4, hy + 5]]); } else L.line('', hx - 3, hy + 4, hx + 3, hy + 5, SHADE); L.on(null);
+        if (h.beard === 'becco') { L.poly('belt', [[hx + 1, hy + .6], [hx + rx, hy + 1], [hx + rx + 9, hy + 7.4], [hx + rx + 7.6, hy + 9], [hx + 2, hy + 6]]); L.on('belt'); L.line('', hx + 3, hy + 2, hx + rx + 7, hy + 6.6, LIGHT); L.line('', hx + 2, hy + 5, hx + rx + 5, hy + 7.4, SHADE); L.on(null); }
+      }
+      if (h.beard !== 'nessuna' && !velo && !wolf && h.head !== 'elmo chiuso') {
         const d = h.beard === 'lunga' ? 12 : 4;
         L.poly('hair', [[hx - rx + 1, hy + 1], [hx - 1, hy + 3], [hx + 5.6, hy + 3], [hx + rx, hy + 1], [hx + rx - 1, hy + 5], [hx + 4, hy + 4 + d * .7], [hx + 1.4, hy + 4 + d], [hx - 2, hy + 4 + d * .7], [hx - rx + 1, hy + 5]]);
         L.px('outline', MID, [[hx + 1, hy + 5], [hx + 2, hy + 5], [hx + 3, hy + 5]]);
@@ -671,6 +677,20 @@
         L.ell('cloth', hx + .4, y - 2.8, rx + 5, 1.9);
         L.px('magic', LIGHT, [[hx + 1, y - 5.4], [hx + 2, y - 5.4], [hx + 1, y - 4.4], [hx + 2, y - 4.4]]); // fibbia
       }
+      if (h.head === 'cappello a tesa' || h.head === 'cilindro') { // del colore della fodera, con il nastro delle finiture
+        const alto = h.head === 'cilindro' ? 14 : 9.4;
+        L.poly('lining', [[hx - rx + .8, y - 3], [hx - rx + (alto > 12 ? .2 : 1.6), y - alto], [hx + rx - (alto > 12 ? 1 : 2.4), y - alto - .4], [hx + rx - .6, y - 3]]);
+        L.on('lining'); L.line('', hx - rx + 2, y - alto + 1, hx - rx + 2, y - 6, LIGHT); L.on(null);
+        L.poly('trim', [[hx - rx + .8, y - 5.8], [hx + rx - .8, y - 5.8], [hx + rx - .4, y - 3], [hx - rx + .4, y - 3]]);
+        L.ell('lining', hx + .6, y - 2.8, rx + (alto > 12 ? 3.4 : 5.6), 1.7);
+      }
+      if (h.head === 'elmo aperto') {
+        L.ell('armor', hx, y - 1, rx + 1.1, ry + 1.5, undefined, (X, Y) => Y < y - 1.6); L.poly('armor', [[hx - rx - 1, y - 3], [hx - 1.6, y - 3], [hx - 2.4, y + 4.4], [hx - rx, y + 4]]);
+        L.poly('trim', [[hx - rx - 1, y - 3.4], [hx + rx + 1, y - 3.4], [hx + rx + 1, y - 1.8], [hx - rx - 1, y - 1.8]]);
+        L.on('armor'); L.px('', SHINE, [[hx - 3, y - 6], [hx - 2, y - 7], [hx - 3, y - 7]]); L.line('', hx - 3, y - 1, hx - 3.4, y + 3, SHADE); L.on(null);
+      }
+      if (h.head === 'berretto') { L.poly('lining', [[hx - rx - 3, y - 2.6], [hx - rx - 3.4, y - 6.4], [hx - 3, y - 9.4], [hx + 4, y - 8.6], [hx + rx + 1, y - 3.4]]); L.poly('trim', [[hx - rx, y - 4.4], [hx + rx + .6, y - 4.4], [hx + rx + .4, y - 2.6], [hx - rx, y - 2.6]]); }
+      if (h.head === 'fascia') { L.poly('trim', [[hx - rx - .8, y - 4.6], [hx + rx + .2, y - 4.6], [hx + rx + .2, y - 2.4], [hx - rx - .8, y - 2.4]]); L.poly('trim', [[hx - rx, y - 4], [hx - rx - 5 - sway, y - 1], [hx - rx - 4 - sway, y + 2], [hx - rx, y - 2]]); }
       if (h.head === 'elmo cornuto') {
         L.poly('bone', [[hx - rx + 1, y - 2], [hx - rx - 5, y - 5], [hx - rx - 5, y - 11], [hx - rx - 2, y - 7], [hx - rx + 2, y - 6]]); L.poly('bone', [[hx + rx - 1, y - 2], [hx + rx + 5, y - 5], [hx + rx + 5, y - 11], [hx + rx + 2, y - 7], [hx + rx - 2, y - 6]]);
         L.on('bone'); L.line('', hx - rx - 4, y - 8, hx - rx - 3, y - 8, SHADE); L.line('', hx - rx - 3, y - 5, hx - rx - 1, y - 6, SHADE); L.line('', hx + rx + 3, y - 8, hx + rx + 4, y - 8, SHADE); L.line('', hx + rx + 1, y - 6, hx + rx + 3, y - 5, SHADE); L.on(null); // anelli delle corna

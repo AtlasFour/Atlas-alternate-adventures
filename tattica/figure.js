@@ -28,8 +28,45 @@ const Figure = (() => {
     if (!o || typeof o !== 'object' || !ha(VOCI.specie, o.specie)) return null; const r = { nome: String(o.nome || 'Senza nome').replace(/[<>&"\n]/g, '').trim().slice(0, 24) || 'Senza nome', specie: o.specie };
     for (const k in VOCI) if (k !== 'specie' && k !== 'segni' && o[k] && ha(VOCI[k], o[k])) r[k] = o[k]; if ([0, 1, 2].includes(o.eta)) r.eta = o.eta;
     if (Array.isArray(o.segni)) { const s = [...new Set(o.segni.filter(x => ha(VOCI.segni, x)))]; if (s.length) r.segni = s; } for (const p in POSTI) { const l = [].concat(o[POSTI[p][0]] || []).filter(x => x && ha(POSTI[p][2], x)); if (l.length) metti(r, p, l[0]); }
-    if (!r.veste || (r.veste === 'ombra' && !cieco(r))) r.veste = 'tunica'; r.colori = {}; for (const k in TINTE) if (/^#[0-9a-f]{6}$/i.test((o.colori || {})[k])) r.colori[k] = o.colori[k].toLowerCase(); return r;
+    if (!r.veste || (r.veste === 'ombra' && !cieco(r))) r.veste = 'tunica'; if (typeof R !== 'undefined' && ha(R.CLASSI, o.classe) && classi().includes(o.classe)) { r.classe = o.classe; const a = Array.isArray(o.armi) ? [...new Set(o.armi)].filter(x => armiPer(o.classe).includes(x)).slice(0, 2) : []; if (a.length) r.armi = a; } r.colori = {}; for (const k in TINTE) if (/^#[0-9a-f]{6}$/i.test((o.colori || {})[k])) r.colori[k] = o.colori[k].toLowerCase(); return r;
   }
+  // ---------- in battaglia: classe, arma e sprite della Forgia ----------
+  // Si scelgono solo le classi di partenza: quelle avanzate si raggiungono giocando. Le armi con un padrone restano a lui.
+  const classi = () => Object.keys(R.CLASSI).filter(k => !R.CLASSI[k].da && k !== 'lupo'), armiPer = c => Object.keys(R.ARMI).filter(k => R.CLASSI[c].armi.includes(R.ARMI[k].tipo) && !R.ARMI[k].di);
+  const porta = (r, ...l) => [].concat(r.dietro || [], r.davanti || []).some(x => l.includes(x));
+  // Chi non ha ancora scelto prende la classe che si legge dal ritratto.
+  function lotta(r) {
+    const c = r.classe && classi().includes(r.classe) ? r.classe : r.specie === 'bruma' ? (porta(r, 'falce', 'lancia', 'spada', 'spada nuda', 'spadone') ? 'spettro' : 'sciame') : r.specie === 'teschio' ? 'spettro' : porta(r, 'arco', 'frecce') ? 'arciere' : r.veste === 'corazza' && porta(r, 'scudo', 'scudo graffiato', 'scudo tondo') ? 'corazziere' : porta(r, 'lancia') ? 'lanciere' : porta(r, 'ascia', 'alabarda', 'mazza', 'mazza chiodata', 'piccone') ? 'predone' : porta(r, 'bastone', 'pastorale', 'libro', 'falce') ? 'fuochista' : 'spadaccino';
+    const l = armiPer(c), scelte = [...new Set((r.armi || []).filter(a => l.includes(a)))].slice(0, 2); return { classe: c, armi: scelte.length ? scelte : R.CLASSI[c].armi[0] === 'cura' ? ['rintocco', 'brace'] : [R.armaBase(c)] };
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), tinte = new Map();
+  // La figura è cupa, lo sprite si guarda piccolo sull'erba: la tinta sale di luce e poi prende il colore più vicino tra quelli della Forgia.
+  function vicino(h, tra, su = 1.45) {
+    const k = h + tra + su; if (tinte.has(k)) return tinte.get(k); let v = rgb(h); const m = (v[0] + v[1] + v[2]) / 3; v = v.map(x => Math.min(255, (m + (x - m) * 1.1) * su)); let b = tra[0], d = 1e9;
+    for (const i of tra) { const q = rgb(SpriteForge.COLORS[i][1]), x = 2 * (q[0] - v[0]) ** 2 + 4 * (q[1] - v[1]) ** 2 + 3 * (q[2] - v[2]) ** 2; if (x < d) { d = x; b = i; } } tinte.set(k, b); return b;
+  }
+  const TUTTI = Array.from({ length: 48 }, (_, i) => i), PELLI = [8, 9, 10, 11, 12], CHIOME = [0, 1, 2, 3, 4, 5, 6, 12, 13, 14, 15, 16, 17, 18, 19, 20], METALLI = [1, 2, 3, 4, 17, 18, 19], CUOI = [0, 13, 14, 15, 16];
+  function sprite(r, u) {
+    const c = r.colori || {}, l = lotta(r), arma = R.ARMI[u ? (u.armi || [])[u.arma || 0] || u.arma : l.armi[0]] || R.ARMI[l.armi[0]], classe = (u && u.classe) || l.classe, buio = r.specie === 'bruma', osso = r.specie === 'teschio', t = (k, d, tra, su) => vicino(c[k] || d, tra || TUTTI, su), da = (o, d) => o[d] || Object.values(o)[0];
+    const nome = Object.keys(R.ARMI).find(k => R.ARMI[k] === arma), spada = nome === 'spadone' ? 'spadone' : /^ombra|notturno|funambolo/.test(classe) ? 'pugnale' : 'spada', bastone = buio ? 'nessuna' : porta(r, 'falce') || (osso && !porta(r, 'bastone', 'pastorale')) ? 'falce' : 'bastone';
+    const h = { species: buio ? 'umano' : osso ? 'scheletro' : r.specie, hair: buio || osso ? 'nessuno' : da({ '': 'nessuno', corti: 'corti', arruffati: 'corti', ricci: 'corti', tirati: 'corti', calvo: 'nessuno', caschetto: 'lunghi', lunghi: 'lunghi', vento: 'lunghi', criniera: 'lunghi', treccia: 'coda', crocchia: 'coda', cresta: 'cresta' }, r.capelli || ''),
+      beard: { fazzoletto: 'fazzoletto', becco: 'becco', ferro: 'maschera di ferro' }[r.maschera] || { baffi: 'corta', pizzo: 'corta', corta: 'corta', piena: 'lunga', lunga: 'lunga', treccine: 'lunga' }[r.barba] || 'nessuna',
+      head: { tesa: 'cappello a tesa', piuma: 'cappello a tesa', basso: 'cappello a tesa', tricorno: 'cappello a tesa', cilindro: 'cilindro', berretto: 'berretto', cuffia: 'berretto', velo: 'cappuccio', cappuccio: 'cappuccio', punta: 'cappuccio', lacero: 'cappuccio', fascia: 'fascia', occhialoni: 'fascia', corona: 'corona', ferro: 'elmo aperto', elmo: 'elmo aperto', piumato: 'elmo aperto', cornuto: 'elmo cornuto', celata: 'elmo chiuso' }[r.capo] || (buio ? 'cappuccio' : 'niente'),
+      torso: { tunica: 'tunica', giubba: 'tunica', cappotto: 'veste lunga', veste: 'veste lunga', cuoio: 'cuoio', corazza: 'piastre', nudo: 'nudo', ombra: 'veste lunga' }[r.veste] || 'tunica', shoulders: { tondi: 'tondi', punte: 'a punte' }[r.spallacci] || 'nessuno', cloak: !r.mantello || r.mantello === 'scialle' ? 'nessuno' : r.usura === 'lacera' || r.mantello === 'rovi' ? 'strappato' : 'lungo',
+      weapon: { spada, ascia: nome === 'maglio' || (nome !== 'accetta' && porta(r, 'mazza', 'mazza chiodata', 'piccone')) ? 'mazza' : 'ascia', lancia: 'lancia', arco: 'arco', magia: bastone, cura: bastone }[arma.tipo] || 'nessuna',
+      offhand: arma.tipo === 'arco' || spada === 'spadone' && arma.tipo === 'spada' ? 'niente' : porta(r, 'scudo tondo') ? 'scudo tondo' : porta(r, 'scudo', 'scudo graffiato') ? 'scudo a goccia' : porta(r, 'libro') ? 'tomo' : buio && ['magia', 'cura'].includes(arma.tipo) ? 'sfera' : porta(r, 'lanterna') ? 'torcia' : /^(corazziere|bastione|ariete)$/.test(classe) ? 'scudo tondo' : 'niente' };
+    const pelle = buio ? 0 : osso ? 7 : t('pelle', '#94705c', PELLI, 1.6), veste = t('veste', '#4a4652'), cuoio = t('cuoio', '#5b4236', CUOI, 1.2), metallo = t('metallo', '#5d6672', METALLI, 1.6), accento = t('accento', '#7a3428'), manto = r.mantello ? t('mantello', '#3f3348') : t('capo', '#363140');
+    if (u && u.sprite === '@haldrek_solo') { h.weapon = 'nessuna'; h.offhand = 'niente'; }
+    h.colors = { outline: 0, skin: pelle, hair: osso ? 4 : buio ? 0 : t('capelli', '#4a342c', CHIOME, 1.35), eyes: buio || osso ? t('lume', '#ff7a3a', undefined, 1.1) : 0, cloth: r.veste === 'ombra' ? 0 : r.mantello === 'scialle' ? manto : veste, armor: r.veste === 'corazza' || r.spallacci || /ferro|elmo|piumato|cornuto|celata/.test(r.capo) || r.maschera === 'ferro' ? metallo : cuoio, trim: accento, pants: t('veste', '#4a4652', undefined, .8), boots: 13, gloves: buio ? 0 : r.veste === 'corazza' ? 1 : cuoio, belt: cuoio, cloak: manto, lining: r.capo ? t('capo', '#363140', undefined, 1.2) : accento, blade: 4, hilt: 15, magic: t('lume', '#ff7a3a', undefined, 1.1), shield: veste, bone: 5, base: 0 };
+    return h;
+  }
+  // L'aspetto in battaglia segue la figura per chi nasce qui, e per i personaggi della storia che hai cambiato. Gli altri tengono il loro sprite.
+  const pulite = new WeakMap(), sua = u => { if (!u.figura || typeof u.figura !== 'object') return null; if (!pulite.has(u.figura)) pulite.set(u.figura, valida(u.figura)); return pulite.get(u.figura); };
+  const perNome = u => { const n = slug(u.nome || ''), k = n && Object.keys(mie()).find(k => slug(mie()[k].nome) === n); return k ? mie()[k] : null; };
+  // «@figura» segue le modifiche fatte dopo; «@bozza», nelle prove, mostra anche quelle non ancora salvate.
+  function abito(u) { if (!u || (u.sprite || '')[0] !== '@') return null; if (u.sprite === '@bozza') return sua(u); if (u.sprite === '@figura') return perNome(u) || sua(u); const k = chiave(u); return k && mie()[k] ? mie()[k] : null; }
+  // Il personaggio come lo vuole una storia: i valori sono quelli della classe, uguali per tutti.
+  function eroe(k, liv = 1) { const r = pronta(k), l = lotta(r); return { id: /^[a-z_]/.test(k) ? k : 'p_' + k, nome: r.nome, classe: l.classe, liv, armi: l.armi, sprite: '@figura', figura: JSON.parse(JSON.stringify(r)), stat: R.statDi(l.classe, liv) }; }
   // ---------- quelle fatte o cambiate su questo dispositivo ----------
   let miei = null; const memoria = new Map(), slug = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim().replace(/ /g, '_');
   function mie() { if (miei) return miei; miei = {}; const o = typeof Mem === 'undefined' ? {} : Mem.leggi('figure', {}); for (const k in o) if (/^[a-z0-9_]{1,40}$/.test(k)) { const r = valida(o[k]); if (r) miei[k] = r; } return miei; }
@@ -40,11 +77,12 @@ const Figure = (() => {
   const NOMI = { ragazzina: 'bambina', lattaio: 'dunnel', caposquadra: 'soldato', mastro_delle_armi: 'strannoc', haldrek_solo: 'haldrek', luce_persa: 'luce' };
   const TITOLO = /^(il reggente|capitan[oa]|tenente|cancelliere|ispettore|caporale|sergente|maestro|mastra|nonna|lo|capomastro|capocava|sovrastante|capoposto) (?=\S)/i;
   function chiave(u) {
+    if (u.sprite === '@bozza') return null;
     const nome = u.nome || '', n = slug(nome), corto = slug(nome.replace(TITOLO, '')), s = (u.sprite || '')[0] === '@' ? u.sprite.slice(1) : '', mio = n && Object.keys(mie()).find(k => slug(mie()[k].nome) === n);
-    if (mio) return mio; for (const k of [n, NOMI[n], corto, NOMI[corto], s, NOMI[s], n.startsWith('guardia') ? 'guardia' : '']) if (k && pronta(k)) return k; return null;
+    if (mio) return mio; if (u.figura) return null; for (const k of [n, NOMI[n], corto, NOMI[corto], s, NOMI[s], n.startsWith('guardia') ? 'guardia' : '']) if (k && pronta(k)) return k; return null;
   }
   function di(u) {
-    if (!u || typeof Opz === 'undefined' || Opz.ritratti === false) return null; const k = chiave(u); if (!k) return null; let r = pronta(k);
+    if (!u || typeof Opz === 'undefined' || Opz.ritratti === false) return null; const k = chiave(u); if (!k) return sua(u); let r = pronta(k);
     if (u.sprite === '@haldrek_solo') { r = Object.assign({}, r); delete r.dietro; delete r.davanti; } return r; // davanti alla corda, senza scudo e senza lancia
   }
   function posa(r, gira, i, espr) { const k = JSON.stringify(r) + (gira ? '<' : '>') + (i || 0) + (espr || ''); if (memoria.has(k)) return memoria.get(k); const c = Figura.tela(r, { posa: i || 0, chiusi: i === 3, gira, espr }); if (memoria.size > 240) memoria.clear(); memoria.set(k, c); return c; }
@@ -57,6 +95,6 @@ const Figure = (() => {
     metti(r, 'arma', forse(.6, Object.keys(POSTI.arma[2]).filter(Boolean))); if (!r.dietro) { metti(r, 'schiena', forse(.4, ['zaino', 'spadone'])); metti(r, 'destra', forse(.7, ['spada', 'spada nuda', 'lanterna'])); } metti(r, 'sinistra', forse(.25, ['scudo', 'scudo tondo', 'libro'])); if (specie !== 'bruma') metti(r, 'petto', forse(.3, ['catena', 'tracolla']));
     r.colori = { pelle: specie === 'teschio' ? '#94887a' : uno(T.pelle), capelli: r.eta === 2 ? '#a39a86' : uno(T.capelli), occhi: uno(T.occhi), veste: uno(T.stoffa), mantello: uno(T.stoffa), capo: uno(['#363140', '#5a4a38', '#2e2a36']), accento: uno(T.accento), metallo: uno(['#5d6672', '#4a4d58', '#6a7280']), cuoio: uno(['#5b4236', '#4a3630', '#574337']), lume: uno(T.lume) }; return valida(r);
   }
-  return { VOCI, POSTI, TINTE, TAVOLE, cieco, valida, oggetto, metti, mie, pronta, nuova, salva, libero, chiave, di, posa, aCaso };
+  return { VOCI, POSTI, TINTE, TAVOLE, cieco, valida, oggetto, metti, mie, pronta, nuova, salva, libero, chiave, di, posa, aCaso, classi, armiPer, lotta, sprite, abito, eroe, porta };
 })();
 if (typeof module !== 'undefined') module.exports = Figure;

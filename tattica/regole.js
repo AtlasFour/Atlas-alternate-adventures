@@ -270,7 +270,7 @@
   }
   function creaEroe(def) {
     const s = copia(def.stat || statDi(def.classe, def.liv || 1)); s.pv = Math.round(s.pv * COSTANTI.nostre.vita);
-    return { id: def.id, eroe: def.id, nome: def.nome, classe: def.classe, liv: def.liv || 1, exp: 0, stat: copia(s), armi: def.armi.slice(), arma: 0, pozioni: 2, sprite: def.sprite || '', capo: !!def.capo };
+    return { id: def.id, eroe: def.id, nome: def.nome, classe: def.classe, liv: def.liv || 1, exp: 0, stat: copia(s), armi: def.armi.slice(), arma: 0, pozioni: 2, sprite: def.sprite || '', capo: !!def.capo, ...(def.figura ? { figura: def.figura } : null) };
   }
   // Chi si unisce tardi non resta indietro: sale fino al livello chiesto.
   function cresciuto(u, liv, seme) { for (let k = 0; u.liv < Math.min(liv || 1, COSTANTI.livelloMax); k++) allena(u, (seme || 0) * 97 + k * 13 + 5); return u; }
@@ -308,7 +308,7 @@
       if (!presente(n, vs)) return;
       if (n.eroe && (vs[n.eroe + '_con_noi'] || vs['caduto_' + n.eroe])) return;
       const eroe = n.eroe && (camp.eroi || []).find(e => e.id === n.eroe);
-      const u = eroe ? cresciuto(creaEroe(eroe), n.liv, i) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '' };
+      const u = eroe ? cresciuto(creaEroe(eroe), n.liv, i) : { nome: n.nome || CLASSI[n.classe].nome, classe: n.classe, liv: n.liv || 1, exp: 0, stat: statDi(n.classe, n.liv || 1), armi: [n.arma || armaBase(n.classe)], arma: 0, pozioni: 0, sprite: n.sprite || '', ...(n.figura ? { figura: n.figura } : null) };
       Object.assign(u, { id: 'n' + i, lato: 'loro', x: n.x, y: n.y, pv: u.stat.pv, fatto: false, ia: n.ia || 'attacca', capo: !!n.capo }, n.conta ? { conta: n.conta } : {}, n.mossa ? { mossa: n.mossa } : {}, n.dal ? { prossima: n.dal } : {});
       const kp = idMappa + ':' + i; if (n.pegno && !((opz && opz.avuti) || {})[kp]) Object.assign(u, { pegno: n.pegno, daDove: kp }); // chi rigioca una battaglia non trova lo stesso pegno due volte
       if (n.debole) for (const k of ['for', 'abi', 'vel']) u.stat[k] = Math.max(1, u.stat[k] - 2); // colpisce piano ma regge come gli altri: per le prime battaglie

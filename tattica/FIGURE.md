@@ -17,6 +17,13 @@ Vale per tutti i personaggi nuovi, anche per quelli creati con l'editor. La appl
 ## Oggetti
 Ogni posto ne tiene uno: arma, schiena, mano che si vede, braccio, petto, cintura (`POSTI` in `figure.js`).
 
+## In battaglia
+- La stessa ricetta dà lo sprite della Forgia (`Figure.sprite`): specie, capelli, barba o maschera, copricapo, veste, mantello e colori, portati alla tinta più vicina e un po' più chiari, perché sull'erba si leggano.
+- `classe` e `armi` (al massimo due) stanno nella ricetta. Si scelgono le classi di partenza; le armi legate a un personaggio della storia no. In mano si vede sempre l'arma che usa davvero. Senza una scelta, la classe si legge dal ritratto.
+- I valori sono quelli della classe (`statDi`), uguali per tutti.
+- In una storia il personaggio porta con sé la ricetta (`sprite: '@figura'`, `figura: {…}`): funziona anche su un altro telefono. Se qui lo si modifica, volto e sprite si aggiornano; classe e armi si cambiano nella storia.
+- Un personaggio della storia tiene il suo sprite finché non se ne cambia il ritratto.
+
 ## Aggiungere un pezzo
 Una funzione nel gruppo giusto del motore, una voce in `VOCI` o `POSTI`, poi `node tests/figure.test.js`: prova ogni pezzo su ogni specie e trecento personaggi a caso.
 
