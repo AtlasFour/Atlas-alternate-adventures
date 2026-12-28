@@ -18,7 +18,7 @@ I personaggi nascono da `sprite-forge.js`. Terreni, case, alberi, oggetti e pano
 
 ## Ritratti
 
-Disegnati per il gioco da `ritratti-motore.js`: nessun pixel viene da opere altrui. Le regole di disegno sono in `RITRATTI.md`.
+Disegnati per il gioco da `figure-motore.js`: nessun pixel viene da opere altrui. Le regole di disegno sono in `FIGURE.md`.
 
 ## Caratteri
 

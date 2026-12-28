@@ -20,5 +20,5 @@ Ogni posto ne tiene uno: arma, schiena, mano che si vede, braccio, petto, cintur
 ## Aggiungere un pezzo
 Una funzione nel gruppo giusto del motore, una voce in `VOCI` o `POSTI`, poi `node tests/figure.test.js`: prova ogni pezzo su ogni specie e trecento personaggi a caso.
 
-## A che punto è
-Compagni e capi sono fatti. Le comparse hanno ancora i ritratti di `RITRATTI.md`. Nel gioco si sceglie da Opzioni, «Volti dei personaggi».
+## Chi ha una figura
+Tutti quelli che parlano, compagni, capi e comparse, e quasi tutti i nemici con un nome. Senza figura restano lupi, porte e oggetti: per loro si usa lo sprite. Chi parla e non ce l'ha fa fallire la prova.

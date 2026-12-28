@@ -36,13 +36,15 @@ const Figure = (() => {
   const pronta = k => (Object.hasOwn(mie(), k) ? mie()[k] : Object.hasOwn(FIGURE, k) ? FIGURE[k] : null), nuova = k => !Object.hasOwn(FIGURE, k);
   function salva(k, r) { const m = mie(), prima = m[k]; if (r) m[k] = r; else delete m[k]; if (Mem.scrivi('figure', m) !== false) return true; if (prima) m[k] = prima; else delete m[k]; return false; }
   function libero(nome) { const b = (slug(nome) || 'personaggio').slice(0, 30); let k = b, n = 2; while (pronta(k)) k = b + '_' + n++; return k; }
-  // Prima il nome esatto, anche dei personaggi inventati; poi le stesse regole dei ritratti di prima.
+  // Prima il nome, poi il disegno: «Spina vecchia» porta lo stesso sprite di Skarth ma ha un volto suo.
+  const NOMI = { ragazzina: 'bambina', lattaio: 'dunnel', caposquadra: 'soldato', mastro_delle_armi: 'strannoc', haldrek_solo: 'haldrek', luce_persa: 'luce' };
+  const TITOLO = /^(il reggente|capitan[oa]|tenente|cancelliere|ispettore|caporale|sergente|maestro|mastra|nonna|lo|capomastro|capocava|sovrastante|capoposto) (?=\S)/i;
   function chiave(u) {
-    const n = slug((u.nome || '').replace(/^(il reggente|capitan[oa]|tenente|cancelliere|ispettore|caporale|sergente|maestro|mastra|capomastro|capocava|sovrastante|capoposto) (?=\S)/i, '')); if (n && pronta(n)) return n;
-    const mio = Object.keys(mie()).find(k => slug(mie()[k].nome) === slug(u.nome || '')); if (mio) return mio; const k = Ritratti.chiave(u); return k && pronta(k) ? k : null;
+    const nome = u.nome || '', n = slug(nome), corto = slug(nome.replace(TITOLO, '')), s = (u.sprite || '')[0] === '@' ? u.sprite.slice(1) : '', mio = n && Object.keys(mie()).find(k => slug(mie()[k].nome) === n);
+    if (mio) return mio; for (const k of [n, NOMI[n], corto, NOMI[corto], s, NOMI[s], n.startsWith('guardia') ? 'guardia' : '']) if (k && pronta(k)) return k; return null;
   }
   function di(u) {
-    if (!u || typeof Opz === 'undefined' || Opz.volti !== 'nuovi' || Opz.ritratti === false) return null; const k = chiave(u); if (!k) return null; let r = pronta(k);
+    if (!u || typeof Opz === 'undefined' || Opz.ritratti === false) return null; const k = chiave(u); if (!k) return null; let r = pronta(k);
     if (u.sprite === '@haldrek_solo') { r = Object.assign({}, r); delete r.dietro; delete r.davanti; } return r; // davanti alla corda, senza scudo e senza lancia
   }
   function posa(r, gira, i, espr) { const k = JSON.stringify(r) + (gira ? '<' : '>') + (i || 0) + (espr || ''); if (memoria.has(k)) return memoria.get(k); const c = Figura.tela(r, { posa: i || 0, chiusi: i === 3, gira, espr }); if (memoria.size > 240) memoria.clear(); memoria.set(k, c); return c; }

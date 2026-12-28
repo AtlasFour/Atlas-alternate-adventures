@@ -76,7 +76,7 @@ function finestra(c) {
 const finaliVeri = () => storia.endings.filter(e => !(camp.continua || {})[e.title]);
 function apri(n) { posto = n; corsa = Mem.leggi(chiaveCorsa(n), null); chiudi(); if (corsa) riprendi(); else titolo(); }
 function opzioni() {
-  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Ritratti di prima', () => { chiudi(); EditorRitratti(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
+  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
 }
 // Ogni finale è una vetrata: spenta finché non lo si trova.
 const PAESI = { radici: 'monte', guado: 'bruma', rivolta: 'villaggio', nona: 'torre' };
@@ -232,7 +232,7 @@ function scena(p) {
   [['left', 'sx'], ['right', 'dx']].forEach(([l, lato], i) => {
     const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi), cod = u && Sprite.codice(u), ha = P.volti[l];
     if (ha && (!u || ha.chi !== chi || ha.cod !== cod)) { const v = ha.el; v.classList.add('esce'); setTimeout(() => v.remove(), FERMO ? 0 : 200); P.volti[l] = null; }
-    if (u && !P.volti[l]) { const rit = Sprite.ritratto(u, i === 1), v = el('div', { className: `volto ${lato} arriva${rit.dipinto ? ' dipinto' : rit.figura ? ' figura' : ''}`, 'aria-hidden': 'true' }, rit); P.nodo.insertBefore(v, P.sotto); P.volti[l] = { chi, cod, el: v, sfasa: i * 5 }; setTimeout(() => v.classList.remove('arriva'), 300); }
+    if (u && !P.volti[l]) { const rit = Sprite.ritratto(u, i === 1), v = el('div', { className: `volto ${lato} arriva${rit.figura ? ' figura' : ''}`, 'aria-hidden': 'true' }, rit); P.nodo.insertBefore(v, P.sotto); P.volti[l] = { chi, cod, el: v, sfasa: i * 5 }; setTimeout(() => v.classList.remove('arriva'), 300); }
     const v = P.volti[l]; if (v) { const parla = p.kind === 'choices' ? i === 0 : it.speaker === chi; const espr = parla ? it.expr || '' : v.espr || ''; if (espr !== (v.espr || '')) { v.espr = espr; const c = v.el.firstChild; c.metti(c.posa, espr); } v.el.classList.toggle('zitto', !parla); v.el.classList.toggle('parla', parla); v.el.classList.remove('dice'); }
   });
   const chiParla = Object.values(P.volti).find(v => v && v.chi === it.speaker);
