@@ -36,11 +36,13 @@
 
 **Maerin.** Conta: rintocchi, gradini, giorni, persone. Parte decisa e si corregge a metà («No, aspetta»). Lessico di corde, bronzo, mani, orari. *Paura:* si mette a contare o a organizzare. *Tic:* «Una cosa sola», e ne chiede due. *Evita:* «ho paura», «mamma» (dice «mia madre»), i ringraziamenti lunghi.
 
-**Haldrek.** Ex guardia, quarant'anni passati. Frasi corte, da rapporto: prima il fatto, poi la distanza, poi l'ora. Parla di ginocchia, cinghie, stivali, turni di notte. Ironia asciutta su sé stesso, mai sugli altri. *Paura:* dà istruzioni («bevi», «stringi lo scudo»). *Affetto:* chiede se hai mangiato. *Evita:* la torre; quando ci arriva la dice a pezzi, in ordine, senza aggettivi.
+**Haldrek.** Ex guardia, quarant'anni passati. Frasi corte, da rapporto: prima il fatto, poi la distanza, poi l'ora. Parla di ginocchia, cinghie, stivali, turni di notte. Ironia asciutta su sé stesso, mai sugli altri. *Paura:* dà istruzioni («bevi», «stringi lo scudo»). *Affetto:* chiede se hai mangiato. *La torre:* non gli piace parlarne e lo dice («sei anni di turni di notte, prova tu»): **dichiara con fastidio, non nasconde**. Se gli chiedono risponde, corto e scocciato; non cambia discorso e nessuna didascalia lo guarda voltarsi. Quando la racconta la dice a pezzi, in ordine, senza aggettivi.
 
 **Sirrel.** Dice quello che vede, con il nome giusto: faggio, ontano, orma, vento da nord. Domande dirette e scomode. Breve, poi un affondo lungo quando si tocca il bosco. *Paura:* sarcasmo, e conta gli alberi. *Evita:* chiedere aiuto, dire «casa» senza correggersi.
 
-**Ulmgar.** Frasi lunghe, lente, che girano largo. Cambia discorso con una cura («fammi vedere quella mano»). Ricorda tutti da bambini: febbri, denti, ginocchia sbucciate. Chiama «ragazza», «piccola». *Paura:* parla del corpo degli altri, e rimanda: «domani». *Evita:* la prima persona con i verbi di sapere; il passato quando nomina Elowis.
+**Ulmgar, capitoli 1-4 (prima della sala).** Frasi lunghe, lente. È il medico di paese che ha **sempre una spiegazione ragionevole**: l'umidità, i ragni, le scintille del vetro, un fuoco di palude, l'età. È il più tranquillo del gruppo e sdrammatizza con un rimedio. Ricorda tutti da bambini: febbri, denti, ginocchia sbucciate. Chiama «ragazza mia». *Paura:* diventa pratico e dà ordini di igiene («lavati le mani, fin sopra il polso»). **Risponde sempre alla domanda che gli fanno**, anche quando la risposta è falsa: mente partecipando, con tenerezza, mai con furbizia. *Non fa mai:* tacere davanti a una domanda, cambiare discorso con una cura, uscire di scena, dire «domani» o «non so dirvi di più», annunciare che ha qualcosa da dire. Nessuna didascalia lo inquadra mentre esita. Il giocatore, fino alla sala, deve volergli bene e basta.
+
+**Ulmgar, dalla confessione in poi.** Stesse frasi lunghe, ma parla per fatti: un luogo, una data, una ricetta, un nome sul registro. Non chiede perdono e non lo nomina. La colpa («quarant'anni», «non ho mai chiesto») si dice al massimo due volte in tutto il gioco: dopo, ogni volta porta un fatto nuovo della sua complicità. *Evita:* «ragazza mia»; il passato quando nomina Elowis.
 
 **Drusk.** Taglialegna. Lento, pesante, a elenco di cose che si toccano: un tetto, una scure, una sorella. Domande dette come affermazioni. Parla di Nyssel anche quando non c'entra. *Paura:* si offre come colpevole. *Evita:* dire grazie, parlare del futuro.
 
@@ -62,17 +64,27 @@
 
 **Ghesk.** Sergente stanca (è una donna). Sa più di quello che dice, e lo fa capire. Ironia amara, gesti lenti (i guanti). Parla degli ordini come del maltempo.
 
-**Bodrik.** Capomastro. Paga, figli, turni. Ragiona a giornate. **Grubbok.** Tariffe, multe, cipolle; ha paura e la chiama regolamento. **Pellwick.** Lingua d'ufficio, impersonale. **Tibbolt.** Caporale pigro e di buon senso. **Nyssel.** Bambina che conta e paragona tutto alla capra. **Thessik, Anuun, Wenlow, Nevrin, Orlisk:** voci tenute dall'originale, allargate nello stesso registro.
+**Bodrik.** Capomastro. Paga, figli, turni. Ragiona a giornate. **Grubbok.** Tariffe, multe, cipolle; ha paura e la chiama regolamento. **Pellwick.** Lingua d'ufficio, impersonale. **Tibbolt.** Caporale pigro e di buon senso. **Nyssel.** Bambina che conta e paragona tutto alla capra. **Thessik, Anuun, Orlisk:** voci tenute dall'originale, allargate nello stesso registro.
+
+**Wenlow.** Levatrice. **Sbrigativa e manesca**: dà ordini come alle partorienti («siediti», «respira», «dammi quel braccio»), ti gira per le spalle, ti toglie le cose di mano. Frasi corte, imperativi, nessun giro largo: è il contrario di Ulmgar, che consiglia. Parla di acqua calda, lenzuola, ore di travaglio, gente che ha visto nascere e che adesso le risponde male. Con Ulmgar litiga di mestiere. *Paura:* si mette a fare qualcosa con le mani. *Evita:* le tisane (sono di lui), le frasi sagge, spiegare al giocatore che cosa prova un altro.
+
+**Nevrin.** Vetraio. **Vanitoso dei suoi vetri**: li conta, li chiama «i miei», sa quanti ne ha soffiati e quanto costano, si offende se uno è storto. Parla di fiato, sabbia, forni, paglia da imballaggio. Fino a quando le casse non si aprono non sospetta niente e non allude a niente: è un artigiano fiero, l'ultimo a capire che cosa ci mettevano dentro. Dopo, la vanità gli resta in gola. *Paura:* controlla se si è rotto qualcosa. *Evita:* l'ironia amara, le frasi a doppio senso.
+
+## Tre regole che valgono per tutti
+
+1. **Chi ha un segreto partecipa.** Non tace, non devia, non esce di scena, non promette di dire «dopo». Dice una cosa vera e piccola, oppure una spiegazione ragionevole e sbagliata. Nessuna didascalia e nessun altro personaggio punta il dito su di lui. Nei capitoli 1-4 gli unici presagi ammessi riguardano il **mondo** (una luce che trema senza vento, un lupo che ignora una porta aperta, tre colpi) e nessuno li spiega. Ghesk può alludere a Elowis: sta dall'altra parte.
+2. **Le battute di battaglia reggono con la sola Maerin.** Il motore toglie le righe di chi non è in campo. Quindi: la prima riga è di Maerin o di un nemico; le righe dei compagni sono aggiunte che si possono togliere senza lasciare domande appese; nessuno risponde a un compagno che potrebbe mancare. Le righe pensate per un compagno preciso stanno in una battuta a parte con `qui: 'id'`, che parte solo se lui è in campo.
+3. **Nelle soste, una volta su tre Maerin porta qualcosa di suo.** Un ricordo, un oggetto, un rifiuto, una cosa che fa con le mani. Non fa da spalla con «E tu?», «Apposta?», «E poi?». Mai la stessa risposta due volte nella stessa sosta. Lo stampo *fatto → domanda corta → sentenza* si rompe: qualcuno interrompe, fraintende, cambia idea, non risponde perché ha le mani occupate.
 
 ## Firme (versi, parole ricorrenti, punteggiatura)
 
-Regole: una firma ogni 8-12 battute del personaggio (meno per chi parla poco), mai due nello stesso riquadro, mai in apertura di ogni turno. Nei momenti decisivi la firma manca, cambia, o la usa un altro. Niente firme comiche nelle scene di lutto. Un verso a inizio riga non va mai seguito dai due punti.
+Regole: una firma ogni 10-12 battute del personaggio (meno per chi parla poco; vale anche per Drusk, Grubbok e Skarth), mai due nella stessa scena, mai due nello stesso riquadro, mai in apertura di ogni turno. Nei momenti decisivi la firma manca, cambia, o la usa un altro. Niente firme comiche nelle scene di lutto. Un verso a inizio riga non va mai seguito dai due punti.
 
 | Personaggio | Verso | Parola o chiusa | Punteggiatura | Quando NON la usa |
 |---|---|---|---|---|
 | Haldrek | «Hmpf.» prima di cedere | ordine affettuoso chiuso con «e basta» | frasi corte, punto fermo | alla corda (cap. 4-IV) e al gradino della locanda: lì parla pulito |
 | Maerin | nessuno | eredita «e basta» da Haldrek nei finali (3 volte in tutto) | conta ad alta voce | mai prima che Haldrek gliel'abbia detto |
-| Ulmgar | «Mh.» quando trattiene | «ragazza mia» (solo prima della confessione) | puntini quando gira intorno | nella confessione: niente «Mh.», niente puntini. Dopo, «ragazza mia» sparisce |
+| Ulmgar | «Mh.» quando pensa, mai per trattenere: al massimo uno per scena | «ragazza mia» (solo prima della confessione) | periodi lunghi con la virgola; niente puntini di reticenza nei capitoli 1-4 | nella confessione: niente «Mh.». Dopo, «ragazza mia» sparisce |
 | Sirrel | «Tsk.» | chiude con «, no?» quando vuole essere contraddetta | domande brevi | quando perde il bosco e quando firma via la casa: afferma, senza «no?» |
 | Drusk | «Eh.» come risposta intera | «, ecco.» in fondo | punti fermi | quando se ne va arrabbiato (Brannoth data, verità alla veglia): frasi intere, con il punto esclamativo |
 | Kessrin | «Ah!» | «in teoria» (poi «in pratica») | si interrompe da sola | davanti alla nona da forare: un colpo solo, niente parole |
