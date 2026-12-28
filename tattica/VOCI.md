@@ -107,3 +107,12 @@ Conteggio: `python3 firme.py` (dentro la cartella testi).
 **Maerin, capitoli 3-4 (giro 5).** Arriva dove è il lettore. Al muro dipinto lo dice lei: le luci sono vive, c'erano prima, a sua madre qualcuna ha parlato. Dopo Ommu (o, sul ramo muto, alla partenza) mette insieme la polvere del davanzale e le luci: «credo di averla fatta io». Da lì il capitolo 4 gioca su «che cosa faccio»: non fa suonare nessuno ad Aldervane (la pentola è un avviso, senza conto), a Orlisk non chiede che cosa c'è nei vasi, nel cortile se suona lo dice («lo sapevo, e ho tirato lo stesso») e lo mette in conto. Nella sala non scopre che cosa fanno le campane: spera di aver sbagliato il conto, e scopre che Ulmgar lo sa da quarant'anni, del foglio e di Elowis.
 
 **Dose (giro 5).** «X anni di…, e…» resta a Grubbok e Tibbolt (una volta ciascuno) e a Yrsel su Emmerel. «È diverso» resta a Orlisk; «non è la stessa notte» a Bodrik. «C'è un modulo» è di Grubbok: Pellwick dice «per iscritto, in tre copie». «Non dirlo in giro» è di Grubbok. Maerin dà del tu ad Ardreth e a Ghesk, del lei a Orlisk, Pellwick e Caldrecht. Le domande di una parola («E lui?», «Piangendo?») Maerin le fa solo quando servono a una battuta comica: altrimenti porta lei un fatto.
+
+## Regole del sesto giro (riquadri e risposte)
+
+- **Una domanda, e poi la risposta.** Chi chiede non parla ancora prima che l'altro risponda. Se ha un'aggiunta, sta nello stesso riquadro e viene *prima* della domanda («Io al buio ci vedo, ma con un soffitto sopra no. Chi la sorveglia?»).
+- **Secondi riquadri sotto il 22%.** Un personaggio parla due volte di fila solo se il secondo riquadro cambia qualcosa (un oggetto, una decisione, un colpo). Le code che ripetono un numero già detto, un aneddoto fra domanda e risposta, o «non te lo dico per… te lo dico perché» si tagliano. Di quest'ultima formula, al massimo due per strada.
+- **Le scene protette** (mura, rovo_siede, jorrin_vero, zuppa_ospiti, porta_bosco, carro_nona, sassi_bianchi, silenzio_notte, tace_ulmgar, tace_sette, casa_jorrin, nido_dopo, nido_grazie, granaio_spento, rovi, luce_lascia, processo, ommu_arriva, ommu_parola, vetrerie_conto, e la sala: confessione_orso, nives, il_numero) tengono i loro tempi anche con i riquadri doppi.
+- **Maerin dà del tu a Ghesk** dopo la sala, su tutte le strade.
+- **Lo stato di servizio** («trentun anni di…») è solo di Ghesk. Il polso di Haldrek si ferma alla gag del quarto gradino.
+- **Niente lingua da regolamento in battaglia:** mai «turno» in bocca a un personaggio («Teniamo fino all'alba», «il bronzo deve riposare»).
