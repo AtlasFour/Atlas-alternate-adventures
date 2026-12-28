@@ -27,9 +27,9 @@ function fondale(nome) {
   return FERMO || !['torre', 'bosco', 'sala', 'bruma', 'villaggio'].includes(nome) ? [c] : [c, el('div', { className: 'lucciole', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => el('i', { style: `left:${(i * 37 + 8) % 96}%;top:${34 + (i * 23) % 52}%;animation-delay:-${i * 1.3}s` })))];
 }
 function crediti() {
-  foglio('Crediti', el('p', { style: 'margin:0' }, el('b', {}, 'Personaggi, storia e regole: '), 'Le cronache di Aldervane: La nona campana.'),
+  foglio('Crediti', el('p', { style: 'margin:0' }, el('b', {}, 'Personaggi, ritratti, storia e regole: '), 'Le cronache di Aldervane: La nona campana.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Terreni, alberi, case e oggetti: '), 'Liberated Pixel Cup, revisione di Eliza Wyatt (DeathsDarling) con opere di Lanea Zimmerman (Sharm), Hyptosis, Demetrius, BlueCarrot16, YuriNikolai e Richard Kettering (Jetrel). Licenza OGA-BY 3.0, con ritagli e modifiche. github.com/ElizaWy/LPC'),
-    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0: Gothicvania (città, cimitero, chiesa, palude, ponte) e Rocky Pass, ricomposti e ricolorati.'), el('p', { style: 'margin:0' }, el('b', {}, 'Ritratti: '), 'nati da illustrazioni di The Battle for Wesnoth (Kathrin Polikeit, James Woo, Phil Barber, Richard Kettering e altri; GPL v2 o successiva, github.com/wesnoth/wesnoth) e di Flare: Empyrean Campaign (Clint Bellanger, Justin Nichol e altri; CC BY-SA 3.0), ridisegnate a pixel e con lineamenti nuovi.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'),
+    el('p', { style: 'margin:0' }, el('b', {}, 'Panorami: '), 'Luis Zuno (ansimuz), pubblico dominio CC0: Gothicvania (città, cimitero, chiesa, palude, ponte) e Rocky Pass, ricomposti e ricolorati.'), el('p', { style: 'margin:0' }, el('b', {}, 'Caratteri: '), 'Alegreya di Juan Pablo del Peral (Huerta Tipográfica) e Grenze Gotisch di Omnibus-Type, licenza SIL Open Font License.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Musiche: '), 'dalla colonna sonora di 0 A.D., © Wildfire Games (www.wildfiregames.com): Omri Lahav, Allan Brown, Sam Gossner, Boris Hansen e i musicisti del progetto. Licenza CC BY-SA 3.0. Magical Theme di remaxim, CC BY 3.0, e Boss Theme dei compositori di Flare: Empyrean Campaign, Brandon Morris e remaxim, © Clint Bellanger e collaboratori, CC BY-SA 3.0. Vento di Luke.RUSTLTD, CC0. Brani accorciati e riportati allo stesso volume. L’elenco completo è in Opzioni, Musiche.'),
     el('p', { style: 'margin:0' }, el('b', {}, 'Effetti: '), '0 A.D. (Wildfire Games) e Flare, CC BY-SA 3.0; campane di Fun Gi Development, CC BY 3.0; rubberduck e yd, CC0. Testi delle licenze: creativecommons.org/licenses'), btn('Chiudi', chiudi, 'si'));
 }
@@ -75,15 +75,8 @@ function finestra(c) {
 }
 const finaliVeri = () => storia.endings.filter(e => !(camp.continua || {})[e.title]);
 function apri(n) { posto = n; corsa = Mem.leggi(chiaveCorsa(n), null); chiudi(); if (corsa) riprendi(); else titolo(); }
-// L'editor dei ritratti pesa: le sue basi si caricano solo quando serve.
-let ritrattiPronti = null;
-function apriRitratti(k) {
-  const carica = f => new Promise((ok, no) => document.head.append(el('script', { src: f, onload: ok, onerror: no })));
-  if (!ritrattiPronti) { avviso('Preparo i colori…'); ritrattiPronti = ['ritratti-basi.js', 'ritratti-ricette.js', 'ritratti-forno.js', 'ritratti-editor.js'].reduce((p, f) => p.then(() => carica(f)), Promise.resolve()); }
-  ritrattiPronti.then(() => { $('avviso').hidden = true; EditorRitratti(k); }, () => { ritrattiPronti = null; avviso('Non riesco ad aprire l’editor: manca un file, o la connessione.'); });
-}
 function opzioni() {
-  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor dei ritratti', () => { chiudi(); apriRitratti(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
+  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Editor dei ritratti', () => { chiudi(); EditorRitratti(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
 }
 // Ogni finale è una vetrata: spenta finché non lo si trova.
 const PAESI = { radici: 'monte', guado: 'bruma', rivolta: 'villaggio', nona: 'torre' };

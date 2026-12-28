@@ -121,10 +121,10 @@ const Sprite = {
   codice(u) { return u._codice || Aspetti.codice(u, S, R); },
   copia(u, gira) { const c = D.tela(64, 64); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), 0, 0); return c; },
   // Primo piano: testa e spalle.
-  volto(u, gira) { const r = Ritratti.di(u); if (r) { const c = D.tela(r.n, r.n); c.getContext('2d').drawImage(Ritratti.pose(r, gira)[0], 0, 0); return c; } const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
+  volto(u, gira) { const r = Ritratti.di(u); if (r) { const c = D.tela(64, 64); c.getContext('2d').drawImage(Ritratti.posa(r, gira), 0, 0); return c; } const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
   // Ritratto per i dialoghi: testa e spalle, nelle quattro pose del respiro (la quarta ha gli occhi chiusi).
   ritratto(u, gira) {
-    const r = Ritratti.di(u); if (r) { const c = D.tela(r.n, r.n), g = c.getContext('2d'), l = Ritratti.pose(r, gira); c.posa = 0; c.dipinto = true; c.metti = f => { g.clearRect(0, 0, r.n, r.n); g.drawImage(l[f], 0, 0); }; c.metti(0); return c; }
+    const r = Ritratti.di(u); if (r) { const c = D.tela(64, 64), g = c.getContext('2d'); c.posa = 0; c.dipinto = true; c.metti = (f, espr) => { g.clearRect(0, 0, 64, 64); g.drawImage(Ritratti.posa(r, gira, f, espr), 0, 0); }; c.metti(0); return c; }
     const cod = this.codice(u), c = D.tela(44, 44); c.pose = [0, 1, 2, 3].map(f => this.di(cod, 'idle', f, gira)); c.posa = 0; c.metti = f => { const g = c.getContext('2d'); g.clearRect(0, 0, 44, 44); g.drawImage(c.pose[f], -10, -4); }; c.metti(0); return c;
   },
   fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
@@ -142,9 +142,9 @@ function inquadra(im, chiave, loro) {
 function arco(u, dove, lato) {
   const r = Ritratti.di(u);
   if (r) { // con il ritratto l'arco inquadra il viso
-    const k = r.n / 64, w = Math.round(40 * k), h = Math.round(45 * k), c = D.tela(w, h), g = c.getContext('2d'), loro = lato === 'loro', l = Ritratti.pose(r, loro), mx = (r.v.e[0][0] + r.v.e[1][0]) / 2, x = Math.round(l.volta ? r.n - 1 - mx : mx) - (w >> 1), y = Math.round((r.v.e[0][1] + r.v.e[1][1]) / 2 - 20 * k);
-    g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 52, 172, 40, 45, 0, 0, w, h); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, w, h);
-    g.drawImage(l[0], -Math.max(0, Math.min(r.n - w, x)), -Math.max(0, Math.min(r.n - h, y))); return el('span', { className: 'busto ' + (lato || '') }, c);
+    const c = D.tela(40, 45), g = c.getContext('2d'), loro = lato === 'loro', l = Ritratti.posa(r, loro);
+    g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 52, 172, 40, 45, 0, 0, 40, 45); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 40, 45);
+    g.drawImage(l, -l.viso[0], -l.viso[1]); return el('span', { className: 'busto ' + (lato || '') }, c);
   }
   const c = D.tela(30, 34), g = c.getContext('2d'), loro = lato === 'loro', cod = Sprite.codice(u), im = Sprite.di(cod, 'idle', 0, loro), [x, y] = inquadra(im, cod + loro, loro);
   g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 57, 178, 30, 34, 0, 0, 30, 34); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 30, 34);
