@@ -92,7 +92,7 @@ function scegliPartita() {
 // Trova un posto per una partita nuova: il primo vuoto, oppure quello che il giocatore decide di sostituire.
 function trovaPosto(poi) {
   const n = libero(); if (n) return poi(n);
-  foglio('I tre posti sono pieni', el('p', { style: 'margin:0' }, 'Quale partita sostituisco?'), el('div', { className: 'elenco' }, partite().map(({ n, c }) => { const s = schedaPartita(c); return el('button', { type: 'button', className: 'voce', onclick: () => poi(n) }, el('span', {}, el('b', {}, s.nome || s.cap), el('div', { className: 'tenue' }, [s.cap, s.sotto].join(' · ')))); })), btn('Annulla', chiudi, 'no'));
+  foglio('I tre posti sono pieni', el('p', { style: 'margin:0' }, 'Quale partita sostituisco?'), el('div', { className: 'elenco' }, partite().map(({ n, c }) => { const s = schedaPartita(c); return el('button', { type: 'button', className: 'voce', onclick: () => conferma('Sostituire la partita?', `${s.cap}${s.nome ? ': ' + s.nome : ''}. Non si può recuperare.`, 'Sostituisci', () => poi(n)) }, el('span', {}, el('b', {}, s.nome || s.cap), el('div', { className: 'tenue' }, [s.cap, s.sotto].join(' · ')))); })), btn('Annulla', chiudi, 'no'));
 }
 // Cominciare da un capitolo: squadra e ricordi già pronti, in una partita a parte.
 function scegliCapitolo() {
@@ -104,6 +104,7 @@ function daCapitolo(k, n) {
   for (const e of eroiDisponibili()) { const u = R.cresciuto(R.creaEroe(camp.eroi.find(x => x.id === e.id)), k.liv, corsa.seme % 1000); if (k.liv >= 8 && R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[0]); corsa.eroi[e.id] = u; }
   stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; borsaIniziale(+(k.nome.match(/\d+/) || [1])[0]);
   for (const e of Object.values(corsa.eroi)) { const i = corsa.pegni.findIndex(p => R.puoPortare(e.id, p)); if (i >= 0 && k.liv > 5) e.pegno = corsa.pegni.splice(i, 1)[0]; } // nessuno parte a mani vuote
+  if (k.liv > 5) for (const l of camp.legami || []) if (!l.se && corsa.eroi[l.a] && corsa.eroi[l.b]) corsa.legami[R.chiave(l.a, l.b)] = { punti: R.COSTANTI.legami[k.liv > 10 ? 1 : 0], visti: 0 }; // hanno già fatto strada insieme
   chiudi(); salvaCorsa(); avanti();
 }
 const nuovaCorsa = (stato, clemente) => ({ v: 3, nomi: 2, stato, eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], pegni: [], avuti: {}, visita: null, seme: Math.random() * 1e9 | 0 });
@@ -158,7 +159,7 @@ function cartaPegno(l, da) {
   const tuo = l.length && !R.ARMI[l[0]] && (corsa.pegni || []).includes(l[0]) && eroiDisponibili().filter(e => R.puoPortare(e.id, l[0]));
   if (tuo && tuo.length) { // uno alla volta: a chi lo dai? Prima chi ha appena combattuto
     const p = l[0], poi = () => { chiudi(); if (l.length > 1) cartaPegno(l.slice(1)); }, ord = [...tuo].sort((a, b) => (corsa.schiera || []).indexOf(a.id) - (corsa.schiera || []).indexOf(b.id)), primi = ord.filter(e => (corsa.schiera || []).includes(e.id)), lista = [...primi, ...ord.filter(e => !primi.includes(e))].slice(0, 8);
-    return foglio(R.PEGNI[p].coppia ? 'Un dono' : 'Un pegno', segnoPegno(p), el('h3', {}, 'A chi lo dai?'), el('div', { className: 'griglia' }, lista.map(e => persona(e, { sotto: e.pegno ? R.PEGNI[e.pegno].nome : 'libero', onclick: () => { const x = eroeInCorsa(e.id), via = x.pegno; corsa.pegni.splice(corsa.pegni.indexOf(p), 1); if (via) ricevi(via); x.pegno = p; salvaCorsa(); Suono.fai('unito', .4); avviso(`${x.nome}: ${R.PEGNI[p].nome}${via ? `. ${R.PEGNI[via].nome} torna nella borsa` : ''}`); poi(); } }))), btn('Nella borsa', poi, 'no'));
+    return foglio(R.PEGNI[p].coppia ? 'Un dono' : 'Un pegno', segnoPegno(p), el('h3', {}, 'A chi lo dai?'), el('p', { className: 'tenue', style: 'margin:0' }, 'Se ne porta già uno, il vecchio torna nella borsa.'), el('div', { className: 'griglia' }, lista.map(e => persona(e, { sotto: e.pegno ? R.PEGNI[e.pegno].nome : 'libero', onclick: () => { const x = eroeInCorsa(e.id), via = x.pegno; corsa.pegni.splice(corsa.pegni.indexOf(p), 1); if (via) ricevi(via); x.pegno = p; salvaCorsa(); Suono.fai('unito', .4); avviso(`${x.nome}: ${R.PEGNI[p].nome}${via ? `. ${R.PEGNI[via].nome} torna nella borsa` : ''}`); poi(); } }))), btn('Nella borsa', poi, 'no'));
   }
   const armi = l.every(k => R.ARMI[k]), doni = l.some(k => R.ARMI[k] || R.PEGNI[k].coppia);
   foglio(doni ? 'Un dono' : l.length > 1 ? 'Pegni trovati' : 'Un pegno', da && el('p', { style: 'margin:0' }, da), ...l.map(segnoDono), !armi && el('p', { className: 'tenue', style: 'margin:0' }, 'Ognuno può portare un pegno. Li trovi sempre in Squadra, e prima di ogni battaglia.'), armi ? btn('Bene', chiudi, 'si') : [btn('Chi lo porta?', () => pegni(), 'si'), btn('Nella borsa', chiudi, 'no')]);

@@ -442,10 +442,14 @@ prova('cose da tenere: un nemico sopra e sono perse, tutte perse è sconfitta', 
   const st = R.creaBattaglia(pianura([{ classe: 'lupo', x: 1, y: 1 }, { classe: 'lupo', x: 6, y: 1 }], { obiettivo: { tipo: 'resisti', turni: 5 }, tieni: [{ x: 1, y: 1, nome: 'Carro' }, { x: 6, y: 2, nome: 'Fuoco' }] }), 'm', coppia2(), { seme: 3 });
   R.passa(st); assert.ok(R.passa(st).some(e => e.tipo === 'persa' && e.cosa === 'Carro')); assert.equal(st.esito, null); assert.equal(R.tenute(st).length, 1); R.trova(st, 'n1').y = 2; R.passa(st); R.passa(st); assert.equal(st.esito, 'sconfitta'); assert.equal(st.vars.tieni_perse, 2);
 });
-prova('bussare per scelta: la prima volta ascolta, la seconda se ne va, e le suonate non cambiano', () => {
+prova('bussare per scelta: la prima volta ascolta, alla terza se ne va, e le suonate non cambiano', () => {
   const c = pianura([{ classe: 'lupo', x: 4, y: 3 }, { classe: 'spadaccino', x: 0, y: 0 }], { righe: ['........', '........', '........', '........', '........', '...C....', '........', '........'] }); c.bussare = 'sa';
   assert.ok(!R.creaBattaglia(c, 'm', coppia2(), { seme: 3 }).sceglie); const st = R.creaBattaglia(c, 'm', coppia2(), { seme: 3, vars: { sa: 1 } }), m = R.trova(st, 'maerin');
-  assert.ok(R.suona(st, m, true).some(e => e.tipo === 'ascolta')); st.turno = 3; assert.ok(R.suona(st, m, true).some(e => e.tipo === 'andato')); assert.ok(!R.trova(st, 'n0')); assert.equal(st.vars.suonate, 0); assert.equal(st.vars.bussate, 2);
+  assert.ok(R.suona(st, m, true).some(e => e.tipo === 'ascolta')); st.turno = 3; assert.ok(!R.suona(st, m, true).some(e => e.tipo === 'andato')); st.turno = 5; assert.ok(R.suona(st, m, true).some(e => e.tipo === 'andato')); assert.ok(!R.trova(st, 'n0')); assert.equal(st.vars.suonate, 0); assert.equal(st.vars.bussate, 3);
+});
+prova('le cose da tenere: i nostri ci passano ma non ci si fermano', () => {
+  const st = R.creaBattaglia(pianura([{ classe: 'lupo', x: 0, y: 0 }], { obiettivo: { tipo: 'resisti', turni: 5 }, tieni: [{ x: 3, y: 5, nome: 'Carro' }] }), 'm', coppia2(), { seme: 3 }), u = st.unita.find(o => o.lato === 'noi'); Object.assign(u, { x: 3, y: 6 });
+  const r = R.raggiungibili(st, u); assert.equal(r['3,5'].libera, false); assert.ok(r['3,4']); st.tieni[0].persa = 1; assert.ok(R.raggiungibili(st, u)['3,5'].libera);
 });
 prova('battute per chi c\'è: la riga di un compagno vince, e tace se non è in campo', () => {
   const c = pianura([{ classe: 'lupo', x: 1, y: 1 }], { dialoghi: [{ quando: 'inizio', testo: 'a' }, { quando: 'inizio', qui: 'haldrek', testo: 'b' }] });

@@ -553,7 +553,7 @@
       const n = coda.splice(k, 1)[0], key = n.x + ',' + n.y;
       if (res[key]) continue;
       const chi = unitaIn(st, n.x, n.y);
-      n.libera = !chi || chi.id === u.id;
+      n.libera = (!chi && !(u.lato === 'noi' && tenute(st).some(t => t.x === n.x && t.y === n.y))) || (!!chi && chi.id === u.id); // le cose da tenere si difendono standoci accanto, non sopra
       res[key] = n; if (n.da && ganci.some(o => dist(o, n) === 1)) continue;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const x = n.x + dx, y = n.y + dy;
@@ -739,11 +739,11 @@
   const udita = (st, u) => st.unita.filter(o => (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
   // Dopo un rintocco il bronzo vibra ancora: si può risuonare due turni dopo. Ritorna i turni d'attesa.
   const campanaMuta = st => st.suonata ? Math.max(0, st.suonata + COSTANTI.rintocco.riposo - st.turno) : 0;
-  // Chi sente bussare due volte nella stessa battaglia se ne va da solo.
+  // Chi sente bussare tre volte nella stessa battaglia se ne va da solo.
   function suona(st, u, bussa) {
     const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u) || campanaMuta(st)) return []; st.suonata = st.turno;
     if (st.bussa || (bussa && st.sceglie)) { ev[0].bussa = 1; // campana senza batacchio: tre colpi con le nocche. La Bruma nemica si ferma ad ascoltare, quella amica si riprende
-      for (const o of udita(st, u)) { if (o.lato !== u.lato) { o.ascolta = st.turno; o.sentiti = (o.sentiti || 0) + 1; if (o.sentiti > 1 && !o.capo && !o.mossa && !o.finto && !o.eroe) { st.unita = st.unita.filter(k => k !== o); lascia(st, o); ev.push({ tipo: 'andato', chi: o }); } else ev.push({ tipo: 'ascolta', id: o.id }); } else { const q = Math.min(rintocco(u), o.stat.pv - o.pv); o.pv += q; if (q) ev.push({ tipo: 'cura', da: u.id, a: o.id, quanto: q }); } }
+      for (const o of udita(st, u)) { if (o.lato !== u.lato) { o.ascolta = st.turno; o.sentiti = (o.sentiti || 0) + 1; if (o.sentiti > 2 && !o.capo && !o.mossa && !o.finto && !o.eroe) { st.unita = st.unita.filter(k => k !== o); lascia(st, o); ev.push({ tipo: 'andato', chi: o }); } else ev.push({ tipo: 'ascolta', id: o.id }); } else { const q = Math.min(rintocco(u), o.stat.pv - o.pv); o.pv += q; if (q) ev.push({ tipo: 'cura', da: u.id, a: o.id, quanto: q }); } }
       st.vars.bussate = (st.vars.bussate || 0) + 1; u.fatto = true; controlla(st); return ev;
     }
     for (const o of udita(st, u)) { const d = o.finto ? o.pv : Math.min(o.pv, rintocco(u)); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }

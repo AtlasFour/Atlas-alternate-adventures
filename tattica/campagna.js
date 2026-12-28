@@ -308,10 +308,10 @@
       nome: 'Il ponte delle lanterne', luce: 'notte', premio: 120, partenze: [[3, 10], [4, 10], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['tt.::.tt', 't..::..t', '..F::F..', '.t.::.t.', '...::...', '~~~==~~~', '~~~==~~~', '...::...', '.h.::.t.', 't..::..h', '...::...', 't..::..t'],
       nemici: [
-        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 4, x: 3, y: 2, capo: true, ia: 'fermo', mossa: 'carica', dal: 3, pegno: 'sperone' },
-        { classe: 'lanciere', liv: 3, x: 3, y: 5 }, { classe: 'spadaccino', liv: 3, x: 4, y: 5, pegno: 'laccio' }, { classe: 'arciere', liv: 3, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 3, x: 5, y: 4, ia: 'guardia' },
-        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 3, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico', mossa: 'sbarra' }, { classe: 'corazziere', liv: 3, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
-        { classe: 'spadaccino', liv: 3, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
+        { classe: 'alfiere', nome: 'Capitana Ardreth', arma: 'lancia', sprite: '@ardreth', liv: 5, x: 3, y: 2, capo: true, ia: 'fermo', mossa: 'carica', dal: 3, pegno: 'sperone' },
+        { classe: 'lanciere', liv: 4, x: 3, y: 5 }, { classe: 'spadaccino', liv: 4, x: 4, y: 5, pegno: 'laccio' }, { classe: 'arciere', liv: 4, x: 2, y: 4, ia: 'guardia' }, { classe: 'fuochista', liv: 4, x: 5, y: 4, ia: 'guardia' },
+        { classe: 'predone', nome: 'Grubbok il Gabelliere', sprite: '@grubbok', liv: 4, x: 5, y: 3, ia: 'guardia', se: 'grubbok_nemico', mossa: 'sbarra' }, { classe: 'corazziere', liv: 4, x: 4, y: 3, ia: 'guardia', se: 'grubbok_nemico' },
+        { classe: 'spadaccino', liv: 4, x: 0, y: 8, turno: 4, se: 'grubbok_a_casa' },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Ardreth: La campanara la voglio illesa. Gli altri, giù dal ponte. Ricevuto?\nMaerin: Se cade lei, gli altri si fermano. Al centro, e stiamo uniti.\nHaldrek: La conosco di fama. Non ha mai perso un uomo.\nSirrel: Bene. Allora ci tiene, a non far male a nessuno." },
@@ -333,8 +333,8 @@
       nome: 'Il carro dei lampioni', premio: 80, partenze: [[2, 10], [3, 10], [2, 11], [3, 11], [1, 10]], obiettivo: { tipo: 'tutti' },
       righe: ['tt.::.tt', 't..::..t', '.h.::x..', '..:::xx.', '..::..x.', 't.::..t.', '..::....', '.k.::.h.', '..:::..t', 't.::..tt', '..::....', '..::..t.'],
       nemici: [
-        { classe: 'lupo', liv: 6, x: 4, y: 2 }, { classe: 'lupo', liv: 6, x: 7, y: 3 }, { classe: 'lupo', liv: 6, x: 5, y: 4 }, { classe: 'spettro', arma: 'lancia', liv: 6, x: 2, y: 2 }, { classe: 'spettro', arma: 'brace', liv: 6, x: 6, y: 5, ia: 'guardia', pegno: 'fune' },
-        { classe: 'lupo', liv: 6, x: 0, y: 6, turno: 3 }, { classe: 'lupo', liv: 6, x: 7, y: 6, turno: 3 },
+        { classe: 'lupo', liv: 7, x: 4, y: 2 }, { classe: 'lupo', liv: 7, x: 7, y: 3 }, { classe: 'lupo', liv: 7, x: 5, y: 4 }, { classe: 'spettro', arma: 'lancia', liv: 7, x: 2, y: 2 }, { classe: 'spettro', arma: 'brace', liv: 7, x: 6, y: 5, ia: 'guardia', pegno: 'fune' },
+        { classe: 'lupo', liv: 7, x: 0, y: 6, turno: 3 }, { classe: 'lupo', liv: 7, x: 7, y: 6, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Maerin: Gli uomini del carro sono per terra, dietro le ruote. Si muovono: sono vivi.\nSirrel: I lupi non li guardano nemmeno. Stanno graffiando le casse.\nSirrel: Con le unghie. Piano. Come si gratta a una porta.\nMaerin: Allora prendiamoli alle spalle, finché hanno da fare." },
@@ -353,9 +353,9 @@
       nome: 'Notte ad Aldervane', luce: 'notte', premio: 140, partenze: [[3, 7], [4, 7], [2, 8], [5, 8], [3, 9]], obiettivo: { tipo: 'resisti', turni: 5 }, tieni: [{ x: 1, y: 6, nome: 'Pozzo' }, { x: 6, y: 6, nome: 'Fucina' }],
       righe: ['##.::.##', 't..::..t', '.c.::.c.', '...::...', 'c..::..c', '..t::t..', '...FF...', '.c.::.c.', '...CC...', 'c..::..c', '...::...', '.c.::.c.'],
       nemici: [
-        { classe: 'lanciere', liv: 6, x: 3, y: 2 }, { classe: 'predone', liv: 7, x: 4, y: 2 }, { classe: 'arciere', liv: 6, x: 2, y: 1 }, { classe: 'fuochista', liv: 6, x: 5, y: 1, ia: 'guardia' },
-        { eroe: 'kessrin', liv: 6, x: 5, y: 3, ia: 'guardia', se: 'villaggio_salvo' }, { eroe: 'drusk', liv: 6, x: 2, y: 3, ia: 'guardia', se: 'campana_presa' },
-        { classe: 'spadaccino', liv: 7, x: 3, y: 0, turno: 3 }, { classe: 'corazziere', liv: 6, x: 4, y: 0, turno: 3, pegno: 'scaglia' }, { classe: 'predone', liv: 7, x: 0, y: 5, turno: 4 },
+        { classe: 'lanciere', liv: 5, x: 3, y: 2 }, { classe: 'predone', liv: 7, x: 4, y: 2 }, { classe: 'arciere', liv: 5, x: 2, y: 1 }, { classe: 'fuochista', liv: 6, x: 5, y: 1, ia: 'guardia' },
+        { eroe: 'kessrin', liv: 5, x: 5, y: 3, ia: 'guardia', se: 'villaggio_salvo' }, { eroe: 'drusk', liv: 6, x: 2, y: 3, ia: 'guardia', se: 'campana_presa' },
+        { classe: 'spadaccino', liv: 6, x: 3, y: 0, turno: 3 }, { classe: 'corazziere', liv: 6, x: 4, y: 0, turno: 3, pegno: 'scaglia' }, { classe: 'predone', liv: 6, x: 0, y: 5, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Maerin: Chiudete le case! Chi non combatte porti acqua.\nHaldrek: E chi ha paura la porti più in fretta.\nMaerin: Il pozzo e la fucina di Angrith: se li prendono, domani non si beve e non si ferra. Cinque turni, e poi è mattina.\nMaerin: Ne ho fatti di più lunghi, su un campanile, con la febbre.\nMaerin: Jorrin, tu sul campanile. Se ne vedi dalla parte degli orti, grida più forte che puoi." },
@@ -446,8 +446,8 @@
       nome: 'La miniera di bronzo', luce: 'interno', premio: 100, imboscata: 'tregua', partenze: [[3, 12], [4, 12], [2, 11], [5, 11], [3, 11]], obiettivo: { tipo: 'raggiungi', x: 4, y: 0 },
       righe: ['####_###', '#__F___#', '#_##_#_#', '#__#___#', '##___#_#', '#_~~___#', '#_~~_#_#', '#____#_#', '#_#____#', '#_#_##_#', '#______#', '##____##', '##____##'],
       nemici: [
-        { classe: 'corazziere', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'guerra', pegno: 'campanello' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 14, x: 3, y: 4, se: 'guerra' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 14, x: 4, y: 6, se: 'guerra' }, { classe: 'arciere', liv: 14, x: 6, y: 3, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 14, x: 1, y: 5, se: 'guerra' }, { classe: 'spadaccino', liv: 14, x: 1, y: 1, turno: 4, se: 'guerra' },
-        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'tregua', pegno: 'mantello' }, { classe: 'lupo', liv: 14, x: 3, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 14, x: 4, y: 6, se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 14, x: 6, y: 3, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 14, x: 1, y: 5, se: 'tregua' }, 
+        { classe: 'corazziere', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'guerra', pegno: 'campanello' }, { classe: 'predone', nome: 'Guardia della miniera', liv: 13, x: 3, y: 4, se: 'guerra' }, { classe: 'lanciere', nome: 'Guardia della miniera', liv: 13, x: 4, y: 6, se: 'guerra' }, { classe: 'arciere', liv: 13, x: 6, y: 3, ia: 'guardia', se: 'guerra' }, { classe: 'fuochista', liv: 13, x: 1, y: 5, se: 'guerra' }, { classe: 'spadaccino', liv: 13, x: 1, y: 1, turno: 4, se: 'guerra' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 13, x: 4, y: 2, ia: 'guardia', se: 'tregua', pegno: 'mantello' }, { classe: 'lupo', liv: 13, x: 3, y: 4, se: 'tregua' }, { classe: 'lupo', liv: 13, x: 4, y: 6, se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 13, x: 6, y: 3, ia: 'guardia', se: 'tregua' }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 13, x: 1, y: 5, se: 'tregua' }, 
       ],
       dialoghi: [
         { quando: 'inizio', se: 'guerra', qui: 'haldrek', testo: "Guardia della miniera: Chi va là? Il turno di giorno è finito!\nHaldrek: Siamo il turno di notte.\nGuardia della miniera: Non c'è nessun turno di notte.\nHaldrek: Ci ho provato. Maerin, l'uscita è in alto, in fondo alla galleria. Arriva là, e ti seguiamo." },
@@ -585,8 +585,8 @@
       nome: 'Il paese dei minatori', premio: 110, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['MM.::.MM', 'Mc.::.cM', '..:::x..', 'c..::..c', '..x::...', 'c..::x.c', '...::...', '.xc::c..', '...::..x', 'c..::..c', '...::...', 'MM.::.MM'],
       nemici: [
-        { classe: 'predone', nome: 'Capocava Thessik', sprite: '@thessik', liv: 20, x: 3, y: 1, ia: 'fermo', capo: true, mossa: 'seguace', pegno: 'fazzoletto' }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 4, y: 4 }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 3, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Minatore', liv: 18, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', nome: 'Minatore', liv: 18, x: 1, y: 6, ia: 'guardia' },
-        { classe: 'spadaccino', nome: 'Minatore', liv: 18, x: 6, y: 6, se: 'minatori_svegli' }, { classe: 'predone', nome: 'Minatore', liv: 18, x: 3, y: 0, turno: 2, se: 'minatori_svegli' }, { classe: 'lanciere', nome: 'Minatore', liv: 18, x: 4, y: 0, turno: 4 },
+        { classe: 'predone', nome: 'Capocava Thessik', sprite: '@thessik', liv: 21, x: 3, y: 1, ia: 'fermo', capo: true, mossa: 'seguace', pegno: 'fazzoletto' }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 4, y: 4 }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 3, y: 2, ia: 'guardia' }, { classe: 'lanciere', nome: 'Minatore', liv: 19, x: 4, y: 2, ia: 'guardia' }, { classe: 'arciere', nome: 'Minatore', liv: 19, x: 1, y: 6, ia: 'guardia' },
+        { classe: 'spadaccino', nome: 'Minatore', liv: 19, x: 6, y: 6, se: 'minatori_svegli' }, { classe: 'predone', nome: 'Minatore', liv: 19, x: 3, y: 0, turno: 2, se: 'minatori_svegli' }, { classe: 'lanciere', nome: 'Minatore', liv: 19, x: 4, y: 0, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'minatori_avvisati', testo: "Thessik (sorriso): Grazie di averlo detto prima. Adesso torna indietro.\nMaerin: Non posso. Devo arrivare ai prati.\nThessik: E io devo arrivare a domani, con tutta la mia gente.\nThessik: Ragazzi, in mezzo alla strada.\nThessik: Non è cattiveria. È che ho ottanta bocche e una strada sola." },
@@ -755,9 +755,9 @@
       nome: 'L’ottava campana', luce: 'tramonto', premio: 140, suonaOgni: 3, partenze: [[3, 11], [4, 11], [2, 10], [5, 10], [3, 10]], obiettivo: { tipo: 'raggiungi', x: 3, y: 1 },
       righe: ['cc####cc', 'c.._:..c', '...::...', 'x..::..x', '..t::t..', 'c.:::..c', '..:FF:..', '..::::..', '.x.::...', 'c..::..c', '...::...', 'c..::..c'],
       nemici: [
-        { classe: 'predone', nome: 'Mastra Angrith', sprite: '@angrith', liv: 24, x: 3, y: 2, ia: 'fermo', capo: true, conta: 'vicini_feriti', mossa: 'seguace' }, { classe: 'predone', nome: 'Vicino', sprite: '@vicino', liv: 20, x: 2, y: 5, ia: 'guardia', conta: 'vicini_feriti' }, { classe: 'lanciere', nome: 'Vicina', sprite: '@vicina', liv: 20, x: 6, y: 7, ia: 'guardia', conta: 'vicini_feriti' },
-        { classe: 'arciere', nome: 'Vicino', sprite: '@vicino', liv: 20, x: 1, y: 3, ia: 'guardia', conta: 'vicini_feriti', se: 'bruma_in_citta' }, { classe: 'predone', nome: 'Vicina', sprite: '@vicina', liv: 20, x: 6, y: 4, ia: 'guardia', conta: 'vicini_feriti', se: 'bruma_in_citta' },
-        { classe: 'corazziere', liv: 22, x: 4, y: 5 }, { classe: 'spadaccino', liv: 22, x: 5, y: 3 }, { classe: 'arciere', liv: 22, x: 5, y: 1, ia: 'guardia' }, { classe: 'lanciere', liv: 22, x: 4, y: 7 }, { classe: 'spadaccino', liv: 22, x: 0, y: 2, turno: 3 }, { classe: 'lanciere', liv: 22, x: 7, y: 2, turno: 4 },
+        { classe: 'predone', nome: 'Mastra Angrith', sprite: '@angrith', liv: 26, x: 3, y: 2, ia: 'fermo', capo: true, conta: 'vicini_feriti', mossa: 'seguace' }, { classe: 'predone', nome: 'Vicino', sprite: '@vicino', liv: 22, x: 2, y: 5, ia: 'guardia', conta: 'vicini_feriti' }, { classe: 'lanciere', nome: 'Vicina', sprite: '@vicina', liv: 22, x: 6, y: 7, ia: 'guardia', conta: 'vicini_feriti' },
+        { classe: 'arciere', nome: 'Vicino', sprite: '@vicino', liv: 22, x: 1, y: 3, ia: 'guardia', conta: 'vicini_feriti', se: 'bruma_in_citta' }, { classe: 'predone', nome: 'Vicina', sprite: '@vicina', liv: 22, x: 6, y: 4, ia: 'guardia', conta: 'vicini_feriti', se: 'bruma_in_citta' },
+        { classe: 'corazziere', liv: 24, x: 4, y: 5 }, { classe: 'spadaccino', liv: 24, x: 5, y: 3 }, { classe: 'arciere', liv: 24, x: 5, y: 1, ia: 'guardia' }, { classe: 'lanciere', liv: 24, x: 4, y: 7 }, { classe: 'spadaccino', liv: 24, x: 0, y: 2, turno: 3 }, { classe: 'lanciere', liv: 24, x: 7, y: 2, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Angrith: Ferma lì. Sopra questa porta c'è un ragazzo che ci tiene vivi tutti.\nMaerin: Non è quello che fa, Angrith. Lasciami salire.\nAngrith: Emmerel è morto su queste pietre. Tu c'eri.\nHaldrek: Non dobbiamo batterli. Basta che tu arrivi alla porta, prima che lui suoni. Corri." },
@@ -824,10 +824,10 @@
     frontiera: {
       nome: 'La sbarra di Karrowen', luce: 'giorno', premio: 160, partenze: [[3, 8], [4, 8], [3, 9], [2, 9], [4, 9]], obiettivo: { tipo: 'scorta', x: 3, y: 0 },
       righe: ['MMM::MMM', 'MMF::FMM', 'MM.::.MM', 'M..:..hM', 'Mh.::..M', 'MM..:.MM', 'M..::..M', 'M.h:..tM', 'MM.::.MM', 'M..:...M', 'Mt.::..M', 'M..::.tM', 'MM.::.MM'],
-      scorta: [{ nome: 'Nyssel', sprite: '@nyssel', liv: 28, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 28, x: 4, y: 10 }, { nome: 'Tarrob', sprite: '@tarrob', liv: 28, x: 4, y: 11 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 29, x: 3, y: 11 }],
+      scorta: [{ nome: 'Nyssel', sprite: '@nyssel', liv: 30, x: 3, y: 10 }, { nome: 'Hanneth', sprite: '@hanneth', liv: 30, x: 4, y: 10 }, { nome: 'Tarrob', sprite: '@tarrob', liv: 30, x: 4, y: 11 }, { nome: 'Bodrik', sprite: '@bodrik', liv: 31, x: 3, y: 11 }],
       nemici: [
-        { classe: 'corazziere', nome: 'Capoposto Veldrin', sprite: '@veldrin', liv: 29, x: 3, y: 2, capo: true, ia: 'guardia', pegno: 'medaglia', mossa: 'muro' }, { classe: 'lanciere', nome: 'Doganiere', liv: 27, x: 4, y: 3 }, { classe: 'arciere', nome: 'Doganiere', liv: 27, x: 5, y: 1, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Doganiere', liv: 27, x: 2, y: 4 },
-        { classe: 'spadaccino', liv: 27, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', liv: 27, x: 5, y: 12, turno: 2 }, { classe: 'fuochista', liv: 27, x: 2, y: 12, turno: 3 }, { classe: 'arciere', liv: 27, x: 5, y: 12, turno: 3 },
+        { classe: 'corazziere', nome: 'Capoposto Veldrin', sprite: '@veldrin', liv: 31, x: 3, y: 2, capo: true, ia: 'guardia', pegno: 'medaglia', mossa: 'muro' }, { classe: 'lanciere', nome: 'Doganiere', liv: 29, x: 4, y: 3 }, { classe: 'arciere', nome: 'Doganiere', liv: 29, x: 5, y: 1, ia: 'guardia' }, { classe: 'spadaccino', nome: 'Doganiere', liv: 29, x: 2, y: 4 },
+        { classe: 'spadaccino', liv: 29, x: 2, y: 12, turno: 2 }, { classe: 'lanciere', liv: 29, x: 5, y: 12, turno: 2 }, { classe: 'fuochista', liv: 29, x: 2, y: 12, turno: 3 }, { classe: 'arciere', liv: 29, x: 5, y: 12, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Veldrin: State indietro! Oltre questa sbarra siete invasori!\nHaldrek: L'ha detto davvero.\nMaerin: L'ho detto anch'io, per nove anni. Stesso tono.\nMaerin: Avevo anche la stessa faccia." },
@@ -923,8 +923,8 @@
       nome: 'La fonderia', luce: 'interno', premio: 180, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['###__###', '#_F__F_#', '#______#', '#_x__x_#', '#______#', '##_xx_##', '#______#', '#x____x#', '#______#', '#__xx__#', '#______#', '###__###'],
       nemici: [
-        { classe: 'predone', nome: 'Mastra Brinna', sprite: '@brinna', liv: 31, x: 3, y: 1, ia: 'fermo', capo: true, pegno: 'laccio', mossa: 'fuoco' }, { classe: 'fuochista', nome: 'Fonditore', liv: 29, x: 2, y: 2, ia: 'guardia' }, { classe: 'predone', nome: 'Fonditore', liv: 29, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 29, x: 2, y: 6 }, { classe: 'lanciere', nome: 'Guardia', liv: 29, x: 5, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 29, x: 5, y: 2, ia: 'guardia' },
-        { classe: 'fuochista', nome: 'Fonditore', liv: 29, x: 4, y: 0, turno: 3 }, { classe: 'predone', nome: 'Fonditore', liv: 29, x: 3, y: 0, turno: 4 },
+        { classe: 'predone', nome: 'Mastra Brinna', sprite: '@brinna', liv: 32, x: 3, y: 1, ia: 'fermo', capo: true, pegno: 'laccio', mossa: 'fuoco' }, { classe: 'fuochista', nome: 'Fonditore', liv: 30, x: 2, y: 2, ia: 'guardia' }, { classe: 'predone', nome: 'Fonditore', liv: 30, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 30, x: 2, y: 6 }, { classe: 'lanciere', nome: 'Guardia', liv: 30, x: 5, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 30, x: 5, y: 2, ia: 'guardia' },
+        { classe: 'fuochista', nome: 'Fonditore', liv: 30, x: 4, y: 0, turno: 3 }, { classe: 'predone', nome: 'Fonditore', liv: 30, x: 3, y: 0, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Brinna: Chiudete quella porta! Il bronzo prende freddo!\nMaerin: La nona è già appesa. Qui che cosa vi resta da fare?\nBrinna: Restare. Finché il fuoco è acceso, nessuno mi chiede dove vado.\nBrinna: Quarant'anni a questo fuoco. Fuori non so nemmeno che ora è." },
@@ -966,8 +966,8 @@
       nome: 'La stanza dei bicchieri', luce: 'interno', premio: 200, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#_F__F_#', '#______#', '#x_xx_x#', '#______#', '##_##_##', '#______#', '#x____x#', '#______#', '#_#__#_#', '#______#', '##____##'],
       nemici: [
-        { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 35, x: 3, y: 1, ia: 'fermo', capo: true, pegno: 'batacchio', mossa: 'rintocco' }, { classe: 'ombra', nome: 'Servitore', liv: 31, x: 2, y: 4 }, { classe: 'ombra', nome: 'Servitore', liv: 31, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 31, x: 3, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 31, x: 1, y: 6, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia', liv: 31, x: 5, y: 2, ia: 'guardia' },
-        { classe: 'ombra', nome: 'Servitore', liv: 31, x: 3, y: 11, turno: 4 },
+        { classe: 'fuochista', nome: 'Primo Campanaro', sprite: '@campanaro', arma: 'fulmine', liv: 36, x: 3, y: 1, ia: 'fermo', capo: true, pegno: 'batacchio', mossa: 'rintocco' }, { classe: 'ombra', nome: 'Servitore', liv: 32, x: 2, y: 4 }, { classe: 'ombra', nome: 'Servitore', liv: 32, x: 5, y: 4 }, { classe: 'corazziere', nome: 'Guardia', liv: 32, x: 3, y: 6, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia', liv: 32, x: 1, y: 6, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia', liv: 32, x: 5, y: 2, ia: 'guardia' },
+        { classe: 'ombra', nome: 'Servitore', liv: 32, x: 3, y: 11, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Primo Campanaro: Avete bussato. Non lo fa più nessuno.\nMaerin: Ce l'ha insegnato mia madre.\nPrimo Campanaro: No, ragazza. Bussare in questa valle l'ho insegnato io.\nPrimo Campanaro: Poi ho insegnato il resto.\nPrimo Campanaro: Tre colpi. Li ho scelti io. Due mi sembravano pochi." },
@@ -987,8 +987,8 @@
       nome: 'La nona', luce: 'tramonto', premio: 0, muta: true, entro: 7, scaduto: 'Il sole è sceso, e la nona ha suonato.', partenze: [[3, 9], [4, 9], [2, 9], [5, 9], [3, 10]], obiettivo: { tipo: 'capo' },
       righe: ['########', '#__CC__#', '#______#', '#_#__#_#', '#______#', '#_x__x_#', '#______#', '#______#', '#_F__F_#', '#______#', '###__###'],
       nemici: [
-        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', sprite: '@caldrecht', liv: 33, x: 3, y: 2, ia: 'fermo', capo: true, mossa: 'ordine' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 29, x: 3, y: 4, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 29, x: 4, y: 4, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 29, x: 1, y: 3, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 29, x: 6, y: 3, ia: 'guardia' },
-        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 29, x: 1, y: 6 }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 29, x: 6, y: 6 }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 29, x: 4, y: 10, turno: 3 },
+        { classe: 'spadaccino', nome: 'Il Reggente Caldrecht', arma: 'spadone', sprite: '@caldrecht', liv: 35, x: 3, y: 2, ia: 'fermo', capo: true, mossa: 'ordine' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 31, x: 3, y: 4, ia: 'guardia' }, { classe: 'corazziere', nome: 'Guardia del consiglio', liv: 31, x: 4, y: 4, ia: 'guardia' }, { classe: 'arciere', nome: 'Guardia del consiglio', liv: 31, x: 1, y: 3, ia: 'guardia' }, { classe: 'fuochista', nome: 'Guardia del consiglio', liv: 31, x: 6, y: 3, ia: 'guardia' },
+        { classe: 'lanciere', nome: 'Guardia del consiglio', liv: 31, x: 1, y: 6 }, { classe: 'spadaccino', nome: 'Guardia del consiglio', liv: 31, x: 6, y: 6 }, { classe: 'alfiere', nome: 'Guardia del consiglio', liv: 31, x: 4, y: 10, turno: 3 },
       ],
       dialoghi: [
         { quando: 'inizio', se: 'jorrin_alla_torre', testo: "Caldrecht: Resta lì. Al ragazzo ho detto che lo fa per te. Non gli rovinare la sera.\nMaerin: Lei l'ha sentito, quel vecchio. Sa che cosa fa questa campana!\nCaldrecht: So che cosa ho fatto io per averla.\nCaldrecht: Se adesso non suona, l'ho fatto per niente.\nCaldrecht: Trent'anni di conti, Maerin. Stasera si chiudono." },
@@ -1012,7 +1012,7 @@
       ],
     },
     vetrata: {
-      nome: 'La notte dei vetri', luce: 'interno', premio: 130, suonaOgni: 2, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
+      nome: 'La notte dei vetri', luce: 'interno', premio: 130, suonaOgni: 3, nostra: true, campana: { x: 3, y: 12 }, partenze: [[3, 10], [4, 10], [2, 10], [5, 10], [3, 11]], obiettivo: { tipo: 'capo' },
       righe: ['###__###', '#______#', '#x____x#', '#______#', '#______#', '##_##_##', '#______#', '#x____x#', '#__xx__#', '#______#', '#______#', '#______#', '###CC###'],
       nemici: [
         { classe: 'spettro', nome: 'Vhorr', arma: 'fulmine', liv: 22, x: 3, y: 1, ia: 'guardia', capo: true, pegno: 'canto', mossa: 'coro' }, { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 19, x: 2, y: 4 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 19, x: 5, y: 4 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 2, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 19, x: 5, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 19, x: 4, y: 3, ia: 'guardia' },
@@ -1068,9 +1068,9 @@
       nome: 'Quelli che non si spostano', luce: 'bruma', premio: 0, aprono: 5, partenze: [[3, 11], [4, 11], [2, 11], [5, 11], [3, 12]], obiettivo: { tipo: 'raggiungi', x: 3, y: 3 },
       righe: ['h..t.t.h', '..h..h..', '........', '........', '........', '........', 't......t', '.h....h.', '........', 't..t...t', '........', '........', 'h......h'],
       nemici: [
-        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 18, x: 2, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Anuun', sprite: '@anuun', liv: 26, x: 3, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 18, x: 4, y: 2, ia: 'quieto', conta: 'quieti_spenti' },
-        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 18, x: 2, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 18, x: 4, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 18, x: 3, y: 4, ia: 'quieto', conta: 'quieti_spenti', se: '!ommu_andato' }, { classe: 'sciame', nome: 'Ommu', sprite: '@luce', liv: 20, x: 3, y: 4, ia: 'quieto', conta: 'ommu_spento', se: 'ommu_andato' },
-        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 25, x: 1, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 24, x: 6, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 24, x: 0, y: 4, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 24, x: 7, y: 5, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 25, x: 7, y: 9, turno: 4 },
+        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 19, x: 2, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Anuun', sprite: '@anuun', liv: 27, x: 3, y: 2, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 19, x: 4, y: 2, ia: 'quieto', conta: 'quieti_spenti' },
+        { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 19, x: 2, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 19, x: 4, y: 3, ia: 'quieto', conta: 'quieti_spenti' }, { classe: 'sciame', nome: 'Quieto', sprite: '@luce', liv: 19, x: 3, y: 4, ia: 'quieto', conta: 'quieti_spenti', se: '!ommu_andato' }, { classe: 'sciame', nome: 'Ommu', sprite: '@luce', liv: 21, x: 3, y: 4, ia: 'quieto', conta: 'ommu_spento', se: 'ommu_andato' },
+        { classe: 'spettro', nome: 'Spina', arma: 'lancia', liv: 26, x: 1, y: 6 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 6, y: 6 }, { classe: 'spettro', nome: 'Spina', arma: 'brace', liv: 25, x: 0, y: 4, turno: 2 }, { classe: 'lupo', nome: 'Lupo di spine', liv: 25, x: 7, y: 5, turno: 3 }, { classe: 'spettro', nome: 'Spina', arma: 'lama', liv: 26, x: 7, y: 9, turno: 4 },
       ],
       dialoghi: [
         { quando: 'inizio', testo: "Anuun: Mettetevi vicini, piccoli. Così sentite meno freddo.\nHaldrek: Non hanno armi. Non fanno niente. Stanno lì. Maerin, stanno lì.\nMaerin: Il ferro è in mezzo a loro. Attenti ai Rovi, arrivano dai lati." },
