@@ -40,7 +40,7 @@
 
 **Sirrel.** Dice quello che vede, con il nome giusto: faggio, ontano, orma, vento da nord. Domande dirette e scomode. Breve, poi un affondo lungo quando si tocca il bosco. *Paura:* sarcasmo, e conta gli alberi. *Evita:* chiedere aiuto, dire «casa» senza correggersi.
 
-**Ulmgar, capitoli 1-4 (prima della sala).** Frasi lunghe, lente. È il medico di paese che ha **sempre una spiegazione ragionevole**: l'umidità, i ragni, le scintille del vetro, un fuoco di palude, l'età. È il più tranquillo del gruppo e sdrammatizza con un rimedio. Ricorda tutti da bambini: febbri, denti, ginocchia sbucciate. Chiama «ragazza mia». *Paura:* diventa pratico e dà ordini di igiene («lavati le mani, fin sopra il polso»). **Risponde sempre alla domanda che gli fanno**, anche quando la risposta è falsa: mente partecipando, con tenerezza, mai con furbizia. *Non fa mai:* tacere davanti a una domanda, cambiare discorso con una cura, uscire di scena, dire «domani» o «non so dirvi di più», annunciare che ha qualcosa da dire. Nessuna didascalia lo inquadra mentre esita. Il giocatore, fino alla sala, deve volergli bene e basta.
+**Ulmgar, capitoli 1-4 (prima della sala).** Frasi lunghe, lente. È il medico di paese, e ha **una vita fuori dal mistero**: pazienti (la vedova Orrin, il ragazzo di Durrag), la dama con Emmerel che barava, le erbe, un errore di mestiere (la fasciatura sul braccio sano), il battibecco con Wenlow su chi cuce meglio. Ricorda tutti da bambini. Chiama «ragazza mia». *Paura:* diventa pratico («lavati le mani, fin sopra il polso»). **Regola dei capitoli 1-4: nelle scene d'indizio Ulmgar non spiega.** Ha le mani su un ferito, è in fondo alla fila, oppure fa la domanda buona («Mancano come?», «E gli uomini di Bodrik?», «A voi che cosa hanno detto che c'è dentro?»). Le spiegazioni sbagliate le danno gli altri, ognuno dal suo mestiere: Haldrek (soldati di pianura, tacche di guardia, olio di noce, il calore dei forni), Bodrik (barba di legno), Yrsel (alla cappella ci andava mezza Aldervane). In quattro capitoli Ulmgar spiega al massimo due volte, e ci azzecca: i fuochi di paglia a Brannoth, la febbre del ragazzo. Quello che dice deve reggere dopo la sala: **cose vere ma incomplete, o cose dette da altri** («mio padre le chiamava fuochi di palude», «a me arrivano già chiuse, con il timbro della torre»). *Non fa mai, prima della sala:* minimizzare un indizio, chiudere una domanda con un consiglio medico, offrire tisane dopo una stranezza, sapere cose della torre (gradini, date, persone).
 
 **Ulmgar, dalla confessione in poi.** Stesse frasi lunghe, ma parla per fatti: un luogo, una data, una ricetta, un nome sul registro. Non chiede perdono e non lo nomina. La colpa («quarant'anni», «non ho mai chiesto») si dice al massimo due volte in tutto il gioco: dopo, ogni volta porta un fatto nuovo della sua complicità. *Evita:* «ragazza mia»; il passato quando nomina Elowis.
 
@@ -78,6 +78,8 @@
 
 ## Firme (versi, parole ricorrenti, punteggiatura)
 
+**Dose (giro 4).** In tutto il gioco: «Hmpf» 15, «e basta» di Haldrek 5, «Ah!» 4, «In teoria» 6. Non aggiungerne. Lo stampo «Non A. B.» è solo di Skarth e Haldrek. Contare ad alta voce è di Maerin, Emmerel e Skarth (Ardreth conta i suoi uomini e i passi di Ommu: è il suo lutto, resta). I numeri non si ripetono per vezzo: «undici» è di Ollin, «sei anni» è la guardia di Haldrek, «nove anni» è la corda di Maerin. Non più di un grado 3 su due finisce con un oggetto in mano.
+
 Regole: una firma ogni 10-12 battute del personaggio (meno per chi parla poco; vale anche per Drusk, Grubbok e Skarth), mai due nella stessa scena, mai due nello stesso riquadro, mai in apertura di ogni turno. Nei momenti decisivi la firma manca, cambia, o la usa un altro. Niente firme comiche nelle scene di lutto. Un verso a inizio riga non va mai seguito dai due punti.
 
 | Personaggio | Verso | Parola o chiusa | Punteggiatura | Quando NON la usa |
@@ -90,7 +92,7 @@ Regole: una firma ogni 10-12 battute del personaggio (meno per chi parla poco; v
 | Kessrin | «Ah!» | «in teoria» (poi «in pratica») | si interrompe da sola | davanti alla nona da forare: un colpo solo, niente parole |
 | Ardreth | nessuno | «Ricevuto.» | mai punti esclamativi, mai puntini | un solo «!» in tutto il gioco («Io non rido!»), e con Sorrhun le frasi si spezzano |
 | Caldrecht | «Ah, ecco.» | «credimi» (dà del tu) | periodi lunghi e ordinati, mai «!» né puntini | quando scopre l'inganno del vecchio: frasi corte; un solo «...» nel crollo della strada IV |
-| Jorrin | nessuno | «Cioè,» in apertura, «giuro» | esclamativi, frasi lasciate a metà | nel lutto per Emmerel e quando sa la verità: frasi piane; in corda_verita rifiuta il giuramento («Dillo e basta») |
+| Jorrin | nessuno | «giuro» (niente «Cioè»: è di Tibbolt) | esclamativi, frasi lasciate a metà | nel lutto per Emmerel e quando sa la verità: frasi piane; in corda_verita rifiuta il giuramento («Dillo e basta») |
 | Ommu | nessuno | ripete la parola nuova con il punto di domanda («Regalo?») | frasi di due-quattro parole | quando impara «morire»: non la ripete, ringrazia |
 | Skarth | «Kss.» | «noi» al posto di «io» | domande dette come accuse, quasi mai «?» | l'unica vera domanda è l'ultima («Tu lo sapevi?») |
 | Grubbok | «Uff.» | «da regolamento» | elenchi | quando lascia il ponte |
