@@ -1,15 +1,18 @@
 // Prova di stile «gotico»: piani netti, tre toni per materia, buio condiviso.
 const W=96,H=128,INK='#14111a';
-class T{constructor(){this.p=new Array(W*H).fill(null)}
+class T{constructor(){this.p=new Array(W*H).fill(null);this.dy=0}
+ // ingrandisce quello che si disegna dopo attorno al punto (x,y): serve alla testa
+ K(x,y,a,b){this.k=x===undefined?null:[x,y,a,b||a];return this}
+ v(p){return p.map(([x,y])=>{if(this.k){const[a,b,c,d]=this.k;x=a+(x-a)*c;y=b+(y-b)*d}return[x,y+this.dy]})}
  g(x,y){return x<0||y<0||x>=W||y>=H?null:this.p[y*W+x]}
  s(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)this.p[y*W+x]=c}
  // poligono; su = dipinge solo sopra questi colori
- P(c,pts,su){let y0=1e9,y1=-1e9;for(const[,y]of pts){y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ P(c,pts,su){pts=this.v(pts);let y0=1e9,y1=-1e9;for(const[,y]of pts){y0=Math.min(y0,y);y1=Math.max(y1,y)}
   for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,y1);y++){const xs=[],yc=y+.5;for(let i=0;i<pts.length;i++){const[a,b]=pts[i],[d,e]=pts[(i+1)%pts.length];if((b<=yc&&e>yc)||(e<=yc&&b>yc))xs.push(a+(yc-b)/(e-b)*(d-a))}xs.sort((a,b)=>a-b);
    for(let i=0;i+1<xs.length;i+=2)for(let x=Math.ceil(xs[i]-.5);x+.5<xs[i+1];x++)if(!su||su.includes(this.g(x,y)))this.s(x,y,c)}return this}
- L(c,pts,su,w=1){for(let i=0;i+1<pts.length;i++){let[x,y]=pts[i].map(Math.round),[a,b]=pts[i+1].map(Math.round);const dx=Math.abs(a-x),dy=-Math.abs(b-y),sx=x<a?1:-1,sy=y<b?1:-1;let e=dx+dy;for(;;){for(let k=0;k<w;k++)if(!su||su.includes(this.g(x+k,y)))this.s(x+k,y,c);if(x===a&&y===b)break;const f=2*e;if(f>=dy){e+=dy;x+=sx}if(f<=dx){e+=dx;y+=sy}}}return this}
- D(c,pts,su){const q=new T();q.P('x',pts);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q.g(x,y)&&(x+y)%2===0&&(!su||su.includes(this.g(x,y))))this.s(x,y,c);return this}
- px(c,...l){for(const[x,y]of l)this.s(x,y,c);return this}
+ L(c,pts,su,w=1){pts=this.v(pts);for(let i=0;i+1<pts.length;i++){let[x,y]=pts[i].map(Math.round),[a,b]=pts[i+1].map(Math.round);const dx=Math.abs(a-x),dy=-Math.abs(b-y),sx=x<a?1:-1,sy=y<b?1:-1;let e=dx+dy;for(;;){for(let k=0;k<w;k++)if(!su||su.includes(this.g(x+k,y)))this.s(x+k,y,c);if(x===a&&y===b)break;const f=2*e;if(f>=dy){e+=dy;x+=sx}if(f<=dx){e+=dx;y+=sy}}}return this}
+ D(c,pts,su){const q=new T();q.k=this.k;q.dy=this.dy;q.P('x',pts);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q.g(x,y)&&(x+y)%2===0&&(!su||su.includes(this.g(x,y))))this.s(x,y,c);return this}
+ px(c,...l){for(const[x,y]of this.v(l))this.s(x,y,c);return this}
  // luce di taglio sul bordo destro/alto della sagoma: mappa colore -> colore più chiaro
  orlo(m,sal=0){const o=this.p.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=o[y*W+x];if(!c||!m[c])continue;const r=x+1<W&&!o[y*W+x+1],u=y>0&&!o[(y-1)*W+x];if((r||u)&&(y*7+(x>>2)*3)%11>sal)this.p[y*W+x]=m[c]}return this}
  // retino a colonne dove l'ombra incontra il tono medio, come sulle stoffe pesanti
@@ -35,9 +38,10 @@ function viso(t,x,y,k,o={}){const[a,b,c,d]=k,m=o.mento||0,A=(...l)=>l.map(([i,j]
  t.P(b,A([0,0],[4,0],[5,6],[4.4,11],[6.6,15],[8,19+m],[7,19+m],[3,16],[0,11]),[c]);             // lato lontano dalla luce
  t.P(d,A([8,7],[10.4,8],[10.6,11],[7.6,11]),[c]);t.P(d,A([12,5.4],[14,10],[12,10]),[c]);t.P(d,A([9,15.6],[11.6,15.6],[11,18+m],[9,18+m]),[c]); // zigomo, naso, mento
  const e=y+6;t.P(b,A([4,4],[12,4],[12,7],[4,7]),[c,d]);t.L(a,A([5,5],[8,5]));t.L(a,A([10,5],[11,5]));                                        // orbite
- t.px(a,[x+6,e],[x+11,e]);t.px(o.occhi||'#d8d0b4',[x+7,e]);if(o.lontano!==false)t.px(o.occhi||'#d8d0b4',[x+11,e]);
+ const luce=o.occhi||'#d8d0b4',occhi=()=>{const f=(i,j,c)=>{const[[X,Y]]=t.v([[x+i,y+j]]);return(k,l,q)=>t.s(Math.round(X)+k,Math.round(Y)+l,q)},v=f(6,6),w=f(10.6,6);
+  for(let i=-1;i<4;i++)v(i,-1,a);v(-1,0,b);v(0,0,a);v(1,0,luce);v(2,0,a);for(let i=0;i<3;i++)v(i,1,b);for(let i=0;i<3;i++)w(i,-1,a);w(0,0,a);if(o.lontano!==false)w(1,0,luce);w(2,0,a);w(1,1,b)};occhi();
  t.L(b,A([12,11],[12,11]));t.L(a,A([9,13],[12,13]));t.px(b,[x+10,y+14],[x+11,y+14]);
- if(o.ombra){t.P(a,A([-1,-1],[13,-1],[13,o.ombra],[-1,o.ombra+1]),[b,c,d]);t.px(o.occhi||'#d8d0b4',[x+7,e]);if(o.lontano!==false)t.px(o.occhi||'#d8d0b4',[x+11,e])}
+ if(o.ombra){t.P(a,A([-1,-1],[13,-1],[13,o.ombra],[-1,o.ombra+1]),[b,c,d]);occhi()}
  return t}
 module.exports={T,W,H,INK,M,PELLE,viso,strappo};
 
