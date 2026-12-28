@@ -32,6 +32,11 @@ const M={ // [buio, ombra, medio, luce]
  rovo:['#120e16','#241c2c','#3f3348','#6a5a6e'],legno:['#1c1519','#36292a','#574337','#7c6349']};
 const PELLE={chiara:['#2a1c26','#5c3f42','#9a7060','#cfa286'],scura:['#1c1219','#3a2527','#64423a','#95694f'],rossa:['#291822','#59383a','#94614f','#c48e6c']};
 // Viso piccolo di tre quarti verso destra. (x,y) = attacco della fronte a sinistra. ombra = quante righe copre la tesa.
+// Il cranio: nuca e calotta stanno nelle stesse coordinate del viso, e così tutto ciò che si porta in testa.
+// Occhi a 6, mento a 19, sommità a -5: gli occhi cadono a metà testa. TESTA = scala unica per viso, capelli e copricapi.
+const TESTA=[1.42,1.14],CRANIO=[[12,3],[11,-1],[7,-4.4],[1,-5],[-4,-2.6],[-6,2],[-6,8],[-3.6,13],[2,16],[5,10],[5,3]];
+const su=(x,y)=>(...l)=>l.map(([i,j])=>[x+i,y+j]);
+function nuca(t,x,y,k,orecchio=true){const A=su(x,y);t.P(k[1],A(...CRANIO));t.P(k[0],A([-4,-2.6],[-6,2],[-6,8],[-3.6,13],[2,16],[-1,8]),[k[1]]);if(orecchio){t.P(k[2],A([-1.6,5.4],[1,5],[1.4,8],[0,11],[-1.4,9.4]));t.P(k[0],A([-.6,6.6],[.6,6.6],[0,9]))}return t}
 function viso(t,x,y,k,o={}){const[a,b,c,d]=k,m=o.mento||0,A=(...l)=>l.map(([i,j])=>[x+i,y+j]);
  t.P(b,A([2,10],[10,10],[10,24],[0,24]));t.P(a,A([2,14],[9,15],[10,18],[0,20]),[b]);           // collo in ombra
  t.P(c,A([0,0],[11,0],[12,4],[11.6,6],[14,10],[12.4,11.4],[12.8,13],[11.8,15],[11.4,18+m],[7,19+m],[3,16],[0,11]));
@@ -43,7 +48,7 @@ function viso(t,x,y,k,o={}){const[a,b,c,d]=k,m=o.mento||0,A=(...l)=>l.map(([i,j]
  t.L(b,A([12,11],[12,11]));t.L(a,A([9,13],[12,13]));t.px(b,[x+10,y+14],[x+11,y+14]);
  if(o.ombra){t.P(a,A([-1,-1],[13,-1],[13,o.ombra],[-1,o.ombra+1]),[b,c,d]);occhi()}
  return t}
-module.exports={T,W,H,INK,M,PELLE,viso,strappo};
+module.exports={TESTA,CRANIO,su,nuca,T,W,H,INK,M,PELLE,viso,strappo};
 
 const spegni=(h,q,l)=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),g=v[0]*.3+v[1]*.59+v[2]*.11;return'#'+v.map((c,i)=>Math.max(0,Math.min(255,Math.round((g+(c-g)*q)*l+[2,0,4][i]))).toString(16).padStart(2,'0')).join('')};
 for(const k in M)M[k]=M[k].map((h,i)=>spegni(h,k==='ruggine'||k==='vino'?.85:.72,[1,.92,.88,.92][i]));for(const k in PELLE)PELLE[k]=PELLE[k].map((h,i)=>spegni(h,.7,[1,.92,.88,.9][i]));
