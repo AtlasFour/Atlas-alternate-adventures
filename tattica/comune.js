@@ -139,10 +139,10 @@ function inquadra(im, chiave, loro) {
   let y = 0; const piena = r => { let n = 0; for (let x = cx - 7; x <= cx + 7; x++) if (d[(r * 64 + x) * 4 + 3] > 60) n++; return n >= 5; }; while (y < 40 && !piena(y)) y++;
   return inquadrature[chiave] = [cx - 15, Math.min(y - 3, 28)];
 }
-function arco(u, dove, lato) {
+function arco(u, dove, lato, espr) {
   const r = Ritratti.di(u);
   if (r) { // con il ritratto l'arco inquadra il viso
-    const c = D.tela(40, 45), g = c.getContext('2d'), loro = lato === 'loro', l = Ritratti.posa(r, loro);
+    const c = D.tela(40, 45), g = c.getContext('2d'), loro = lato === 'loro', l = Ritratti.posa(r, loro, 0, espr);
     g.imageSmoothingEnabled = false; g.drawImage(D.sfondo(dove || 'bosco'), 52, 172, 40, 45, 0, 0, 40, 45); g.fillStyle = loro ? 'rgba(163,39,28,.3)' : 'rgba(251,236,200,.34)'; g.fillRect(0, 0, 40, 45);
     g.drawImage(l, -l.viso[0], -l.viso[1]); return el('span', { className: 'busto ' + (lato || '') }, c);
   }

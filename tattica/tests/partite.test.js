@@ -66,6 +66,8 @@ for (const strada of soloStrada ? [soloStrada] : Object.keys(STRADE)) {
       if (st.esito !== 'vittoria') break;
       t.v++; t.turni += st.turno; t.caduti += st.caduti.length; if (st.obiettivo.tipo === 'scorta') t.carri = (t.carri || 0) + 1 - st.salvi / CAMP.mappe[id].scorta.length;
       const vivi = {}; st.unita.filter(u => u.lato === 'noi' && u.eroe).forEach(u => { vivi[u.eroe] = u; });
+      const giu = {}; for (const u of st.aterra || []) if (u.eroe) giu[u.eroe] = u;
+      sq.forEach(e => delete e.fasciato); sq = sq.map(e => giu[e.id] ? Object.assign(R.copia(giu[e.id]), { id: e.id, fasciato: s % 2 }) : e); // una sosta su due c'è chi lo fascia
       sq = sq.map(e => vivi[e.id] ? Object.assign(R.copia(vivi[e.id]), { id: e.id }) : e);
       for (const x in vivi) if (!sq.some(e => e.id === x)) sq.push(Object.assign(R.copia(vivi[x]), { id: x }));
       const trovati = [...(st.presi || []).map(x => x.pegno), ...(DONI[id] || [])]; for (const p of trovati) { const chi = p === 'lanterna' ? sq.filter(e => !e.pegno && !e.capo).sort((a, b) => b.stat.dif - a.stat.dif)[0] : sq.find(e => !e.pegno); if (chi) chi.pegno = p; } // i pegni trovati vanno a chi non ne ha

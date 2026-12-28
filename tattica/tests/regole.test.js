@@ -400,7 +400,7 @@ prova('allenamento: un livello, senza superare chi è più avanti', () => {
   const a = eroe(), b = eroe({ liv: 5 }); assert.ok(R.puoAllenare(a, [a, b])); R.allena(a, 3); assert.equal(a.liv, 2); a.liv = 4; assert.ok(!R.puoAllenare(a, [a, b]));
 });
 prova('dialoghi dei legami: tre per coppia, parlano solo i due', () => {
-  for (const l of CAMP.legami) { assert.equal(l.testi.length, 3); const nomi = [l.a, l.b].map(i => CAMP.eroi.find(e => e.id === i).nome); for (const t of l.testi) for (const r of t.split('\n')) assert.ok(nomi.includes(r.split(':')[0]), r); }
+  for (const l of CAMP.legami) { assert.equal(l.testi.length, 3); const nomi = [l.a, l.b].map(i => CAMP.eroi.find(e => e.id === i).nome); for (const t of l.testi) for (const r of t.split('\n')) assert.ok(nomi.includes(r.split(':')[0].replace(/ \(.+\)$/, '')), r); }
 });
 
 prova('la squadra: armi meno potenti e un decimo di vita in meno dei nemici', () => {
@@ -414,5 +414,49 @@ prova('capitoli: ogni partenza esiste, con ricordi di compagni veri', () => {
 prova('finali: sei, tutti compiuti, e ognuno appartiene a una strada', () => {
   const { story } = E.parse(CAMP.storia), t = story.endings.map(e => e.title).sort(); assert.equal(t.length, 6);
   assert.deepEqual(Object.keys(CAMP.compiuti).sort(), t); assert.deepEqual(CAMP.strade.flatMap(s => s.finali).sort(), t); assert.deepEqual(Object.keys(CAMP.continua), []);
+});
+// ---------- copri, orme, ferite, cose da tenere ----------
+const pianura = (nemici, piu) => ({ eroi: CAMP.eroi, legami: [], mappe: { m: Object.assign({ nome: 'm', righe: Array(8).fill('........'), partenze: [[3, 5], [4, 5], [0, 7]], obiettivo: { tipo: 'tutti' }, nemici }, piu) } });
+const coppia2 = () => ['maerin', 'haldrek'].map(i => R.creaEroe(CAMP.eroi.find(e => e.id === i)));
+prova('copri: il colpo lo prende chi si è messo davanti, lo scudo ne regge due', () => {
+  const st = R.creaBattaglia(pianura([{ classe: 'spadaccino', x: 3, y: 4 }, { classe: 'spadaccino', x: 2, y: 5 }, { classe: 'spadaccino', x: 3, y: 6 }]), 'm', coppia2(), { seme: 3 }), m = R.trova(st, 'maerin'), h = R.trova(st, 'haldrek'), pv = m.pv;
+  R.copri(st, h, m); assert.ok(h.fatto); assert.equal(R.copertoDa(st, m), h); assert.equal(R.previsione(st, R.trova(st, 'n0'), m).copre, 'haldrek'); st.fase = 'loro';
+  h.pv = h.stat.pv = 99; for (const i of ['n0', 'n1']) { const n = R.trova(st, i); n.pv = n.stat.pv = 99; assert.ok(R.attacca(st, n, m, 0).some(e => e.tipo === 'davanti')); } assert.equal(m.pv, pv);
+  assert.equal(R.copertoDa(st, m), null); assert.equal(R.previsione(st, R.trova(st, 'n2'), m).copre, null);
+  R.copri(st, h, m); h.x = 7; assert.equal(R.copertoDa(st, m), null); h.x = 4; assert.equal(R.copertoDa(st, m), h); R.passa(st); assert.equal(st.fase, 'noi'); assert.equal(R.copertoDa(st, m), null);
+});
+prova('orme: si vedono un turno prima, e chi sta sopra ritarda l\'arrivo una volta sola', () => {
+  const crea = () => R.creaBattaglia(pianura([{ classe: 'lupo', x: 0, y: 0, ia: 'fermo' }, { classe: 'lupo', x: 7, y: 0, ia: 'fermo' }, { classe: 'spettro', x: 5, y: 2, turno: 2 }]), 'm', coppia2(), { seme: 3 });
+  let st = crea(); assert.deepEqual(R.orme(st).map(o => o.id), ['n2']); R.passa(st); assert.ok(R.trova(st, 'n2'));
+  st = crea(); Object.assign(R.trova(st, 'haldrek'), { x: 5, y: 2 }); assert.ok(R.passa(st).some(e => e.tipo === 'tappato')); assert.ok(!R.trova(st, 'n2')); R.passa(st); R.passa(st); const n = R.trova(st, 'n2'); assert.ok(n && R.dist(n, { x: 5, y: 2 }) >= 1);
+});
+prova('ferite ed esperienza: chi cade torna fasciato, chi ha aiutato impara', () => {
+  const sq = coppia2(); sq[1].fasciato = 1; const st = R.creaBattaglia(pianura([{ classe: 'spettro', x: 3, y: 4 }, { classe: 'lupo', x: 0, y: 0 }]), 'm', sq, { seme: 3 }), m = R.trova(st, 'maerin'), h = R.trova(st, 'haldrek'), n = R.trova(st, 'n0');
+  assert.equal(h.pv, Math.ceil(h.stat.pv * R.FERITO)); n.feritoDa = { haldrek: 1 }; n.pv = 1; n.stat.vel = n.stat.fort = 0; m.stat.abi = 90; const ev = R.attacca(st, m, n, 0).filter(e => e.tipo === 'exp'); assert.deepEqual(ev.map(e => e.id), ['maerin', 'haldrek']); assert.ok(ev[0].exp > ev[1].exp);
+  h.pv = 1; h.stat.vel = h.stat.fort = h.stat.dif = 0; const l = R.trova(st, 'n1'); l.stat.abi = 90; l.stat.for = 60; l.x = 5; l.y = 5; R.attacca(st, l, h, 0); assert.equal(st.aterra[0].id, 'haldrek');
+});
+prova('chi non si muove si sveglia se lo si colpisce da lontano', () => {
+  const st = R.creaBattaglia(pianura([{ classe: 'corazziere', arma: 'lancia', x: 4, y: 3, ia: 'fermo' }]), 'm', coppia2(), { seme: 3 }), h = R.trova(st, 'haldrek'), n = R.trova(st, 'n0'); h.armi = ['giavellotto']; h.stat.abi = 90; h.stat.for = 20; n.pv = n.stat.pv = 99; R.attacca(st, h, n, 0); assert.equal(n.ia, 'guardia');
+});
+prova('cose da tenere: un nemico sopra e sono perse, tutte perse è sconfitta', () => {
+  const st = R.creaBattaglia(pianura([{ classe: 'lupo', x: 1, y: 1 }, { classe: 'lupo', x: 6, y: 1 }], { obiettivo: { tipo: 'resisti', turni: 5 }, tieni: [{ x: 1, y: 1, nome: 'Carro' }, { x: 6, y: 2, nome: 'Fuoco' }] }), 'm', coppia2(), { seme: 3 });
+  R.passa(st); assert.ok(R.passa(st).some(e => e.tipo === 'persa' && e.cosa === 'Carro')); assert.equal(st.esito, null); assert.equal(R.tenute(st).length, 1); R.trova(st, 'n1').y = 2; R.passa(st); R.passa(st); assert.equal(st.esito, 'sconfitta'); assert.equal(st.vars.tieni_perse, 2);
+});
+prova('bussare per scelta: la prima volta ascolta, la seconda se ne va, e le suonate non cambiano', () => {
+  const c = pianura([{ classe: 'lupo', x: 4, y: 3 }, { classe: 'spadaccino', x: 0, y: 0 }], { righe: ['........', '........', '........', '........', '........', '...C....', '........', '........'] }); c.bussare = 'sa';
+  assert.ok(!R.creaBattaglia(c, 'm', coppia2(), { seme: 3 }).sceglie); const st = R.creaBattaglia(c, 'm', coppia2(), { seme: 3, vars: { sa: 1 } }), m = R.trova(st, 'maerin');
+  assert.ok(R.suona(st, m, true).some(e => e.tipo === 'ascolta')); st.turno = 3; assert.ok(R.suona(st, m, true).some(e => e.tipo === 'andato')); assert.ok(!R.trova(st, 'n0')); assert.equal(st.vars.suonate, 0); assert.equal(st.vars.bussate, 2);
+});
+prova('battute per chi c\'è: la riga di un compagno vince, e tace se non è in campo', () => {
+  const c = pianura([{ classe: 'lupo', x: 1, y: 1 }], { dialoghi: [{ quando: 'inizio', testo: 'a' }, { quando: 'inizio', qui: 'haldrek', testo: 'b' }] });
+  assert.equal(R.battuta(R.creaBattaglia(c, 'm', coppia2()), c, { quando: 'inizio' }).testo, 'b'); assert.equal(R.battuta(R.creaBattaglia(c, 'm', coppia2().slice(0, 1)), c, { quando: 'inizio' }).testo, 'a');
+});
+prova('cene e varianti dei legami: compagni veri, testi interi', () => {
+  const id = CAMP.eroi.map(e => e.id); for (const x of CAMP.cene || []) { assert.ok(id.includes(x.a) && id.includes(x.b), x.a + x.b); assert.ok(x.testo.trim()); assert.ok(CAMP.legami.some(l => R.chiave(l.a, l.b) === R.chiave(x.a, x.b)), 'cena senza legame: ' + x.a + ' ' + x.b); }
+  for (const l of CAMP.legami) for (const v of l.varianti || []) assert.equal(v.testi.length, 3);
+});
+prova('espressioni: solo quelle che i ritratti sanno fare', () => {
+  const buone = ['grave', 'ira', 'sorriso', 'dolore', 'stupore'], testi = [CAMP.storia, ...CAMP.legami.flatMap(l => [...l.testi, ...(l.varianti || []).flatMap(v => v.testi)]), ...(CAMP.cene || []).map(c => c.testo), ...Object.values(CAMP.mappe).flatMap(m => (m.dialoghi || []).map(d => d.testo))].filter(Boolean);
+  for (const t of testi) for (const m of t.matchAll(/^[A-ZÀ-Ú][^:\n(]{1,24} \(([^)\n]+)\): /gm)) assert.ok(buone.includes(m[1]), m[0]);
 });
 console.log(n + ' prove superate');

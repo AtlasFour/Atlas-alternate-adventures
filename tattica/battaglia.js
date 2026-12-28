@@ -113,6 +113,8 @@ function Battaglia(camp, st, fine, salva, prova) {
         if (!set.has(chiave(x, y - 1))) g.fillRect(X, Y, L, s); if (!set.has(chiave(x, y + 1))) g.fillRect(X, Y + L - s, L, s); if (!set.has(chiave(x - 1, y))) g.fillRect(X, Y, s, L); if (!set.has(chiave(x + 1, y))) g.fillRect(X + L - s, Y, s, L);
       }
     };
+    for (const t of R.tenute(st)) { zona(new Set([chiave(t.x, t.y)]), `rgba(255,214,90,${.16 + .14 * onda})`, '#ffd65a', 3); }
+    if (!occupato) for (const o of R.orme(st)) orma(o, ox + o.x * L, oy + o.y * L, L, onda);
     for (const s of st.segni || []) ingombro(s, ox + s.x * L, oy + s.y * L, L);
     if (zone.muovi.size) { zona(zone.muovi, 'rgba(251,243,223,.1)', 'rgba(251,243,223,.5)', 1); const p = posa(L); for (const k of zone.muovi) { const [x, y] = k.split(',').map(Number); g.drawImage(p, ox + x * L, oy + y * L); } }
     if (zone.colpi.size) zona(zone.muovi.size ? new Set([...zone.colpi].filter(k => !zone.muovi.has(k))) : zone.colpi, 'rgba(163,39,28,.34)', '#d4402c', 2, 'rgba(255,214,190,.24)');
@@ -143,6 +145,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (b > 0) g.fillRect(0, 0, W, b); if (d < H) g.fillRect(0, d, W, H - d); if (a > 0) g.fillRect(0, b, a, d - b); if (c < W) g.fillRect(c, b, W - c, d - b);
       g.strokeStyle = 'rgba(251,243,223,.55)'; g.lineWidth = 1.5 * dpr; g.strokeRect(a, b, c - a, d - b);
     }
+    for (const t of st.tieni || []) cosaDaTenere(t, ox + t.x * L, oy + t.y * L - (R.unitaIn(st, t.x, t.y) ? L * .7 : 0), L);
     // Sopra a tutto: vita, corone, bersagli, numeri.
     for (const u of inCampo()) {
       const q = v(u), cx = ox + (q.x + .5) * L, base = oy + (q.y + .93) * L;
@@ -155,7 +158,7 @@ function Battaglia(camp, st, fine, salva, prova) {
       if (sel && sel !== u && sel.eroe && u.eroe && u.lato === 'noi' && (st.gradi || {})[R.chiave(sel.eroe, u.eroe)]) { const s = Math.max(1, L * .05 | 0), x = cx - L * .42, y = base - L * .95; [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]].forEach(([i, j]) => { g.fillStyle = '#ff6f7d'; g.fillRect(x + i * s, y + j * s, s, s); }); }
       if (sel && sel.capo && R.convincibile(st, sel, u) || (!sel && u.lato === 'loro' && u.eroe)) { g.fillStyle = '#fff6dc'; g.fillRect(cx - L * .38, base - L, L * .3, L * .2); g.fillStyle = '#1c2f36'; for (const i of [0, 1, 2]) g.fillRect(cx - L * .33 + i * L * .08, base - L * .92, L * .04, L * .05); }
       const chiama = loro && st.unita.some(o => o.avviso && o.avviso.chi === u.id), nostro = u.lato === 'noi' && st.fase === 'noi' && !u.guida, male = nostro && R.pericolo(st, u, u.x, u.y), tappa = nostro && st.unita.some(o => o.avviso && ['coro', 'tana', 'muro'].includes(o.avviso.tipo) && o.avviso.celle.some(c => c[0] === u.x && c[1] === u.y));
-      const altro = u.multa || (nostro && st.unita.some(o => o.avviso && o.avviso.multe && o.avviso.multe.includes(u.id) && R.dist(o, u) <= 3)) ? ['Multa', u.multa ? 'muro' : ''] : loro && u.conto ? [String(u.conto), ''] : R.protetto(st, u) ? ['Protetto', 'muro'] : loro && st.unita.some(o => o.difeso === u.id && R.protetto(st, o)) ? ['Scudo', ''] : null; if (altro && !male) allarme(cx, base - L * 1.12 - onda * 2 * dpr, L, ...altro);
+      const altro = u.multa || (nostro && st.unita.some(o => o.avviso && o.avviso.multe && o.avviso.multe.includes(u.id) && R.dist(o, u) <= 3)) ? ['Multa', u.multa ? 'muro' : ''] : loro && u.conto ? [String(u.conto), ''] : R.protetto(st, u) ? ['Protetto', 'muro'] : loro && st.unita.some(o => o.difeso === u.id && R.protetto(st, o)) ? ['Scudo', ''] : R.copertoDa(st, u) ? ['Coperto', 'muro'] : null; if (altro && !male) allarme(cx, base - L * 1.12 - onda * 2 * dpr, L, ...altro);
       const scudi = R.nelMuro(st, u); if ((!altro || male) && (chiama || u.doppio || male || tappa || scudi)) allarme(cx, base - L * 1.12 - onda * 2 * dpr, L, scudi && !chiama && !u.doppio ? '½' : male ? '−' + male + (R.inBuca(st, u, u.x, u.y) ? ' e fermo' : '') : tappa ? 'Chiude' : '×2', scudi && !chiama && !u.doppio ? 'muro' : !male && tappa);
       const qui = chiave(u.x, u.y), rosso = sel && u.lato !== sel.lato && (zone.colpi.has(qui) || (fase === 'azione' && bersagli(sel).includes(u))), verde = sel && u !== sel && u.lato === sel.lato && u.pv < u.stat.pv && (zone.cure.has(qui) || (fase === 'azione' && curabili(sel).includes(u)));
       if (rosso || verde) mirino(ox + q.x * L, oy + q.y * L, L, verde ? '#8dffc0' : bers === u ? '#fff' : '#ffd0c2', onda * 3 * dpr);
@@ -176,6 +179,19 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   // Il cartellino arancione: chi agirà due volte, o quanta vita si perde restando lì.
   function allarme(x, y, L, testo, bene) { g.font = `700 ${Math.round(L * .3)}px "Alegreya",serif`; const w = g.measureText(testo).width + L * .16, h = L * .32; g.fillStyle = '#1c1420'; g.fillRect(x - w / 2 - 1.5 * dpr, y - h / 2 - 1.5 * dpr, w + 3 * dpr, h + 3 * dpr); g.fillStyle = bene === 'muro' ? '#c9d6f2' : bene ? '#8dffc0' : '#ffb13d'; g.fillRect(x - w / 2, y - h / 2, w, h); g.fillStyle = '#1c1420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(testo, x, y + dpr); g.textBaseline = 'alphabetic'; }
+  // Da qui entra qualcuno alla fine del turno: impronte per la gente, un velo chiaro per la Bruma.
+  function orma(o, X, Y, L, onda) {
+    const k = L / 16, pz = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(X + x * k), Math.round(Y + y * k), Math.ceil(w * k), Math.ceil(h * k)); };
+    g.fillStyle = `rgba(212,64,44,${.16 + .16 * onda})`; g.fillRect(X, Y, L, L); g.strokeStyle = '#ffb09c'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.strokeRect(X + dpr, Y + dpr, L - 2 * dpr, L - 2 * dpr); g.setLineDash([]);
+    if (bruma(o)) for (const [x, y, w] of [[2, 5, 8], [6, 8, 8], [3, 11, 9]]) { pz('rgba(28,20,32,.5)', x, y + 1, w, 1); pz('rgba(240,232,250,.92)', x, y, w, 1); }
+    else for (const [x, y] of [[4, 9], [9, 6], [5, 3]]) { pz('#1c1420', x - 1, y - 1, 5, 6); pz('#fff0dc', x, y, 3, 2); pz('#fff0dc', x, y + 3, 3, 1); }
+  }
+  // Le cose da tenere: una bandierina, spezzata quando sono perse.
+  function cosaDaTenere(t, X, Y, L) {
+    const k = L / 16, pz = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(X + x * k), Math.round(Y + y * k), Math.ceil(w * k), Math.ceil(h * k)); };
+    if (t.persa) { pz('#1c1420', 3, 11, 10, 3); pz('#7a5a3c', 4, 12, 8, 1); return; }
+    pz('#1c1420', 1, 0, 3, 15); pz('#a87a4a', 2, 1, 1, 13); pz('#1c1420', 3, 0, 9, 7); pz('#ffd65a', 4, 1, 7, 5); pz('#b3261a', 6, 2, 3, 3);
+  }
   // Quello che i capi lasciano per terra, a quadretti come il resto del mondo.
   function ingombro(s, X, Y, L) {
     const k = L / 16, pz = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(X + x * k), Math.round(Y + y * k), Math.ceil(w * k), Math.ceil(h * k)); };
@@ -209,7 +225,7 @@ function Battaglia(camp, st, fine, salva, prova) {
 
   // ---------- pannello ----------
   // Busto in una nicchia ad arco, con un pezzo di panorama dietro.
-  const busto = u => arco(u, D.dietro(st.righe, u.x, u.y) || { bruma: 'bruma', notte: 'torre', interno: 'sala' }[mappaCamp.luce] || 'bosco', u.lato);
+  const busto = (u, espr) => arco(u, D.dietro(st.righe, u.x, u.y) || { bruma: 'bruma', notte: 'torre', interno: 'sala' }[mappaCamp.luce] || 'bosco', u.lato, espr);
   // Barra della vita. Con "poi" mostra quanta ne resterebbe: la parte che si perde lampeggia.
   const barra = (u, poi) => { const f = u.pv / u.stat.pv, p = poi === undefined ? f : poi / u.stat.pv; return el('div', { className: 'barra-vita' + (f <= .3 ? ' poca' : f <= .6 ? ' media' : '') }, el('i', { className: 'persa', style: `width:${Math.max(0, f * 100)}%` }), el('i', { style: `width:${Math.max(0, p * 100)}%` })); };
   const dato = (icona, nome, val) => el('span', { className: 'dato' }, icona && Arte.icona(icona), nome && el('small', {}, nome), el('b', {}, String(val)));
@@ -259,9 +275,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   const chiBatte = () => foglio('Chi batte chi', ...Object.keys(R.SEGNI).map(s => el('p', { className: 'segni' }, D.bollo(s), ` ${R.SEGNI[s].testo}.`)), el('p', { className: 'tenue' }, 'Chi è in vantaggio colpisce più spesso e più forte. Il segno è accanto alla vita di ciascuno.'), btn('Chiudi', chiudi, 'si'));
   const ruota = (pronti, nemici) => el('button', { type: 'button', className: 'ruota', 'aria-label': `${pronti} pronti, ${nemici} nemici. Chi batte chi: scudo batte lama, lama batte tiro, tiro batte incanto, incanto batte scudo`, onclick: chiBatte }, el('span', { className: 'conta' }, el('b', {}, String(pronti)), pronti === 1 ? ' pronto, ' : ' pronti, ', el('b', {}, String(nemici)), nemici === 1 ? ' nemico' : ' nemici'), el('span', { className: 'giro' }, ...[...Object.keys(R.SEGNI), 'scudo'].flatMap((s, i) => [i ? el('i', {}, '›') : '', D.bollo(s)])));
   function testa() {
-    const o = st.obiettivo, t = o.tipo === 'resisti' ? `Resisti fino al turno ${o.turni}` : R.OBIETTIVI[o.tipo], tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0, manca = st.entro ? st.entro - st.turno + 1 : 0;
-    const sotto = o.tipo === 'scorta' ? `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${st.unita.filter(u => u.guida).length} in strada` : manca ? (manca === 1 ? t + ' ora!' : t) : tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : t;
-    obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : st.schiera ? 'Scegli i posti' : 'Il tuo turno'), el('i', {}, sotto)));
+    const o = st.obiettivo, t = o.tipo === 'resisti' ? (ancora => ancora === 1 ? 'Resisti ancora questo turno' : `Resisti ancora ${ancora} turni`)(o.turni - st.turno + 1) : R.OBIETTIVI[o.tipo], tra = st.suonaOgni ? R.toccaTra(st) || st.suonaOgni : 0, manca = st.entro ? st.entro - st.turno + 1 : 0;
+    const sotto = o.tipo === 'scorta' ? `${(mappaCamp.scortati || {}).conto || 'Fai passare i carri'}: ${st.salvi} ${st.salvi === 1 ? 'salvo' : 'salvi'}, ${st.unita.filter(u => u.guida).length} in strada` : manca ? (manca === 1 ? t + ' ora!' : t) : tra ? `${o.tipo === 'raggiungi' ? 'Al traguardo' : t} · suona tra ${tra}` : st.tieni ? st.tieni.map(x => x.nome + (x.persa ? ' ✗' : ' ✓')).join(' · ') : t;
+    obT.replaceChildren(el('b', { className: 'romano', 'aria-hidden': 'true' }, romano(st.turno)), el('span', {}, el('b', {}, manca ? `Turno ${st.turno} di ${st.entro}` : st.fase === 'loro' ? 'Turno nemico' : st.schiera ? 'Scegli i posti' : st.tieni && o.tipo === 'resisti' ? t.replace('Resisti ancora', 'Ancora') : 'Il tuo turno'), el('i', {}, sotto)));
   }
   // In basso c'è un foglio: comandi in fondo, e sopra i particolari, solo quando servono.
   const mostra = (sopra, ...sotto) => { pop.replaceChildren(...[].concat(sopra).filter(Boolean)); pan.replaceChildren(...sotto.filter(Boolean)); if (sel) inquadra(sel, bers); };
@@ -283,26 +299,36 @@ function Battaglia(camp, st, fine, salva, prova) {
       return mostra([riga(sel), armi()], bot(azione('spada', q ? 'Agisci qui' : 'Agisci da qui', () => { apriAzione(); }, q ? '' : 'oro'), q && azione('campana', 'Alla campana', async () => { await muovi(q.c.x, q.c.y); apriAzione(); }, 'oro'), azione('indietro', 'Lascia', lascia)));
     }
     if (fase === 'azione') {
-      const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u)), qui = campane.length && R.allaCampana(st, sel); let nota = null;
+      const b = [], bz = bersagli(sel), feriti = curabili(sel), amico = st.unita.find(u => R.convincibile(st, sel, u)), vicini = R.copribili(st, sel), qui = campane.length && R.allaCampana(st, sel); let nota = null;
       if (bz.length) b.push(azione(R.ARMI[sel.armi[R.attiva(sel)]].tipo, 'Attacca', () => scegliBersaglio(bz[0]), 'rosso'));
       if (qui) {
-        const n = R.udita(st, sel).filter(o => o.lato !== sel.lato).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione('campana', st.bussa ? 'Bussa' : 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
-        nota = el('p', { className: 'suggerimento' }, st.bussa ? (muta ? `Aspetta che rispondano: si potrà bussare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Bussa tre volte: ${n === 1 ? 'un nemico' : n + ' nemici'} di Bruma nel cerchio d’oro si ferma${n === 1 ? '' : 'no'} ad ascoltare e per questo turno non attacca${n === 1 ? '' : 'no'}.` : `Nessuna creatura di Bruma entro ${k.raggio} caselle.`) : muta ? `La campana vibra ancora: si potrà suonare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Suona: toglie ${k.danno} di vita alla Bruma nel cerchio d’oro (${n === 1 ? 'un nemico' : n + ' nemici'}).` : `Nessuna creatura di Bruma entro ${k.raggio} caselle. Aspetta qui che si avvicinino.`);
+        const n = R.udita(st, sel).filter(o => o.lato !== sel.lato).length, muta = R.campanaMuta(st), k = R.COSTANTI.rintocco; b.push(Object.assign(azione(st.bussa ? 'pugno' : 'campana', st.bussa ? 'Bussa' : 'Suona', () => agisci(() => R.suona(st, sel)), 'oro'), { disabled: !n || !!muta }));
+        if (st.sceglie && !st.bussa) b.push(Object.assign(azione('pugno', 'Bussa', () => agisci(() => R.suona(st, sel, true)), 'oro'), { disabled: !n || !!muta }));
+        nota = el('p', { className: 'suggerimento' }, st.bussa ? (muta ? `Aspetta che rispondano: si potrà bussare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Bussa tre volte: ${n === 1 ? 'un nemico' : n + ' nemici'} di Bruma nel cerchio d’oro si ferma${n === 1 ? '' : 'no'} ad ascoltare e per questo turno non attacca${n === 1 ? '' : 'no'}. Chi sente bussare due volte se ne va.` : `Nessuna creatura di Bruma entro ${k.raggio} caselle.`) : muta ? `La campana vibra ancora: si potrà suonare tra ${muta === 1 ? 'un turno' : muta + ' turni'}.` : n ? `Suona: toglie ${R.rintocco(sel)} di vita alla Bruma nel cerchio d’oro (${n === 1 ? 'un nemico' : n + ' nemici'}).${st.sceglie ? ' Bussa: per un turno si ferma ad ascoltare, e la seconda volta se ne va.' : ''}` : `Nessuna creatura di Bruma entro ${k.raggio} caselle. Aspetta qui che si avvicinino.`);
       }
       if (amico) b.push(azione('parla', 'Parla con ' + nome(amico), () => agisci(() => R.parla(st, sel, amico)), 'oro'));
       feriti.slice(0, 3).forEach(f => b.push(azione('cura', `${feriti.length > 1 ? '' : 'Cura '}${nome(f)} +${Math.min(R.rende(f, R.potereCura(sel, st), st), f.stat.pv - f.pv)}`, () => agisci(() => R.cura(st, sel, f)), 'verde')));
       if (sel.pozioni > 0 && sel.pv < sel.stat.pv) b.push(azione('pozione', `Pozione ${sel.pozioni}`, () => agisci(() => R.bevi(st, sel))));
+      if (vicini.length) b.push(azione('scudo', vicini.length > 1 || b.length > 1 ? 'Copri' : 'Copri ' + nome(vicini[0]), () => { if (vicini.length === 1) return copri(vicini[0]); fase = 'copri'; ui(); }));
       b.push(azione('attesa', 'Aspetta', attendi), azione('indietro', 'Indietro', annulla, 'indietro'));
       if (!nota) nota = allerta(sel.x, sel.y, sel);
       return mostra([nota, riga(sel), sel.armi.length > 1 && armi()], bot(...b));
     }
+    if (fase === 'copri') {
+      const n = R.segno(sel) === 'scudo' ? 'i prossimi due colpi' : 'il prossimo colpo';
+      return mostra([el('p', { className: 'suggerimento' }, `${nome(sel)} resta accanto e prende ${n} al suo posto. Chi copre?`), riga(sel)], bot(...R.copribili(st, sel).slice(0, 4).map(o => azione('scudo', nome(o), () => copri(o), 'oro')), azione('indietro', 'Indietro', () => { fase = 'azione'; ui(); }, 'indietro')));
+    }
     if (fase === 'previsione') {
-      const p = R.previsione(st, sel, bers), resta = R.resto(bers, p.a, st), mio = p.d && (p.a.danno < bers.pv || resta) ? R.resto(sel, p.d, st) : sel.pv;
-      const nota = !p.d && R.ha(sel, 'guanto', st) ? ['bene', 'Non può rispondere'] : p.a.salvo ? ['male', 'Protetto: nessun danno'] : p.a.para ? ['male', 'Il fazzoletto ferma un colpo'] : R.dist(sel, bers) === 1 && R.sa(bers, 'rovo', st) ? ['male', 'Punge chi lo colpisce: −3'] : p.a.muro ? ['male', 'Muro: danno a metà'] : p.a.eff ? ['bene', 'Efficace!'] : p.a.tri ? [p.a.tri > 0 ? 'bene' : 'male', R.SEGNI[R.segno(p.a.tri > 0 ? sel : bers)].testo] : R.inCoppia(st, sel, p.armaA) ? ['bene', `Con ${nomeDi(p.armaA.con)}: +${R.COSTANTI.coppia}`] : R.insieme(st, sel).length ? ['bene', `${R.PEGNI[R.insieme(st, sel)[0]].nome}: in due`] : p.a.legame ? ['bene', `Legame +${p.a.legame * 5}`] : ['', 'contro'];
+      const scelto = bers, p = R.previsione(st, sel, scelto), davanti = p.copre && R.trova(st, p.copre);
+      return anteprima(p, davanti || scelto, davanti);
+    }
+    function anteprima(p, bers, davanti) {
+      const resta = R.resto(bers, p.a, st), mio = p.d && (p.a.danno < bers.pv || resta) ? R.resto(sel, p.d, st) : sel.pv;
+      const nota = davanti ? ['male', `Si mette davanti ${nome(davanti)}`] : !p.d && R.ha(sel, 'guanto', st) ? ['bene', 'Non può rispondere'] : p.a.salvo ? ['male', 'Protetto: nessun danno'] : p.a.para ? ['male', 'Il fazzoletto ferma un colpo'] : R.dist(sel, bers) === 1 && R.sa(bers, 'rovo', st) ? ['male', 'Punge chi lo colpisce: −3'] : p.a.muro ? ['male', 'Muro: danno a metà'] : p.a.eff ? ['bene', 'Efficace!'] : p.a.tri ? [p.a.tri > 0 ? 'bene' : 'male', R.SEGNI[R.segno(p.a.tri > 0 ? sel : bers)].testo] : R.inCoppia(st, sel, p.armaA) ? ['bene', `Con ${nomeDi(p.armaA.con)}: +${R.COSTANTI.coppia}`] : R.insieme(st, sel).length ? ['bene', `${R.PEGNI[R.insieme(st, sel)[0]].nome}: in due`] : p.a.legame ? ['bene', `Legame +${p.a.legame * 5}`] : ['', 'contro'];
       const parte = (u, x, poi, w) => el('div', { className: 'parte ' + u.lato }, el('div', { className: 'capo' }, busto(u), el('div', {}, el('b', { className: 'nome' }, D.bollo(R.segno(u), u.lato), nome(u)), barra(u, poi), el('div', { className: 'conto' }, String(u.pv), ' › ', el('b', { className: poi ? '' : 'zero' }, String(poi))))),
         x ? el('div', { className: 'tre' }, [['Danno', x.para ? (x.volte > 1 ? '0+' + x.danno : 0) : x.volte > 1 ? (x.primo ? `${x.danno}+${x.danno - x.primo}` : x.danno + '×2') : x.danno], ['Mira', x.mira + '%'], ['Critico', x.crit + '%']].map(([k, n]) => el('span', {}, el('small', {}, k), el('b', {}, n)))) : el('div', { className: 'tre muto' }, w ? 'Non risponde' : 'Disarmato'));
       return mostra([el('div', { className: 'scontro' }, parte(sel, p.a, mio, p.armaA), parte(bers, p.d, resta, p.armaD), el('span', { className: 'esito ' + nota[0] }, nota[1])), sel.armi.length > 1 && armi()],
-        bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; sel.arma = origine.arma; bers = null; zonaBersagli(); ui(); })));
+        bot(azione(p.armaA.tipo, 'Attacca!', combatti, 'rosso'), azione('indietro', 'Indietro', () => { fase = 'azione'; sel.arma = origine.arma; lasciaBersaglio(); zonaBersagli(); ui(); })));
     }
     if (fase === 'scosta') return mostra([riga(sel), el('p', { className: 'suggerimento' }, 'Puoi spostarti ancora di 2 caselle.')], bot(azione('attesa', 'Resta qui', () => finisciScosta(), 'oro')));
     const pronti = st.unita.filter(u => u.lato === 'noi' && !u.fatto).length;
@@ -317,6 +343,9 @@ function Battaglia(camp, st, fine, salva, prova) {
   // Che cosa succede su una casella segnata.
   function allerta(x, y, chi) {
     const u = st.unita.find(u => u.avviso && u.avviso.celle.some(c => c[0] === x && c[1] === y)), s = R.segnoIn(st, x, y), n = u && u.avviso.danno;
+    const arriva = R.orme(st).find(o => o.x === x && o.y === y), tieni = R.tenute(st).find(t => t.x === x && t.y === y);
+    if (arriva) return el('p', { className: 'suggerimento' }, chi ? 'Orme: chi arriva di qui dovrà aspettare un turno, finché il posto è occupato.' : arriva.atteso ? 'Orme: alla fine del turno arriva qualcuno, anche se il posto è occupato.' : `Orme: alla fine del turno da qui arriva ${bruma(arriva) ? 'qualcosa' : 'qualcuno'}. Occupa la casella e lo fermi per un turno.`);
+    if (tieni) return el('p', { className: 'suggerimento' }, `${tieni.nome}: se un nemico finisce qui il suo turno è perduto. Se li perdi tutti, la battaglia è persa.`);
     const tipo = u && u.avviso.tipo, m = chi ? R.pericolo(st, chi, x, y) : n;
     const t = tipo === 'multa' ? (chi && u.avviso.multe.includes(chi.id) ? `Qui la multa arriva: a fine turno ${nome(chi)} deve stare a più di tre caselle.` : chi ? '' : `L’ufficio di ${nome(u)}: la multa vale solo qui dentro.`) : tipo === 'muro' ? (chi ? 'Posto occupato: qui la guardia non arriva.' : 'Qui si mette una guardia a fine turno. Occupa la casella e il muro resta aperto.') : tipo === 'tana' ? (chi ? 'Uscita chiusa: chi scava resta dov’è.' : `Da qui sbuca ${nome(u)} a fine turno. Occupa la casella e resta dov’è.`) : tipo === 'coro' ? (chi ? 'Posto occupato: da qui non esce nessuno.' : 'Da qui esce uno spettro a fine turno, se il posto è libero.') : u && (m || !chi) ? `${R.MOSSE[u.mossa].qui} a fine turno: −${m} di vita${chi ? ' a ' + nome(chi) : ' a chi ci resta'}${tipo === 'scavo' ? ', che salta il turno dopo' : tipo === 'carica' && (!chi || R.segno(chi) === 'scudo') ? (chi ? ', e la carica si ferma' : '. Uno Scudo la ferma') : tipo === 'rintocco' && !chi ? '. Dietro un muro o una cassa si è al riparo' : ''}.` : s && s.tipo === 'scavo' ? 'Buca: attraversarla costa un passo in più.' : s ? (s.tipo === 'sbarra' ? 'La sbarra è giù: si riapre a fine turno.' : s.tipo === 'fuoco' ? 'Fuoco: costa un passo in più, e chi si ferma perde 3 di vita. I fuochisti non si bruciano.' : 'Spine: costano un passo in più, e chi si ferma perde 3 di vita.') : '';
     return t ? el('p', { className: 'suggerimento' }, t) : null;
@@ -345,7 +374,8 @@ function Battaglia(camp, st, fine, salva, prova) {
   function lascia() { if (sel) { v(sel).anim = 'idle'; } sel = bers = null; fase = 'libero'; zone = vuota(); ui(); }
   function annulla() { const u = sel; Object.assign(u, origine); Object.assign(v(u), { x: u.x, y: u.y, anim: 'idle' }); lascia(); scegli(u); }
   let apertoIl = 0; // per non scambiare un doppio tocco sulla casella d'arrivo con un «aspetta»
-  const attendi = () => agisci(() => R.attendi(st, sel));
+  const lasciaBersaglio = () => { bers = null; };
+  const attendi = () => agisci(() => R.attendi(st, sel)), copri = o => agisci(() => R.copri(st, sel, o));
   function apriAzione() { fase = 'azione'; apertoIl = performance.now(); v(sel).anim = 'idle'; zonaBersagli(); ui(); }
   async function cammina(u, passi) {
     const q = v(u); q.anim = 'walk'; const ms = Opz.veloce ? 55 : 110;
@@ -367,7 +397,7 @@ function Battaglia(camp, st, fine, salva, prova) {
     const c = R.copia(st), u = sel && c.unita.find(o => o.id === sel.id); if (u) Object.assign(u, origine); foto.push(c); if (foto.length > 40) foto.shift();
   }
   async function agisci(f) { if (occupato || !sel) return; scatta(); occupato = true; zone = vuota(); const u = sel; const ev = f(); scontro = ev.duello || null; v(u).anim = 'idle'; sel = bers = null; fase = 'libero'; ui(); await racconta(ev); dopo(); }
-  const combatti = () => { if (occupato || !sel || !bers) return; const a = sel, d = bers, pr = [R.copia(a), R.copia(d)]; return agisci(() => { const ev = R.attacca(st, a, d, a.arma); ev.duello = pr; if (R.puoScostarsi(st, a)) slancio = a.id; return ev; }); };
+  const combatti = () => { if (occupato || !sel || !bers) return; const a = sel, d = bers, pr = [R.copia(a), R.copia(R.copertoDa(st, d) || d)]; return agisci(() => { const ev = R.attacca(st, a, d, a.arma); ev.duello = pr; if (R.puoScostarsi(st, a)) slancio = a.id; return ev; }); };
   let slancio = null; // chi ha la fune da carro, dopo il colpo, ha ancora due passi
   async function finisciScosta(x, y) { const u = sel; if (x !== undefined) { occupato = true; zone = vuota(); ui(); await cammina(u, R.percorso(reach, x, y)); R.scosta(st, u, x, y); } lascia(); return dopo(); }
   async function dopo() {
@@ -391,8 +421,9 @@ function Battaglia(camp, st, fine, salva, prova) {
     return new Promise(fine => {
       parlante = u || null; if (u && !duella) centra(v(u).x, v(u).y, true);
       const chi = u && u.nome.length <= 24 ? u.nome : it.speaker, stesso = riquadro && riquadro.isConnected && riquadro.chi === (it.speaker || '') && it.speaker;
-      const b = stesso ? riquadro : el('div', { role: 'button', tabIndex: 0, className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui(), onkeydown: e => { if (frecce(e, b.querySelector('.detto'))) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (prosegui) prosegui(); } } }, u && busto(u), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
+      const b = stesso ? riquadro : el('div', { role: 'button', tabIndex: 0, className: 'parlato ' + (u ? u.lato : 'nessuno'), onclick: () => prosegui && prosegui(), onkeydown: e => { if (frecce(e, b.querySelector('.detto'))) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (prosegui) prosegui(); } } }, u && busto(u, it.expr), el('span', { className: 'dentro' }, chi && el('b', { className: 'px' }, chi), el('span', { className: 'detto' })), el('span', {}));
       b.chi = it.speaker || ''; b.setAttribute('aria-label', (chi ? chi + ': ' : '') + it.text); b.classList.remove('finita'); b.lastChild.replaceWith(segnoDi(tratto || [1, 1]));
+      if (stesso && u && (b.espr || '') !== (it.expr || '')) b.firstChild.replaceWith(busto(u, it.expr)); b.espr = it.expr;
       if (!stesso) { riquadro = b; pan.dataset.fase = 'dialogo'; mostra(b, el('div', { className: 'bottoni' }, el('p', { className: 'nota' }, 'Tocca per continuare'), azione('', 'Salta', () => { basta(); if (viaOra) viaOra(); }))); }
       const scritto = scrittura(b.querySelector('.detto'), it.text, () => b.classList.add('finita'), it.speaker, () => { const c = b.querySelector('.busto'); if (c) { c.classList.remove('scossa'); void c.offsetWidth; c.classList.add('scossa'); } }), orologio = setInterval(() => { if (!vivo) via(); }, 200);
       const via = viaOra = () => { clearInterval(orologio); scritto.ferma(); prosegui = viaOra = null; fine(); };
@@ -408,6 +439,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   async function racconta(ev) {
     scontro = ev.duello || null;
     if (ev.some(e => e.tipo === 'suona')) await parlano({ quando: 'suona', chi: st.unita.filter(u => ev.some(e => e.id === u.id)) });
+    for (const e of ev) if (e.tipo === 'davanti') { const c = R.trova(st, e.id) || (ev.duello || [])[1]; if (c) { lampo(v(c).x, v(c).y, 'Copre!', '#c9d6f2'); avviso(`${nome(c)} si mette davanti`); await attesa(Opz.veloce ? 200 : 550); } }
     if (ev.duello) {
       const [a, d] = ev.duello; duella = true; inquadra(a, d); await parlano({ quando: 'scontro', chi: [a, d] }, [a, d]); await duello(a, d, ev); scontro = null; if (!vivo) return;
       for (const u of [a, d]) if (!R.trova(st, u.id)) { const q = v(u); ombre.push({ x: q.x, y: q.y, cod: codice(u), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); Suono.fai('caduta'); await attesa(FERMO ? 0 : Opz.veloce ? 200 : 450); if (u.finto) avviso('Era solo un’eco: quello vero è l’altro'); else if (!u.eco) await parlano({ quando: 'cade', chi: [u] }, [u]); }
@@ -418,9 +450,14 @@ function Battaglia(camp, st, fine, salva, prova) {
     for (const e of ev) {
       if (e.tipo === 'carro') { const u = R.trova(st, e.id) || (ev.find(s => s.tipo === 'salvo' && s.chi.id === e.id) || {}).chi; if (!u) continue; const via = !R.trova(st, u.id); if (via) st.unita.push(u); centra(u.x, u.y, true); await cammina(u, e.strada); if (via) st.unita = st.unita.filter(o => o !== u); continue; }
       if (e.tipo === 'salvo') { lampo(e.chi.x, e.chi.y, 'Salvo', '#8dffc0'); avviso(`${nome(e.chi)} è al sicuro`); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'salvo', chi: [e.chi] }, [e.chi]); continue; }
-      if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai(st.bussa ? 'botta' : 'campana', .9); centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
+      if (e.tipo === 'suona') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai(e.bussa ? 'botta' : 'campana', .9); centra(u.x, u.y, true); if (!FERMO) onde.push({ x: u.x, y: u.y, t: 0 }); await attesa(Opz.veloce ? 200 : 500); continue; }
       if (e.tipo === 'tocco') { const o = mappaCamp.campana || st.obiettivo, x = o.x || 0, y = o.y || 0; centra(x, y, true); if (!FERMO) onde.push({ x, y, t: 0 }); avviso('La campana suona'); Suono.fai('campana'); ui(); await attesa(Opz.veloce ? 250 : 800); await parlano({ quando: 'tocco' }); continue; }
       if (e.tipo === 'apre') { avviso('Si fanno da parte'); testa(); await attesa(Opz.veloce ? 250 : 700); await parlano({ quando: 'apre' }, e.chi); continue; }
+      if (e.tipo === 'copre') { const u = R.trova(st, e.id), o = R.trova(st, e.chi); if (u && o) { lampo(o.x, o.y, 'Coperto', '#c9d6f2'); Suono.fai('botta', .25); avviso(`${nome(u)} copre ${nome(o)}`); await attesa(Opz.veloce ? 150 : 450); } continue; }
+      if (e.tipo === 'sveglio') { const u = R.trova(st, e.id); if (u) { lampo(u.x, u.y, '!', '#ffb13d'); avviso(`${nome(u)} non resta più fermo`); await attesa(Opz.veloce ? 200 : 600); } continue; }
+      if (e.tipo === 'andato') { const o = e.chi, q = v(o); lampo(q.x, q.y, 'Se ne va', '#8dffc0'); ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); await attesa(FERMO ? 0 : 260); continue; }
+      if (e.tipo === 'tappato') { const u = R.trova(st, e.id); if (u) { centra(u.x, u.y, true); lampo(u.x, u.y, 'Fermi!', '#8dffc0'); avviso(`${nome(u)} sbarra il passo: chi arrivava aspetta un turno`); await attesa(Opz.veloce ? 250 : 700); } continue; }
+      if (e.tipo === 'persa') { centra(e.x, e.y, true); lampo(e.x, e.y, 'Perso', '#ffb0a0'); Suono.fai('gong', .5); avviso(`${e.cosa}: perduto`); testa(); await attesa(Opz.veloce ? 300 : 900); continue; }
       if (e.tipo === 'ascolta') { const o = R.trova(st, e.id), q = o && v(o); if (q) lampo(q.x, q.y, 'Ascolta', '#8dffc0'); await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'spento') { const o = e.chi, q = v(o); q.colpito = 340; lampo(q.x, q.y, e.danno, '#ffe08a'); if (e.cade) { ombre.push({ x: q.x, y: q.y, cod: codice(o), gira: q.gira, t: 0 }); setTimeout(() => ombre.shift(), 900); } await attesa(FERMO ? 0 : 160); continue; }
       if (e.tipo === 'svolta') { const u = R.trova(st, e.id); if (!u) continue; Suono.fai('gong', .7); centra(u.x, u.y, true); if (e.falso) { const f = R.trova(st, e.falso); for (const w of [u, f]) if (w) { Object.assign(v(w), { x: w.x, y: w.y, anim: 'idle', colpito: 340 }); lampo(w.x, w.y, '?', '#e7d3f2'); } } else lampo(u.x, u.y, '!', '#ffb13d'); v(u).colpito = 340; await attesa(Opz.veloce ? 300 : 800); await parlano({ quando: 'svolta', chi: [u] }); avviso(R.MOSSE[u.mossa].svolta.replace('A metà vita', nome(u)).split('. ')[0]); ui(); continue; }
@@ -538,13 +575,13 @@ function Battaglia(camp, st, fine, salva, prova) {
       attore = u; ui(); const m = R.decidi(st, u), r = R.raggiungibili(st, u);
       const dove = m.bersaglio && R.trova(st, m.bersaglio); if (dove) inquadra(u, m, dove); // una sola inquadratura per tutta la mossa
       if (m.x !== u.x || m.y !== u.y) { if (!dove) inquadra(u, m); await cammina(u, R.percorso(r, m.x, m.y)); }
-      const d = m.bersaglio && R.trova(st, m.bersaglio), pr = d && !m.cura ? [R.copia(Object.assign({}, u, { x: m.x, y: m.y, arma: m.arma })), R.copia(d)] : null;
+      const d = m.bersaglio && R.trova(st, m.bersaglio), pr = d && !m.cura ? [R.copia(Object.assign({}, u, { x: m.x, y: m.y, arma: m.arma })), R.copia(R.copertoDa(st, d) || d)] : null;
       if (d) v(u).gira = d.x < m.x || (d.x === m.x && v(u).gira);
       const e2 = R.esegui(st, u, m); if (pr) e2.duello = pr; await racconta(e2); if (e2.some(e => e.tipo === 'ancora')) giro.push(id);
     }
     attore = null;
     if (!vivo) return;
-    if (!st.esito) { const e3 = R.passa(st); if (!st.esito) { ricalcola(); testa(); await annuncia('Tocca a te', 'noi'); await racconta(e3); attore = null; await parlano({ quando: 'turno', turno: st.turno }); } }
+    if (!st.esito) { const e3 = R.passa(st); if (st.esito) await racconta(e3.filter(e => e.tipo === 'persa')); if (!st.esito) { ricalcola(); testa(); await annuncia('Tocca a te', 'noi'); await racconta(e3); attore = null; await parlano({ quando: 'turno', turno: st.turno }); } }
     occupato = false; ricalcola(); if (st.esito) return finita(); salva(st); if (!st.unita.some(u => u.lato === 'noi' && inVista(u))) { const c = st.unita.find(u => u.lato === 'noi' && u.capo) || st.unita[0]; centra(c.x, c.y, true); } ui();
   }
   function riavvolgi() {
@@ -555,14 +592,15 @@ function Battaglia(camp, st, fine, salva, prova) {
   async function finita() {
     const vinta = st.esito === 'vittoria'; if (vinta) await parlano({ quando: 'vittoria' }); if (!vivo) return; salva(st); Suono.brano(vinta ? 'vittoria' : 'triste'); $('foglio').dataset.fisso = '1'; const via = f => () => { delete $('foglio').dataset.fisso; chiudi(); f(); };
     const m = camp.mappe[st.mappa] || {}, patt = st.mappa === '~pattuglia';
+    const turni = st.obiettivo.tipo === 'resisti' ? Math.min(st.turno, st.obiettivo.turni) : st.turno, persi = (st.tieni || []).filter(t => t.persa), premio = Math.round((m.premio || 50) / (persi.length ? 2 : 1));
     const caduti = st.caduti.map(id => (camp.eroi.find(e => e.id === id) || {}).nome).filter(Boolean);
-    foglio(vinta ? 'Vittoria' : 'Sconfitta', el('p', {}, vinta ? `In ${st.turno} ${st.turno === 1 ? 'turno' : 'turni'}. ${caduti.length ? 'Caduti: ' + caduti.join(', ') + '.' : 'Tutti in piedi.'}${!prova && (m.premio || patt) ? ` Ricevi ${m.premio || 50} rintocchi.` : ''}` : st.scaduto ? mappaCamp.scaduto || 'Il tempo è finito.' : 'Il capo squadra è caduto.'), ...(vinta ? (st.presi || []).map(x => segnoPegno(x.pegno)) : []),
+    foglio(vinta ? 'Vittoria' : 'Sconfitta', el('p', {}, vinta ? `In ${turni} ${turni === 1 ? 'turno' : 'turni'}. ${caduti.length ? `${caduti.length === 1 ? 'È caduto' : 'Sono caduti'}: ${caduti.join(', ')}. ${!prova && !corsa.clemente ? '' : caduti.length === 1 ? 'Si rialza fasciato: comincia la prossima battaglia con tre quarti della vita.' : 'Si rialzano fasciati: cominciano la prossima battaglia con tre quarti della vita.'}` : 'Tutti in piedi.'}${persi.length ? ` Perduto: ${persi.map(t => t.nome).join(', ')}.` : ''}${!prova && (m.premio || patt) ? ` Ricevi ${premio} rintocchi${persi.length ? ', la metà' : ''}.` : ''}` : st.arreso ? 'Non è rimasto niente da difendere.' : st.scaduto ? mappaCamp.scaduto || 'Il tempo è finito.' : 'Il capo squadra è caduto.'), ...(vinta ? (st.presi || []).map(x => segnoPegno(x.pegno)) : []),
       el('div', { className: 'pila' }, vinta && btn('Continua', via(() => fine(st)), 'si'), !vinta && foto.length > 0 && st.clessidre > 0 && btn(`Usa la clessidra (${st.clessidre})`, via(riavvolgi), 'si'), !vinta && btn('Ricomincia la battaglia', via(() => fine(null, 'riprova'))), !vinta && patt && btn('Torna in città', via(() => fine(null, 'ritirata'))), !vinta && m.sconfitta && !prova && btn('Accetta la sconfitta e vai avanti', via(() => fine(st, 'sconfitta')))));
   }
   function menu() {
     if (occupato) return;
     foglio('Menu', el('div', { className: 'pila' }, btn('Rileggi i dialoghi', riletti), btn('Chi batte chi', chiBatte), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); })),
-      el('h3', {}, 'Opzioni'), ...vociOpzioni(() => { disponi(); misura(); ui(); }), el('div', { className: 'lente' }, el('span', {}, 'Mappa'), btn('Più lontana', () => scatto(1 / 1.3)), btn('Più vicina', () => scatto(1.3))), el('h3', {}, 'Da ricordare'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama arriva addosso a chi tira, la freccia parte prima dell’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'), btn('Chiudi', chiudi, 'si'));
+      el('h3', {}, 'Opzioni'), ...vociOpzioni(() => { disponi(); misura(); ui(); }), el('div', { className: 'lente' }, el('span', {}, 'Mappa'), btn('Più lontana', () => scatto(1 / 1.3)), btn('Più vicina', () => scatto(1.3))), el('h3', {}, 'Da ricordare'), el('p', { className: 'tenue' }, 'Lo scudo ferma la lama, la lama arriva addosso a chi tira, la freccia parte prima dell’incanto, l’incanto trapassa lo scudo: il segno è accanto alla vita, e con un compagno scelto una freccia dice con chi conviene. Vale la classe, non l’arma. In piedi su una campana, il capo squadra può suonarla, un turno sì e uno no, e ferire la Bruma entro 4 caselle. Le orme rosse dicono da dove arriva qualcuno alla fine del turno: occupa la casella e aspetterà. «Copri» fa prendere a chi è accanto il prossimo colpo diretto a un compagno; chi ha lo scudo ne prende due. Chi ha almeno 4 di velocità in più colpisce due volte. Stare accanto a un compagno aiuta a colpire e a schivare. La corona segna i capi. Con un fumetto sulla testa si può parlare. Un cuore segna i compagni con un legame: entro due caselle si aiutano di più.'), btn('Chiudi', chiudi, 'si'));
   }
 
   // Chi si era già spostato torna da dove era partito.
@@ -591,7 +629,8 @@ function Battaglia(camp, st, fine, salva, prova) {
     const u = R.unitaIn(st, x, y), k = x + ',' + y;
     if (fase === 'scosta') return reach[k] && reach[k].libera && u !== sel ? finisciScosta(x, y) : finisciScosta();
     if (fase === 'previsione') { if (u && u.id === bers.id) return combatti(); if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u === sel) { fase = 'azione'; sel.arma = origine.arma; apertoIl = performance.now(); bers = null; zonaBersagli(); return ui(); } }
-    if (fase === 'azione' || fase === 'previsione') {
+    if (fase === 'copri' && u && R.copribili(st, sel).includes(u)) return copri(u);
+    if (fase === 'azione' || fase === 'previsione' || fase === 'copri') {
       if (u && bersagli(sel).includes(u)) return scegliBersaglio(u); if (u && curabili(sel).includes(u)) return agisci(() => R.cura(st, sel, u)); if (u && u === sel) return performance.now() - apertoIl > 350 ? attendi() : undefined; // un altro tocco su chi si è mosso: resta lì e aspetta
       const prima = nome(sel), tornato = rimetti(); // uno spazio libero, o un'altra persona: chi era scelto si lascia
       if (tornato) avviso(`${prima} torna al suo posto`); lascia(); if (!u) return;

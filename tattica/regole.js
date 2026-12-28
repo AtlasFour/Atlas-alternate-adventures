@@ -21,8 +21,13 @@
     inCampo: 4, // quanti compagni combattono insieme; gli altri aspettano, e si allenano per conto loro
     loro: { vita: liv => liv < 4 ? 1 : 1.1, forza: liv => liv < 4 ? 0 : liv < 14 ? 1 : 2 }, // i nemici: un po' più di vita e di forza man mano che si va avanti; all'inizio cadono in tre attacchi. Alzare i livelli non basta: anche i nostri imparano di più
     nostre: { arma: .75, vita: .9 }, // la squadra: armi meno potenti e un decimo di vita in meno dei nemici
-    rintocco: { danno: 9, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
+    rintocco: { danno: 9, ogni: 3, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
+
+  // Chi si mette davanti a un compagno: quanti colpi prende per lui, e chi porta lo scudo ne prende di più.
+  const COPRE = { uno: 1, scudo: 2 };
+  const FERITO = .75; // chi è caduto torna fasciato: comincia la battaglia dopo con tre quarti della vita
+  const AIUTO = .4;   // la parte d'esperienza che va a chi ha ferito il nemico, quando lo abbatte un altro
 
   const STAT = ['pv', 'for', 'mag', 'abi', 'vel', 'fort', 'dif', 'res'];
   const NOMI_STAT = { pv: 'Vita', for: 'Forza', mag: 'Magia', abi: 'Abilità', vel: 'Velocità', fort: 'Fortuna', dif: 'Difesa', res: 'Resistenza' };
@@ -226,6 +231,8 @@
     multa: coppia('maerin', 'grubbok', 'Multa stracciata', 'Annulla lo svantaggio contro la classe che ti batte, e nessuno può multarti.', ['medaglia', 'esente']),
     lampada: coppia('maerin', 'thessik', 'Lampada da fronte', '+3 danni contro la Bruma e +10 alla mira.', ['lume'], { mira: 10 }),
     cucchiaio: coppia('ghesk', 'haldrek', 'Cucchiaio con il nome', 'I compagni accanto a te a inizio turno hanno +1 passo.', ['fischietto']),
+    pigna: coppia('haldrek', 'sirrel', 'Pigna numero due', '+4 danni al primo colpo su chi ha la vita piena, e −1 danno subito.', ['sasso'], { difesa: 1 }),
+    diapason: coppia('maerin', 'kessrin', 'Diapason di bronzo', '+3 danni contro la Bruma, e −1 danno subito.', ['lume'], { difesa: 1 }),
     giacca: coppia('maerin', 'skarth', 'Giacca senza strappi', 'Boschi, colline e paludi costano un passo solo, le spine non ti feriscono, e +10 a schivare.', ['mantello'], { schiva: 10 }),
   });
   const puoPortare = (eroe, p) => !PEGNI[p].coppia || PEGNI[p].coppia.includes(eroe);
@@ -287,8 +294,8 @@
       unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], presi: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, Math.min(COSTANTI.inCampo, m.partenze.length)).forEach((e, i) => {
-      const u = copia(e); for (const k of ['multa', 'fiacco', 'brucia', 'parato', 'bis', 'cucito', 'da']) delete u[k];
-      Object.assign(u, { lato: 'noi', x: m.partenze[i][0], y: m.partenze[i][1], pv: u.stat.pv, fatto: false });
+      const u = copia(e); for (const k of ['multa', 'fiacco', 'brucia', 'parato', 'bis', 'cucito', 'da', 'copre', 'colpi']) delete u[k];
+      Object.assign(u, { lato: 'noi', x: m.partenze[i][0], y: m.partenze[i][1], pv: u.fasciato ? Math.ceil(u.stat.pv * FERITO) : u.stat.pv, fatto: false });
       u.arma = Math.max(0, u.arma || 0);
       st.unita.push(u);
     });
@@ -309,6 +316,8 @@
       if (n.capo && !eroe) { u.stat.pv += 6; u.stat.dif += 1; u.stat.res += 1; u.pv = u.stat.pv; }
       if (n.turno > 1) st.rinforzi.push(Object.assign(u, { turno: n.turno })); else st.unita.push(u);
     });
+    if (camp.bussare && vs[camp.bussare]) st.sceglie = true; // da un certo punto della storia si può scegliere: suonare o bussare
+    if (m.tieni) st.tieni = m.tieni.map(t => ({ x: t.x, y: t.y, nome: t.nome }));
     fischia(st); return st;
   }
   // Il fischietto vale per tutto il turno di chi, all'inizio, ce l'aveva accanto.
@@ -615,13 +624,20 @@
     let m = -1, quanto = -1; a.armi.forEach((k, i) => { const w = ARMI[k]; if (w.tipo === 'cura' || portata(a, w).max > 1) return; const p = previsione(st, a, d, i).a, val = p.danno * p.mira * p.volte; if (val > quanto) { quanto = val; m = i; } });
     return m;
   }
+  // «Copri»: chi resta accanto a un compagno prende al suo posto il primo colpo (due, se porta lo scudo) fino al proprio turno dopo.
+  const copribili = (st, u) => u.guida || u.ia === 'quieto' ? [] : st.unita.filter(o => o.id !== u.id && o.lato === u.lato && !o.finto && !o.guida && o.ia !== 'quieto' && dist(o, u) === 1 && !copertoDa(st, o) && o.copre !== u.id).sort((a, b) => a.pv - b.pv);
+  const copertoDa = (st, d) => st.unita.find(o => o.copre === d.id && o.colpi > 0 && o.pv > 0 && o.lato === d.lato && dist(o, d) === 1) || null;
+  function copri(st, u, d) { u.copre = d.id; u.colpi = segno(u) === 'scudo' ? COPRE.scudo : COPRE.uno; u.fatto = true; if (u.eroe && d.eroe) avvicina(st, u, d, 1); controlla(st); return [{ tipo: 'copre', id: u.id, chi: d.id }]; }
   function previsione(st, a0, d, indice, pos) {
     const a = Object.assign({}, a0, pos || {});
     const st2 = pos ? Object.assign({}, st, { unita: st.unita.map(u => u.id === a.id ? a : u) }) : st;
     const wa = ARMI[a.armi[indice === undefined ? attiva(a) : indice]];
-    const id = attiva(d), wd = id >= 0 ? ARMI[d.armi[id]] : null, r = dist(a, d);
+    const mira = d, c = copertoDa(st2, d); if (c) d = c; // il colpo lo prende chi si è messo davanti, e risponde lui
+    const id = attiva(d), wd = id >= 0 ? ARMI[d.armi[id]] : null, r = dist(a, mira);
     const risponde = !!wd && !ha(a, 'guanto', st) && d.ia !== 'quieto' && aTiro(d, wd, r);
-    return { a: colpoDi(st2, a, d, wa, wd), d: risponde ? colpoDi(st2, d, a, wd, wa) : null, armaA: wa, armaD: wd };
+    const colpo = colpoDi(st2, a, d, wa, wd), g = c && c.eroe && mira.eroe ? (st.gradi || {})[chiave(c.eroe, mira.eroe)] || 0 : 0;
+    if (g && !colpo.salvo) colpo.danno = Math.max(1, colpo.danno - g); // chi si conosce bene si copre meglio
+    return { a: colpo, d: risponde ? colpoDi(st2, d, a, wd, wa) : null, armaA: wa, armaD: wd, copre: c ? c.id : null };
   }
 
   function guadagna(st, u, exp) { // ritorna l'evento per la schermata
@@ -653,6 +669,7 @@
   function attacca(st, a, d, indice) {
     if (indice !== undefined) a.arma = indice;
     const p = previsione(st, a, d, attiva(a)), ev = [], danni = {};
+    if (p.copre) { const c = trova(st, p.copre); ev.push({ tipo: 'davanti', id: c.id, chi: d.id }); d = c; if (!--d.colpi) { delete d.copre; delete d.colpi; } }
     const giro = [[a, d, p.a]];
     if (p.d) giro.push([d, a, p.d]);
     if (p.a.volte === 2) giro.push([a, d, p.a]);
@@ -666,7 +683,7 @@
       const parato = colpito && c.para && !y.parato; if (parato) { danno = 0; y.parato = 1; }
       const tiene = danno >= y.pv && salvabile(y, st); if (tiene) { danno = y.pv - 1; y.cucito = 1; }
       if (danno && y.finto) y.pv = danno; // il falso svanisce al primo colpo
-      y.pv -= danno; danni[x.id] = (danni[x.id] || 0) + danno;
+      y.pv -= danno; danni[x.id] = (danni[x.id] || 0) + danno; if (danno && y.lato === 'loro' && x.eroe) (y.feritoDa = y.feritoDa || {})[x.id] = 1;
       ev.push({ tipo: 'colpo', da: x.id, a: y.id, colpito, critico, danno, pv: y.pv }); if (tiene) ev.push({ tipo: 'tiene', id: y.id }); if (parato) ev.push({ tipo: 'parato', id: y.id });
       if (danno && ha(y, 'specchietto', st) && (x === a ? p.armaA : p.armaD).tipo === 'magia') { const q = Math.min(x.pv - 1, Math.max(1, Math.floor(danno / 3))); x.pv -= q; if (q) ev.push({ tipo: 'riflesso', id: x.id, danno: q, pv: x.pv }); }
       if (danno && dist(x, y) === 1 && sa(y, 'rovo', st)) { const q = ferisce(x, PUNGE); if (q) ev.push({ tipo: 'riflesso', cosa: 'rovo', id: x.id, danno: q, pv: x.pv }); }
@@ -677,8 +694,11 @@
       if (x.lato !== 'noi' || x.pv <= 0) continue;
       const diff = y.liv - x.liv;
       let e = y.pv <= 0 ? 24 + diff * 4 + (y.capo ? 24 : 0) : danni[x.id] ? 5 + diff : 1; if (y.finto) e = 4; else if (y.eco) e = Math.ceil(e / 3); // chiamarne altri non deve diventare un allenamento
-      const g = guadagna(st, x, e); if (g) ev.push(g);
+      const altri = y.pv <= 0 && !y.finto && !y.eco ? Object.keys(y.feritoDa || {}).filter(i => i !== x.id).map(i => trova(st, i)).filter(o => o && o.lato === 'noi' && o.pv > 0) : [];
+      const g = guadagna(st, x, altri.length ? e * (1 - AIUTO) : e); if (g) ev.push(g);
+      for (const o of altri) { const h = guadagna(st, o, e * AIUTO / altri.length); if (h) ev.push(h); }
     }
+    if (d.lato === 'loro' && d.ia === 'fermo' && d.pv > 0 && danni[a.id] && !p.d) { d.ia = 'guardia'; ev.push({ tipo: 'sveglio', id: d.id }); } // chi viene colpito senza poter rispondere non resta lì a farsi colpire
     for (const u of [a, d]) if (u.pv <= 0) { ev.push({ tipo: 'cade', id: u.id }); togli(st, u); }
     for (const [x, y] of [[a, d], [d, a]]) if (y.pv <= 0 && x.pv > 0 && ha(x, 'dente', st)) { const q = Math.min(5, x.stat.pv - x.pv); x.pv += q; if (q) ev.push({ tipo: 'cura', da: x.id, a: x.id, quanto: q }); }
     a.fatto = true; if (d.pv <= 0 && a.pv > 0 && !a.bis && ha(a, 'sigillo', st)) { a.bis = 1; a.fatto = false; a.da = [a.x, a.y]; }
@@ -693,7 +713,7 @@
     if (u.lato === 'loro') lascia(st, u); for (const o of st.unita) if (o.multa === u.id) delete o.multa;
     if (u.ia === 'quieto') st.toccati = true;
     st.unita = st.unita.filter(o => o.id !== u.id && o.finto !== u.id); // senza quello vero, anche il falso se ne va
-    if (u.guida) st.vars[(st.chi || 'carri') + '_persi'] = (st.vars[(st.chi || 'carri') + '_persi'] || 0) + 1; else if (u.lato === 'noi') st.caduti.push(u.eroe);
+    if (u.guida) st.vars[(st.chi || 'carri') + '_persi'] = (st.vars[(st.chi || 'carri') + '_persi'] || 0) + 1; else if (u.lato === 'noi') { st.caduti.push(u.eroe); (st.aterra = st.aterra || []).push(u); }
     if (u.conta && (u.guida || u.lato !== 'noi')) st.vars[u.conta] = (st.vars[u.conta] || 0) + 1; // la storia ricorda quanti ne abbiamo abbattuti
     if (u.capo) st[u.lato === 'noi' ? 'capoPerso' : 'capoVinto'] = true;
   }
@@ -713,18 +733,20 @@
     const q = Math.min(rende(u, 10, st), u.stat.pv - u.pv); u.pv += q; u.pozioni--; u.fatto = true; controlla(st);
     return [{ tipo: 'cura', da: u.id, a: u.id, quanto: q }];
   }
+  const rintocco = u => COSTANTI.rintocco.danno + Math.floor(u.liv / COSTANTI.rintocco.ogni); // cresce con chi suona
   // La campana: chi comanda, in piedi su una campana, ferisce tutta la Bruma vicina. Non insegna niente (nessuna esperienza) e la storia tiene il conto.
   const allaCampana = (st, u) => !!u.capo && u.lato === 'noi' && (st.righe[u.y] || '')[u.x] === 'C';
   const udita = (st, u) => st.unita.filter(o => (CLASSI[o.classe].tag || []).includes('bruma') && dist(o, u) <= COSTANTI.rintocco.raggio);
   // Dopo un rintocco il bronzo vibra ancora: si può risuonare due turni dopo. Ritorna i turni d'attesa.
   const campanaMuta = st => st.suonata ? Math.max(0, st.suonata + COSTANTI.rintocco.riposo - st.turno) : 0;
-  function suona(st, u) {
+  // Chi sente bussare due volte nella stessa battaglia se ne va da solo.
+  function suona(st, u, bussa) {
     const ev = [{ tipo: 'suona', id: u.id }]; if (!allaCampana(st, u) || campanaMuta(st)) return []; st.suonata = st.turno;
-    if (st.bussa) { // campana senza batacchio: tre colpi con le nocche. La Bruma nemica si ferma ad ascoltare, quella amica si riprende
-      for (const o of udita(st, u)) { if (o.lato !== u.lato) { o.ascolta = st.turno; ev.push({ tipo: 'ascolta', id: o.id }); } else { const q = Math.min(COSTANTI.rintocco.danno, o.stat.pv - o.pv); o.pv += q; if (q) ev.push({ tipo: 'cura', da: u.id, a: o.id, quanto: q }); } }
+    if (st.bussa || (bussa && st.sceglie)) { ev[0].bussa = 1; // campana senza batacchio: tre colpi con le nocche. La Bruma nemica si ferma ad ascoltare, quella amica si riprende
+      for (const o of udita(st, u)) { if (o.lato !== u.lato) { o.ascolta = st.turno; o.sentiti = (o.sentiti || 0) + 1; if (o.sentiti > 1 && !o.capo && !o.mossa && !o.finto && !o.eroe) { st.unita = st.unita.filter(k => k !== o); lascia(st, o); ev.push({ tipo: 'andato', chi: o }); } else ev.push({ tipo: 'ascolta', id: o.id }); } else { const q = Math.min(rintocco(u), o.stat.pv - o.pv); o.pv += q; if (q) ev.push({ tipo: 'cura', da: u.id, a: o.id, quanto: q }); } }
       st.vars.bussate = (st.vars.bussate || 0) + 1; u.fatto = true; controlla(st); return ev;
     }
-    for (const o of udita(st, u)) { const d = o.finto ? o.pv : Math.min(o.pv, COSTANTI.rintocco.danno); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }
+    for (const o of udita(st, u)) { const d = o.finto ? o.pv : Math.min(o.pv, rintocco(u)); o.pv -= d; ev.push({ tipo: 'spento', chi: o, danno: d, cade: o.pv <= 0 }); if (o.pv <= 0) togli(st, o); }
     st.vars.suonate = (st.vars.suonate || 0) + 1; u.fatto = true; controlla(st); if (!st.esito) ev.push(...svolte(st)); return ev;
   }
   // Un nemico che è anche un eroe della campagna si può convincere: solo il capo squadra può parlargli.
@@ -737,16 +759,16 @@
     return [{ tipo: 'unito', id: d.id }];
   }
   // ---------- dialoghi in battaglia ----------
-  // Un dialogo è { quando, turno?, chi?, con?, se?, testo }. "se" è un ricordo della storia, "!nome" il suo contrario.
+  // Un dialogo è { quando, turno?, chi?, con?, qui?, se?, testo }. "qui": parte solo se quell'eroe è in campo con noi. "se" è un ricordo della storia, "!nome" il suo contrario.
   const MOMENTI = { inizio: 'All’inizio', turno: 'All’inizio di un turno', rinforzi: 'Quando arrivano rinforzi', scontro: 'Quando due si affrontano', ferito: 'Quando qualcuno è a metà vita', annuncio: 'Quando un capo annuncia la sua mossa', svolta: 'Quando un capo cambia a metà vita', cade: 'Quando qualcuno cade', parla: 'Quando un nemico passa con noi', suona: 'Quando si suona la campana', tocco: 'Quando la campana della mappa suona', apre: 'Quando chi non combatte si sposta', salvo: 'Quando un carro è al sicuro', vittoria: 'Alla vittoria' };
   // "Grubbok" indica anche «Grubbok il Gabelliere», "Caldrecht" anche «Il Reggente Caldrecht».
   const chiamato = (u, n) => { const a = u.nome.toLowerCase(), b = n.toLowerCase(); return u.eroe === n || a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b); };
   const dialoghiDi = (st, camp) => [...((camp.mappe[st.mappa] || {}).dialoghi || []).map((d, i) => ['m' + i, d]), ...(camp.dialoghi || []).map((d, i) => ['c' + i, d])];
   // Il dialogo da mostrare ora, una volta sola a battaglia. ev: { quando, turno?, chi: [unità] }. Vince il più preciso.
   function battuta(st, camp, ev, valido) {
-    const detti = st.detti || (st.detti = []), sa = st.sa || {}, chi = ev.chi || [], preciso = d => !!d.chi + !!d.con;
+    const detti = st.detti || (st.detti = []), sa = st.sa || {}, chi = ev.chi || [], preciso = d => !!d.chi + !!d.con + !!d.qui, presente = i => st.unita.some(u => u.eroe === i && u.lato === 'noi');
     const ok = ([k, d]) => d.quando === ev.quando && !detti.includes(k) && (!d.turno || d.turno === ev.turno) && (!d.se || (d.se[0] === '!' ? !sa[d.se.slice(1)] : !!sa[d.se]))
-      && ['chi', 'con'].every(c => !d[c] || chi.some(u => chiamato(u, d[c]))) && (!valido || valido(d));
+      && ['chi', 'con'].every(c => !d[c] || chi.some(u => chiamato(u, d[c]))) && (!d.qui || presente(d.qui)) && (!valido || valido(d));
     const r = dialoghiDi(st, camp).filter(ok).sort((a, b) => preciso(b[1]) - preciso(a[1]))[0];
     if (!r) return null; detti.push(r[0]); return r[1];
   }
@@ -781,6 +803,14 @@
     }
     controlla(st); return ev;
   }
+  // Le orme: le caselle da cui, finito questo turno, entra qualcuno.
+  const orme = st => st.fase === 'noi' && !st.esito ? st.rinforzi.filter(r => r.turno <= st.turno + 1) : [];
+  // Le cose da tenere: se un nemico ci finisce sopra il suo turno sono perse. Perse tutte, è persa la battaglia.
+  const tenute = st => (st.tieni || []).filter(t => !t.persa);
+  function perdute(st) {
+    const ev = []; for (const t of tenute(st)) { const o = unitaIn(st, t.x, t.y); if (o && o.lato === 'loro' && o.ia !== 'quieto') { t.persa = 1; st.vars.tieni_perse = (st.vars.tieni_perse || 0) + 1; ev.push({ tipo: 'persa', cosa: t.nome, x: t.x, y: t.y, id: o.id }); } }
+    if (ev.length && !tenute(st).length) { st.arreso = true; st.esito = st.esito || 'sconfitta'; } return ev;
+  }
   // Passa la mano. Ritorna gli eventi d'inizio fase (cure del terreno, rinforzi).
   function passa(st) {
     const ev = [];
@@ -790,9 +820,11 @@
       const noi = st.unita.filter(u => u.lato === 'noi' && u.eroe);
       noi.forEach((a, i) => noi.slice(i + 1).forEach(b => { if (dist(a, b) === 1) avvicina(st, a, b, 1); }));
       st.fase = 'loro'; ev.push(...compiono(st));
+      const accantoA = r => liberi(st, r).filter(p => !unitaIn(st, p.x, p.y)).sort((a, b) => dist(a, r) - dist(b, r))[0];
       st.rinforzi = st.rinforzi.filter(r => {
         if (r.turno > st.turno + 1) return true;
-        if (unitaIn(st, r.x, r.y)) return true; // casella occupata: arriva appena si libera
+        const o = unitaIn(st, r.x, r.y); // casella occupata: aspetta un turno, poi entra lì accanto
+        if (o) { if (!r.atteso) { r.atteso = 1; if (o.lato === 'noi') ev.push({ tipo: 'tappato', id: o.id }); return true; } const p = accantoA(r); if (!p) return true; r.x = p.x; r.y = p.y; }
         r.fatto = true; st.unita.push(r); ev.push({ tipo: 'arriva', id: r.id }); return false;
       });
       // Campo vuoto, o quasi: l'ondata che viene dopo non si fa aspettare. Se il suo posto è occupato entra lì accanto.
@@ -800,11 +832,12 @@
         const primo = Math.min(...st.rinforzi.map(r => r.turno));
         st.rinforzi = st.rinforzi.filter(r => {
           if (r.turno !== primo) return true;
-          if (unitaIn(st, r.x, r.y)) { const p = liberi(st, r).filter(p => !unitaIn(st, p.x, p.y)).sort((a, b) => dist(a, r) - dist(b, r))[0]; if (!p) return true; r.x = p.x; r.y = p.y; }
+          if (r.atteso && r.turno <= st.turno + 1) return true; if (unitaIn(st, r.x, r.y)) { const p = accantoA(r); if (!p) return true; r.x = p.x; r.y = p.y; }
           r.fatto = true; st.unita.push(r); ev.push({ tipo: 'arriva', id: r.id }); return false;
         });
       }
     } else {
+      ev.push(...perdute(st)); if (st.esito) return ev;
       st.fase = 'noi'; st.turno++; for (const u of st.unita) if (u.sepolto) { delete u.sepolto; if (u.lato === 'noi') { u.fatto = true; ev.push({ tipo: 'sepolto', id: u.id }); } }
       if (st.entro && st.turno > st.entro) { st.scaduto = true; st.esito = st.esito || 'sconfitta'; return ev; } // il tempo è finito
       if (st.obiettivo.tipo === 'resisti' && st.turno > st.obiettivo.turni) { st.esito = st.esito || 'vittoria'; return ev; }
@@ -819,6 +852,7 @@
         for (const o of st.unita) if (o.lato === 'noi' && (CLASSI[o.classe].tag || []).includes('bruma')) { const d = Math.min(o.pv - 1, COSTANTI.rintocco.danno); o.pv -= d; if (d) ev.push({ tipo: 'spento', chi: o, danno: d, cade: false }); }
       }
     }
+    for (const u of st.unita) if (u.lato === st.fase && u.copre) { delete u.copre; delete u.colpi; }
     if (st.fase === 'noi') ev.push(...svolte(st), ...annunciano(st));
     fischia(st);
     st.unita.filter(u => u.lato === st.fase).forEach(u => {
@@ -837,6 +871,11 @@
     const posti = Object.values(r).filter(p => p.libera);
     let best = null;
     const prova = (v, o) => { v -= o.rischia || 0; if (!best || v > best.v) best = Object.assign({ v }, o); };
+    // Certi nemici sanno che cosa cercare: chi non è di Bruma mira a chi sta alla campana, la Bruma ci si siede sopra; e metà di loro va dritta alle cose da tenere.
+    const cosa = u.lato === 'loro' && tenute(st).length && u.ia !== 'guardia' && !u.capo && +u.id.replace(/\D/g, '') % 2 === 0, bruma = (CLASSI[u.classe].tag || []).includes('bruma');
+    const guida = u.lato === 'loro' && st.unita.find(o => o.capo && o.lato === 'noi'), suCampana = p => (st.righe[p.y] || '')[p.x] === 'C', diBruma = st.unita.some(o => o.lato === 'loro' && (CLASSI[o.classe].tag || []).includes('bruma'));
+    const mete = (p, d) => (cosa && tenute(st).some(t => t.x === p.x && t.y === p.y) ? 10 : 0) + (guida && bruma && suCampana(p) && dist(p, guida) <= 5 ? 5 : 0) + (guida && !bruma && diBruma && d && d.capo && suCampana(d) ? 5 : 0);
+    if (cosa) for (const p of posti) if (tenute(st).some(t => t.x === p.x && t.y === p.y)) prova(8 - p.c * .01, { x: p.x, y: p.y });
     const pc = potereCura(u);
     if (pc) for (const o of st.unita) if (o.lato === u.lato && o.id !== u.id && o.pv < o.stat.pv * 0.7)
       for (const p of posti) if (dist(p, o) >= 1 && dist(p, o) <= raggioCura(u)) prova(20 + o.stat.pv - o.pv, { x: p.x, y: p.y, bersaglio: o.id, cura: true });
@@ -845,32 +884,38 @@
       u.armi.forEach((id, i) => {
         const w = ARMI[id];
         if (!aTiro(u, w, k)) return;
-        const f = previsione(st, u, d, i, { x: p.x, y: p.y, arma: i }), m = f.a.mira / 100;
+        const f = previsione(st, u, d, i, { x: p.x, y: p.y, arma: i }), m = f.a.mira / 100, chi = f.copre ? trova(st, f.copre) : d; // il colpo può prenderlo chi copre
         if (f.a.salvo) return; // colpirlo non serve: prima chi gli fa da scudo
         const att = totale(f.a) * m, sub = !f.d ? 0 : (f.d.para ? totale(f.d) : f.d.danno * f.d.volte) * f.d.mira / 100;
-        const uccide = f.a.para ? (totale(f.a) >= d.pv ? 15 * m * m : 0) : f.a.danno >= d.pv ? 25 * m : f.a.danno * f.a.volte >= d.pv ? 15 * m * m : 0;
+        const uccide = f.a.para ? (totale(f.a) >= chi.pv ? 15 * m * m : 0) : f.a.danno >= chi.pv ? 25 * m : f.a.danno * f.a.volte >= chi.pv ? 15 * m * m : 0;
         const rischio = u.lato === 'noi' && u.capo ? 1.2 : 0.4;
-        prova(att + uccide - sub * rischio + (d.capo ? 3 : d.guida ? 9 : 0) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i, rischia: u.lato === 'noi' ? pericolo(st, u, p.x, p.y) * .6 + (inBuca(st, u, p.x, p.y) ? 7 : 0) : scotta(segnoIn(st, p.x, p.y)) && colpibile(u, segnoIn(st, p.x, p.y).tipo) ? 2 : 0 });
+        prova(att + uccide - sub * rischio + (chi.capo ? 3 : d.guida ? 9 : 0) + mete(p, d) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i, rischia: u.lato === 'noi' ? pericolo(st, u, p.x, p.y) * .6 + (inBuca(st, u, p.x, p.y) ? 7 : 0) : scotta(segnoIn(st, p.x, p.y)) && colpibile(u, segnoIn(st, p.x, p.y).tipo) ? 2 : 0 });
       });
     }
-    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? (st.bussa ? 0 : -2) : 1), 0); if (n > 0) prova(n * COSTANTI.rintocco.danno, { x: p.x, y: p.y, suona: true }); }
+    if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? (st.bussa ? 0 : -2) : 1), 0); if (n > 0) prova(n * rintocco(u), { x: p.x, y: p.y, suona: true }); }
+    // La guardia di un capo malridotto gli si mette davanti.
+    if (u.lato === 'loro' && u.ia === 'guardia' && !u.capo && !bruma) { const c = st.unita.find(o => o.capo && o.lato === 'loro' && o.id !== u.id && o.pv <= o.stat.pv / 2 && !o.difeso && !copertoDa(st, o) && dist(o, u) === 1); if (c && (!best || best.v < 20)) return { x: u.x, y: u.y, copri: c.id }; }
     if (best && (best.cura || best.v + (best.rischia || 0) > -5)) return best;
     if (u.ia === 'attacca' || !u.ia) { // nessuno a tiro: verso il più vicino, evitando gli ostacoli
       const tutto = cammini(st, u, 999, true);
       const o = st.obiettivo;
       let meta = null;
       if (u.lato === 'noi' && u.capo && o.tipo === 'raggiungi') meta = tutto[o.x + ',' + o.y];
+      if (cosa) for (const t of tenute(st)) { const q = tutto[t.x + ',' + t.y]; if (q && !unitaIn(st, t.x, t.y) && (!meta || q.c < meta.c)) meta = q; }
       if (!meta) for (const d of st.unita) if (d.lato !== u.lato) { const t = tutto[d.x + ',' + d.y]; if (t && (!meta || t.c < meta.c)) meta = t; }
       if (meta) {
         const passi = percorso(tutto, meta.x, meta.y);
-        for (let i = passi.length - 1; i >= 0; i--) { const q = r[passi[i][0] + ',' + passi[i][1]]; if (q && q.libera) return { x: q.x, y: q.y }; }
+        for (let i = passi.length - 1; i >= 0; i--) { const q = r[passi[i][0] + ',' + passi[i][1]]; if (q && q.libera) return ripara(st, u, { x: q.x, y: q.y }); }
       }
     }
-    return { x: u.x, y: u.y };
+    return ripara(st, u, { x: u.x, y: u.y });
   }
+  // Quando gioca il computer per noi: chi non ha altro da fare copre il più debole che ha accanto.
+  function ripara(st, u, m) { if (u.lato !== 'noi') return m; const c = copribili(st, Object.assign({}, u, m)).filter(o => o.stat.dif < u.stat.dif && u.pv > u.stat.pv / 2)[0]; if (c) m.copri = c.id; return m; }
   function esegui(st, u, m) { const ev = mossa(st, u, m); if (u.doppio && u.fatto) { delete u.doppio; if (u.pv > 0) u.fatto = false; } return ev; }
   function mossa(st, u, m) {
     u.x = m.x; u.y = m.y; if (m.suona) return suona(st, u);
+    if (m.copri) { const c = trova(st, m.copri); return c ? copri(st, u, c) : attendi(st, u); }
     const d = m.bersaglio && trova(st, m.bersaglio);
     if (!d) return attendi(st, u);
     if (m.cura) return cura(st, u, d);
@@ -923,12 +968,14 @@
       });
       (m.dialoghi || []).forEach((d, i) => {
         const q = dove + `dialogo ${i + 1}: `; if (!MOMENTI[d.quando]) err.push(q + 'momento sconosciuto'); if (!String(d.testo || '').trim()) err.push(q + 'manca il testo');
+        if (d.qui && !camp.eroi.some(e => e.id === d.qui)) err.push(q + `«${d.qui}» non è un compagno`);
         for (const c of ['chi', 'con']) if (d[c] && ![...camp.eroi.map(e => ({ nome: e.nome, eroe: e.id })), ...m.nemici.filter(n => n.nome), ...(m.scorta || [])].some(u => chiamato(u, d[c]))) err.push(q + `«${d[c]}» non esiste`);
       });
       if (m.obiettivo.tipo === 'scorta') {
         if (!(m.scorta || []).length) err.push(dove + 'non c’è nessun carro da scortare');
         (m.scorta || []).forEach(c => { const k = c.x + ',' + c.y; if (!passa(c.x, c.y)) err.push(dove + c.nome + ' è su un ostacolo'); if (viste.has(k)) err.push(dove + 'due unità sulla stessa casella (' + c.nome + ')'); viste.add(k); });
       }
+      (m.tieni || []).forEach(t => { if (!passa(t.x, t.y)) err.push(dove + `«${t.nome}», da tenere, è su un ostacolo`); });
       if (!m.nemici.length) err.push(dove + 'non ci sono nemici');
       if (m.obiettivo.tipo === 'capo' && !m.nemici.some(n => n.capo)) err.push(dove + 'l’obiettivo è il comandante, ma nessun nemico lo è');
       if (conTraguardo(m.obiettivo)) {
@@ -942,5 +989,5 @@
     return err;
   }
 
-  return { MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { FERITO, copribili, copertoDa, copri, orme, tenute, rintocco, MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

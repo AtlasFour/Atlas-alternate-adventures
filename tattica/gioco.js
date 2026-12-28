@@ -102,7 +102,9 @@ function scegliCapitolo() {
 function daCapitolo(k, n) {
   posto = n; const stato = E.newState(storia); stato.scene = k.scena; stato.index = 0; Object.assign(stato.vars, camp.ricordi || {}, k.vars || {}); corsa = nuovaCorsa(stato, true);
   for (const e of eroiDisponibili()) { const u = R.cresciuto(R.creaEroe(camp.eroi.find(x => x.id === e.id)), k.liv, corsa.seme % 1000); if (k.liv >= 8 && R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[0]); corsa.eroi[e.id] = u; }
-  stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; borsaIniziale(+(k.nome.match(/\d+/) || [1])[0]); chiudi(); salvaCorsa(); avanti();
+  stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; borsaIniziale(+(k.nome.match(/\d+/) || [1])[0]);
+  for (const e of Object.values(corsa.eroi)) { const i = corsa.pegni.findIndex(p => R.puoPortare(e.id, p)); if (i >= 0 && k.liv > 5) e.pegno = corsa.pegni.splice(i, 1)[0]; } // nessuno parte a mani vuote
+  chiudi(); salvaCorsa(); avanti();
 }
 const nuovaCorsa = (stato, clemente) => ({ v: 3, nomi: 2, stato, eroi: {}, persi: [], clemente, battaglia: null, palco: null, legami: {}, cantieri: [], pegni: [], avuti: {}, visita: null, seme: Math.random() * 1e9 | 0 });
 function scegliCampagna() {
@@ -153,6 +155,11 @@ const segnoArma = k => { const w = R.ARMI[k], d = (corsa.daParte || []).includes
 const segnoDono = k => R.ARMI[k] ? segnoArma(k) : segnoPegno(k);
 const segnoPegno = (p, sotto) => el('span', { className: 'pegno' + (R.PEGNI[p].coppia ? ' coppia' : '') }, el('i', { className: 'tondo' }, Arte.icona(p)), el('span', {}, el('b', {}, R.PEGNI[p].nome), el('small', {}, (sotto || R.PEGNI[p].testo) + (R.PEGNI[p].coppia ? ` ${R.PEGNI[p].coppia.map(nomeDi).join(' e ')}: ${R.VICINI[0].toLowerCase()}${R.VICINI.slice(1)}` : ''))));
 function cartaPegno(l, da) {
+  const tuo = l.length && !R.ARMI[l[0]] && (corsa.pegni || []).includes(l[0]) && eroiDisponibili().filter(e => R.puoPortare(e.id, l[0]));
+  if (tuo && tuo.length) { // uno alla volta: a chi lo dai? Prima chi ha appena combattuto
+    const p = l[0], poi = () => { chiudi(); if (l.length > 1) cartaPegno(l.slice(1)); }, ord = [...tuo].sort((a, b) => (corsa.schiera || []).indexOf(a.id) - (corsa.schiera || []).indexOf(b.id)), primi = ord.filter(e => (corsa.schiera || []).includes(e.id)), lista = [...primi, ...ord.filter(e => !primi.includes(e))].slice(0, 8);
+    return foglio(R.PEGNI[p].coppia ? 'Un dono' : 'Un pegno', segnoPegno(p), el('h3', {}, 'A chi lo dai?'), el('div', { className: 'griglia' }, lista.map(e => persona(e, { sotto: e.pegno ? R.PEGNI[e.pegno].nome : 'libero', onclick: () => { const x = eroeInCorsa(e.id), via = x.pegno; corsa.pegni.splice(corsa.pegni.indexOf(p), 1); if (via) ricevi(via); x.pegno = p; salvaCorsa(); Suono.fai('unito', .4); avviso(`${x.nome}: ${R.PEGNI[p].nome}${via ? `. ${R.PEGNI[via].nome} torna nella borsa` : ''}`); poi(); } }))), btn('Nella borsa', poi, 'no'));
+  }
   const armi = l.every(k => R.ARMI[k]), doni = l.some(k => R.ARMI[k] || R.PEGNI[k].coppia);
   foglio(doni ? 'Un dono' : l.length > 1 ? 'Pegni trovati' : 'Un pegno', da && el('p', { style: 'margin:0' }, da), ...l.map(segnoDono), !armi && el('p', { className: 'tenue', style: 'margin:0' }, 'Ognuno può portare un pegno. Li trovi sempre in Squadra, e prima di ogni battaglia.'), armi ? btn('Bene', chiudi, 'si') : [btn('Chi lo porta?', () => pegni(), 'si'), btn('Nella borsa', chiudi, 'no')]);
 }
@@ -172,6 +179,8 @@ function pegnoDi(id, torna) {
       altri.map(o => voce(o.pegno, `Lo porta ${o.nome}. ${R.PEGNI[o.pegno].testo}`, () => { const x = eroeInCorsa(o.id), p = x.pegno; delete x.pegno; if (e.pegno && R.puoPortare(x.id, e.pegno)) x.pegno = e.pegno; else if (e.pegno) ricevi(e.pegno); e.pegno = p; via(); if (x.pegno) avviso(`${x.nome} prende: ${R.PEGNI[x.pegno].nome}`); }))),
     !altri.length && !suoi.length && el('p', { className: 'tenue', style: 'margin:0' }, 'Nella borsa non c’è altro che possa portare.'), btn('Indietro', () => pegni(torna), 'no'));
 }
+// Vero se nella borsa c'è qualcosa che potrebbe servire a chi non porta niente.
+const pegnoLibero = () => eroiDisponibili().some(e => !e.pegno && (corsa.pegni || []).some(p => R.puoPortare(e.id, p)));
 // Partita cominciata prima dei pegni, o da un capitolo più avanti: nella borsa c'è quello che a quel punto si sarebbe trovato.
 function borsaIniziale(cap) { corsa.pegni = (camp.pegniPronti || []).slice(0, [0, 0, 3, 6, 11, 17, 20, 25, 29][cap] || 0); corsa.avuti = corsa.avuti || {}; }
 // Chi si è appena unito parte vicino al livello degli altri, e il gioco lo annuncia.
@@ -214,7 +223,7 @@ function scena(p) {
     const era = App.schermo && App.schermo.id === 'storia', nodo = el('section', { id: 'storia', className: 'piena' + (era ? ' cambia' : '') }, fondale(nome), el('div', { className: 'ombra-scena', 'aria-hidden': 'true' }), sotto, barra);
     P = Palco = { nodo, sfondo: nome, fermo: !!p.fermo, sotto, volti: {}, giro: 0 }; App.mostra(nodo);
     // i ritratti respirano: una posa nuova ogni tanto, e ogni qualche secondo un battito di ciglia
-    const id = FERMO ? 0 : setInterval(() => { P.giro++; for (const v of Object.values(P.volti)) if (v) { const c = v.el.firstChild, f = (P.giro + v.sfasa) % 17 === 0 ? 3 : [0, 1, 2, 1][((P.giro + v.sfasa) >> 1) % 4]; if (f !== c.posa) { c.posa = f; c.metti(f); } } }, 240);
+    const id = FERMO ? 0 : setInterval(() => { P.giro++; for (const v of Object.values(P.volti)) if (v) { const c = v.el.firstChild, f = (P.giro + v.sfasa) % 17 === 0 ? 3 : [0, 1, 2, 1][((P.giro + v.sfasa) >> 1) % 4]; if (f !== c.posa) { c.posa = f; c.metti(f, v.espr); } } }, 240);
     nodo.via = () => { clearInterval(id); if (P.scritto) P.scritto.ferma(); };
   }
   if (P.scritto) P.scritto.ferma(); if (P.cap) { P.cap.remove(); P.cap = null; }
@@ -223,7 +232,7 @@ function scena(p) {
     const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi), cod = u && Sprite.codice(u), ha = P.volti[l];
     if (ha && (!u || ha.chi !== chi || ha.cod !== cod)) { const v = ha.el; v.classList.add('esce'); setTimeout(() => v.remove(), FERMO ? 0 : 200); P.volti[l] = null; }
     if (u && !P.volti[l]) { const rit = Sprite.ritratto(u, i === 1), v = el('div', { className: `volto ${lato} arriva${rit.dipinto ? ' dipinto' : ''}`, 'aria-hidden': 'true' }, rit); P.nodo.insertBefore(v, P.sotto); P.volti[l] = { chi, cod, el: v, sfasa: i * 5 }; setTimeout(() => v.classList.remove('arriva'), 300); }
-    const v = P.volti[l]; if (v) { const parla = p.kind === 'choices' ? i === 0 : it.speaker === chi; v.el.classList.toggle('zitto', !parla); v.el.classList.toggle('parla', parla); v.el.classList.remove('dice'); }
+    const v = P.volti[l]; if (v) { const parla = p.kind === 'choices' ? i === 0 : it.speaker === chi; const espr = parla ? it.expr || '' : v.espr || ''; if (espr !== (v.espr || '')) { v.espr = espr; const c = v.el.firstChild; c.metti(c.posa, espr); } v.el.classList.toggle('zitto', !parla); v.el.classList.toggle('parla', parla); v.el.classList.remove('dice'); }
   });
   const chiParla = Object.values(P.volti).find(v => v && v.chi === it.speaker);
   if (p.kind === 'choices') { P.scatola = null; P.sotto.replaceChildren(el('div', { className: 'scelte' }, p.choices.map(s => btn(s.text, () => { E.choose(corsa.stato, s); avanti(); })))); }
@@ -268,19 +277,19 @@ function schieramento({ max, prova, torna }) {
       else { scelto = scelto === e.id && !cambio ? null : e.id; cambio = false; }
       disegna(); const f = nodo.querySelector('[aria-pressed=true]'); if (f) f.focus({ preventScroll: true });
     };
-    const carta = e => persona(e, { sotto: [D.bollo(R.segno(e), '', R.SEGNI[R.segno(e)].nome), `liv. ${e.liv}`], premuto: scelto === e.id, classe: cambio && dentro(e.id) !== dentro(scelto) && !e.capo ? 'meta' : '', fermo: cambio && e.capo, onclick: () => tocca(e) });
+    const carta = e => persona(e, { sotto: [D.bollo(R.segno(e), '', R.SEGNI[R.segno(e)].nome), e.fasciato ? 'fasciato' : `liv. ${e.liv}`], premuto: scelto === e.id, classe: cambio && dentro(e.id) !== dentro(scelto) && !e.capo ? 'meta' : '', fermo: cambio && e.capo, onclick: () => tocca(e) });
     const vuoti = Math.min(max || 9, R.COSTANTI.inCampo) - campo.length;
     nodo.replaceChildren(el('div', { className: 'testa-elenco' }, el('h3', {}, 'In campo'), el('p', { className: 'tenue' }, `${campo.length} su ${campo.length + vuoti}`)),
       el('div', { className: 'griglia campo' }, campo.map(carta), Array.from({ length: vuoti }, () => el('span', { className: 'persona vuoto' }, el('span', { className: 'busto vuoto' }), el('b', {}, 'Libero')))),
       ...(attesa.length ? [el('div', { className: 'testa-elenco' }, el('h3', {}, 'In attesa'), el('p', { className: 'tenue' }, String(attesa.length))), el('div', { className: 'griglia' }, attesa.map(carta))] : []),
       !s ? el('p', { className: 'tenue' }, attesa.length ? 'Tocca un compagno per vederlo o cambiarlo di posto. Chi aspetta si allena da solo.' : 'Tocca un compagno per vederlo.') : el('div', { className: 'dettaglio', 'aria-live': 'polite' }, cambio ? [el('p', {}, el('b', {}, dentro(s.id) ? `Chi entra al posto di ${s.nome}?` : `Chi esce per far posto a ${s.nome}?`)), btn('Annulla', () => { cambio = false; disegna(); }, 'no')] : [
-        el('p', {}, el('b', {}, s.nome), ` ${R.CLASSI[s.classe].nome}, livello ${s.liv}`), el('p', { className: 'tenue' }, `Vita ${s.stat.pv}, passi ${R.passi(s)}. ${s.armi.map(a => R.ARMI[a].nome).join(', ')}.`),
+        el('p', {}, el('b', {}, s.nome), ` ${R.CLASSI[s.classe].nome}, livello ${s.liv}`), el('p', { className: 'tenue' }, `${s.fasciato ? 'È fasciato: comincia la prossima battaglia con tre quarti della vita. ' : ''}Vita ${s.stat.pv}, passi ${R.passi(s)}. ${s.armi.map(a => R.ARMI[a].nome).join(', ')}.`),
         s.pegno && el('p', { className: 'porta' }, Arte.icona(s.pegno), R.PEGNI[s.pegno].nome),
-        el('div', { className: 'fianco' }, attesa.length ? s.capo ? el('p', { className: 'tenue' }, 'Guida sempre la squadra') : btn(dentro(s.id) ? 'Metti in attesa' : 'Manda in campo', () => { cambio = true; disegna(); }, 'si') : '', !prova && btn('Pegno', () => pegnoDi(s.id, torna)))]));
+        el('div', { className: 'fianco' }, attesa.length ? s.capo ? el('p', { className: 'tenue' }, 'Guida sempre la squadra') : btn(dentro(s.id) ? 'Metti in attesa' : 'Manda in campo', () => { cambio = true; disegna(); }, 'si') : '', !prova && btn(['Pegno', !s.pegno && (corsa.pegni || []).some(p => R.puoPortare(s.id, p)) ? el('i', { className: 'segnala' }, '!') : ''], () => pegnoDi(s.id, torna)))]));
   };
   disegna(); return nodo;
 }
-function squadra(torna) { const qui = () => squadra(torna); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn('Pegni', () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
+function squadra(torna) { const qui = () => squadra(torna); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
 function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(camp.eroi.find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
@@ -298,7 +307,7 @@ function prepara(id, prova) {
   const sorpresa = R.imboscata(m, corsa.stato.vars); via.disabled = !tutti.length;
   const o = m.obiettivo, mm = D.mappa(m.righe); mm.className = 'pianta';
   App.mostra(el('section', { id: 'prepara', className: 'piena' }, el('div', { className: 'scorri foglio-pagina' }, el('p', { className: 'numero' }, 'Prima della battaglia'), el('h2', {}, m.nome), Arte.fregio(),
-    el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
+    el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni${m.tieni ? `, e non perdere ${m.tieni.map(t => t.nome.toLowerCase()).join(' e ')}: ne basta uno` : ''}` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
     sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), schieramento({ max, prova: !!prova, torna: () => prepara(id) })),
     el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
 }
@@ -311,15 +320,18 @@ function combattimento(st, prova) {
     dopoBattaglia(fine, come === 'sconfitta');
   }, s => { if (!prova) { corsa.battaglia = s; if (s.posti) corsa.posti = { mappa: s.mappa, posti: s.posti }; salvaCorsa(); } }, !!prova);
 }
+const eroeDa = (u, fasciato) => Object.assign({ id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }, fasciato ? { fasciato: 1 } : {});
 function dopoBattaglia(st, persa) {
   const vars = corsa.stato.vars; Object.assign(vars, st.vars, { turni: st.turno, caduti: st.caduti.length });
-  for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = { id: u.eroe, eroe: u.eroe, nome: u.nome, classe: u.classe, liv: u.liv, exp: u.exp, stat: u.stat, armi: u.armi, arma: 0, pozioni: 2, sprite: u.sprite, pegno: u.pegno, capo: !!(camp.eroi.find(e => e.id === u.eroe) || {}).capo }; }
+  for (const u of st.unita) if (u.lato === 'noi' && u.eroe) { corsa.eroi[u.eroe] = eroeDa(u); }
+  for (const e of Object.values(corsa.eroi)) delete e.fasciato; // chi era fasciato ha avuto il tempo di riprendersi
+  for (const u of st.aterra || []) if (u.eroe) corsa.eroi[u.eroe] = eroeDa(u, true); // chi cade tiene quello che ha imparato, ma torna fasciato
   for (const id of st.caduti) { vars['caduto_' + id] = 1; const e = camp.eroi.find(x => x.id === id); if (!corsa.clemente && e && !e.capo && !corsa.persi.includes(id)) corsa.persi.push(id); }
   for (const k in st.punti || {}) if (Citta.coppia(k)) { const l = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; l.punti += st.punti[k]; }
   if (!persa) { const via = new Set(st.unita.filter(u => u.lato === 'noi' && u.eroe).map(u => u.eroe)), su = R.riposo(eroiDisponibili().filter(e => !via.has(e.id) && !st.caduti.includes(e.id)).map(e => eroeInCorsa(e.id)), st.unita.filter(u => via.has(u.eroe)), corsa.seme); if (su.length) avviso(`Chi aspettava si è allenato: ${su.map(e => e.nome).join(', ')}, un livello in più`); }
-  for (const x of st.presi || []) ricevi(x.pegno, st.mappa === '~pattuglia' ? '' : x.da);
+  for (const x of st.presi || []) if (ricevi(x.pegno, st.mappa === '~pattuglia' ? '' : x.da)) daVedere.push(x.pegno);
   corsa.battaglia = null;
-  const m = mappaDi(st.mappa) || {}; if (!persa) vars.rintocchi = (vars.rintocchi || 0) + (m.premio || 0);
+  const m = mappaDi(st.mappa) || {}; if (!persa) vars.rintocchi = (vars.rintocchi || 0) + Math.round((m.premio || 0) / ((st.tieni || []).some(t => t.persa) ? 2 : 1));
   if (st.mappa === '~pattuglia') { corsa.visita.pattuglia = true; return avanti(); }
   if (persa && storia.scenes[m.sconfitta]) { corsa.stato.scene = m.sconfitta; corsa.stato.index = 0; } else corsa.stato.index++;
   avanti();

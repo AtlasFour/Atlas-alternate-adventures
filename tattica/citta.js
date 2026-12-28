@@ -19,6 +19,10 @@ function Citta(idScena) {
   const vars = corsa.stato.vars, citta = camp.citta || { nome: 'Città', gente: [] }, campo = (citta.campi || {})[idScena]; // campo = una sosta all'aperto, senza edifici
   corsa.brano = null; Suono.brano(((camp.musiche || {}).scene || {})[idScena] || (campo ? 'campo' : 'citta'));
   if (!corsa.visita || corsa.visita.scena !== idScena) { corsa.visita = { scena: idScena, pattuglia: false, cena: false, seme: (corsa.seme = (corsa.seme * 31 + 71) | 0) }; salvaCorsa(); }
+  { // attorno al fuoco c'è chi sa fasciare: le ferite si sistemano da sole
+    const feriti = eroiDisponibili().filter(e => e.fasciato), mani = campo && eroiDisponibili().filter(e => ['ulmgar', 'wenlow'].includes(e.id));
+    if (feriti.length && mani.length) { const chi = mani[0]; for (const e of feriti) delete eroeInCorsa(e.id).fasciato; salvaCorsa(); const altri = feriti.filter(e => e !== chi).map(e => e.nome); setTimeout(() => avviso(altri.length ? `${chi.nome} rifà le fasciature a ${altri.join(' e ')}` : `${chi.nome} si rifà la fasciatura da sé`), 400); }
+  }
   const torna = () => Citta(idScena), soldi = () => vars.rintocchi || 0;
   const paga = n => { if (soldi() < n) { avviso(`Servono ${n} rintocchi`); return false; } vars.rintocchi = soldi() - n; salvaCorsa(); Suono.fai('monete', .6); return true; };
   const eroi = () => eroiDisponibili().map(e => eroeInCorsa(e.id));
@@ -30,7 +34,7 @@ function Citta(idScena) {
   function campanile() {
     const tutti = eroi(), alti = tutti.filter(R.puoPromuovere), indietro = tutti.filter(e => R.puoAllenare(e, tutti));
     foglio(campo ? 'Allenamento' : 'Campanile', borsa(), el('h3', {}, 'Promozioni'), alti.length ? el('div', { className: 'elenco' }, alti.map(e => voceEroe(e, 'Scegli la nuova classe', () => promuovi(e)))) : el('p', { style: 'margin:0' }, `Dal livello ${R.COSTANTI.promozione} un compagno può cambiare classe, una volta sola.`),
-      el('h3', {}, campo ? 'Esercizi' : 'Cortile d’armi'), indietro.length ? el('div', { className: 'elenco' }, indietro.map(e => voceEroe(e, 'Allena per 40: sale di un livello', () => { if (paga(40)) { const ev = R.allena(e, corsa.seme = (corsa.seme * 31 + 5) | 0); salvaCorsa(); Suono.fai('livello', .8); campanile(); avviso(`${e.nome} sale al livello ${ev.livello}`); } }))) : el('p', { className: 'tenue', style: 'margin:0' }, 'Nessuno è rimasto indietro.'), cantiere('campanile', campanile), chiusa());
+      el('h3', {}, campo ? 'Esercizi' : 'Cortile d’armi'), indietro.length ? el('div', { className: 'elenco' }, indietro.map(e => voceEroe(e, 'Allena per 60: sale di un livello', () => { if (paga(60)) { const ev = R.allena(e, corsa.seme = (corsa.seme * 31 + 5) | 0); salvaCorsa(); Suono.fai('livello', .8); campanile(); avviso(`${e.nome} sale al livello ${ev.livello}`); } }))) : el('p', { className: 'tenue', style: 'margin:0' }, 'Nessuno è rimasto indietro.'), cantiere('campanile', campanile), chiusa());
   }
   const voceEroe = (e, sotto, fn) => el('button', { type: 'button', className: 'voce', onclick: fn }, arco(e, corsa.sfondo), el('span', {}, el('b', {}, `${e.nome}, livello ${e.liv}`), el('div', { className: 'tenue' }, `${R.CLASSI[e.classe].nome} · ${sotto}`)));
   function promuovi(e) {
@@ -58,10 +62,15 @@ function Citta(idScena) {
     foglio(campo ? 'Il sacco dell’ambulante' : 'Mercato', borsa(), el('p', { style: 'margin:0' }, l.length ? 'Un banco di cose piccole. Di ognuna ce n’è una sola.' : 'Il banco è vuoto: hai già preso tutto quello che valeva la pena.'),
       ...l.map(x => el('div', { className: 'vendita' }, segnoPegno(x.pegno), btn(String(x.prezzo), () => { if (paga(x.prezzo)) { ricevi(x.pegno, x.k); salvaCorsa(); mercato(); avviso(R.PEGNI[x.pegno].nome + ': nella borsa'); } }))), btn('Chi porta che cosa', () => pegni(torna)), chiusa());
   }
-  function erbe() { foglio('Erboristeria', borsa(), el('p', { style: 'margin:0' }, `Prima di ogni battaglia ciascuno riceve ${corsa.cantieri.includes('erbe') ? 3 : 2} pozioni.`), cantiere('erbe', erbe), chiusa()); }
+  function erbe() { foglio('Erboristeria', borsa(), el('p', { style: 'margin:0' }, `Prima di ogni battaglia ciascuno riceve ${corsa.cantieri.includes('erbe') ? 3 : 2} pozioni.`), ...eroi().filter(e => e.fasciato).map(e => voceEroe(e, 'Bende nuove per 20: torna in forze', () => { if (paga(20)) { delete e.fasciato; salvaCorsa(); erbe(); avviso(`${e.nome} è di nuovo in forze`); } })), cantiere('erbe', erbe), chiusa()); }
+  // Due parole a tavola: ogni coppia ha le sue, e non le ripete finché ce ne sono di nuove.
+  function cena(l) {
+    const sentite = corsa.cene = corsa.cene || [], c = (camp.cene || []).map((x, i) => [x, i]).filter(([x, i]) => R.chiave(x.a, x.b) === R.chiave(l.a, l.b) && ricorda(x.se, vars) && !sentite.includes(i))[0];
+    if (!c) return null; sentite.push(c[1]); return c[0];
+  }
   function locanda() {
     const vivi = new Set(eroi().map(e => e.id)), coppie = (camp.legami || []).filter(l => vivi.has(l.a) && vivi.has(l.b)), quanto = corsa.cantieri.includes('locanda') ? 6 : 3;
-    foglio(campo ? 'Attorno al fuoco' : 'Locanda', el('p', { style: 'margin:0' }, corsa.visita.cena ? 'La cena di stasera è finita. Restano le briciole e due chiacchiere.' : `Chi ceni con chi? Una coppia a visita, +${quanto} punti legame.`), ...(corsa.visita.cena ? [] : [el('div', { className: 'elenco' }, coppie.filter(l => (corsa.legami[R.chiave(l.a, l.b)] || {}).visti !== 3).map(l => btn(`${nomeDi(l.a)} e ${nomeDi(l.b)}`, () => { const k = R.chiave(l.a, l.b), x = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; x.punti += quanto; corsa.visita.cena = true; salvaCorsa(); locanda(); avviso('Una buona cena'); })))]),
+    foglio(campo ? 'Attorno al fuoco' : 'Locanda', el('p', { style: 'margin:0' }, corsa.visita.cena ? 'La cena di stasera è finita. Restano le briciole e due chiacchiere.' : `Chi ceni con chi? Una coppia a visita, +${quanto} punti legame.`), ...(corsa.visita.cena ? [] : [el('div', { className: 'elenco' }, coppie.filter(l => (corsa.legami[R.chiave(l.a, l.b)] || {}).visti !== 3).map(l => btn(`${nomeDi(l.a)} e ${nomeDi(l.b)}`, () => { const k = R.chiave(l.a, l.b), x = corsa.legami[k] = corsa.legami[k] || { punti: 0, visti: 0 }; x.punti += quanto; corsa.visita.cena = true; const d = cena(l), poi = () => { locanda(); avviso(`${nomeDi(l.a)} e ${nomeDi(l.b)}: una buona cena`); }; salvaCorsa(); if (!d) return poi(); chiudi(); dialogo(d.testo, campo ? campo.sfondo || 'bosco' : 'villaggio', () => { torna(); poi(); }); })))]),
       btn('Legami e conversazioni', () => Citta.legami(torna), 'si'), cantiere('locanda', locanda), chiusa());
   }
   function piazza() {
@@ -85,16 +94,16 @@ function Citta(idScena) {
     foglio(campo ? 'Il sentiero' : 'Alla porta della città', el('p', { style: 'margin:0' }, corsa.visita.pattuglia ? 'La pattuglia di oggi è già rientrata.' : 'Una pattuglia nei dintorni dà esperienza, legami e 50 rintocchi. Una per visita.'), !corsa.visita.pattuglia && btn('Esci in pattuglia', () => { chiudi(); prepara('~pattuglia'); }), btn('Riparti con la storia', () => { chiudi(); corsa.stato.index++; avanti(); }, 'si'), btn('Resta', chiudi, 'no'));
   }
   // ---------- quadro ----------
+  const novita = si => si ? el('i', { className: 'segnala' }, '!') : '';
   const nuovi = Citta.pronti().length, promo = eroi().some(R.puoPromuovere);
   if (campo) {
     const qui = presenti(campo.gente);
     const falo = D.tela(48, 40), g = falo.getContext('2d'); falo.className = 'falo'; falo.setAttribute('aria-hidden', 'true');
     const TF = { r: '#c4432b', o: '#ff7a50', g: '#ffd76a', b: '#fff6dc', w: '#7a4a28', W: '#4a2d28', s: '#939bab', S: '#5a5866' };
     '.......r........|.......rr.......|......rrr..r....|...r..rorr.r....|...rr.roorrr....|...rrroooorr....|..rroooogoorr...|..rrooggggoor...|..roogggggoorr..|..roogbbggoor...|...rogbbbgorr...|.W.wrogbbgorw.W.|.wwwwwwwwwwwwww.|SsWWwwwwwwwwWWsS|.SsSsSsSsSsSsS..'.split('|').forEach((r, y) => [...r].forEach((k, x) => { if (TF[k]) { g.fillStyle = TF[k]; g.fillRect(x * 3, y * 2.6 | 0, 3, 3); } }));
-    const novita = si => si ? el('i', {}, '!') : '';
     return App.mostra(el('section', { id: 'citta', className: 'piena accampamento' }, testa(campo.nome),
       el('div', { className: 'radura' + (qui.length > 6 ? ' folla' : '') }, D.sfondo(campo.sfondo || 'bosco'), el('div', { className: 'cerchio' }, falo, ...qui.map(x => el('button', { type: 'button', className: 'seduto', 'aria-label': 'Parla con ' + x.e.nome, onclick: () => parla(x, torna) }, Sprite.copia(x.e), el('span', { className: 'px' }, x.e.nome, x.n.scena ? el('i', {}, '!') : nuovo(x) ? el('i', { className: 'punto' }) : ''))))),
-      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena', locanda, nuovi], ['stella', 'Allena', campanile, promo], ['spada', 'Armi', fucina], ['squadra', 'Squadra', () => squadra(torna)]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
+      el('div', { className: 'sottocampo' }, ...[['cuore', 'Cena', locanda, nuovi], ['stella', 'Allena', campanile, promo], ['spada', 'Armi', fucina], ['squadra', 'Squadra', () => squadra(torna), pegnoLibero()]].map(([i, t, f, n]) => el('button', { type: 'button', onclick: f }, Arte.icona(i), t, novita(n))), btn('Riparti', porta, 'si'))));
   }
   const apri = { campanile, fucina, erbe, locanda };
   const quadro = el('div', { className: 'quadro' }, disegnaCitta(corsa.cantieri, vars.citta_difesa));
@@ -105,17 +114,20 @@ function Citta(idScena) {
   const inPiazza = [...presenti(citta.gente), ...presenti(citta.compagni)], folla = el('span', { className: 'gente', 'aria-hidden': 'true' }, inPiazza.slice().sort((a, b) => !!b.n.scena - !!a.n.scena || nuovo(b) - nuovo(a)).slice(0, 3).map(x => Sprite.copia(x.e)));
   posto('Piazza', [30, 176, 88, 42], piazza, inPiazza.some(x => x.n.scena)); quadro.lastChild.prepend(folla);
   App.mostra(el('section', { id: 'citta', className: 'piena' }, testa(citta.nome), el('div', { className: 'attorno' }, quadro),
-    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : inPiazza.some(nuovo) ? 'In piazza c’è chi ha qualcosa di nuovo da dire.' : 'Tocca un edificio per entrare.'), btn([Arte.icona('squadra'), 'Squadra'], () => squadra(torna)), btn('Riparti', porta, 'si'))));
+    el('div', { className: 'sottocitta' }, el('div', { className: 'tenue' }, nuovi ? `${nuovi === 1 ? 'C’è una conversazione nuova' : `Ci sono ${nuovi} conversazioni nuove`} alla locanda.` : promo ? 'Qualcuno è pronto per una promozione, al campanile.' : inPiazza.some(nuovo) ? 'In piazza c’è chi ha qualcosa di nuovo da dire.' : 'Tocca un edificio per entrare.'), btn([Arte.icona('squadra'), 'Squadra', novita(pegnoLibero())], () => squadra(torna)), btn('Riparti', porta, 'si'))));
 }
 const nomeDi = id => (camp.eroi.find(e => e.id === id) || { nome: id }).nome;
 Citta.coppia = k => (camp.legami || []).find(l => R.chiave(l.a, l.b) === k);
-Citta.pronti = () => { const vivi = new Set(eroiDisponibili().map(e => e.id)); return (camp.legami || []).filter(l => { const x = corsa.legami[R.chiave(l.a, l.b)]; return x && vivi.has(l.a) && vivi.has(l.b) && R.grado(x.punti) > x.visti && l.testi[x.visti]; }); };
+// Un legame può dipendere dalla storia: "se" apre la conversazione, "varianti" ne cambia il testo.
+Citta.testo = (l, i) => { const v = (l.varianti || []).filter(x => ricorda(x.se, corsa.stato.vars) && x.testi[i]).pop(); return v ? v.testi[i] : l.testi[i]; };
+Citta.aperto = l => ricorda(l.se, corsa.stato.vars);
+Citta.pronti = () => { const vivi = new Set(eroiDisponibili().map(e => e.id)); return (camp.legami || []).filter(l => { const x = corsa.legami[R.chiave(l.a, l.b)]; return x && vivi.has(l.a) && vivi.has(l.b) && Citta.aperto(l) && R.grado(x.punti) > x.visti && l.testi[x.visti]; }); };
 Citta.legami = function (torna) {
   const vivi = new Set(eroiDisponibili().map(e => e.id)), pronti = Citta.pronti();
   const l = (camp.legami || []).filter(x => vivi.has(x.a) && vivi.has(x.b)).sort((a, b) => pronti.includes(b) - pronti.includes(a));
   foglio('Legami', el('p', { className: 'tenue', style: 'margin:0' }, 'Crescono finendo il turno vicini, curandosi e cenando insieme. Entro due caselle, ogni grado dà +5 a colpire e a schivare. Al terzo grado la coppia riceve un oggetto tutto suo.'),
     el('div', { className: 'elenco' }, l.map(x => {
       const k = R.chiave(x.a, x.b), s = corsa.legami[k] || { punti: 0, visti: 0 }, si = pronti.includes(x), soglia = R.COSTANTI.legami[s.visti];
-      return el('div', { className: 'voce legame' }, arco(eroeInCorsa(x.a), 'villaggio'), arco(eroeInCorsa(x.b), 'villaggio'), el('span', {}, el('b', {}, `${nomeDi(x.a)} e ${nomeDi(x.b)}`), el('div', { className: 'tenue' }, s.visti >= 3 ? 'Legame completo' : `Grado ${s.visti} · ${Math.min(s.punti, soglia)} di ${soglia}`), x.dono && el('div', { className: 'tenue dono' }, Arte.icona(R.ARMI[x.dono] ? R.ARMI[x.dono].tipo : x.dono), s.visti >= 3 ? (R.ARMI[x.dono] || R.PEGNI[x.dono]).nome : R.ARMI[x.dono] ? 'Al terzo: un’arma' : 'Al terzo: un pegno')), si ? btn('Parla', () => { chiudi(); dialogo(x.testi[s.visti], 'villaggio', () => { s.visti++; corsa.stato.vars['legame_' + k] = s.visti; salvaCorsa(); torna(); Citta.legami(torna); avviso(`${nomeDi(x.a)} e ${nomeDi(x.b)}: grado ${s.visti}`); if (s.visti === 3) { premia(); salvaCorsa(); if (daVedere.length) cartaPegno(daVedere.splice(0), `Un ricordo di ${nomeDi(x.a)} e ${nomeDi(x.b)}.`); } }); }, 'si') : '');
+      return el('div', { className: 'voce legame' }, arco(eroeInCorsa(x.a), 'villaggio'), arco(eroeInCorsa(x.b), 'villaggio'), el('span', {}, el('b', {}, `${nomeDi(x.a)} e ${nomeDi(x.b)}`), el('div', { className: 'tenue' }, s.visti >= 3 ? 'Legame completo' : `Grado ${s.visti} · ${Math.min(s.punti, soglia)} di ${soglia}`), x.dono && el('div', { className: 'tenue dono' }, Arte.icona(R.ARMI[x.dono] ? R.ARMI[x.dono].tipo : x.dono), s.visti >= 3 ? (R.ARMI[x.dono] || R.PEGNI[x.dono]).nome : R.ARMI[x.dono] ? 'Al terzo: un’arma' : 'Al terzo: un pegno')), si ? btn('Parla', () => { chiudi(); dialogo(Citta.testo(x, s.visti), 'villaggio', () => { s.visti++; corsa.stato.vars['legame_' + k] = s.visti; salvaCorsa(); torna(); Citta.legami(torna); avviso(`${nomeDi(x.a)} e ${nomeDi(x.b)}: grado ${s.visti}`); if (s.visti === 3) { premia(); salvaCorsa(); if (daVedere.length) cartaPegno(daVedere.splice(0), `Un ricordo di ${nomeDi(x.a)} e ${nomeDi(x.b)}.`); } }); }, 'si') : '');
     })), !l.length && el('p', {}, 'In questa storia non ci sono legami.'), btn('Chiudi', chiudi, 'no'));
 };
