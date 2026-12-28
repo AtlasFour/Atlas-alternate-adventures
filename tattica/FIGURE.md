@@ -22,7 +22,8 @@ Ogni posto ne tiene uno: arma, schiena, mano che si vede, braccio, petto, cintur
 - `classe` e `armi` (al massimo due) stanno nella ricetta. Si scelgono le classi di partenza; le armi legate a un personaggio della storia no. In mano si vede sempre l'arma che usa davvero. Senza una scelta, la classe si legge dal ritratto.
 - I valori sono quelli della classe (`statDi`), uguali per tutti.
 - In una storia il personaggio porta con sé la ricetta (`sprite: '@figura'`, `figura: {…}`): funziona anche su un altro telefono. Se qui lo si modifica, volto e sprite si aggiornano; classe e armi si cambiano nella storia.
-- Un personaggio della storia tiene il suo sprite finché non se ne cambia il ritratto.
+- Compagni, capi e comparse della storia prendono lo sprite dal ritratto, sempre: se cambia uno cambia l'altro. Le prime 33 voci di `figure-ricette.js` sono compagni e capi; chi sta dopo e non ha uno `sprite` nella mappa (guardie, minatori, spine) tiene la divisa della sua classe, così le classi nemiche si riconoscono da lontano.
+- Un codice della Forgia scelto a mano nell'editor delle storie vince su tutto.
 
 ## Aggiungere un pezzo
 Una funzione nel gruppo giusto del motore, una voce in `VOCI` o `POSTI`, poi `node tests/figure.test.js`: prova ogni pezzo su ogni specie e trecento personaggi a caso.

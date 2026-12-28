@@ -78,7 +78,7 @@
   function codice(u, S, R, figura) {
     const c = figura ? S.encode(figura) : codiceBase(u, S, R); if (!R.CLASSI[u.classe] || !R.CLASSI[u.classe].da || !u.sprite) return c;
     const h = S.decode(c);
-    if (h.cloak === 'nessuno') { h.cloak = 'lungo'; h.colors.cloak = h.colors.cloth; h.colors.lining = h.colors.trim; } else if (h.shoulders === 'nessuno') h.shoulders = 'tondi';
+    if (h.cloak === 'nessuno') { h.cloak = 'lungo'; h.colors.cloak = h.colors.cloth; h.colors.lining = h.colors.trim; } else if (h.shoulders !== 'a punte') h.shoulders = h.shoulders === 'nessuno' ? 'tondi' : 'a punte'; else if (h.offhand === 'niente' && R.CLASSI[u.classe].tag && R.CLASSI[u.classe].tag.includes('bruma')) h.offhand = 'sfera'; else h.colors.trim = 17;
     return S.encode(h);
   }
   function codiceBase(u, S, R) {

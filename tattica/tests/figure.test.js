@@ -24,6 +24,15 @@ prova('ogni figura ha uno sprite valido e in mano l’arma giusta, con ogni clas
 prova('classe e armi sbagliate non entrano; le armi con un padrone nemmeno', () => { const b = { specie: 'umano', veste: 'tunica' }, g = (classe, armi) => F.valida({ ...b, classe, armi }); assert.equal(g('lupo').classe, undefined); assert.equal(g('constructor').classe, undefined); assert.equal(g('duellante').classe, undefined); assert.deepEqual(g('predone', ['scurepadre', 'arco', 'maglio', 'maglio', 'scure', 'accetta']).armi, ['maglio', 'scure']); assert.deepEqual(F.lotta(g('curatrice')).armi, ['rintocco', 'brace']); });
 prova('un personaggio messo in una storia combatte e porta il suo volto', () => {
   const camp = copia(C), e = F.eroe('cerusico', 3); e.nome = 'Torvek'; e.id = 'torvek'; camp.eroi.push(e); assert.deepEqual(R.verifica(camp), []); const m = Object.keys(camp.mappe)[0], n = F.eroe('durrag'); camp.mappe[m].nemici.push({ nome: 'Brannok', classe: n.classe, arma: n.armi[0], sprite: n.sprite, figura: n.figura, liv: 1, x: 0, y: 0 });
-  const st = R.creaBattaglia(camp, m, [R.creaEroe(e)], {}), u = st.unita.find(x => x.nome === 'Torvek'), v = st.unita.find(x => x.nome === 'Brannok'); global.Opz = { ritratti: true }; for (const x of [u, v]) { assert(F.abito(x), x.nome); assert(F.di(x)); A.codice(x, SpriteForge, R, F.sprite(F.abito(x), x)); } assert.equal(F.di(u).maschera, 'becco'); assert.equal(F.abito({ nome: 'Haldrek', sprite: '@haldrek' }), null);
+  const st = R.creaBattaglia(camp, m, [R.creaEroe(e)], {}), u = st.unita.find(x => x.nome === 'Torvek'), v = st.unita.find(x => x.nome === 'Brannok'); global.Opz = { ritratti: true }; for (const x of [u, v]) { assert(F.abito(x), x.nome); assert(F.di(x)); A.codice(x, SpriteForge, R, F.sprite(F.abito(x), x)); } assert.equal(F.di(u).maschera, 'becco'); 
+});
+prova('volto e sprite sono la stessa persona, per compagni, capi e comparse', () => {
+  const cod = u => { const r = F.abito(u); return A.codice(u, SpriteForge, R, r && F.sprite(r, u)); }, vede = u => SpriteForge.decode(cod(u)), gente = [...C.eroi, ...Object.values(C.mappe).flatMap(m => m.nemici)];
+  for (const u of gente) if (u.nome && ((u.sprite || '')[0] === '@' || Object.keys(FIGURE).indexOf(F.chiave(u)) < 33 && F.chiave(u))) assert.equal(F.abito(u), FIGURE[F.chiave(u)], u.nome);
+  for (const nome of ['Guardia', 'Spina', 'Minatore', 'Soldato']) assert.equal(F.abito({ nome, classe: 'lanciere' }), null, nome); // tengono la divisa
+  const mano = SpriteForge.encode(SpriteForge.random(5)); assert.equal(cod({ nome: 'Haldrek', classe: 'corazziere', sprite: mano }), mano); // scelto a mano in una storia
+  const solo = vede({ nome: 'Haldrek', classe: 'corazziere', sprite: '@haldrek_solo', armi: ['lancia'] }); assert.deepEqual([solo.weapon, solo.offhand, solo.head], ['nessuna', 'niente', 'cappello a tesa']);
+  assert.equal(vede({ nome: 'Durrag', classe: 'predone', sprite: '@durrag' }).weapon, 'mazza'); assert.equal(vede({ nome: 'Hanneth', classe: 'lanciere', sprite: '@hanneth' }).weapon, 'nessuna');
+  for (const e of C.eroi) for (const k in R.CLASSI) if (R.CLASSI[k].da === e.classe) assert.notEqual(cod({ ...e, classe: k }), cod(e), 'la promozione si vede: ' + e.nome + ' ' + k);
 });
 console.log(n + ' prove passate');
