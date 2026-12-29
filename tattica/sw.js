@@ -1,6 +1,6 @@
 // Cache per giocare anche offline (stesso schema delle altre app del repo).
-const CACHE = 'tattica-v58';
-const FILES = ['./', 'index.html', 'style.css', '../engine.js', 'sprite-forge.js', 'regole.js', 'aspetti.js', 'campagna.js', 'disegni.js', 'arte.js', 'figure-motore.js', 'figure-ricette.js', 'figure.js', 'figure-editor.js', 'comune.js', 'effetti.js', 'aiuti.js', 'musica.js', 'battaglia.js', 'citta.js', 'arruola.js', 'copione.js', 'editor.js', 'gioco.js', 'manifest.webmanifest', 'icon.svg', 'mondo.png', 'citta.png', 'fondali.png',
+const CACHE = 'tattica-v59';
+const FILES = ['./', 'index.html', 'style.css', '../engine.js', 'sprite-forge.js', 'regole.js', 'aspetti.js', 'campagna.js', 'disegni.js', 'arte.js', 'figure-motore.js', 'figure-ricette.js', 'figure.js', 'figure-editor.js', 'comune.js', 'effetti.js', 'aiuti.js', 'diario-testi.js', 'diario.js', 'musica.js', 'battaglia.js', 'citta.js', 'arruola.js', 'copione.js', 'editor.js', 'gioco.js', 'manifest.webmanifest', 'icon.svg', 'mondo.png', 'citta.png', 'fondali.png',
   'font/grenze-gotisch-latin-700-normal.woff2', 'font/alegreya-latin-500-normal.woff2', 'font/alegreya-latin-500-italic.woff2', 'font/alegreya-latin-800-normal.woff2'];
 // La musica non si scarica tutta all'inizio: ogni brano resta sul dispositivo dopo il primo ascolto.
 const MUSICA = 'musica-tattica-1';

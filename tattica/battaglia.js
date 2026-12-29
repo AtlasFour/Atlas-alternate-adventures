@@ -610,7 +610,7 @@ function Battaglia(camp, st, fine, salva, prova) {
   }
   function menu() {
     if (occupato) return;
-    foglio('Menu', el('div', { className: 'pila' }, btn('Come si gioca', () => Aiuti.regole()), btn('Rileggi i dialoghi', riletti), btn('Chi batte chi', chiBatte), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); })),
+    foglio('Menu', el('div', { className: 'pila' }, btn('Come si gioca', () => Aiuti.regole()), btn('Rileggi i dialoghi', riletti), !prova && Diario.ce() && btn('Diario', () => Diario.apri(null)), btn('Chi batte chi', chiBatte), !mappaCamp.corda && btn('Ricomincia la battaglia', () => conferma('Ricominciare?', 'Perdi i progressi di questa battaglia.', 'Ricomincia', () => fine(null, 'riprova'))), btn(prova ? 'Torna all’editor' : 'Esci (la partita resta salvata)', () => { chiudi(); fine(null, 'esci'); })),
       !prova && !mappaCamp.corda && el('h3', {}, 'Difficoltà'), !prova && !mappaCamp.corda && scegliDifficolta(difficoltaDi(st), q => { corsa.difficolta = q; R.tara(st, q); ricalcola(); salva(st); ui(); avviso('Vale da subito. Le clessidre cambiano dalla prossima battaglia'); }),
       el('h3', {}, 'Opzioni'), ...vociOpzioni(() => { disponi(); misura(); ui(); }), el('div', { className: 'lente' }, el('span', {}, 'Mappa'), btn('Più lontana', () => scatto(1 / 1.3)), btn('Più vicina', () => scatto(1.3))), btn('Chiudi', chiudi, 'si'));
   }

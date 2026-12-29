@@ -34,10 +34,7 @@ function crediti() {
     el('p', { style: 'margin:0' }, el('b', {}, 'Effetti: '), '0 A.D. (Wildfire Games) e Flare, CC BY-SA 3.0; campane di Fun Gi Development, CC BY 3.0; rubberduck e yd, CC0. Testi delle licenze: creativecommons.org/licenses'), btn('Chiudi', chiudi, 'si'));
 }
 // "Capitolo 5: Il posto a tavola" di una partita salvata: è l'ultimo titolo di capitolo prima della scena in cui si trova.
-function doveSiamo(c) {
-  const capi = storia.order.filter(id => storia.scenes[id].items.some(i => i.heading && /^Capitolo/.test(i.text))), qui = storia.order.indexOf(c.stato.scene);
-  const id = capi.filter(k => storia.order.indexOf(k) <= qui).pop(); return id ? storia.scenes[id].items.find(i => i.heading && /^Capitolo/.test(i.text)).text : 'L’inizio';
-}
+const doveSiamo = c => Diario.capitoloDi(storia, c.stato.scene) || 'L’inizio';
 const stradaDi = c => ((camp.strade || []).find(s => s.id === String(c.stato.vars.strada || '')) || {}).nome;
 function schedaPartita(c) {
   const [cap, nome] = doveSiamo(c).split(/:\s*/), liv = Math.max(1, ...Object.values(c.eroi || {}).map(e => e.liv));
@@ -124,12 +121,13 @@ function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) cors
   if (camp.id === CAMPAGNA.id) [...Object.values(corsa.eroi || {}), ...((corsa.battaglia || {}).unita || []), ...((corsa.battaglia || {}).rinforzi || [])].forEach(Aspetti.alTiro);
   if (!corsa.pegni) borsaIniziale(+(doveSiamo(corsa).match(/\d+/) || [1])[0]);
   corsa.v = 3; corsa.legami = corsa.legami || {}; corsa.cantieri = corsa.cantieri || []; if ((camp.traslochi || {})[corsa.stato.scene]) { corsa.stato.scene = camp.traslochi[corsa.stato.scene]; corsa.stato.index = 0; corsa.battaglia = null; } if (corsa.battaglia && corsa.battaglia.mappa !== '~pattuglia' && !camp.mappe[corsa.battaglia.mappa]) corsa.battaglia = null;
-  if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } if (corsa.battaglia) return combattimento(corsa.battaglia); avanti(); }
+  if (!storia.scenes[corsa.stato.scene]) { avviso('La storia è cambiata: si riparte dall’inizio'); corsa.stato = E.newState(storia); } Diario.rimasti(() => corsa.battaglia ? combattimento(corsa.battaglia) : avanti()); }
 
 function avanti() { prosegui(); if (daVedere.length) cartaPegno(daVedere.splice(0)); } // un pegno trovato si vede subito, sopra la scena
 function prosegui() {
   if (camp.prosegue && corsa.stato.scene === camp.prosegue && !corsa.stato.index) corsa.bivio = R.copia(corsa.stato.vars); // chi torna qui da un finale riparte con i ricordi di allora
-  const p = E.step(storia, corsa.stato); arrivi(); trovati(); salvaCorsa();
+  if (Diario.ce()) Diario.avvia(corsa, storia);
+  const p = E.step(storia, corsa.stato); if (Diario.ce()) Diario.segna(corsa, storia, p.kind === 'end'); arrivi(); trovati(); salvaCorsa();
   if (p.kind === 'text' && p.item.battaglia) return prepara(p.item.battaglia);
   if (p.kind === 'text' && p.item.citta === 'citta_torna') { corsa.stato.scene = corsa.ritorno; corsa.stato.index = 0; return avanti(); } // fine di un incontro cominciato in città o in una sosta
   if (p.kind === 'text' && p.item.citta) return Citta(p.item.citta);
@@ -295,7 +293,7 @@ function schieramento({ max, prova, torna }) {
   };
   disegna(); return nodo;
 }
-function squadra(torna, assume) { const qui = () => squadra(torna, assume); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti())))), assume && Assunti.mostra() && btn('Arruola un tuo personaggio', () => Arruola(torna)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
+function squadra(torna, assume) { const qui = () => squadra(torna, assume); foglio('Squadra', schieramento({ torna: qui }), el('div', { className: Diario.ce() ? 'fianco tre' : 'fianco' }, btn(['Pegni', pegnoLibero() ? el('i', { className: 'segnala' }, '!') : ''], () => pegni(qui)), btn('Legami', () => Citta.legami(torna || (() => avanti()))), Diario.ce() && btn(['Diario', Diario.novita() ? el('i', { className: 'segnala' }, '!') : ''], () => Diario.apri(qui))), assume && Assunti.mostra() && btn('Arruola un tuo personaggio', () => Arruola(torna)), btn('Chiudi', () => { chiudi(); if (torna) torna(); }, 'no')); }
 // L'eroe com'è in questa partita, pronto per essere modificato e salvato.
 function eroeInCorsa(id) { return corsa.eroi[id] || (corsa.eroi[id] = R.creaEroe(rosa().find(e => e.id === id))); }
 const gradiVisti = () => Object.fromEntries(Object.entries(corsa.legami).filter(([, l]) => l.visti).map(([k, l]) => [k, l.visti]));
@@ -364,7 +362,7 @@ function primaParte(it) {
   const f = finali(camp.id); if (it.id && !f.includes(it.id)) { f.push(it.id); Mem.scrivi('finali-' + camp.id, f); }
   App.mostra(el('section', { className: 'piena fine-storia' }, fondale(corsa.sfondo), el('div', { className: 'velo-fine', 'aria-hidden': 'true' }), el('div', { className: 'carta pila scorri fine' }, testata((camp.compiuti || {})[it.title] ? 'Finale' : 'Per ora la storia si ferma qui', it.title), el('p', { style: 'margin:0' }, (camp.compiuti || {})[it.title] || (camp.continua || {})[it.title] || 'La strada comincia qui. Il capitolo 5 non è ancora scritto: la partita resta salvata, e ripartirà da questo punto.'),
     ...epiloghi(it.title),
-    elencoFinali(finaliVeri(), f, 'Non ancora trovato'), btn('Torna all’ultima scelta', () => { const v = corsa.stato.vars; if (corsa.bivio) corsa.stato.vars = Object.assign(R.copia(corsa.bivio), Object.fromEntries(Object.entries(v).filter(([k]) => k === 'rintocchi' || k.startsWith('legame_')))); corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; avanti(); }), btn('Torna al titolo', () => titolo(), 'si'))));
+    elencoFinali(finaliVeri(), f, 'Non ancora trovato'), btn('Torna all’ultima scelta', () => { const v = corsa.stato.vars; if (corsa.bivio) corsa.stato.vars = Object.assign(R.copia(corsa.bivio), Object.fromEntries(Object.entries(v).filter(([k]) => k === 'rintocchi' || k.startsWith('legame_')))); corsa.stato.scene = camp.prosegue; corsa.stato.index = 0; corsa.palco = null; if (Diario.ce()) Diario.dimentica(corsa, storia, camp.prosegue); avanti(); }), Diario.ce() && btn('Il diario', () => Diario.apri(null, 'giorni')), btn('Torna al titolo', () => titolo(), 'si'))));
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
