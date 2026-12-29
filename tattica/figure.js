@@ -32,7 +32,7 @@ const Figure = (() => {
   }
   // ---------- in battaglia: classe, arma e sprite della Forgia ----------
   // Si scelgono solo le classi di partenza: quelle avanzate si raggiungono giocando. Le armi con un padrone restano a lui.
-  const classi = () => Object.keys(R.CLASSI).filter(k => !R.CLASSI[k].da && k !== 'lupo'), armiPer = c => Object.keys(R.ARMI).filter(k => R.CLASSI[c].armi.includes(R.ARMI[k].tipo) && !R.ARMI[k].di);
+  const classi = () => Object.keys(R.CLASSI).filter(k => !R.CLASSI[k].da && k !== 'lupo'), armiPer = c => Object.keys(R.ARMI).filter(k => R.CLASSI[c].armi.includes(R.ARMI[k].tipo) && !R.ARMI[k].di && !R.ARMI[k].vecchia);
   const porta = (r, ...l) => [].concat(r.dietro || [], r.davanti || []).some(x => l.includes(x));
   // Chi non ha ancora scelto prende la classe che si legge dal ritratto.
   function lotta(r) {

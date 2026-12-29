@@ -5,7 +5,7 @@
   const T = 32, Q = 16;
   // nome: [x, y, larghezza, altezza] dentro mondo.png
   const PEZZI = {ceppo:[84,2,18,16],torre0:[0,610,78,172],torre1:[80,610,78,172],pinog:[160,610,85,104],muroalto:[247,610,64,96],murot:[313,610,96,96],alb0g:[411,610,94,93],alb1g:[0,784,94,93],fontana:[96,784,64,82],locanda:[162,784,94,80],lampione:[258,784,18,80],fucina:[278,784,82,74],erbe:[362,784,74,72],casag:[438,784,64,64],casah:[0,879,60,64],cassa:[62,879,32,64],roc0:[96,879,40,57],cip0:[138,879,29,57],pino0:[169,879,44,54],nudo:[215,879,40,54],can0:[257,879,25,53],can1:[284,879,27,53],felce:[313,879,55,51],alb0:[370,879,46,46],pino1:[418,879,38,46],aut0:[458,879,46,46],roc1:[0,945,37,46],alb1:[39,945,44,44],casa1:[85,945,42,43],casa2:[129,945,40,43],casa0:[171,945,40,42],forte:[213,945,36,42],campana:[251,945,36,42],banco0:[289,945,48,42],banco1:[339,945,48,42],erba0:[389,945,22,41],barile:[413,945,28,37],roc2:[443,945,39,35],ces0:[0,993,32,32],assi:[34,993,32,32],ringh:[68,993,7,32],pav0:[77,993,32,32],pav1:[111,993,32,32],pav2:[145,993,32,32],falo:[179,993,128,32],staccio:[309,993,96,32],ces1:[407,993,32,31],muro:[441,993,64,30],col0:[0,1027,36,27],sas0:[38,1027,31,26],fio0:[71,1027,16,21],fio1:[89,1027,16,21],fio2:[107,1027,16,21],fio3:[125,1027,16,21],fio4:[143,1027,16,21],fio5:[161,1027,16,21],incudine:[179,1027,30,20],giu0:[211,1027,13,18],sas1:[226,1027,29,16],nin0:[257,1027,26,16],giu1:[285,1027,12,16],nin1:[299,1027,17,13]};
-  const SFONDI = { torre: 0, bosco: 1, villaggio: 2, monte: 3, sala: 4, bruma: 5 }, LS = 176, HS = 340;
+  const SFONDI = { torre: 0, bosco: 1, villaggio: 2, monte: 3, sala: 4, bruma: 5, locanda: 6 }, LS = 176, HS = 340;
   const TINTE = { erba: '#3a4a46', terra: '#6b4c54', acqua: '#24305a', sasso: '#4a4060', muro: '#2a2240' };
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const foto = src => { const i = new Image(); i.pronta = new Promise(ok => { i.onload = i.onerror = ok; }); i.src = src; return i; };
@@ -126,7 +126,7 @@
     const k = ch + caso(x || 0, y || 0, 9); if (mem[k]) return mem[k]; const c = tela(T, T), m = mappa([ch.repeat(3), ch.repeat(3), ch.repeat(3)].map((r, i) => i === 1 || '~_:'.includes(ch) ? r : '...'), 0);
     c.getContext('2d').drawImage(m, -T, -T); return ok(mondo) ? mem[k] = c : c;
   }
-  const PIENO = { torre: ['#5b3357', '#2a1a30'], bosco: ['#2a1738', '#150d22'], villaggio: ['#a85660', '#2a1c3a'], monte: ['#b85c62', '#1f1228'], sala: ['#1d1a30', '#221d38'], bruma: ['#55466a', '#1b152c'] };
+  const PIENO = { torre: ['#5b3357', '#2a1a30'], bosco: ['#2a1738', '#150d22'], villaggio: ['#a85660', '#2a1c3a'], monte: ['#b85c62', '#1f1228'], sala: ['#1d1a30', '#221d38'], bruma: ['#55466a', '#1b152c'], locanda: ['#4a2c3c', '#33202c'] };
   function sfondo(nome) {
     const n = SFONDI[nome] === undefined ? 'torre' : nome, c = tela(LS, HS), g = c.getContext('2d');
     if (ok(fondali)) g.drawImage(fondali, SFONDI[n] * LS, 0, LS, HS, 0, 0, LS, HS); else PIENO[n].forEach((k, i) => { g.fillStyle = k; g.fillRect(0, i * 250, LS, 250); });

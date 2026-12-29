@@ -14,7 +14,7 @@ prova('campana: ferisce solo la Bruma vicina, conta le volte, niente esperienza'
 });
 prova('danni: al livello 1 un nemico comune regge almeno tre colpi, e mai un attacco doppio lo abbatte', () => {
   for (const e of CAMP.eroi.filter(e => e.liv <= 2)) for (const c of ['lupo', 'predone', 'lanciere', 'spadaccino', 'arciere', 'fuochista', 'spettro', 'corazziere']) {
-    const a = Object.assign(R.creaEroe(e), { lato: 'noi', x: 0, y: 0, pv: 20 }), dove = e.armi.includes('arco') ? 2 : 1, d = { id: 'n', nome: c, classe: c, liv: 1, stat: R.statDi(c, 1), armi: ['lama'], arma: 0, lato: 'loro', x: dove, y: 0 }; d.pv = d.stat.pv;
+    const a = Object.assign(R.creaEroe(e), { lato: 'noi', x: 0, y: 0, pv: 20 }), dove = R.ARMI[e.armi[0]].tipo === 'arco' ? 2 : 1, d = { id: 'n', nome: c, classe: c, liv: 1, stat: R.statDi(c, 1), armi: ['lama'], arma: 0, lato: 'loro', x: dove, y: 0 }; d.pv = d.stat.pv;
     const p = R.previsione({ righe: ['.....'], w: 5, h: 1, unita: [a, d], gradi: {} }, a, d).a, n = Math.ceil(d.pv / p.danno); assert.ok(n >= 3, `${e.nome} contro ${c}: ${n} colpi`); assert.ok(p.danno * p.volte < d.pv, `${e.nome} abbatte ${c} con un attacco`);
   }
 });
@@ -404,8 +404,15 @@ prova('dialoghi dei legami: tre per coppia, parlano solo i due', () => {
 });
 
 prova('la squadra: armi meno potenti e un decimo di vita in meno dei nemici', () => {
-  const w = R.ARMI.lancia; assert.equal(R.potenza({ lato: 'loro' }, w), w.pot); assert.ok(R.potenza({ lato: 'noi' }, w) < w.pot); assert.ok(R.potenza({ lato: 'noi' }, R.ARMI.brace) >= 1);
+  const w = R.ARMI.lancia; assert.equal(R.potenza({ lato: 'loro' }, w), w.pot); assert.ok(R.potenza({ lato: 'noi' }, R.ARMI.lanciavecchia) < w.pot); assert.ok(R.potenza({ lato: 'noi' }, R.ARMI.brace) >= 1);
   const e = CAMP.eroi[0]; assert.equal(R.creaEroe(e).stat.pv, Math.round(e.stat.pv * .9));
+});
+prova('armi: si parte con le più deboli, e ogni grado in vendita rende più del precedente', () => {
+  const noi = a => R.potenza({ lato: 'noi' }, R.ARMI[a]), si = () => true, no = () => false;
+  for (const [tipo, l] of Object.entries(R.GRADI)) { if (tipo === 'cura') continue; for (let i = 1; i < 4; i++) assert.ok(noi(l[i]) > noi(l[i - 1]), l[i]); }
+  for (const e of CAMP.eroi.filter(e => e.liv < 5)) for (const a of e.armi) assert.ok(['cura'].includes(R.ARMI[a].tipo) || a === 'giavellotto' || R.GRADI[R.ARMI[a].tipo][0] === a, e.id + ' parte con ' + a);
+  assert.ok(!R.inVendita('spadavecchia', true, si)); assert.ok(R.inVendita('lama', false, no)); assert.ok(!R.inVendita('acciaio', false, si)); assert.ok(!R.inVendita('argento', true, no)); assert.ok(R.inVendita('argento', true, si));
+  const u = { armi: ['arcovecchio', 'arcolungo'] }; R.rifornisci(u, 2); assert.deepEqual(u.armi, ['arcocorno', 'arcolungo']);
 });
 prova('capitoli: ogni partenza esiste, con ricordi di compagni veri', () => {
   const { story } = E.parse(CAMP.storia); assert.equal(CAMP.capitoli.length, 21);

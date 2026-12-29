@@ -19,8 +19,8 @@
     legami: [3, 7, 12], // punti per i tre gradi di legame
     maxArmi: 3, coppia: 3,
     inCampo: 4, // quanti compagni combattono insieme; gli altri aspettano, e si allenano per conto loro
-    loro: { vita: liv => liv < 4 ? 1 : 1.1, forza: liv => liv < 4 ? 0 : liv < 14 ? 1 : 2 }, // i nemici: un po' più di vita e di forza man mano che si va avanti; all'inizio cadono in tre attacchi. Alzare i livelli non basta: anche i nostri imparano di più
-    nostre: { arma: .75, vita: .9 }, // la squadra: armi meno potenti e un decimo di vita in meno dei nemici
+    loro: { vita: liv => liv < 4 ? 1 : liv < 16 ? 1.1 : 1.2, forza: liv => liv < 4 ? 0 : liv < 14 ? 1 : 2 }, // i nemici: un po' più di vita e di forza man mano che si va avanti; all'inizio cadono in tre attacchi. Alzare i livelli non basta: anche i nostri imparano di più
+    nostre: { arma: .75, vita: .9 }, // la squadra: un decimo di vita in meno dei nemici, e armi meno potenti ("noi" nell'arma, altrimenti questa quota)
     rintocco: { danno: 9, ogni: 3, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
 
@@ -61,34 +61,45 @@
   };
   const TIPI = { spada: 'Spada', ascia: 'Ascia', lancia: 'Lancia', arco: 'Arco', magia: 'Magia', cura: 'Cura', artigli: 'Artigli' };
   const ARMI = {
-    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 4, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40 },
-    stocco: { nome: 'Stocco', tipo: 'spada', pot: 5, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
-    spadone: { nome: 'Spadone', tipo: 'spada', pot: 7, mira: 75, crit: 0, peso: 11, min: 1, max: 1, prezzo: 60 },
-    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 5, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 40 },
-    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 3, mira: 65, crit: 0, peso: 10, min: 1, max: 2, prezzo: 50 },
-    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 4, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia', prezzo: 60 },
-    scure: { nome: 'Scure', tipo: 'ascia', pot: 6, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 40 },
-    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 4, mira: 60, crit: 0, peso: 11, min: 1, max: 2, prezzo: 50 },
-    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 7, mira: 60, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante', prezzo: 70 },
-    arco: { nome: 'Arco corto', tipo: 'arco', pot: 5, mira: 85, crit: 0, peso: 5, min: 2, max: 2, prezzo: 40 },
-    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 4, mira: 70, crit: 0, peso: 9, min: 2, max: 3, prezzo: 60 },
-    brace: { nome: 'Brace', tipo: 'magia', pot: 3, mira: 90, crit: 0, peso: 4, min: 1, max: 2, prezzo: 40 },
-    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 6, mira: 75, crit: 5, peso: 7, min: 1, max: 2, prezzo: 80 },
+    lama: { nome: 'Lama di ferro', tipo: 'spada', pot: 4, mira: 90, crit: 0, peso: 5, min: 1, max: 1, prezzo: 40, noi: 4 },
+    stocco: { nome: 'Stocco', tipo: 'spada', pot: 5, mira: 95, crit: 10, peso: 4, min: 1, max: 1, contro: 'pesante', prezzo: 90, noi: 4 },
+    spadone: { nome: 'Spadone', tipo: 'spada', pot: 7, mira: 75, crit: 0, peso: 11, min: 1, max: 1, prezzo: 80, noi: 6 },
+    lancia: { nome: 'Lancia di ferro', tipo: 'lancia', pot: 5, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 40, noi: 5 },
+    giavellotto: { nome: 'Giavellotto', tipo: 'lancia', pot: 3, mira: 65, crit: 0, peso: 10, min: 1, max: 2, prezzo: 70, noi: 3 },
+    spiedo: { nome: 'Spiedo da caccia', tipo: 'lancia', pot: 4, mira: 80, crit: 0, peso: 8, min: 1, max: 1, contro: 'bestia', prezzo: 80, noi: 4 },
+    scure: { nome: 'Scure', tipo: 'ascia', pot: 6, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 40, noi: 6 },
+    accetta: { nome: 'Accetta da lancio', tipo: 'ascia', pot: 4, mira: 60, crit: 0, peso: 11, min: 1, max: 2, prezzo: 70, noi: 4 },
+    maglio: { nome: 'Maglio', tipo: 'ascia', pot: 7, mira: 65, crit: 0, peso: 13, min: 1, max: 1, contro: 'pesante', prezzo: 100, noi: 7 },
+    arco: { nome: 'Arco corto', tipo: 'arco', pot: 5, mira: 85, crit: 0, peso: 5, min: 2, max: 2, prezzo: 40, noi: 5 },
+    arcolungo: { nome: 'Arco lungo', tipo: 'arco', pot: 4, mira: 70, crit: 0, peso: 9, min: 2, max: 3, prezzo: 90, noi: 4 },
+    brace: { nome: 'Brace', tipo: 'magia', pot: 3, mira: 90, crit: 0, peso: 4, min: 1, max: 2, prezzo: 40, noi: 2 },
+    fulmine: { nome: 'Fulmine', tipo: 'magia', pot: 6, mira: 75, crit: 5, peso: 7, min: 1, max: 2, prezzo: 100, noi: 5 },
     rintocco: { nome: 'Rintocco', tipo: 'cura', pot: 10, mira: 100, crit: 0, peso: 2, min: 1, max: 1, prezzo: 40 },
-    acciaio: { nome: 'Lama temprata', tipo: 'spada', pot: 6, mira: 85, crit: 0, peso: 7, min: 1, max: 1, prezzo: 90, fucina: 1 },
-    alabarda: { nome: 'Alabarda', tipo: 'lancia', pot: 8, mira: 75, crit: 0, peso: 10, min: 1, max: 1, prezzo: 100, fucina: 1 },
-    bipenne: { nome: 'Bipenne', tipo: 'ascia', pot: 9, mira: 70, crit: 5, peso: 11, min: 1, max: 1, prezzo: 100, fucina: 1 },
-    arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 7, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 100, fucina: 1 },
-    vampa: { nome: 'Vampa', tipo: 'magia', pot: 7, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 110, fucina: 1 },
-    carillon: { nome: 'Carillon', tipo: 'cura', pot: 18, mira: 100, crit: 0, peso: 3, min: 1, max: 1, prezzo: 90, fucina: 1 },
+    acciaio: { nome: 'Lama temprata', tipo: 'spada', pot: 6, mira: 88, crit: 0, peso: 7, min: 1, max: 1, prezzo: 160, fucina: 1, noi: 7 },
+    alabarda: { nome: 'Alabarda', tipo: 'lancia', pot: 8, mira: 75, crit: 0, peso: 10, min: 1, max: 1, prezzo: 160, fucina: 1, noi: 8 },
+    bipenne: { nome: 'Bipenne', tipo: 'ascia', pot: 9, mira: 70, crit: 5, peso: 11, min: 1, max: 1, prezzo: 160, fucina: 1, noi: 9 },
+    arcocorno: { nome: 'Arco di corno', tipo: 'arco', pot: 7, mira: 85, crit: 0, peso: 7, min: 2, max: 2, prezzo: 160, fucina: 1, noi: 7 },
+    vampa: { nome: 'Vampa', tipo: 'magia', pot: 7, mira: 85, crit: 0, peso: 6, min: 1, max: 2, prezzo: 170, fucina: 1, noi: 7 },
+    carillon: { nome: 'Carillon', tipo: 'cura', pot: 18, mira: 100, crit: 0, peso: 3, min: 1, max: 1, prezzo: 120, fucina: 1 },
     sussurro: { nome: 'Sussurro', tipo: 'cura', pot: 11, mira: 100, crit: 0, peso: 0, min: 1, max: 1 },
     chiarore: { nome: 'Chiarore', tipo: 'magia', pot: 5, mira: 90, crit: 0, peso: 2, min: 1, max: 2 },
-    vetro: { nome: 'Lama di vetro', tipo: 'spada', pot: 6, mira: 90, crit: 10, peso: 4, min: 1, max: 1 },
+    vetro: { nome: 'Lama di vetro', tipo: 'spada', pot: 6, mira: 90, crit: 10, peso: 4, min: 1, max: 1, noi: 5 },
+    // Le armi migliori: si trovano solo quando la storia è uscita dalla valle ("se"), e servono i lavori alla fucina.
+    argento: { nome: 'Lama d’argento', tipo: 'spada', pot: 9, noi: 10, mira: 90, crit: 5, peso: 7, min: 1, max: 1, prezzo: 320, fucina: 1, se: 'strada' },
+    partigiana: { nome: 'Partigiana', tipo: 'lancia', pot: 10, noi: 11, mira: 80, crit: 0, peso: 10, min: 1, max: 1, prezzo: 320, fucina: 1, se: 'strada' },
+    mannaia: { nome: 'Mannaia nera', tipo: 'ascia', pot: 11, noi: 12, mira: 72, crit: 5, peso: 11, min: 1, max: 1, prezzo: 320, fucina: 1, se: 'strada' },
+    arcotasso: { nome: 'Arco di tasso', tipo: 'arco', pot: 9, noi: 10, mira: 85, crit: 5, peso: 7, min: 2, max: 2, prezzo: 320, fucina: 1, se: 'strada' },
+    folgore: { nome: 'Folgore', tipo: 'magia', pot: 9, noi: 10, mira: 82, crit: 5, peso: 7, min: 1, max: 2, prezzo: 340, fucina: 1, se: 'strada' },
+    // Le armi con cui si parte: non si comprano, e sono le più deboli che ci siano.
+    spadavecchia: { nome: 'Spada vecchia', tipo: 'spada', pot: 4, noi: 3, mira: 88, crit: 0, peso: 5, min: 1, max: 1, prezzo: 10, vecchia: 1 },
+    lanciavecchia: { nome: 'Lancia ammaccata', tipo: 'lancia', pot: 4, noi: 3, mira: 80, crit: 0, peso: 8, min: 1, max: 1, prezzo: 10, vecchia: 1 },
+    scurevecchia: { nome: 'Scure da legna', tipo: 'ascia', pot: 5, noi: 4, mira: 75, crit: 0, peso: 9, min: 1, max: 1, prezzo: 10, vecchia: 1 },
+    arcovecchio: { nome: 'Arco da caccia', tipo: 'arco', pot: 4, noi: 3, mira: 84, crit: 0, peso: 5, min: 2, max: 2, prezzo: 10, vecchia: 1 },
     // Armi nate da un legame di terzo grado: "di" chi la usa, "con" l'altro. Non si comprano e non si vendono.
-    lamacapitana: { nome: 'Spada della capitana', tipo: 'spada', pot: 8, mira: 90, crit: 5, peso: 5, min: 1, max: 1, di: 'maerin', con: 'ardreth' },
-    arcostorto: { nome: 'Arco storto', tipo: 'arco', pot: 8, mira: 80, crit: 20, peso: 5, min: 2, max: 2, di: 'sirrel', con: 'kessrin' },
-    scurepadre: { nome: 'Scure del padre', tipo: 'ascia', pot: 10, mira: 75, crit: 0, peso: 9, min: 1, max: 1, di: 'drusk', con: 'ulmgar' },
-    mezzavanga: { nome: 'Mezza vanga', tipo: 'ascia', pot: 9, mira: 80, crit: 0, peso: 10, min: 1, max: 1, contro: 'pesante', di: 'ghesk', con: 'ulmgar' },
+    lamacapitana: { nome: 'Spada della capitana', tipo: 'spada', pot: 8, mira: 90, crit: 5, peso: 5, min: 1, max: 1, di: 'maerin', con: 'ardreth', noi: 10 },
+    arcostorto: { nome: 'Arco storto', tipo: 'arco', pot: 8, mira: 80, crit: 20, peso: 5, min: 2, max: 2, di: 'sirrel', con: 'kessrin', noi: 9 },
+    scurepadre: { nome: 'Scure del padre', tipo: 'ascia', pot: 10, mira: 75, crit: 0, peso: 9, min: 1, max: 1, di: 'drusk', con: 'ulmgar', noi: 12 },
+    mezzavanga: { nome: 'Mezza vanga', tipo: 'ascia', pot: 9, mira: 80, crit: 0, peso: 10, min: 1, max: 1, contro: 'pesante', di: 'ghesk', con: 'ulmgar', noi: 11 },
     bollitore: { nome: 'Bollitore', tipo: 'cura', pot: 22, mira: 100, crit: 0, peso: 2, min: 1, max: 1, di: 'ulmgar', con: 'maerin' },
     mestolo: { nome: 'Mestolo di Brannoth', tipo: 'cura', pot: 21, mira: 100, crit: 0, peso: 2, min: 1, max: 1, di: 'wenlow', con: 'drusk' },
     zanne: { nome: 'Zanne', tipo: 'artigli', pot: 5, mira: 85, crit: 5, peso: 0, min: 1, max: 1 },
@@ -171,7 +182,12 @@
   }
   const talento = (u, t) => CLASSI[u.classe].talento === t;
   // La potenza di un'arma in mano a chi la porta: i nostri fanno un po' meno male.
-  const potenza = (u, w) => u.lato === 'loro' || w.tipo === 'cura' ? w.pot : Math.max(1, Math.round(w.pot * COSTANTI.nostre.arma));
+  const potenza = (u, w) => u.lato === 'loro' || w.tipo === 'cura' ? w.pot : w.noi || Math.max(1, Math.round(w.pot * COSTANTI.nostre.arma));
+  // I quattro gradi di ogni tipo d'arma. rifornisci: chi comincia da un capitolo avanzato non ha più le armi vecchie.
+  const GRADI = { spada: ['spadavecchia', 'lama', 'acciaio', 'argento'], lancia: ['lanciavecchia', 'lancia', 'alabarda', 'partigiana'], ascia: ['scurevecchia', 'scure', 'bipenne', 'mannaia'], arco: ['arcovecchio', 'arco', 'arcocorno', 'arcotasso'], magia: ['brace', 'fulmine', 'vampa', 'folgore'], cura: ['rintocco', 'rintocco', 'carillon', 'carillon'] };
+  const rifornisci = (u, grado) => { u.armi = [...new Set(u.armi.map(a => { const g = (GRADI[ARMI[a].tipo] || []).indexOf(a); return g >= 0 && g < grado ? GRADI[ARMI[a].tipo][grado] : a; }))]; return u; };
+  // Quello che si compra adesso: tempra = la fucina è ampliata, se = la storia lo permette.
+  const inVendita = (a, tempra, se) => { const w = ARMI[a]; return !!w.prezzo && !w.vecchia && (!w.fucina || !!tempra) && (!w.se || !!se(w.se)); };
   const portata = (u, w) => ({ min: w.min, max: w.max + (w.tipo === 'arco' && talento(u, 'falco') ? 1 : 0) });
   const aTiro = (u, w, d) => { const p = portata(u, w); return w.tipo !== 'cura' && d >= p.min && d <= p.max; };
   const raggioCura = u => talento(u, 'mani') ? 2 : 1;
@@ -989,5 +1005,5 @@
     return err;
   }
 
-  return { FERITO, copribili, copertoDa, copri, orme, tenute, rintocco, MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { GRADI, rifornisci, inVendita, FERITO, copribili, copertoDa, copri, orme, tenute, rintocco, MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

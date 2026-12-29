@@ -14,7 +14,7 @@ I personaggi nascono da `sprite-forge.js`. Terreni, case, alberi, oggetti e pano
 - Autore: **Luis Zuno (ansimuz)**, https://ansimuz.itch.io
 - Opere: GothicVania Town, Cemetery Pack, Church Pack, Swamp, Bridge Expansion Pack 1, Patreon's Collection, Rocky Pass Environment (tutte su OpenGameArt)
 - Licenza: **CC0 1.0**, pubblico dominio
-- Modifiche: livelli ricolorati e ricomposti in verticale. Alberi del panorama della torre, fontana, campana, banco, lampione, incudine e fiori vengono da LPC Revised (OGA-BY 3.0, autori qui sopra). Guglia, muraglia, selciato e ponteggi sono disegnati per il gioco.
+- Modifiche: livelli ricolorati e ricomposti in verticale. L’interno della locanda è disegnato per il gioco. Alberi del panorama della torre, fontana, campana, banco, lampione, incudine e fiori vengono da LPC Revised (OGA-BY 3.0, autori qui sopra). Guglia, muraglia, selciato e ponteggi sono disegnati per il gioco.
 
 ## Ritratti
 

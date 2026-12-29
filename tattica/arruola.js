@@ -10,7 +10,7 @@ const Assunti = {
   brumaConNoi() { return camp.id !== CAMPAGNA.id || eroiDisponibili().some(e => (R.CLASSI[e.classe].tag || []).includes('bruma')); },
   // Arriva con le armi scelte nell'editor, se in città si trovano già: altrimenti con quella di base della sua classe.
   armi(e) {
-    const tempra = (corsa.cantieri || []).includes('fucina'), si = a => R.ARMI[a].prezzo ? tempra || !R.ARMI[a].fucina : e.classe === 'sciame', l = e.armi.filter(si);
+    const tempra = (corsa.cantieri || []).includes('fucina'), si = a => R.ARMI[a].prezzo ? R.inVendita(a, tempra, c => ricorda(c, corsa.stato.vars)) : e.classe === 'sciame', l = e.armi.filter(si);
     return l.length ? l : [R.armaBase(e.classe)];
   },
   scheda(k) { const e = Figure.eroe(k, 1); e.id = Assunti.id(k); e.scelte = e.armi; e.armi = Assunti.armi(e); return e; },

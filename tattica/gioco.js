@@ -101,7 +101,7 @@ function scegliCapitolo() {
 }
 function daCapitolo(k, n) {
   posto = n; const stato = E.newState(storia); stato.scene = k.scena; stato.index = 0; Object.assign(stato.vars, camp.ricordi || {}, k.vars || {}); corsa = nuovaCorsa(stato, true);
-  for (const e of eroiDisponibili()) { const u = R.cresciuto(R.creaEroe(camp.eroi.find(x => x.id === e.id)), k.liv, corsa.seme % 1000); if (k.liv >= 8 && R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[0]); corsa.eroi[e.id] = u; }
+  for (const e of eroiDisponibili()) { const u = R.cresciuto(R.creaEroe(camp.eroi.find(x => x.id === e.id)), k.liv, corsa.seme % 1000); if (k.liv >= 8 && R.puoPromuovere(u)) R.promuovi(u, R.promozioni(u.classe)[0]); R.rifornisci(u, k.liv > 7 ? 2 : k.liv > 2 ? 1 : 0); corsa.eroi[e.id] = u; }
   stato.vars.rintocchi = 120 + k.liv * 25; if (k.liv > 5) corsa.cantieri = ['fucina']; borsaIniziale(+(k.nome.match(/\d+/) || [1])[0]);
   for (const e of Object.values(corsa.eroi)) { const i = corsa.pegni.findIndex(p => R.puoPortare(e.id, p)); if (i >= 0 && k.liv > 5) e.pegno = corsa.pegni.splice(i, 1)[0]; } // nessuno parte a mani vuote
   if (k.liv > 5) for (const l of camp.legami || []) if (!l.se && corsa.eroi[l.a] && corsa.eroi[l.b]) corsa.legami[R.chiave(l.a, l.b)] = { punti: R.COSTANTI.legami[k.liv > 10 ? 1 : 0], visti: 0 }; // hanno già fatto strada insieme
