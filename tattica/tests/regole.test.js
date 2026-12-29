@@ -5,6 +5,20 @@ let n = 0; const prova = (nome, f) => { f(); n++; console.log('ok  ' + nome); };
 const mini = (righe, nemici, ob) => ({ eroi: [], mappe: { m: { nome: 'm', righe, partenze: [[0, 0], [0, 1]], nemici, obiettivo: ob || { tipo: 'tutti' } } } });
 const eroe = (o) => R.creaEroe(Object.assign({ id: 'a', nome: 'A', classe: 'campanara', armi: ['lama'], capo: true }, o));
 
+prova('difficoltà: tocca solo i nemici, si cambia e si torna indietro senza lasciare tracce', () => {
+  for (const id of Object.keys(CAMP.mappe)) {
+    const fa = q => R.creaBattaglia(CAMP, id, CAMP.eroi.slice(0, 4).map(R.creaEroe), { seme: 3, difficolta: q }), n = fa(), st = fa('normale'), foto = x => JSON.stringify([x.unita, x.rinforzi]);
+    assert.equal(foto(n), foto(st)); const prima = foto(st); R.tara(st, 'racconto'); R.tara(st, 'difficile'); R.tara(st, 'racconto');
+    st.unita.forEach((u, i) => { if (u.lato === 'noi') assert.deepEqual(u, n.unita[i]); else assert.ok(u.stat.pv < n.unita[i].stat.pv && u.stat.for >= 0 && u.pv === u.stat.pv, id + u.nome); });
+    R.tara(st, 'normale'); assert.equal(foto(st), prima, id);
+  }
+  assert.deepEqual(['racconto', 'normale', 'difficile', 'boh'].map(q => R.creaBattaglia(CAMP, 'ponte', [], { difficolta: q, clessidreInPiu: 1 }).clessidre), [6, 4, 2, 4]);
+});
+prova('difficoltà: chi si unisce a noi torna com’è davvero, e un nemico quasi a terra non resuscita e non muore', () => {
+  const st = R.creaBattaglia(CAMP, 'granaio', CAMP.eroi.slice(0, 2).map(R.creaEroe), { difficolta: 'racconto' }), d = st.unita.find(u => u.eroe === 'drusk' && u.lato === 'loro'), vero = R.creaBattaglia(CAMP, 'granaio', [], {}).unita.find(u => u.eroe === 'drusk');
+  R.parla(st, st.unita[0], d); assert.deepEqual(d.stat, vero.stat); assert.equal(d.tara, undefined);
+  const l = st.unita.find(u => u.lato === 'loro'); l.pv = 1; for (const q of ['difficile', 'racconto', 'normale']) { R.tara(st, q); assert.ok(l.pv >= 1 && l.pv <= 2); }
+});
 prova('campana: ferisce solo la Bruma vicina, conta le volte, niente esperienza', () => {
   const st = R.creaBattaglia(mini(['C......', '.......'], [{ classe: 'lupo', x: 2, y: 0 }, { classe: 'lupo', x: 6, y: 0 }, { classe: 'predone', x: 1, y: 1 }]), 'm', [eroe()], { vars: { suonate: 2 } }), d = st.unita[0], pv = st.unita.map(u => u.pv);
   d.y = 1; assert.equal(R.allaCampana(st, d), false); assert.deepEqual(R.suona(st, d), []); d.y = 0; assert.equal(R.udita(st, d).length, 1);

@@ -1,7 +1,9 @@
 // Il computer gioca da solo tutte le strade: nessun blocco, e le battaglie devono essere vincibili.
-// node partite.test.js [strada] [partite] [--bilancio]   strade: radici, guado, rivolta, nona. Senza strada le prova tutte.
+// node partite.test.js [strada] [partite] [--bilancio] [--racconto|--difficile]   strade: radici, guado, rivolta, nona. Senza strada le prova tutte.
 const assert = require('node:assert'), R = require('../regole.js'), CAMP = require('../campagna.js');
 const [soloStrada, quante] = process.argv.slice(2).filter(a => a[0] !== '-'), N = +quante || 24, mostra = process.argv.includes('--bilancio');
+// --racconto, --difficile: le stesse partite a un'altra difficoltà.
+const difficolta = process.argv.includes('--racconto') ? 'racconto' : process.argv.includes('--difficile') ? 'difficile' : 'normale';
 const CAP1 = ['campi', 'ponte', 'tagliata', 'cappella', 'primanotte', 'crinale'], BOSCO = ['taglio', 'difesa_bosco', 'domanda'];
 const COMUNE = ['segheria', 'ceneri', 'lanterne', 'casse', 'assedio', 'fogne', 'rovi', 'processo', 'miniera', 'vetrerie', 'cortile', 'torre', 'sala'];
 const STRADE = {
@@ -46,7 +48,7 @@ function compra(sq, borsa, via, id) {
 }
 const gradi = punti => Object.fromEntries(Object.entries(punti).map(([k, n]) => [k, R.grado(n)]));
 function simula(id, squadra, seme, vars, legami) {
-  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars, legami });
+  const st = R.creaBattaglia(CAMP, id, squadra, { seme, vars, legami, difficolta });
   for (let g = 0; g < 80 && !st.esito; g++) {
     const turno = R.inTurno(st); for (const uid of turno) {
       const u = R.trova(st, uid); if (!u || st.esito || u.fatto) continue;

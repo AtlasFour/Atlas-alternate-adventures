@@ -13,7 +13,6 @@
     efficace: 1.5,      // moltiplicatore della potenza contro il bersaglio giusto
     triMira: 15, triDanno: 2, triMeno: 1, // vantaggio di segno: mira e danno in più; chi è in svantaggio perde la stessa mira e triMeno di danno
     intesa: 10,         // mira e schivata in più accanto a un compagno
-    clessidre: 3,
     livelloMax: 40,
     promozione: 5,      // livello minimo per cambiare classe
     legami: [3, 7, 12], // punti per i tre gradi di legame
@@ -23,6 +22,25 @@
     nostre: { arma: .75, vita: .9 }, // la squadra: un decimo di vita in meno dei nemici, e armi meno potenti ("noi" nell'arma, altrimenti questa quota)
     rintocco: { danno: 9, ogni: 3, raggio: 4, riposo: 2 }, // la campana suonata in battaglia, contro la Bruma
   };
+
+  // La difficoltà si può cambiare anche a partita iniziata: tocca solo i nemici e le clessidre. «Normale» è il gioco com'è scritto qui sopra.
+  // vita: moltiplica; forza e mira: si sommano (forza anche alla magia), in base al livello del nemico. scaltri: giocano meglio, vedi decidi().
+  const DIFFICOLTA = {
+    racconto: { nome: 'Racconto', testo: 'Nemici più deboli e cinque clessidre a battaglia. Per chi vuole la storia, o non ha mai provato un gioco così.', vita: .8, forza: liv => liv < 8 ? -1 : -2, abi: -2, clessidre: 5 },
+    normale: { nome: 'Normale', testo: 'Il gioco com’è pensato: ogni mossa conta, e tre clessidre a battaglia per rimediare.', vita: 1, forza: () => 0, abi: 0, clessidre: 3 },
+    difficile: { nome: 'Difficile', testo: 'I nemici ragionano: finiscono chi è ferito, cercano il posto da cui non puoi rispondere e avanzano al riparo. Una sola clessidra.', vita: 1.1, forza: liv => liv < 4 ? 0 : 1, abi: 1, clessidre: 1, scaltri: true },
+  };
+  // Mette i nemici alla difficoltà data, da qualunque altra: prima toglie quello che aveva aggiunto.
+  function stara(u) { if (!u.tara) return; const p = u.pv / u.stat.pv; for (const k in u.tara) u.stat[k] -= u.tara[k]; u.pv = Math.max(1, Math.round(u.stat.pv * p)); delete u.tara; }
+  function tara(st, quale) {
+    const q = DIFFICOLTA[quale] ? quale : 'normale', d = DIFFICOLTA[q]; st.difficolta = q;
+    for (const u of [...st.unita, ...st.rinforzi]) if (u.lato === 'loro') {
+      stara(u); if (q === 'normale') continue; const p = u.pv / u.stat.pv, f = d.forza(u.liv), t = u.tara = {}; // niente scende sotto zero, o sotto uno di vita
+      for (const [k, n] of [['pv', Math.round(u.stat.pv * d.vita) - u.stat.pv], ['for', f], ['mag', f], ['abi', d.abi]]) { t[k] = Math.max(-u.stat[k] + (k === 'pv' ? 1 : 0), n); u.stat[k] += t[k]; }
+      u.pv = Math.max(1, Math.round(u.stat.pv * p));
+    }
+    return st;
+  }
 
   // Chi si mette davanti a un compagno: quanti colpi prende per lui, e chi porta lo scudo ne prende di più.
   const COPRE = { uno: 1, scudo: 2 };
@@ -307,7 +325,7 @@
     const m = (opz && opz.mappa) || camp.mappe[idMappa], vs = (opz && opz.vars) || {};
     const st = {
       mappa: idMappa, w: m.righe[0].length, h: m.righe.length, righe: m.righe.slice(), obiettivo: copia(m.obiettivo),
-      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: (opz && opz.clessidre) || COSTANTI.clessidre, esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], presi: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
+      unita: [], rinforzi: [], gradi: (opz && opz.gradi) || {}, punti: {}, turno: 1, fase: 'noi', seme: (opz && opz.seme) || 1, clessidre: ((DIFFICOLTA[(opz || {}).difficolta] || DIFFICOLTA.normale).clessidre) + ((opz && opz.clessidreInPiu) || 0), esito: null, vars: Object.assign({ suonate: vs.suonate || 0 }, m.nostra ? { spente: vs.spente || 0 } : null), caduti: [], presi: [], detti: [], bussa: !!m.muta, suonaOgni: m.suonaOgni || 0, nostra: !!m.nostra, aprono: m.aprono || 0, entro: m.entro || 0, sa: Object.fromEntries(Object.keys(vs).filter(k => vs[k]).map(k => [k, 1])),
     };
     squadra.slice(0, Math.min(COSTANTI.inCampo, m.partenze.length)).forEach((e, i) => {
       const u = copia(e); for (const k of ['multa', 'fiacco', 'brucia', 'parato', 'bis', 'cucito', 'da', 'copre', 'colpi']) delete u[k];
@@ -334,7 +352,7 @@
     });
     if (camp.bussare && vs[camp.bussare]) st.sceglie = true; // da un certo punto della storia si può scegliere: suonare o bussare
     if (m.tieni) st.tieni = m.tieni.map(t => ({ x: t.x, y: t.y, nome: t.nome }));
-    fischia(st); return st;
+    tara(st, opz && opz.difficolta); fischia(st); return st;
   }
   // Il fischietto vale per tutto il turno di chi, all'inizio, ce l'aveva accanto.
   // "da": dove comincia il turno, per chi colpisce di rincorsa.
@@ -768,7 +786,7 @@
   // Un nemico che è anche un eroe della campagna si può convincere: solo il capo squadra può parlargli.
   const convincibile = (st, a, d) => a.capo && a.lato === 'noi' && d.lato === 'loro' && !!d.eroe && dist(a, d) === 1;
   function parla(st, a, d) {
-    lascia(st, d); for (const o of st.unita) if (o.multa === d.id) delete o.multa;
+    lascia(st, d); stara(d); for (const o of st.unita) if (o.multa === d.id) delete o.multa;
     // ospite: ai nostri ordini per questo scontro, senza occupare uno dei quattro posti
     Object.assign(d, { lato: 'noi', id: d.eroe, fatto: true, capo: false, ospite: 1 }); for (const k of ['serrato', 'difeso', 'furore', 'conto', 'avviso']) delete d[k]; st.vars[d.eroe + '_con_noi'] = 1; a.fatto = true;
     controlla(st);
@@ -886,6 +904,7 @@
     const r = u.ia === 'fermo' || u.serrato ? { q: { x: u.x, y: u.y, libera: true, c: 0 } } : raggiungibili(st, u);
     const posti = Object.values(r).filter(p => p.libera);
     let best = null;
+    const scaltro = u.lato === 'loro' && !!(DIFFICOLTA[st.difficolta] || {}).scaltri; // in Difficile
     const prova = (v, o) => { v -= o.rischia || 0; if (!best || v > best.v) best = Object.assign({ v }, o); };
     // Certi nemici sanno che cosa cercare: chi non è di Bruma mira a chi sta alla campana, la Bruma ci si siede sopra; e metà di loro va dritta alle cose da tenere.
     const cosa = u.lato === 'loro' && tenute(st).length && u.ia !== 'guardia' && !u.capo && +u.id.replace(/\D/g, '') % 2 === 0, bruma = (CLASSI[u.classe].tag || []).includes('bruma');
@@ -904,8 +923,8 @@
         if (f.a.salvo) return; // colpirlo non serve: prima chi gli fa da scudo
         const att = totale(f.a) * m, sub = !f.d ? 0 : (f.d.para ? totale(f.d) : f.d.danno * f.d.volte) * f.d.mira / 100;
         const uccide = f.a.para ? (totale(f.a) >= chi.pv ? 15 * m * m : 0) : f.a.danno >= chi.pv ? 25 * m : f.a.danno * f.a.volte >= chi.pv ? 15 * m * m : 0;
-        const rischio = u.lato === 'noi' && u.capo ? 1.2 : 0.4;
-        prova(att + uccide - sub * rischio + (chi.capo ? 3 : d.guida ? 9 : 0) + mete(p, d) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i, rischia: u.lato === 'noi' ? pericolo(st, u, p.x, p.y) * .6 + (inBuca(st, u, p.x, p.y) ? 7 : 0) : scotta(segnoIn(st, p.x, p.y)) && colpibile(u, segnoIn(st, p.x, p.y).tipo) ? 2 : 0 });
+        const rischio = u.lato === 'noi' && u.capo ? 1.2 : scaltro ? .7 : .4, preda = scaltro && !uccide ? 5 * (1 - chi.pv / chi.stat.pv) : 0; // chi è già ferito si finisce
+        prova(att + uccide + preda - sub * rischio + (chi.capo ? 3 : d.guida ? 9 : 0) + mete(p, d) + (ha(d, 'lanterna', st) && (CLASSI[u.classe].tag || []).includes('bruma') ? 4 : 0) + terreno(st, p.x, p.y).schiva / 20 - p.c * 0.01, { x: p.x, y: p.y, bersaglio: d.id, arma: i, rischia: u.lato === 'noi' ? pericolo(st, u, p.x, p.y) * .6 + (inBuca(st, u, p.x, p.y) ? 7 : 0) : scotta(segnoIn(st, p.x, p.y)) && colpibile(u, segnoIn(st, p.x, p.y).tipo) ? 2 : 0 });
       });
     }
     if (u.capo && u.lato === 'noi' && !campanaMuta(st)) for (const p of posti) if (allaCampana(st, Object.assign({}, u, { x: p.x, y: p.y }))) { const n = udita(st, Object.assign({}, u, { x: p.x, y: p.y })).reduce((a, o) => a + (o.lato === u.lato ? (st.bussa ? 0 : -2) : 1), 0); if (n > 0) prova(n * rintocco(u), { x: p.x, y: p.y, suona: true }); }
@@ -921,7 +940,11 @@
       if (!meta) for (const d of st.unita) if (d.lato !== u.lato) { const t = tutto[d.x + ',' + d.y]; if (t && (!meta || t.c < meta.c)) meta = t; }
       if (meta) {
         const passi = percorso(tutto, meta.x, meta.y);
-        for (let i = passi.length - 1; i >= 0; i--) { const q = r[passi[i][0] + ',' + passi[i][1]]; if (q && q.libera) return ripara(st, u, { x: q.x, y: q.y }); }
+        for (let i = passi.length - 1; i >= 0; i--) { const q = r[passi[i][0] + ',' + passi[i][1]]; if (q && q.libera) {
+          // chi è scaltro, a parità di strada o quasi, si ferma dove è più difficile colpirlo
+          const riparo = p => terreno(st, p.x, p.y).schiva + terreno(st, p.x, p.y).dif * 5, vicino = scaltro ? posti.filter(p => { const t = tutto[p.x + ',' + p.y]; return dist(p, q) <= 1 && t && dist(p, meta) <= dist(q, meta); }).sort((a, b) => riparo(b) - riparo(a))[0] : null;
+          const m = vicino && riparo(vicino) > riparo(q) ? vicino : q; return ripara(st, u, { x: m.x, y: m.y });
+        } }
       }
     }
     return ripara(st, u, { x: u.x, y: u.y });
@@ -1005,5 +1028,5 @@
     return err;
   }
 
-  return { GRADI, rifornisci, inVendita, FERITO, copribili, copertoDa, copri, orme, tenute, rintocco, MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
+  return { DIFFICOLTA, tara, GRADI, rifornisci, inVendita, FERITO, copribili, copertoDa, copri, orme, tenute, rintocco, MOSSE, nelMuro, protetto, siVedono, celleVive, inBuca, pericolo, segnoIn, inTurno, PEGNI, VICINI, puoPortare, insieme, inCoppia, piu, ha, sa, passi, rende, totale, resto, puoScostarsi, scosta, fischia, imboscata, scambia, daVicino, COSTANTI, TALENTI, promozioni, puoPromuovere, promuovi, talento, portata, aTiro, raggioCura, chiave, grado, legame, pattuglia, puoAllenare, allena, riposo, cresciuto, STAT, NOMI_STAT, TERRENI, TIPI, ARMI, CLASSI, IA, OBIETTIVI, SEGNI, segno, vantaggio, copia, dist, caso, statDi, creaEroe, creaBattaglia, presente, potenza, armaBase, arma, attiva, terreno, unitaIn, trova, cammini, raggiungibili, percorso, minaccia, previsione, velocita, attacca, potereCura, cura, bevi, allaCampana, udita, campanaMuta, toccaTra, conTraguardo, avanza, suona, convincibile, parla, MOMENTI, chiamato, dialoghiDi, battuta, attendi, controlla, passa, decidi, esegui, verifica };
 });

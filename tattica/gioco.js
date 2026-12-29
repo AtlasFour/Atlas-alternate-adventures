@@ -113,8 +113,9 @@ function scegliCampagna() {
     btn('Importa una storia', () => Editor.importa()), btn('Chiudi', chiudi, 'no'));
 }
 function nuova() {
-  const via = clemente => () => trovaPosto(n => { chiudi(); posto = n; corsa = nuovaCorsa(E.newState(storia), clemente); salvaCorsa(); avanti(); });
-  foglio('Se un compagno cade', el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('Resta ferito e non combatte più', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. Hai tre clessidre a battaglia per tornare indietro di una mossa.'), btn('Indietro', chiudi, 'no'));
+  let livello = 'normale';
+  const via = clemente => () => trovaPosto(n => { chiudi(); posto = n; corsa = nuovaCorsa(E.newState(storia), clemente); corsa.difficolta = livello; salvaCorsa(); avanti(); });
+  foglio('Nuova partita', el('h3', {}, 'Difficoltà'), scegliDifficolta(livello, q => { livello = q; }), el('h3', {}, 'Se un compagno cade'), el('div', { className: 'pila' }, btn('Si riprende dopo la battaglia', via(true), 'si'), btn('Resta ferito e non combatte più', via(false))), el('p', { className: 'tenue' }, 'Se cade il capo squadra la battaglia è persa in ogni caso. La clessidra torna indietro di una mossa. La difficoltà si può cambiare quando vuoi, prima di una battaglia o dal suo menu.'), btn('Indietro', chiudi, 'no'));
 }
 function riprendi() { if (!corsa.v) for (const id of camp.dallInizio || []) corsa.stato.vars[id + '_con_noi'] = 1;
   if (camp.id === CAMPAGNA.id && !corsa.nomi) corsa = Aspetti.rinomina(corsa); // partita cominciata con i nomi vecchi
@@ -303,7 +304,7 @@ const mappaDi = id => id === '~pattuglia' ? R.pattuglia(inCampo(), corsa.visita.
 function prepara(id, prova) {
   const m = mappaDi(id); if (m.corda && !prova) { const st = R.creaBattaglia(camp, id, eroiDisponibili().filter(e => e.capo), { mappa: m, vars: corsa.stato.vars, seme: 1 }); corsa.battaglia = st; salvaCorsa(); return combattimento(st, prova); }
   const tutti = eroiDisponibili(), max = m.partenze.length; // si riparte da chi era in campo l'ultima volta
-  const via = btn('Comincia', () => { const vanno = inCampo(max); corsa.schiera = [...vanno.map(e => e.id), ...(corsa.schiera || []).filter(i => !vanno.some(e => e.id === i))]; const st = R.creaBattaglia(camp, id, vanno.map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), avuti: corsa.avuti, clessidre: R.COSTANTI.clessidre + (corsa.cantieri.includes('campanile') ? 1 : 0), seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
+  const via = btn('Comincia', () => { const vanno = inCampo(max); corsa.schiera = [...vanno.map(e => e.id), ...(corsa.schiera || []).filter(i => !vanno.some(e => e.id === i))]; const st = R.creaBattaglia(camp, id, vanno.map(e => Object.assign({}, e, { pozioni: corsa.cantieri.includes('erbe') ? 3 : 2 })), { mappa: m, vars: corsa.stato.vars, gradi: gradiVisti(), avuti: corsa.avuti, difficolta: difficoltaDi(corsa), clessidreInPiu: corsa.cantieri.includes('campanile') ? 1 : 0, seme: (corsa.seme = (corsa.seme * 31 + 17) | 0) });
     if (!sorpresa && max > 1) { // si scelgono i posti; se la battaglia è la stessa di prima, si riparte da quelli già scelti
       st.schiera = m.partenze.map(p => p.slice()); const ieri = corsa.posti && corsa.posti.mappa === id ? corsa.posti.posti : {};
       for (const u of st.unita) if (u.lato === 'noi' && ieri[u.eroe]) R.scambia(st, u, ...ieri[u.eroe]);
@@ -314,7 +315,7 @@ function prepara(id, prova) {
   App.mostra(el('section', { id: 'prepara', className: 'piena' }, el('div', { className: 'scorri foglio-pagina' }, el('p', { className: 'numero' }, 'Prima della battaglia'), el('h2', {}, m.nome), Arte.fregio(),
     el('div', { className: 'ordini' }, mm, el('div', {}, el('h3', {}, 'Obiettivo'), el('p', {}, o.tipo === 'scorta' ? `${(m.scortati || {}).testo || 'Fai passare i carri'}: sono ${m.scorta.length}, e camminano da soli` : o.tipo === 'resisti' ? `Resisti per ${o.turni} turni${m.tieni ? `, e non perdere ${m.tieni.map(t => t.nome.toLowerCase()).join(' e ')}: ne basta uno` : ''}` : R.OBIETTIVI[o.tipo] + (m.entro ? `, entro ${m.entro} turni` : '')), el('h3', {}, 'Nemici'), el('p', {}, `${m.nemici.filter(n => !(n.turno > 1) && R.presente(n, corsa.stato.vars)).length} in campo${m.nemici.some(n => n.turno > 1) ? ', altri in arrivo' : ''}`), el('p', { className: 'segni' }, ...Object.keys(R.SEGNI).flatMap(s => { const n = m.nemici.filter(n => R.presente(n, corsa.stato.vars) && !(n.eroe && (corsa.stato.vars[n.eroe + '_con_noi'] || corsa.stato.vars['caduto_' + n.eroe])) && R.segno(n.eroe ? camp.eroi.find(e => e.id === n.eroe) : n) === s).length; return n ? [D.bollo(s, 'loro', R.SEGNI[s].nome), `×${n}`] : []; })))),
     sorpresa && el('p', { className: 'tenue' }, 'È un’imboscata: non c’è tempo di scegliere i posti.'), schieramento({ max, prova: !!prova, torna: () => prepara(id) })),
-    el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
+    el('div', { className: 'piede' }, prova && btn('Torna all’editor', prova), !prova && btn(R.DIFFICOLTA[difficoltaDi(corsa)].nome, () => foglio('Difficoltà', scegliDifficolta(difficoltaDi(corsa), q => { corsa.difficolta = q; salvaCorsa(); }), btn('Chiudi', () => { chiudi(); prepara(id); }, 'si'))), id === '~pattuglia' && btn('Torna in città', () => avanti()), via)));
 }
 function combattimento(st, prova) {
   Battaglia(camp, st, (fine, come) => {

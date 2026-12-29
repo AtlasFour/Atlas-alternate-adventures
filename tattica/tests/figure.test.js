@@ -35,4 +35,8 @@ prova('volto e sprite sono la stessa persona, per compagni, capi e comparse', ()
   assert.equal(vede({ nome: 'Durrag', classe: 'predone', sprite: '@durrag' }).weapon, 'mazza'); assert.equal(vede({ nome: 'Hanneth', classe: 'lanciere', sprite: '@hanneth' }).weapon, 'nessuna');
   for (const e of C.eroi) for (const k in R.CLASSI) if (R.CLASSI[k].da === e.classe) assert.notEqual(cod({ ...e, classe: k }), cod(e), 'la promozione si vede: ' + e.nome + ' ' + k);
 });
+prova('stile: nessuna animazione ha il nome di un’altra (la seconda cancella la prima, e i tasti possono sparire)', () => {
+  const nomi = [...require('fs').readFileSync(require('path').join(__dirname, '../style.css'), 'utf8').matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]);
+  assert.deepEqual(nomi.filter((x, i) => nomi.indexOf(x) !== i), []);
+});
 console.log(n + ' prove passate');
