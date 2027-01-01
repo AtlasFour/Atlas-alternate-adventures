@@ -119,7 +119,7 @@
     if (P.fase !== 'scegli' && P.fase !== 'gioca') return false;
     const k = attesa(P), i = quadernoDi(P, g.id); if (i < 0 || P.quad[i].voci[k]) return false;
     const q = P.quad[i]; let v;
-    if (P.fase === 'scegli') { const w = testo(a.v, 40); if (a.t !== 'titolo' || !w) return false; v = { da: g.id, t: 't', v: w }; }
+    if (P.fase === 'scegli') { const w = q.opz.includes(a.v) ? a.v : testo(a.v, 40); if (a.t !== 'titolo' || !w) return false; v = { da: g.id, t: 't', v: w }; }
     else if (P.passo % 2) { if (a.t !== 'titolo') return false; v = { da: g.id, t: 't', v: testo(a.v, 60) }; }
     else { if (a.t !== 'disegno') return false; v = { da: g.id, t: 'd', v: pulisciDisegno(a.v) }; }
     q.voci[k] = v; seTutti(P, ora); return true;
