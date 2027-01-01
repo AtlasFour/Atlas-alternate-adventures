@@ -17,7 +17,7 @@
     return r;
   }
   const nuova = cfg => ({ v: 1, part: 1, fase: 'attesa', cfg: pulisciCfg(cfg), capo: '', gioc: [], conta: 0, usate: [], ...vuota() });
-  const vuota = () => ({ giro: 0, quale: 0, solo: null, parole: [[], []], usati: [[], []], camp: [null, null], volta: [0, 0], cod: [null, null], ind: [null, null], prop: [[0, 0, 0], [0, 0, 0]], conf: [0, 0], storia: [], eco: [0, 0], sto: [0, 0], note: [['', '', '', ''], ['', '', '', '']], chat: [[], []], tent: [['', '', '', ''], ['', '', '', '']], scad: null, vinc: null, perche: '', azz: null });
+  const vuota = () => ({ giro: 0, quale: 0, solo: null, parole: [[], []], usati: [[], []], camp: [null, null], volta: [0, 0], cod: [null, null], ind: [null, null], prop: [[0, 0, 0], [0, 0, 0]], conf: [0, 0], storia: [], eco: [0, 0], sto: [0, 0], note: [['', '', '', ''], ['', '', '', '']], chat: [[], []], tent: [['', '', '', ''], ['', '', '', '']], scad: null, cont: null, contato: false, vinc: null, perche: '', azz: null });
   const chi = (P, io) => io ? P.gioc.find(g => g.io === io) : undefined;
   const sq = (P, s) => P.gioc.filter(g => g.sq === s && !g.fuori);
   const pos = P => [P.part, P.giro, P.fase, P.quale].join('-');
@@ -65,14 +65,20 @@
   }
   // Chi sostituisce il campanaro riceve un codice nuovo: il vecchio potrebbe già averlo letto qualcuno.
   function sostituisci(P, s, ora, presenti) { const prima = P.camp[s]; nomina(P, s, presenti); if (P.camp[s] === prima) nomina(P, s, presenti); nuovoCodice(P, s); if (P.bozza) P.bozza[s] = null; if (scritti(P)) { P.bozza = null; ascolta(P, suonano(P)[0], ora); } }
-  function ascolta(P, s, ora) { P.fase = 'ascolta'; P.quale = s; P.prop = [[0, 0, 0], [0, 0, 0]]; P.conf = [0, 0]; scadenza(P, P.cfg.tAscolto, ora); if (completo(P)) svela(P, ora); }
+  function ascolta(P, s, ora) { P.fase = 'ascolta'; P.quale = s; P.prop = [[0, 0, 0], [0, 0, 0]]; P.conf = [0, 0]; P.cont = null; P.contato = false; scadenza(P, P.cfg.tAscolto, ora); if (completo(P)) svela(P, ora); }
+  // Una contestazione ferma il tempo. La chiude il campanaro (riscrive o conferma l'indizio) o chi ha i comandi; una sola per messaggio.
+  function risolvi(P, ora, w) {
+    if (w !== undefined) { P.ind[P.quale][P.cont.i] = w; P.conf = [0, 0]; }
+    const resta = P.cont.resta; P.cont = null; if (resta != null) P.scad = ora + Math.max(resta, 20000); if (completo(P)) svela(P, ora); return true;
+  }
+  const riscritto = (P, w) => { const v = [...P.ind[P.quale]]; v[P.cont.i] = w; return difetto(P, P.quale, v.map((x, i) => x || 'zzq' + i)) || (piatto(w) === piatto(P.ind[P.quale][P.cont.i]) ? 'uguale' : ''); };
   const scritti = P => suonano(P).every(s => P.ind[s]);
 
   function svela(P, ora, presenti) {
     const s = P.quale, l = 1 - s, c = P.cod[s].join(''), noi = valido(P.prop[s]) ? [...P.prop[s]] : null, loro = origlia(P) && valido(P.prop[l]) ? [...P.prop[l]] : null;
     const vuoto = !noi && !compagni(P, s, presenti).length, sto = !vuoto && noi?.join('') !== c, eco = loro?.join('') === c;
     if (sto) { if (P.solo == null) P.sto[s]++; else P.eco[P.solo]++; } if (eco) P.eco[l]++;
-    P.storia.push({ g: P.giro, s, camp: P.camp[s], ind: P.ind[s], cod: P.cod[s], noi, loro, sto, eco, vuoto, orig: origlia(P) }); P.fase = 'svela'; P.scad = null;
+    P.storia.push({ g: P.giro, s, camp: P.camp[s], ind: P.ind[s], cod: P.cod[s], noi, loro, sto, eco, vuoto, orig: origlia(P) }); P.fase = 'svela'; P.scad = null; P.cont = null;
   }
   // La fine si guarda solo a giro completo, così le due torri hanno suonato lo stesso numero di volte.
   function dopo(P, ora, presenti) {
@@ -120,7 +126,9 @@
       if (a.t !== 'suona' || difetto(P, g.sq, a.v)) return false;
       P.ind[g.sq] = a.v.map(x => testo(x, 40)); if (scritti(P)) { P.bozza = null; ascolta(P, suonano(P)[0], ora); } else if (P.cfg.clessidra) P.scad = Math.min(P.scad || Infinity, ora + P.cfg.clessidra * 1000); return true;
     }
-    if (P.fase === 'ascolta' && decide(P, g) && (g.sq === P.quale || origlia(P)) && !P.conf[g.sq]) {
+    if (P.fase === 'ascolta' && a.t === 'contesta') { if (P.contato || g.sq === P.quale || ![0, 1, 2].includes(a.i) || !P.ind[P.quale][a.i]) return false; P.contato = true; P.cont = { i: a.i, da: g.id, resta: P.scad ? Math.max(0, P.scad - ora) : null }; P.scad = null; return true; }
+    if (P.fase === 'ascolta' && P.cont && P.camp[P.quale] === g.id) { if (a.t === 'valido') return risolvi(P, ora); if (a.t === 'riscrivo') { const w = testo(a.w, 40); return !riscritto(P, w) && risolvi(P, ora, w); } }
+    if (P.fase === 'ascolta' && !P.cont && decide(P, g) && (g.sq === P.quale || origlia(P)) && !P.conf[g.sq]) {
       if (a.t === 'metti') { if (![0, 1, 2].includes(a.i) || ![0, ...CAMPANE].includes(a.n)) return false; const v = P.prop[g.sq], j = a.n ? v.indexOf(a.n) : -1; if (j >= 0) v[j] = v[a.i]; v[a.i] = a.n; return true; }
       if (a.t !== 'conferma' || !valido(P.prop[g.sq]) || !valido(a.v) || a.v.join() !== P.prop[g.sq].join()) return false;
       P.conf[g.sq] = 1; if (completo(P)) svela(P, ora); return true;
@@ -148,6 +156,7 @@
     if (a.pos !== pos(P)) return false;
     if (c.t === 'avvia') return avvia(P, presenti, ora);
     if (c.t === 'avanti') { if (P.fase !== 'svela') return false; dopo(P, ora, presenti); return true; }
+    if (c.t === 'giudica') return P.fase === 'ascolta' && P.cont ? risolvi(P, ora, c.ok ? undefined : '') : false;
     if (c.t === 'chiudi') return chiudi(P, ora, presenti);
     if (c.t === 'cambia') { const s = c.s; if (P.fase !== 'scrivi' || ![0, 1].includes(s) || !P.camp[s] || P.ind[s] || sq(P, s).length < 2) return false; sostituisci(P, s, ora, presenti); return true; }
     return false;
@@ -158,7 +167,7 @@
     const v = { pos: pos(P), part: P.part, fase: P.fase, cfg: P.cfg, mazzi: Object.keys(PAROLE), capo: io === P.capo, capoVia: !presenti.includes(P.capo), capoNome: capoG?.nome || '', tu: dentro ? g.id : null, sq: s,
       gioc: P.gioc.map(x => ({ id: x.id, nome: x.nome, pg: x.pg, sq: x.sq, fuori: !!x.fuori, qui: presenti.includes(x.io), era: P.fase === 'finale' ? x.era : undefined, vinte: x.vinte || 0 })),
       giro: P.giro, giri: P.solo == null ? GIRI : GIRI_SOLO, solo: P.solo, quale: P.quale, camp: P.camp, eco: P.eco, sto: P.sto, storia: P.storia, resta: P.scad ? Math.max(0, P.scad - ora) : null, origlia: origlia(P), conf: P.conf, scritto: P.ind.map(x => !!x) };
-    if (P.fase === 'ascolta') v.ind = P.ind[P.quale];
+    if (P.fase === 'ascolta') { v.ind = P.ind[P.quale]; v.cont = P.cont && { i: P.cont.i, da: P.cont.da }; v.contato = P.contato; }
     if (dentro) { v.parole = P.parole[s]; v.note = P.note[s]; v.chat = P.chat[s]; v.zitto = zitto(P, g); v.prop = P.prop[s]; v.tent = P.tent[s]; v.camp_io = mio; v.bozza = P.fase === 'scrivi' && mio ? P.bozza?.[s] : undefined; if (mio && P.cod[s] && (P.fase === 'scrivi' || P.fase === 'ascolta')) v.cod = P.cod[s]; }
     if (fine) Object.assign(v, { vinc: P.vinc, perche: P.perche, tutte: P.parole, tentativi: P.perche === 'nomi' ? [0, 1].map(s => P.tent[s].map((w, i) => ({ w, ok: indovinate(P, s)[i] }))) : null });
     return v;

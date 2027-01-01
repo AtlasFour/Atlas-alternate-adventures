@@ -45,6 +45,15 @@ function messaggio(t, noi, loro) { const { P } = t, q = P.quale; if (P.giro > 1)
   for (const via of [true, false]) { const t = tavolo(4), { P, q } = t; t.cmd({ t: 'avvia' }); scrivono(t); const qui = via ? q.filter(x => x === P.gioc[t.idx(P.camp[0])].io || P.gioc.find(g => g.io === x).sq === 1) : q; assert(G.tic(P, T + 1e6, qui)); assert.equal(P.sto[0], via ? 0 : 1); } }
 { // dopo la fine si cambia torre, ma il risultato resta di prima
   const t = tavolo(4), { P, q } = t; t.cmd({ t: 'avvia' }); for (let g = 1; g <= 2; g++) { scrivono(t); messaggio(t, false, false); messaggio(t, true, false); } assert.equal(P.fase, 'finale'); const i = P.gioc.findIndex(g => g.sq === 1); t.m(i, { t: 'torre', s: 0 }); const v = G.vista(P, q[i], q, T); assert(v.sq === 0 && v.gioc[i].era === 1); }
+{ // contestare: solo i rivali, una volta; il tempo si ferma; il campanaro riscrive o conferma, chi ha i comandi può annullare
+  const t = tavolo(4), { P } = t; t.cmd({ t: 'avvia' }); scrivono(t); const c = t.idx(P.camp[0]), n = P.gioc.findIndex((g, i) => g.sq === 0 && i !== c), riv = P.gioc.findIndex(g => g.sq === 1), v0 = P.ind[0][1];
+  assert(!t.m(n, { t: 'contesta', i: 1 })); assert(!t.m(riv, { t: 'contesta', i: 7 })); assert(t.m(riv, { t: 'contesta', i: 1 })); assert(P.cont && P.scad === null); assert(!t.m(riv, { t: 'contesta', i: 0 })); assert(!t.m(n, { t: 'metti', i: 0, n: 1 })); assert(!G.tic(P, T + 1e9, t.q));
+  assert(!t.m(n, { t: 'valido' })); assert(!t.m(riv, { t: 'valido' })); assert(!t.m(c, { t: 'riscrivo', w: v0.toUpperCase() })); assert(!t.m(c, { t: 'riscrivo', w: 'il ' + P.parole[0][2] })); assert(!t.m(c, { t: 'riscrivo', w: P.ind[0][0] })); assert(t.m(c, { t: 'riscrivo', w: 'tutt’altro' }));
+  assert(!P.cont && P.ind[0][1] === 'tutt’altro' && P.scad >= T + 20000); assert(!t.m(riv, { t: 'contesta', i: 0 })); messaggio(t, true); assert.equal(P.storia[0].ind[1], 'tutt’altro');
+  const d = t.idx(P.camp[1]), r0 = P.gioc.findIndex(g => g.sq === 0); assert(t.m(r0, { t: 'contesta', i: 2 })); assert(t.m(d, { t: 'valido' })); messaggio(t, true); assert.equal(P.giro, 2); scrivono(t); assert(t.m(riv, { t: 'contesta', i: 0 })); assert(t.cmd({ t: 'giudica', ok: false })); assert.equal(P.ind[0][0], ''); messaggio(t, true, false);
+  assert(t.m(r0, { t: 'contesta', i: 0 })); assert(t.cmd({ t: 'chiudi' })); assert(P.fase === 'svela' && !P.cont); }
+{ // spostare un giocatore prima della partita
+  const t = tavolo(4), { P } = t, a = P.gioc[3].sq; assert(t.cmd({ t: 'sposta', id: P.gioc[3].id })); assert.equal(P.gioc[3].sq, 1 - a); t.cmd({ t: 'sposta', id: P.gioc[3].id }); t.cmd({ t: 'avvia' }); assert(!t.cmd({ t: 'sposta', id: P.gioc[3].id })); }
 { // il tavolo sul server, con mosse contemporanee
   const db = finto(() => Math.random() * 4), di = m => gestisci({ cod: 'ABCDEF', se: 'pagina-aperta', ...m }, { G, db, avvisa() {} });
   await di({ io: io(0), crea: { profilo: { nome: 'A', pg: 'maerin' } } }); await Promise.all([1, 2, 3].map(i => di({ io: io(i), m: [{ t: 'profilo', nome: 'B' + i, pg: 'drusk', x: 'xxxx' + i }] })));
