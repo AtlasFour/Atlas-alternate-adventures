@@ -81,7 +81,7 @@
     Object.assign(t, {
       annulla() { if (dito !== null) return; if (gesti.length) rifare.push(gesti.pop()); else if (cestino) { gesti.push(...cestino); cestino = null; } else return; rifai(); salva(gesti); t.cambia(); },
       rifai() { if (dito !== null || !rifare.length) return; const g = rifare.pop(); gesti.push(g); gesto(x, g); scatta(); salva(gesti); t.cambia(); },
-      svuota() { if (dito !== null || !gesti.length) return; cestino = [...gesti]; gesti.length = 0; foto = []; fine(); pulisci(x); },
+      svuota() { if (dito !== null || !gesti.length) return; cestino = [...gesti]; gesti.length = 0; foto = []; pulisci(x); fine(); },
       intero() { inquadra(1, 0, 0); },
       tutto() { return ora ? [...gesti, ora] : gesti; }
     });

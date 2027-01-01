@@ -40,7 +40,7 @@ const salva = () => { if (tav) scrivi('tavolo', { cod: tav.cod, io, tv, coda: ta
 // o: tv, entrato, coda, crea (per aprire una partita nuova)
 function entra(cod, k, o = {}) {
   lascia(); ruolo = 'ospite'; tv = !!o.tv; io = k; entrato = !!o.entrato;
-  tav = T.entra(cod, k, o, { stato: ricevi, disegno(n, d) { cassetto.set(n, G.pulisciDisegno(d)); riempi(); }, rifiuto() { inviato = null; }, cambia: disegna, salva,
+  tav = T.entra(cod, k, o, { stato: ricevi, bozza: inSospeso, disegno(n, d) { cassetto.set(n, G.pulisciDisegno(d)); riempi(); }, rifiuto() { inviato = null; }, cambia: disegna, salva,
     fine(p) { const c = tav.cod, era = S || o.entrato; scrivi('tavolo', null); lascia(); casa(p ? 'In questo momento ci sono troppe partite aperte: riprova più tardi.' : era ? 'La partita è stata chiusa.' : `Non trovo la partita ${c}: controlla il codice.`); } });
   salva(); disegna();
 }
@@ -52,6 +52,7 @@ function ricevi(s) {
   limite = s.resta == null ? null : Date.now() + s.resta; if (inviato && (inviato.pos !== s.pos || !s.compito || Date.now() - inviato.t > 5000 && !tav.coda.length)) inviato = null;
   if (s.tu) entrato = true; else if (ruolo === 'ospite') { if (!entrato && !chiesto && (s.fase === 'attesa' || nuovoDentro)) { chiesto = Date.now(); const p = mioProfilo(); tav.mossa({ t: 'profilo', nome: p.nome, av: A.codice(p.a), x: aCaso() }); setTimeout(disegna, 3000); } }
   if (prima && prima.pos !== s.pos) { if (tv) campana(s.fase === 'mostra' ? 1.5 : 1); if (s.compito && !tv) navigator.vibrate?.(90); foglio(''); }
+  if (tv && prima?.mostra && !prima.mostra.votato && s.mostra?.votato && prima.pos === s.pos) campana(1.5);
   musica(); if (!veglia && s.fase !== 'finale') sveglia(); disegna();
 }
 async function sveglia() { if (!navigator.wakeLock || document.visibilityState !== 'visible') return; try { veglia = await navigator.wakeLock.request('screen'); veglia.addEventListener('release', () => { veglia = null; }); } catch (e) { /* batteria scarica o permesso negato */ } }
@@ -88,6 +89,9 @@ const testa = (t, sotto) => `<header class="testa"><div><h1>${t}</h1>${sotto ? `
 const quando = () => `Giro ${S.giro} di ${S.giri}` + (S.fase === 'gioca' ? `, passaggio ${S.passo + 1} di ${S.nPassi}` : '');
 const fila = (v, f) => `<ul class="fila" style="--n:${Math.max(4, v.length)}">${v.map(x => `<li class="${x.qui ? '' : 'via'} ${x.fatto ? 'fatto' : ''}">${f ? f(x) : volto(x)}<span>${x.fatto ? ico('ok') : ''}${esc(x.nome)}</span></li>`).join('')}</ul>`;
 const scritta = v => v.w !== undefined ? `<p class="titolo ${v.w ? v.w.length > 34 ? 'lungo' : '' : 'bianco'}">${esc(v.w || 'nessun titolo')}</p>` : '';
+
+// La spiegazione per chi non ci ha mai giocato: la vede anche chi entra dal QR.
+const spiega = c => `<ol class="passi"><li>${ico('ok')}<span><b>Scegli</b> una parola: finisce sul tuo quaderno.</span></li><li>${ico('penna')}<span>I quaderni girano. Se ti arriva un titolo lo <b>disegni</b>, se ti arriva un disegno <b>scrivi</b> cosa ci vedi.</span></li><li>${ico('stella')}<span>Alla fine si sfogliano tutti insieme e si scopre com’è cambiata ogni parola.</span></li></ol>${c ? `<p class="tenue">Punti: ${c.premi === 2 ? 'uno al disegno e uno al titolo migliori di ogni quaderno, scelti' : 'uno al migliore di ogni quaderno, scelto'} da chi ha messo la parola.${c.arriva ? ' Se la parola finale è rimasta vicina alla prima, fino a due a chi ha fatto l’ultimo disegno e a chi ha scritto l’ultimo titolo.' : ''}</p>` : ''}`;
 
 // ---- casa e personaggio
 function casa(msg) {
@@ -150,13 +154,13 @@ const SCRITTE = { giri: ['Giri', v => v], guess: ['Quante volte si indovina', v 
 function riassunto(c, n) { const p = G.passi(c, Math.max(G.MIN, n)), ind = p >> 1; return `Ogni quaderno fa ${p} passaggi: ${Math.ceil(p / 2)} ${p < 3 ? 'disegno' : 'disegni'} e ${ind} ${ind === 1 ? 'titolo' : 'titoli'}. Circa ${G.durata(c, n)} minuti in tutto.` + (p > n && n > 3 ? ' Qualcuno rivedrà lo stesso quaderno.' : '') + (n <= 3 && (c.guess > 1) ? ' In tre si indovina una volta sola.' : ''); }
 function sala() {
   const v = S.gioc, c = S.cfg, host = ruolo === 'host', qui = v.filter(x => x.qui).length, io_ = v.find(x => x.id === S.tu);
-  schermo('sala|' + JSON.stringify([v, c, tav.stato, S.tu]), () => `${testa(host ? 'Chi gioca?' : 'Ci siamo quasi', host ? '' : `Si comincia quando ${S.capoNome ? esc(S.capoNome) : 'chi ospita'} dà il via`)}<section class="corpo scorri pila">
+  schermo('sala|' + JSON.stringify([v, c, S.tu, host]), () => `${testa(host ? 'Chi gioca?' : 'Ci siamo quasi', host ? '' : `Si comincia quando ${S.capoNome ? esc(S.capoNome) : 'chi ospita'} dà il via`)}<section class="corpo scorri pila">
     ${host ? `<div class="invito"><div id="qr"></div><div><p>Inquadrate il QR con il telefono, oppure scrivete il codice</p><b class="codice">${esc(tav.cod)}</b><button data-fa="invita">Manda il link</button></div></div>` : ''}
     ${v.length ? fila(v) : '<p class="tenue">Ancora nessuno.</p>'}
     ${io_ ? '<button data-fa="cambiaMio">Cambia il mio personaggio</button>' : host ? '<button data-fa="giocoIo">Gioco anch’io da questo telefono</button>' : ''}
     ${host ? `<button data-fa="aiutoTv">${ico('tv')}Mostra la partita sulla TV</button><div class="pagina regole"><h2>Regole</h2>${Object.keys(SCRITTE).map(k => `<label>${SCRITTE[k][0]}<select data-c="${k}">${G.SCELTE[k].map(o => `<option value="${o}" ${o === c[k] ? 'selected' : ''}>${SCRITTE[k][1](o)}</option>`).join('')}</select></label>`).join('')}
       ${c.guess ? `<label class="riga"><input type="checkbox" data-c="chiudi" ${c.chiudi ? 'checked' : ''}>Un disegno in più alla fine</label>` : '<p class="tenue">Automatico: il quaderno passa da tutti e finisce con un titolo. Se siete dispari, chi sceglie la parola la fa disegnare al vicino.</p>'}<label class="riga"><input type="checkbox" data-c="arriva" ${c.arriva ? 'checked' : ''}>Punti se la parola finale è vicina alla prima</label><fieldset><legend>Parole</legend>${Object.keys(PAROLE).map(m => `<label class="riga"><input type="checkbox" data-m="${esc(m)}" ${c.mazzi.includes(m) ? 'checked' : ''}>${esc(m)}</label>`).join('')}</fieldset></div>` : ''}
-    <p class="tenue">${riassunto(c, qui)}</p></section>${host ? `<footer><button class="si" data-fa="avvia" ${qui < G.MIN ? 'disabled' : ''}>${qui < G.MIN ? `Servono almeno ${G.MIN} giocatori` : 'Cominciamo'}</button></footer>` : ''}`, () => { if (host) { T.qr(link()).then(q => { const e = $('#qr'); if (e) e.innerHTML = q; }); } });
+    <p class="tenue">${riassunto(c, qui)}</p>${host ? '' : `<div class="pagina pila"><h2>Come si gioca</h2>${spiega(c)}</div>`}</section>${host ? `<footer><button class="si" data-fa="avvia" ${qui < G.MIN ? 'disabled' : ''}>${qui < G.MIN ? `Servono almeno ${G.MIN} giocatori` : 'Cominciamo'}</button></footer>` : ''}`, () => { if (host) { T.qr(link()).then(q => { const e = $('#qr'); if (e) e.innerHTML = q; }); } });
 }
 document.addEventListener('change', e => { const d = e.target.dataset; if (!d.c && !d.m) return; const cfg = d.c ? { [d.c]: e.target.type === 'checkbox' ? e.target.checked : +e.target.value } : { mazzi: [...document.querySelectorAll('[data-m]:checked')].map(x => x.dataset.m) }; if (cfg.mazzi && !cfg.mazzi.length) { e.target.checked = true; return avvisa('Serve almeno un gruppo di parole'); } comanda({ t: 'cfg', cfg }); scrivi('cfg', { ...leggi('cfg'), ...S.cfg, ...cfg }); S.cfg = { ...S.cfg, ...cfg }; disegna(); });
 FA.avvia = () => { if (S.gioc.filter(x => x.qui).length >= G.MIN) comanda({ t: 'avvia' }); else avvisa(`Servono almeno ${G.MIN} giocatori collegati`); };
@@ -211,11 +215,19 @@ function consegna(scaduto) {
 function spedisci(a) { inviato = { pos: S.pos, t: Date.now() }; clearTimeout(bozzaT); tela = null; document.activeElement?.blur(); manda(a); if (S) disegna(); }
 function aspetta() {
   const v = S.gioc.filter(x => x.gioca), io_ = v.find(x => x.id === S.tu), manca = v.filter(x => !x.fatto && !(inviato && x.id === S.tu));
-  schermo('aspetta|' + JSON.stringify([v, S.pos, !!inviato]), () => `${testa(io_ ? 'Consegnato!' : S.fase === 'scegli' ? 'Scelgono la parola' : S.passo % 2 ? 'Stanno indovinando' : 'Stanno disegnando', quando())}<section class="corpo scorri pila">${S.tu && !io_ ? '<p class="nota">Entri dal prossimo giro.</p>' : ''}<p>${manca.length ? 'Mancano ' + manca.map(x => esc(x.nome)).join(', ').replace(/, ([^,]*)$/, ' e $1') + '.' : 'Ci siamo tutti.'}</p>${fila(v)}</section>`);
+  const senza = ruolo === 'host' && manca.length && (limite == null || manca.every(x => !x.qui)); // senza limite di tempo nessun altro sbloccherebbe la partita
+  schermo('aspetta|' + JSON.stringify([v, S.pos, !!inviato, senza]), () => `${testa(io_ ? 'Consegnato!' : S.fase === 'scegli' ? 'Scelgono la parola' : S.passo % 2 ? 'Stanno indovinando' : 'Stanno disegnando', quando())}<section class="corpo scorri pila">${S.tu && !io_ ? `<p class="nota">${S.giro < S.giri ? 'Entri dal prossimo giro.' : 'Questo è l’ultimo giro: giochi dalla prossima partita.'}</p>` : ''}<p>${manca.length ? `Manca${manca.length > 1 ? 'no' : ''} ${nomi(manca.map(x => x.id))}.` : 'Ci siamo tutti.'}</p>${fila(v)}</section>${senza ? `<footer><button data-fa="vaiSenza">Vai avanti senza ${manca.length > 2 ? 'aspettare' : nomi(manca.map(x => x.id))}</button></footer>` : ''}`);
 }
 
+// Quello che si sta disegnando o scrivendo adesso, da mandare al server se la pagina si chiude.
+function inSospeso() {
+  const c = S?.compito; if (!c || inviato || tv) return null; const v = c.t === 'disegna' ? tela?.k === S.pos && tela.tutto() : c.t === 'indovina' && $('#tit')?.w.value;
+  return v && v.length ? { t: 'bozza', v, pos: S.pos, x: aCaso() } : null;
+}
+FA.vaiSenza = (_, b) => dueVolte(b, 'Tocca ancora', () => comanda({ t: 'chiudi' }));
+
 // ---- la rivelazione e il voto
-let scelta = [], sceltaPos = '';
+let scelta = [], sceltaPos = '', votoDa = 0; const PAZIENZA = 20000;
 const chiFa = (v, i) => i ? `${esc(g(v.da).nome)} ${v.d ? 'ha disegnato' : 'ci ha visto'}` : `La parola di ${esc(g(v.da).nome)}`;
 const voceHtml = (v, i, o = {}) => `<li class="voce ${o.cls || ''}" ${o.attr || ''}><div class="autore">${volto(g(v.da), 'idle')}<span>${chiFa(v, i)}</span>${o.nota ? `<i class="tenue">${o.nota}</i>` : ''}${o.premio ? `<b class="premio">${ico('stella')}</b>` : ''}</div>${v.d ? `<div class="quadro">${v.vuoto ? '<p class="bianco">foglio bianco</p>' : dis(v.d, { rivedi: o.rivedi, lato: o.lato })}</div>` : scritta(v)}</li>`;
 let scorri = false; const VICINA = ['Lontana', 'Vicina', 'Uguale'];
@@ -224,21 +236,30 @@ const nomi = v => v.map(id => esc(g(id).nome)).join(', ').replace(/, ([^,]*)$/, 
 const carta = m => m.vic?.giudici.includes(S.tu) && !m.votato ? `<div class="vicina"><p>Quanto è vicina <b>${esc(m.vic.fine)}</b> a <b>${esc(m.voci[0].w)}</b>?</p><div>${VICINA.map((n, i) => `<button data-fa="vicina:${i}" aria-pressed="${m.vic.mio === i}">${n}</button>`).join('')}</div></div>` : '';
 const mancano = m => m.vic ? m.vic.giudici.filter(id => !m.vic.hanno.includes(id) && g(id).qui) : [];
 const esito = m => !m.votato || m.vic?.p == null || !m.vic.giudici.length && !m.vic.uguale ? '' : (m.vic.uguale ? 'La parola è arrivata intera!' : `Parola finale: ${VICINA[m.vic.p].toLowerCase()}.`) + (m.vic.da.length ? ` ${m.vic.p === 1 ? 'Un punto' : 'Due punti'} a ${nomi(m.vic.da)}.` : '');
+// La battuta finale: le parole del quaderno una dietro l'altra, e il timbro con il voto di tutti.
+function storia(m) {
+  const w = m.voci.filter(v => v.w).map(v => v.w), e = esito(m); if (!m.votato || w.length < 2) return e ? `<p class="nota">${e}</p>` : '';
+  const v = w.length > 3 && w.join('').length > 130 ? [w[0], '…', w.at(-1)] : w, lung = v.join('').length;
+  return `<div class="storia ${lung > 90 ? 'fitta' : ''}"><p>${v.map((x, i) => i === v.length - 1 ? `<b>${esc(x)}</b>` : esc(x)).join(' <i aria-label="poi">→</i> ')}</p>${e ? `<strong class="timbro v${m.vic.p}">${m.vic.uguale ? 'Intera' : VICINA[m.vic.p]}</strong>` : ''}${m.vic?.da.length ? `<p class="tenue">${m.vic.p === 1 ? 'Un punto' : 'Due punti'} a ${nomi(m.vic.da)}</p>` : ''}</div>`;
+}
 function rivela() {
-  const m = S.mostra, mio = m.di === S.tu, di = g(m.di), ult = m.voci.length - 1; if (sceltaPos !== S.pos) { sceltaPos = S.pos; scelta = []; scorri = true; }
+  const m = S.mostra, mio = m.di === S.tu, di = g(m.di), ult = m.voci.length - 1; if (sceltaPos !== S.pos) { sceltaPos = S.pos; scelta = []; scorri = true; votoDa = Date.now(); if (m.voti) setTimeout(disegna, PAZIENZA + 100); }
   const puo = mio || ruolo === 'host', vota = m.voti && !m.premiato && mio, chiaro = m.voti && m.votato;
-  const invito = vota ? (S.cfg.premi === 2 ? 'Premia un disegno e un titolo' : 'Premia il migliore') : m.voti && !m.premiato ? `${esc(di.nome)} sta scegliendo il migliore` : m.voti && !m.votato ? (mancano(m).length ? 'Mancano i voti di ' + nomi(mancano(m)) : 'Voti arrivati') : '';
-  schermo('rivela' + m.q + '|' + S.pos + JSON.stringify([m.votato, m.premiato, m.vic, scelta, mancano(m)]), () => `${testa(mio ? 'Il tuo quaderno' : `Il quaderno di ${esc(di.nome)}`, `${m.q + 1} di ${m.tot}` + (invito ? '. ' + invito : ''))}<section class="corpo scorri"><ol class="catena">${m.voci.map((v, i) => voceHtml(v, i, { rivedi: i === ult && !m.voti, premio: m.premi.includes(i), nota: vota && i && v.da === m.di ? 'tuo, non si vota' : '', cls: (vota && m.ok.includes(i) ? 'votabile ' : vota ? 'spenta ' : '') + (scelta.includes(i) ? 'scelta' : ''), attr: vota && m.ok.includes(i) ? `data-fa="segna:${i}" role="button" tabindex="0" aria-pressed="${scelta.includes(i)}"` : '' })).join('')}</ol>${chiaro && !m.premi.length ? '<p class="tenue">Nessun premio per questo quaderno.</p>' : ''}${esito(m) ? `<p class="nota">${esito(m)}</p>` : ''}</section>
-    ${puo || carta(m) ? `<footer>${carta(m)}${!puo ? '' : vota ? `<button class="si" data-fa="premia" ${scelta.length ? '' : 'disabled'}>${invito}</button>` : m.voti && !m.votato ? `<button data-fa="${mio ? 'avanti' : 'saltaVoto'}">${m.premiato ? 'Chiudi il voto senza aspettare' : 'Vai avanti senza premio'}</button>` : `<button class="si" data-fa="${mio ? 'avanti' : 'avantiHost'}">${m.altre ? 'Volta pagina' : !m.voti ? 'Al voto' : m.q + 1 < m.tot ? 'Prossimo quaderno' : 'I punti'}</button>`}</footer>` : ''}`, () => { if (!vota && (scorri || m.votato)) requestAnimationFrame(() => { const c = $('.corpo'); c?.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); }); scorri = false; });
+  // Chi ha i comandi può saltare il premio di un altro solo se quello non c'è o ci mette troppo.
+  const altrui = m.voti && !m.premiato && !mio, tasto = puo && (!altrui || !di.qui || Date.now() - votoDa > PAZIENZA);
+  const invito = vota ? (S.cfg.premi === 2 ? 'Premia un disegno e un titolo' : 'Premia il migliore') : m.voti && !m.premiato ? `${esc(di.nome)} sta scegliendo il migliore` : m.voti && !m.votato ? (mancano(m).length ? (mancano(m).length > 1 ? 'Mancano i voti di ' : 'Manca il voto di ') + nomi(mancano(m)) : 'Voti arrivati') : '';
+  schermo('rivela' + m.q + '|' + S.pos + JSON.stringify([m.votato, m.premiato, m.vic, scelta, mancano(m), tasto]), () => `${testa(mio ? 'Il tuo quaderno' : `Il quaderno di ${esc(di.nome)}`, `${m.q + 1} di ${m.tot}` + (invito ? '. ' + invito : ''))}<section class="corpo scorri"><ol class="catena">${m.voci.map((v, i) => voceHtml(v, i, { rivedi: i === ult && !m.voti, premio: m.premi.includes(i), nota: vota && i && v.da === m.di ? 'tuo, non si vota' : '', cls: (vota && m.ok.includes(i) ? 'votabile ' : vota ? 'spenta ' : '') + (scelta.includes(i) ? 'scelta' : ''), attr: vota && m.ok.includes(i) ? `data-fa="segna:${i}" role="button" tabindex="0" aria-pressed="${scelta.includes(i)}"` : '' })).join('')}</ol>${chiaro && !m.premi.length ? '<p class="tenue">Nessun premio per questo quaderno.</p>' : ''}${storia(m)}</section>
+    ${tasto || carta(m) ? `<footer>${carta(m)}${!tasto ? '' : vota ? `<button class="si" data-fa="premia" ${scelta.length ? '' : 'disabled'}>${invito}</button>` : m.voti && !m.votato ? `<button data-fa="${mio ? 'avanti' : 'saltaVoto'}">${m.premiato ? 'Chiudi il voto senza aspettare' : 'Vai avanti senza premio'}</button>` : `<button class="si" data-fa="${mio ? 'avanti' : 'avantiHost'}">${m.altre ? 'Volta pagina' : !m.voti ? 'Al voto' : m.q + 1 < m.tot ? 'Prossimo quaderno' : 'I punti'}</button>`}</footer>` : ''}`, () => { if (!vota && (scorri || m.votato)) requestAnimationFrame(() => { const c = $('.corpo'); c?.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); }); scorri = false; });
 }
 FA.vicina = v => manda({ t: 'vicina', v: +v });
-FA.avanti = () => manda({ t: 'avanti' }); FA.avantiHost = FA.saltaVoto = () => comanda({ t: 'avanti' });
+FA.avanti = () => manda({ t: 'avanti' }); FA.avantiHost = () => comanda({ t: 'avanti' }); FA.saltaVoto = (_, b) => S.mostra.premiato ? FA.avantiHost() : dueVolte(b, 'Tocca ancora: nessun premio', FA.avantiHost);
 FA.segna = v => { const i = +v, V = S.mostra.voci; scelta = scelta.includes(i) ? scelta.filter(x => x !== i) : S.cfg.premi === 2 ? [...scelta.filter(x => !!V[x].d !== !!V[i].d), i] : [i]; rivela(); };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.votabile')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') foglio(''); });
 FA.premia = () => manda({ t: 'vota', i: scelta });
 
 // ---- punti e album
-const inOrdine = () => S.gioc.filter(x => !x.fuori || x.punti).sort((a, b) => b.punti - a.punti || a.nome.localeCompare(b.nome));
+const haGiocato = x => S.fase !== 'finale' || x.gioca || album().some(q => q.voci.some(v => v.da === x.id)); // chi è arrivato all'ultimo giro non è in classifica
+const inOrdine = () => S.gioc.filter(x => (!x.fuori || x.punti) && haGiocato(x)).sort((a, b) => b.punti - a.punti || a.nome.localeCompare(b.nome));
 const posto = (v, x) => v.findIndex(y => y.punti === x.punti) + 1;
 const pt = n => n === 1 ? '1 punto' : n + ' punti';
 const tabella = v => `<ol class="tabella">${v.map(x => `<li class="${posto(v, x) === 1 && x.punti ? 'primo' : ''}"><b>${posto(v, x)}</b>${volto(x, S.fase === 'finale' && posto(v, x) === 1 && x.punti ? 'attack' : 'idle')}<span>${esc(x.nome)}</span><b>${x.punti}</b></li>`).join('')}</ol>`;
@@ -277,8 +298,8 @@ FA.condividiUno = async k => {
 
 // ---- comandi di chi ospita, e menu degli altri
 FA.comandi = () => { const f = S.fase, gioca = f === 'scegli' || f === 'gioca'; foglio(`<h2>Comandi</h2>${f !== 'attesa' ? `<div class="invito"><div id="qr2"></div><p>Chi arriva ora entra dal giro dopo.<br><b class="codice">${esc(tav.cod)}</b></p></div>` : ''}
-  ${gioca ? '<button class="si" data-fa="chiudiPasso">Tempo scaduto: passiamo avanti</button>' : f === 'mostra' ? '<button class="si" data-fa="avantiF">Avanti</button>' : tv && f === 'attesa' ? '<button class="si" data-fa="avvia">Cominciamo</button>' : ''}
-  ${tastoMusica()}${tv ? '<button data-fa="viaTv">Torna ai comandi del telefono</button>' : S.tu ? '' : '<button data-fa="soloSchermo">Questo telefono fa da tabellone</button>'}<button data-fa="aiutoTv">${ico('tv')}Mostra sulla TV</button>${S.tu && f === 'attesa' ? '<button data-fa="cambiaMio">Cambia il mio personaggio</button>' : ''}
+  ${gioca ? '<button class="si" data-fa="chiudiPasso">Tempo scaduto: passiamo avanti</button>' : f === 'mostra' ? S.mostra.voti && !S.mostra.premiato ? '<button data-fa="saltaVoto">Salta il premio</button>' : '<button class="si" data-fa="avantiF">Avanti</button>' : tv && f === 'attesa' ? '<button class="si" data-fa="avvia">Cominciamo</button>' : ''}
+  ${tastoMusica()}<button data-fa="come">Come si gioca</button>${tv ? '<button data-fa="viaTv">Torna ai comandi del telefono</button>' : S.tu ? '' : '<button data-fa="soloSchermo">Questo telefono fa da tabellone</button>'}<button data-fa="aiutoTv">${ico('tv')}Mostra sulla TV</button>${S.tu && f === 'attesa' ? '<button data-fa="cambiaMio">Cambia il mio personaggio</button>' : ''}
   ${S.gioc.some(x => x.id !== S.tu && !x.fuori) ? `<h3>Togli un giocatore</h3><div class="togli">${S.gioc.filter(x => x.id !== S.tu && !x.fuori).map(x => `<button data-fa="togli:${x.id}">${esc(x.nome)}</button>`).join('')}</div>` : ''}
   ${S.gioc.some(x => x.id !== S.tu && x.qui) ? '<button data-fa="esciSicuro">Esci tu, gli altri continuano</button>' : ''}<button class="pericolo" data-fa="chiudiPartita">Chiudi la partita per tutti</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`); if (f !== 'attesa') T.qr(link()).then(q => { const e = $('#qr2'); if (e) e.innerHTML = q; }); };
 FA.chiudiPasso = () => { foglio(''); comanda({ t: 'chiudi' }); }; FA.avantiF = () => { foglio(''); comanda({ t: 'avanti' }); };
@@ -288,6 +309,7 @@ FA.togli = (id, b) => dueVolte(b, 'Tocca ancora', () => { comanda({ t: 'togli', 
 FA.chiudiPartita = (_, b) => dueVolte(b, 'Tocca ancora: finisce per tutti', () => comanda({ t: 'fine' }));
 FA.menuOspite = () => foglio(`<h2>Menu</h2><p class="tenue">Partita ${esc(tav.cod)}${S.capoNome && !S.capoVia ? `. I comandi li ha ${esc(S.capoNome)}` : ''}</p>${S.capoVia ? `<p class="nota">${perso()}</p><button class="si" data-fa="capo">Prendo io i comandi</button>` : ''}${tastoMusica()}${S.fase === 'attesa' && !tv ? '<button data-fa="cambiaMio">Cambia personaggio</button>' : ''}${tv ? '' : `<p>Se chiudi per sbaglio, riapri il gioco o inquadra di nuovo il QR: riprendi da dove eri.</p><button data-fa="mostraQr">Mostra il QR</button>`}<button class="pericolo" data-fa="esciSicuro">Esci dalla partita</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`);
 FA.mostraQr = async () => { foglio(`<h2>Entra nella partita</h2>${await T.qr(link())}<b class="codice">${esc(tav.cod)}</b><button class="no" data-fa="chiudiFoglio">Chiudi</button>`); };
+FA.come = () => foglio(`<h2>Come si gioca</h2>${spiega(S.cfg)}<button class="no" data-fa="chiudiFoglio">Chiudi</button>`);
 FA.esciSicuro = (_, b) => dueVolte(b, 'Tocca ancora per uscire', () => FA.esci());
 
 // ---- il tabellone per la TV
@@ -299,7 +321,7 @@ let giraT; function disegnaTv() {
   if (f === 'scegli' || f === 'gioca') { const v = S.gioc.filter(x => x.gioca); return schermo('tv-gioca|' + JSON.stringify([S.pos, v]), () => `<section class="piazza">${tasto()}<div class="annuncio pagina"><h1>${f === 'scegli' ? 'Scegliete la parola!' : S.passo % 2 ? 'Indovinate!' : 'Disegnate!'}</h1><p>${quando()}</p>${tempo()}</div>${folla(v)}</section>`); }
   if (f === 'mostra') {
     const m = S.mostra, di = g(m.di), u = m.voci.length - 1, v = m.voci[u];
-    return schermo('tv-mostra' + m.q + '|' + S.pos + JSON.stringify([m.votato, m.premiato, m.vic]), () => `<section class="piazza rivela">${tasto()}<header class="striscia">${volto(di)}<div><h1>Il quaderno di ${esc(di.nome)}</h1><p>${m.voti ? m.votato ? m.premi.length ? 'Premiato: ' + [...new Set(m.premi.map(i => esc(g(m.voci[i].da).nome)))].join(' e ') + '. ' + esito(m) : esito(m) || 'Nessun premio' : (m.premiato ? 'Premio assegnato' : `${esc(di.nome)} sceglie il migliore`) + (m.vic.giudici.length ? `. Dal telefono: quanto è vicina «${esc(m.vic.fine)}» a «${esc(m.voci[0].w)}»? Voti ${m.vic.hanno.length} di ${m.vic.giudici.length}` : '') : `Quaderno ${m.q + 1} di ${m.tot}`}</p></div></header>
+    return schermo('tv-mostra' + m.q + '|' + S.pos + JSON.stringify([m.votato, m.premiato, m.vic]), () => `<section class="piazza rivela">${tasto()}<header class="striscia">${volto(di)}<div><h1>Il quaderno di ${esc(di.nome)}</h1><p>${m.voti ? m.votato ? m.premi.length ? 'Premiato: ' + [...new Set(m.premi.map(i => esc(g(m.voci[i].da).nome)))].join(' e ') : 'Nessun premio' : (m.premiato ? 'Premio assegnato' : `${esc(di.nome)} sceglie il migliore`) + (m.vic.giudici.length ? `. Dal telefono: quanto è vicina «${esc(m.vic.fine)}» a «${esc(m.voci[0].w)}»? Voti ${m.vic.hanno.length} di ${m.vic.giudici.length}` : '') : `Quaderno ${m.q + 1} di ${m.tot}`}</p></div></header>${storia(m)}
       ${m.voti ? `<ol class="griglia" style="--n:${m.voci.length}">${m.voci.map((x, i) => voceHtml(x, i, { premio: m.premi.includes(i), cls: m.votato && m.premi.length ? m.premi.includes(i) ? 'scelta' : 'spenta' : '', lato: 480 })).join('')}</ol>` : `<div class="scena"><ol class="prima">${m.voci.slice(Math.max(0, u - 3), u).map((x, j) => voceHtml(x, Math.max(0, u - 3) + j, { lato: 300 })).join('')}</ol><ol class="ora">${voceHtml(v, u, { rivedi: true })}</ol></div>`}</section>`);
   }
   const v = inOrdine(), a = album(), fine = f === 'finale'; if (fine && !giraT && a.length) giraT = setInterval(() => { pag = (pag + 1) % a.length; if (tv && S?.fase === 'finale') disegnaTv(); }, 12000);

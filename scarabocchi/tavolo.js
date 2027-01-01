@@ -26,7 +26,7 @@
     t.chiudi = () => { vivo = false; clearInterval(battito); w?.close(); }; return t;
   }
 
-  // o: coda, crea { cfg, profilo }. f: stato(s), disegno(k, d), rifiuto(), cambia(), salva(), fine(perché)
+  // o: coda, crea { cfg, profilo }. f: bozza() -> mossa o null, stato(s), disegno(k, d), rifiuto(), cambia(), salva(), fine(perché)
   function entra(cod, io, o, f) {
     const se = nuovoCodice() + nuovoCodice(), t = { cod, io, coda: o.coda || [], stato: 'cerco' }, voglio = new Set();
     let vivo = true, crea = o.crea, k = '', ver = -1, saputo = -1, occupato = false, ancora = false, cadute = 0, sveglia;
@@ -47,13 +47,16 @@
       const calma = avv.su ? CALMA : DA_SOLO; tra(r.tic == null ? calma : Math.min(calma, Math.max(300, r.tic) + Math.random() * 1200)); // allo scadere del tempo basta che uno bussi
     }
     const avv = avvisi(cod, v => { if (v !== null) { if (v <= ver) return; saputo = Math.max(saputo, v); if (occupato) return; } tra(Math.random() * 120); });
-    const addio = m => { try { const b = JSON.stringify({ cod, io, se, via: 1, m }); if (!navigator.sendBeacon?.(RETE.funzione, b)) fetch(RETE.funzione, { method: 'POST', body: b, keepalive: true }).catch(() => {}); } catch (e) { /* ci penserà il tempo */ } };
-    const torna = () => { if (document.visibilityState === 'visible') spingi(); }, chiude = () => addio();
+    // Il browser garantisce l'invio a pagina chiusa solo sotto i 64 KB: i disegni più pesanti si tentano lo stesso.
+    const posta = o => { const b = JSON.stringify({ cod, io, se, ...o }); try { if (!navigator.sendBeacon?.(RETE.funzione, b)) fetch(RETE.funzione, { method: 'POST', body: b }).catch(() => {}); } catch (e) { /* ci penserà il tempo */ } };
+    // Se il telefono si blocca o si chiude mentre si disegna, al server resta almeno la bozza.
+    let chiusa = false; const bozza = () => { const b = f.bozza(); return b ? [b] : undefined; };
+    const torna = () => { if (document.visibilityState === 'visible') { chiusa = false; return spingi(); } const m = !chiusa && bozza(); if (m) posta({ m }); }, chiude = () => { chiusa = true; posta({ via: 1, m: bozza() }); };
     document.addEventListener('visibilitychange', torna); root.addEventListener('online', torna); root.addEventListener('pageshow', torna); root.addEventListener('pagehide', chiude);
     Object.assign(t, {
       mossa(a) { t.coda.push(a); f.salva(); spingi(); },
       voglio(x) { voglio.add(x); if (!occupato) tra(30); },
-      esci(a) { addio([a]); t.chiudi(); },
+      esci(a) { posta({ via: 1, m: [a] }); t.chiudi(); },
       chiudi() { vivo = false; clearTimeout(sveglia); avv.chiudi(); document.removeEventListener('visibilitychange', torna); root.removeEventListener('online', torna); root.removeEventListener('pageshow', torna); root.removeEventListener('pagehide', chiude); }
     });
     spingi(); return t;

@@ -55,7 +55,7 @@
   }
 
   const secondi = P => P.fase === 'scegli' ? (P.cfg.tTitolo ? 30 : 0) : P.passo % 2 ? P.cfg.tTitolo : P.cfg.tDisegno;
-  const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.chiuso = false; };
+  const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.bozze = {}; };
   const quadernoDi = (P, id) => { const i = P.ordine.indexOf(id), n = P.ordine.length; if (i < 0) return -1; return P.fase === 'scegli' ? i : ((i - spinta(P.passo, n, P.salta)) % n + n) % n; };
   const attesa = P => P.fase === 'scegli' ? 0 : P.passo + 1; // quale voce si sta scrivendo nei quaderni
 
@@ -70,17 +70,19 @@
     P.usate.push(...P.quad.flatMap(q => q.opz)); P.nPassi = passi(P.cfg, P.ordine.length); P.salta = salta(P.cfg, P.ordine.length);
     avviaTempo(P, ora); return true;
   }
+  // Cosa resta di chi non ha consegnato: la bozza, se il suo telefono ha fatto in tempo a mandarla, altrimenti un foglio bianco.
+  const resto = (P, id, q) => P.fase === 'scegli' ? { da: id, t: 't', v: q.opz[0] } : { da: id, t: P.passo % 2 ? 't' : 'd', v: P.bozze?.[id] ?? (P.passo % 2 ? '' : []) };
   function seTutti(P, ora) {
-    const k = attesa(P); if (!P.quad.every(q => q.voci[k])) return;
+    const k = attesa(P); for (const id of P.ordine) if (perId(P, id)?.fuori) { const q = P.quad[quadernoDi(P, id)]; q.voci[k] ??= resto(P, id, q); } // chi è uscito non si aspetta
+    if (!P.quad.every(q => q.voci[k])) return;
     if (P.fase === 'scegli') { P.fase = 'gioca'; P.passo = 0; } else if (P.passo + 1 < P.nPassi) P.passo++;
-    else { P.fase = 'mostra'; P.scad = null; P.mostra = { q: 0, n: 1, voto: false }; return; }
-    avviaTempo(P, ora);
+    else { P.fase = 'mostra'; P.scad = null; P.bozze = {}; P.mostra = { q: 0, n: 1, voto: false }; return; }
+    avviaTempo(P, ora); seTutti(P, ora);
   }
   function chiudiPasso(P, ora) {
     const k = attesa(P);
     for (const id of P.ordine) {
-      const q = P.quad[quadernoDi(P, id)]; if (q.voci[k]) continue;
-      q.voci[k] = P.fase === 'scegli' ? { da: id, t: 't', v: q.opz[0] } : P.passo % 2 ? { da: id, t: 't', v: '' } : { da: id, t: 'd', v: [] };
+      const q = P.quad[quadernoDi(P, id)]; q.voci[k] ??= resto(P, id, q);
     }
     seTutti(P, ora);
   }
@@ -103,6 +105,8 @@
   }
   // Il voto si chiude da solo quando il proprietario ha premiato e hanno votato tutti quelli collegati.
   function forseChiudi(P, q, presenti) { if (q.premiato && !q.votato && giudici(P, q).every(id => q.vic?.[id] !== undefined || presenti && !presenti.includes(perId(P, id)?.io))) chiudiVoto(P, q); }
+  // Uno se ne va a partita in corso: se si aspettava solo lui, si va avanti.
+  function via(P, g, ora, presenti) { g.fuori = true; if (P.fase === 'scegli' || P.fase === 'gioca') seTutti(P, ora); else if (P.fase === 'mostra' && P.mostra.voto) forseChiudi(P, P.quad[P.mostra.q], presenti); }
   function vota(P, scelte, presenti) {
     const q = P.quad[P.mostra.q], ok = votabili(q); if (!Array.isArray(scelte)) return false;
     const s = [...new Set(scelte)]; if (!s.length || s.length > P.cfg.premi || !s.every(i => ok.includes(i))) return false;
@@ -133,7 +137,7 @@
     if (a.t === 'capo') { if (!presenti || presenti.includes(P.capo)) return false; P.capo = io; return true; }
     const g = chi(P, io), lascia = a.t === 'esco' && io === P.capo && P.gioc.find(x => x !== g && !x.fuori && presenti?.includes(x.io)); if (lascia) P.capo = lascia.io;
     if (!g) return !!lascia;
-    if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else g.fuori = true; return true; }
+    if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
       const q = P.quad[P.mostra.q];
@@ -145,6 +149,7 @@
     if (P.fase !== 'scegli' && P.fase !== 'gioca') return false;
     const k = attesa(P), i = quadernoDi(P, g.id); if (i < 0 || P.quad[i].voci[k]) return false;
     const q = P.quad[i]; let v;
+    if (a.t === 'bozza') { if (P.fase !== 'gioca') return false; (P.bozze ??= {})[g.id] = P.passo % 2 ? testo(a.v, 60) : pulisciDisegno(a.v); return true; }
     if (P.fase === 'scegli') { const w = q.opz.includes(a.v) ? a.v : testo(a.v, 40); if (a.t !== 'titolo' || !w) return false; v = { da: g.id, t: 't', v: w }; }
     else if (P.passo % 2) { if (a.t !== 'titolo') return false; v = { da: g.id, t: 't', v: testo(a.v, 60) }; }
     else { if (a.t !== 'disegno') return false; v = { da: g.id, t: 'd', v: pulisciDisegno(a.v) }; }
@@ -156,7 +161,7 @@
   function comando(P, c, ora, presenti) {
     if (c.t === 'cfg') { if (P.fase !== 'attesa') return false; P.cfg = pulisciCfg({ ...P.cfg, ...c.cfg }); return true; }
     if (c.t === 'avvia') return avvia(P, presenti, ora);
-    if (c.t === 'togli') { const g = perId(P, c.id); if (!g) return false; if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else g.fuori = true; return true; }
+    if (c.t === 'togli') { const g = perId(P, c.id); if (!g) return false; if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
     if (c.t === 'chiudi') { if (P.fase !== 'scegli' && P.fase !== 'gioca') return false; P.scad = Math.min(P.scad ?? Infinity, ora); return true; } // i telefoni consegnano da soli quel che hanno
     if (c.t === 'avanti') return avanti(P, true);
     if (c.t === 'finisci') { if (P.fase !== 'classifica') return false; P.fase = 'finale'; return true; }
