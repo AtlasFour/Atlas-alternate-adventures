@@ -18,7 +18,7 @@ export async function gestisci(m, { G, db, avvisa }) {
   for (let n = 0; ; n++) {
     r = await db.leggi(cod, io, se); if (!r) return { manca: 1 };
     if (m.crea && r.stato.capo !== io) return { manca: 1 };
-    const ora = Date.now(); let nuovo = G.tic(r.stato, ora); no = [];
+    const ora = Date.now(); let nuovo = G.tic(r.stato, ora, r.presenti); no = [];
     for (const a of mosse) {
       if (a.c?.t === 'fine' && r.stato.capo === io) { await db.elimina(cod); avvisa(cod, null); return { manca: 1 }; }
       let ok = false; try { ok = a.c ? G.comandoDi(r.stato, io, a, ora, r.presenti) : G.mossa(r.stato, io, a, ora, r.presenti); } catch (e) { /* mossa malfatta */ }
