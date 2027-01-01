@@ -18,6 +18,7 @@ export async function gestisci(m, { G, db, avvisa }) {
   for (let n = 0; ; n++) {
     r = await db.leggi(cod, io, se); if (!r) return { manca: 1 };
     if (m.crea && r.stato.capo !== io) return { manca: 1 };
+    G.riprendi(r.stato);
     const ora = Date.now(); let nuovo = G.tic(r.stato, ora, r.presenti); no = [];
     const buone = []; let detto = nuovo;
     for (const a of mosse) {

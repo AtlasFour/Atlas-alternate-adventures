@@ -219,5 +219,7 @@
   // A chi serve saperlo: le scelte interne a una torre non svegliano i telefoni delle altre, le bozze nessuno.
   const DENTRO = ['metti', 'nota', 'dico', 'tento'];
   const riguarda = (P, io, mosse) => mosse.length && mosse.every(a => a.t === 'bozza') ? -1 : mosse.length && mosse.every(a => DENTRO.includes(a.t)) ? chi(P, io)?.sq : undefined;
-  return { riguarda, MIN, MAX, SCELTE, nuova, mossa, comandoDi, tic, prossimo, vista, pos, difetto, piatto, stacca: () => ({}) };
+  // Le partite nate prima che si potessero avere tre o quattro torri.
+  const riprendi = P => { if (P.n) return; for (const [k, v] of Object.entries(vuota(2))) if (P[k] === undefined) P[k] = v; P.cfg = pulisciCfg(P.cfg); };
+  return { riprendi, riguarda, MIN, MAX, SCELTE, nuova, mossa, comandoDi, tic, prossimo, vista, pos, difetto, piatto, stacca: () => ({}) };
 });

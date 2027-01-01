@@ -86,4 +86,6 @@ const SI = [1, 1, 1, 1], NO = [0, 0, 0, 0];
   let r = await di({ io: io(0), m: [{ x: 'yyyy', c: { t: 'avvia' }, pos: '1-0-attesa-0' }] }); assert.equal(r.s.fase, 'scrivi'); assert.equal(r.s.gioc.length, 26);
   const V = await Promise.all([...Array(26)].map(async (_, i) => (await di({ io: io(i) })).s)); await Promise.all(V.map((v, i) => v.cod && di({ io: io(i), m: [{ t: 'suona', v: indizi(), pos: v.pos, x: 'zzzz' + i }] }))); r = await di({ io: io(0) }); assert.equal(r.s.fase, 'ascolta'); avvisi.length = 0;
   const no = (await Promise.all(V.map((v, i) => !v.cod && di({ io: io(i), m: [{ t: 'metti', i: i % 3, n: 1 + i % 4, pos: r.s.pos, x: 'wwww' + i }] })))).filter(x => x && x.no.length); assert.equal(no.length, 0); assert(avvisi.length >= 22 && avvisi.every(s => s >= 0 && s < 4)); console.log('26 entrano insieme in', entrata, 'ms'); }
+{ // una partita nata con la versione di prima si riapre con due torri, e si gioca
+  for (const inizia of [false, true]) { const t = tavolo(4); if (inizia) t.cmd({ t: 'avvia' }); const P = t.P, prima = JSON.parse(JSON.stringify(P)); for (const k of ['n', 'propR', 'confR', 'conts', 'contati']) delete P[k]; delete P.cfg.torri; G.riprendi(P); assert.deepEqual(JSON.parse(JSON.stringify(P)), { ...prima }); assert.equal(G.vista(P, io(0), t.q, T).cfg.torri, 2); } }
 console.log('tutto bene');
