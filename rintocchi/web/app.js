@@ -46,16 +46,26 @@ let brano = null; const suona = () => leggi('musica') ?? tv;
 function musica() { if (!S || !suona() || document.visibilityState !== 'visible') return void brano?.pause(); const f = `musica/${S.fase === 'ascolta' || S.fase === 'scrivi' ? 'bruma' : 'notte'}.mp3`; if (!brano?.src.endsWith(f)) { brano?.pause(); brano = new Audio(f); brano.loop = true; brano.volume = .3; } brano.play().catch(() => {}); }
 FA.musica = (_, b) => { scrivi('musica', !suona()); b.textContent = 'Musica: ' + (suona() ? 'sì' : 'no'); musica(); }; document.addEventListener('visibilitychange', musica);
 
-// ---- schermo intero: parte da solo entrando in partita; chi lo toglie non se lo ritrova. Safari su iPhone non lo permette alle pagine: lì serve la schermata Home.
-// «daApp» si guarda solo all'apertura: dopo, anche lo schermo intero del browser risulterebbe come app installata.
-const H = document.documentElement, puo = !!(H.requestFullscreen || H.webkitRequestFullscreen), eIntero = () => !!(document.fullscreenElement || document.webkitFullscreenElement), daApp = (x => () => x)(navigator.standalone === true || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches)), tocco = matchMedia('(pointer:coarse)').matches;
-async function riempi() { try { await (H.requestFullscreen ? H.requestFullscreen({ navigationUI: 'hide' }) : H.webkitRequestFullscreen()); } catch (e) { /* il browser non vuole: si gioca lo stesso */ } }
-const daSolo = () => { if (puo && tocco && !daApp() && !eIntero() && leggi('intero') !== false) riempi(); };
+// ---- schermo intero: parte da solo entrando in partita; chi lo toglie non se lo ritrova finché non ricarica.
+// Certi browser dentro altre app, e Safari su iPhone, non lo permettono: allora si spiega come fare, con il motivo.
+const H = document.documentElement, chiedi = H.requestFullscreen || H.webkitRequestFullscreen, permesso = document.fullscreenEnabled ?? document.webkitFullscreenEnabled, puo = !!chiedi && permesso !== false, android = /Android/i.test(navigator.userAgent);
+const eIntero = () => !!(document.fullscreenElement || document.webkitFullscreenElement), tocco = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+// Aperto dall'icona e già senza barre: non c'è niente da togliere. Si guarda solo all'apertura.
+const daApp = (x => () => x)(navigator.standalone === true || matchMedia('(display-mode:fullscreen)').matches);
+let spento = false, spiegato = false;
+async function riempi(voluto) {
+  let no = puo ? '' : 'funzione assente';
+  if (puo) { try { await chiedi.call(H, { navigationUI: 'hide' }); } catch (e) { no = e?.message || e?.name || 'rifiutato'; } await new Promise(si => setTimeout(si, 600)); if (!eIntero() && !spento) no ||= 'nessuna risposta'; else no = ''; }
+  if (no && (voluto || !spiegato)) { spiegato = true; spiegaIntero(no); }
+}
+const inChrome = () => `intent://${location.host}/${tav ? `?${tv ? 'tv' : 't'}=${tav.cod}` : ''}#Intent;scheme=https;package=com.android.chrome;end`;
+function spiegaIntero(no) {
+  const passi = v => `<ol class="regole">${v.map((t, i) => `<li>${campana(i + 1)}<span>${t}</span></li>`).join('')}</ol>`;
+  foglio(`<h2>La barra resta</h2>${android ? `<p>Questo browser non lascia togliere la barra alla pagina. Succede quando il gioco è aperto dentro un’altra app.</p><a class="tasto" href="${esc(inChrome())}">Apri in Chrome</a>${tav ? `<p>In Chrome ${tv ? 'il tabellone riparte da solo. Se aveva i comandi, dopo mezzo minuto riprendili dal menu' : 'ritrovi la partita: tocca il tuo nome'}. Il codice è <b>${esc(tav.cod)}</b>.</p>` : ''}` : `<p>Su iPhone il browser non lo permette alle pagine. Si fa così, una volta sola:</p>${passi(['Apri questa pagina in Safari e tocca <b>Condividi</b>.', 'Scegli <b>Aggiungi alla schermata Home</b>.', 'Apri Rintocchi dalla nuova icona ed entra con il codice della partita.'])}`}<p class="tenue">Motivo: ${esc(no)}</p><button class="no" data-fa="chiudiFoglio">Chiudi</button>`);
+}
+const daSolo = () => { if ((puo || android) && tocco && !daApp() && !eIntero() && !spento && !(spiegato && !puo)) riempi(); };
 const tastoIntero = () => daApp() ? '' : `<button data-fa="intero">${eIntero() ? 'Esci dallo schermo intero' : 'Schermo intero'}</button>`;
-FA.intero = () => {
-  if (!puo) return foglio('<h2>Schermo intero</h2><p>Su iPhone il browser non lo permette alle pagine. Si fa così, una volta sola:</p><ol class="regole"><li>' + campana(1) + '<span>Apri questa pagina in Safari e tocca <b>Condividi</b>.</span></li><li>' + campana(2) + '<span>Scegli <b>Aggiungi alla schermata Home</b>.</span></li><li>' + campana(3) + '<span>Apri Rintocchi dalla nuova icona ed entra con il codice della partita.</span></li></ol><button class="no" data-fa="chiudiFoglio">Chiudi</button>');
-  foglio(''); if (eIntero()) { scrivi('intero', false); (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { scrivi('intero', true); riempi(); }
-};
+FA.intero = () => { foglio(''); if (eIntero()) { spento = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { spento = false; riempi(true); } };
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { const b = document.querySelector('#app [data-fa=intero]:not(.tasto-intero)'); if (b) b.textContent = eIntero() ? 'Esci dallo schermo intero' : 'Schermo intero'; });
 // Durante la partita basta toccare un punto qualsiasi per tornarci; non mentre si scrive, per non far ballare la tastiera.
 document.addEventListener('click', e => { const t = e.target; if (t.closest('input,select,label,[data-fa=intero],[data-fa^=esci]')) return; if (tav || t.closest('[data-fa=apri],[data-fa=nuovaTv],form[data-invia] button')) daSolo(); });
@@ -161,13 +171,13 @@ FA.esciSicuro = (_, b) => dueVolte(b, () => FA.esci()); FA.esci = () => { if (S?
 
 // ---- il tabellone: solo quello che possono sapere tutti
 function tabellone() {
-  const f = S.fase, tasto = `<button class="tondo tasto-tv" data-fa="menu" aria-label="Menu">${menu}</button>${puo && !daApp() ? '<button class="tondo tasto-tv tasto-intero" data-fa="intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : ''}`; let h;
+  const f = S.fase, tasto = `<button class="tondo tasto-tv" data-fa="menu" aria-label="Menu">${menu}</button>${!daApp() ? '<button class="tondo tasto-tv tasto-intero" data-fa="intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : ''}`; let h;
   if (f === 'attesa') h = () => `<div class="ingresso"><div class="insegna"><h1>Rintocchi</h1><p>di Aldervane</p></div><div class="pagina invito"><div id="qr"></div><div><h2>Entrate!</h2><p>Inquadrate il QR con il telefono.</p><b class="codice">${esc(tav.cod)}</b><p class="tenue">${manca()}</p>${avvio('Cominciamo')}</div></div></div>${squadre()}`;
   else { const q = S.quale, u = S.storia.at(-1), lato = s => `<section class="pagina reg torre${s}"><h1>${TORRI[s]}</h1>${S.solo === s ? `<ul class="attori">${S.gioc.filter(x => x.sq === s && !x.fuori).map(x => attore(x.id, 'grave', '<span>ascolta da solo</span>')).join('')}</ul>` : f === 'finale' ? '' : quadro(s)}${f === 'finale' && S.tutte[s].length ? tutte().split('</section>')[S.solo != null ? 0 : s] + '</section>' : ''}</section>`;
     const mezzo = f === 'scrivi' ? `<h1>I campanari scrivono</h1><ul class="attori">${[0, 1].filter(s => S.camp[s]).map(s => attore(S.camp[s], S.scritto[s] ? 'sorriso' : 'grave', `<span>${S.scritto[s] ? 'ha finito' : 'sta scrivendo'}</span>`)).join('')}</ul>` : f === 'ascolta' ? `<h1>${TORRI[q]}</h1>${S.ind.map(w => `<div class="voce-i"><b>${esc(w || '(muta)')}</b></div>`).join('')}<p class="centro">${S.origlia ? 'Chi scopre il codice?' : 'Al primo giro indovinano solo i compagni.'}</p>` : f === 'svela' ? `<h1>Il codice era…</h1><div class="centro">${svelato(u)}</div>` : f === 'spareggio' ? '<h1>Spareggio</h1><p>Ogni torre scrive i nomi delle campane rivali.</p>' : fine();
     h = () => `${segni()}<div class="tavolone">${lato(0)}<section class="pagina mezzo torre${q}">${tempo()}<p class="centro tenue">Giro ${S.giro} di ${S.giri}</p>${mezzo}${S.capo && f === 'svela' ? '<button class="si" data-fa="avanti">Avanti</button>' : ''}${f === 'finale' ? avvio('Un’altra partita') : ''}</section>${lato(1)}</div>`; }
   schermo('tv|' + JSON.stringify([S.pos, S.gioc, S.scritto, S.camp, S.capo, S.cfg, S.resta != null]), 'torre', () => `<section class="piazza">${tasto}${h()}</section>`, f === 'attesa' ? qr : null);
 }
-// ---- partenza: il QR porta a #t=CODICE
-function parti() { const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, aCaso(), { tv: true }) : arrivo(c); } const o = leggi('tavolo'); if (o) return entra(o.cod, o.io, o); casa(); }
+// ---- partenza: il QR porta a #t=CODICE; «Apri in Chrome» a ?t= o ?tv=, perché lì il cancelletto è già occupato
+function parti() { const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash) || /^\?(t|tv)=([A-Za-z]{6})$/.exec(location.search); if (m) { history.replaceState(null, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, aCaso(), { tv: true }) : arrivo(c); } const o = leggi('tavolo'); if (o) return entra(o.cod, o.io, o); casa(); }
 addEventListener('hashchange', () => { if (/^#tv?=/.test(location.hash)) parti(); }); parti();
