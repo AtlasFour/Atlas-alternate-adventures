@@ -18,13 +18,15 @@ Regole a scelta: giri, quante volte si indovina, un disegno in più alla fine, t
 
 ## Tabellone
 
-- **TV con browser**: si apre il gioco lì, «Questo è lo schermo della TV», e si scrive il codice. La TV può anche ospitare la partita.
-- **Chromecast o duplicazione dello schermo**: si duplica il telefono che ospita e si sceglie «Questo telefono fa da tabellone». Quel telefono non gioca, perché si vedrebbe tutto.
+- **TV con browser**: si apre il gioco lì, «Questo è lo schermo della TV», e si scrive il codice. La TV può anche aprire la partita.
+- **Chromecast o duplicazione dello schermo**: si duplica il telefono che ha i comandi e si sceglie «Questo telefono fa da tabellone». Quel telefono non gioca, perché si vedrebbe tutto.
 - **Da computer** con Chrome: «Trasmetti il tabellone» (non ancora provato con un Chromecast vero).
 
 ## Com'è fatto
 
-Solo file statici, niente da compilare e niente server nostro. Chi ospita tiene la partita; i telefoni si trovano con PeerJS e parlano tra loro via WebRTC. Se non ci riescono, i messaggi passano cifrati da un servizio MQTT pubblico.
+Le pagine sono file statici, niente da compilare. La partita invece sta su Supabase (progetto `dawildtorio`, schema `scarabocchi`), non nel telefono di chi l'ha aperta: chiunque può chiudere il gioco e gli altri continuano. Chi ha i comandi può uscire e passano a un altro; se sparisce, chiunque può prenderli.
+
+Ogni telefono manda le mosse alla funzione `scarabocchi`, che applica le regole di `logica.js`, salva e risponde con quello che quel telefono può vedere. Supabase Realtime avvisa gli altri che c'è qualcosa di nuovo, senza dire cosa. Aprire una partita cancella quelle ferme da più di un giorno.
 
 | File | Cosa fa |
 | --- | --- |
@@ -32,9 +34,15 @@ Solo file statici, niente da compilare e niente server nostro. Chi ospita tiene 
 | `parole.js` | le parole, divise in gruppi: si aggiungono qui |
 | `tela.js` | foglio da disegno, secchiello, disegni che si rifanno da soli |
 | `avatar.js` | razze, classi e colori sopra `sprite-forge.js` |
-| `tavolo.js` | collegamento tra telefoni, preso da `carcassonne/` |
+| `tavolo.js` | collegamento con la partita sul server |
+| `server/cuore.mjs` | il tavolo sul server: applica le mosse e risponde |
+| `server/funzione.mjs`, `server/tavolo.sql` | la funzione e le tabelle su Supabase |
 | `app.js`, `style.css` | schermate |
 
-La cartella è autonoma. Per provarla: `python3 -m http.server 8000` da qui dentro, poi http://localhost:8000. Perché entrino altri telefoni serve un indirizzo https (GitHub Pages): i collegamenti cifrati non partono da un indirizzo http di casa.
+La cartella è autonoma. Per provarla: `python3 -m http.server 8000` da qui dentro, poi http://localhost:8000.
 
-Test: `node tests/logica.test.js`. Crediti di immagini e caratteri in `CREDITI.md`.
+**Se cambi `logica.js`, `parole.js` o `server/`** va ripubblicata anche la funzione su Supabase, altrimenti il server usa le regole vecchie: dopo il push, il suo `index.ts` è una riga sola, con il commit nuovo al posto di COMMIT (e `verify_jwt` spento, perché si entra con il codice della partita):
+
+`import 'https://raw.githubusercontent.com/AtlasFour/Atlas-alternate-adventures/COMMIT/scarabocchi/server/funzione.mjs';`
+
+Test: `node tests/logica.test.js` e `node tests/tavolo.test.mjs`. Crediti di immagini e caratteri in `CREDITI.md`.

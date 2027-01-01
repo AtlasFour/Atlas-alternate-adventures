@@ -25,6 +25,7 @@ jobs:
           node tests/engine.test.js
           node carcassonne/tests/logica.test.js
           node scarabocchi/tests/logica.test.js
+          node scarabocchi/tests/tavolo.test.mjs
 
       - name: Prepara i file dell'app
         run: |
@@ -36,7 +37,7 @@ jobs:
           rm -r _site/carcassonne/tests
           sed -i "s/const CACHE = 'carca-v[0-9]*'/const CACHE = 'carca-${GITHUB_SHA::7}'/" _site/carcassonne/sw.js
           cp -r scarabocchi _site/scarabocchi
-          rm -r _site/scarabocchi/tests
+          rm -r _site/scarabocchi/tests _site/scarabocchi/server
           sed -i "s/const CACHE = 'scara-v[0-9]*'/const CACHE = 'scara-${GITHUB_SHA::7}'/" _site/scarabocchi/sw.js
 
       - uses: actions/configure-pages@v5

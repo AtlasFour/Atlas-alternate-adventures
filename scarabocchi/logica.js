@@ -1,5 +1,5 @@
 // Le regole del gioco, senza schermo né rete: si prova con node tests/logica.test.js
-// Il telefono che ospita tiene la partita vera (P); gli altri mandano mosse e ricevono una vista fatta per loro.
+// La partita vera (P) sta sul server (server/cuore.mjs); i telefoni mandano mosse e ricevono una vista fatta per loro.
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./parole.js')); else root.GIOCO = make(root.PAROLE); })(typeof self !== 'undefined' ? self : this, function (PAROLE) {
   'use strict';
   const MAX = 12, MIN = 3, GRAZIA = 3500, LATO = 800, MAX_NUMERI = 30000, COLORI = 16;
@@ -41,7 +41,7 @@
     return Math.round(cfg.giri * (t + n * (p * 5 + 12)) / 60);
   }
 
-  const nuova = cfg => ({ v: 1, part: 1, fase: 'attesa', cfg: pulisciCfg(cfg), gioc: [], conta: 0, giro: 0, ordine: [], quad: [], passo: 0, scad: null, mostra: null, usate: [], album: [] });
+  const nuova = cfg => ({ v: 1, part: 1, fase: 'attesa', cfg: pulisciCfg(cfg), capo: '', gioc: [], conta: 0, giro: 0, ordine: [], quad: [], passo: 0, scad: null, mostra: null, usate: [], album: [] });
   const chi = (P, io) => io ? P.gioc.find(g => g.io === io) : undefined;
   const perId = (P, id) => P.gioc.find(g => g.id === id);
 
@@ -122,13 +122,17 @@
     return true;
   }
 
+  const dove = P => P.fase === 'attesa' ? '' : ['scegli', 'gioca', 'mostra'].includes(P.fase) ? pos(P) : P.fase;
   // Mosse di chi gioca. pos dice a quale passo si riferisce la mossa: quelle in ritardo si scartano.
   const pos = P => P.part + '.' + P.giro + '.' + (P.fase === 'mostra' ? 'm' + P.mostra.q + '.' + P.mostra.n + (P.mostra.voto ? 'v' : '') : P.fase === 'scegli' ? 's' : P.passo);
   function mossa(P, io, a, ora, presenti) {
     if (a.t === 'profilo') return profilo(P, io, a);
     // Chi ha cambiato browser o telefono riprende il suo posto, se lì non c'è più nessuno collegato.
-    if (a.t === 'sono') { const x = perId(P, a.id); if (!x || chi(P, io) || !presenti || typeof io !== 'string' || io.length < 6 || !x.fuori && presenti.includes(x.io)) return false; x.io = io; x.fuori = false; return true; }
-    const g = chi(P, io); if (!g) return false;
+    if (a.t === 'sono') { const x = perId(P, a.id); if (!x || chi(P, io) || !presenti || typeof io !== 'string' || io.length < 6 || !x.fuori && presenti.includes(x.io)) return false; if (P.capo === x.io) P.capo = io; x.io = io; x.fuori = false; return true; }
+    // I comandi si prendono solo se chi li aveva non è più collegato; se esce, passano a uno di quelli rimasti.
+    if (a.t === 'capo') { if (!presenti || presenti.includes(P.capo)) return false; P.capo = io; return true; }
+    const g = chi(P, io), lascia = a.t === 'esco' && io === P.capo && P.gioc.find(x => x !== g && !x.fuori && presenti?.includes(x.io)); if (lascia) P.capo = lascia.io;
+    if (!g) return !!lascia;
     if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else g.fuori = true; return true; }
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
@@ -146,6 +150,8 @@
     else { if (a.t !== 'disegno') return false; v = { da: g.id, t: 'd', v: pulisciDisegno(a.v) }; }
     q.voci[k] = v; seTutti(P, ora); return true;
   }
+  // Un comando arrivato dalla rete: vale solo da chi li ha, e (tranne regole e giocatori) solo per il momento in cui è partito.
+  const comandoDi = (P, io, a, ora, presenti) => io === P.capo && (['cfg', 'togli'].includes(a.c.t) || a.pos === dove(P)) && comando(P, a.c, ora, presenti);
   // Comandi di chi ospita.
   function comando(P, c, ora, presenti) {
     if (c.t === 'cfg') { if (P.fase !== 'attesa') return false; P.cfg = pulisciCfg({ ...P.cfg, ...c.cfg }); return true; }
@@ -162,11 +168,13 @@
   // I disegni viaggiano a parte: nella vista c'è solo il loro nome, "partita-giro-quaderno-voce".
   const quaderni = (P, giro) => giro <= P.album.length ? P.album[giro - 1] : giro === P.giro ? P.quad : null;
   function disegno(P, k) { const m = /^(\d+)-(\d+)-(\d+)-(\d+)$/.exec(k), v = m && +m[1] === P.part && quaderni(P, +m[2])?.[+m[3]]?.voci[+m[4]]; return v && v.t === 'd' ? v.v : null; }
+  // Sul server i disegni stanno in una tabella loro: qui si staccano dalla partita, e al loro posto resta un segno.
+  function stacca(P) { const r = {}; P.quad.forEach((q, qi) => q.voci.forEach((v, i) => { if (v.t === 'd' && v.v.length && v.v[0] !== 0) { r[`${P.part}-${P.giro}-${qi}-${i}`] = v.v; v.v = [0]; } })); return r; }
   const voce = (P, giro, qi, v, i) => v.t === 'd' ? { da: v.da, d: `${P.part}-${giro}-${qi}-${i}`, vuoto: !v.v.length } : { da: v.da, w: v.v };
 
   function vista(P, io, presenti, ora) {
     const g = chi(P, io), fatti = k => id => { const i = quadernoDi(P, id); return i >= 0 && !!P.quad[i].voci[k]; }, inGioco = P.fase === 'scegli' || P.fase === 'gioca', fatto = inGioco ? fatti(attesa(P)) : () => false;
-    const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, salta: !!P.salta, pos: P.fase === 'attesa' ? '' : P.fase === 'mostra' || inGioco ? pos(P) : P.fase, tu: g && !g.fuori ? g.id : null,
+    const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, salta: !!P.salta, pos: dove(P), capo: !!io && io === P.capo, capoVia: !presenti.includes(P.capo), capoNome: chi(P, P.capo)?.nome || '', tu: g && !g.fuori ? g.id : null,
       resta: P.scad == null ? null : Math.max(0, P.scad - ora),
       gioc: P.gioc.filter(x => !x.fuori || P.ordine.includes(x.id) || x.punti || P.album.length).map(x => ({ id: x.id, nome: x.nome, av: x.av, punti: x.punti, qui: !x.fuori && presenti.includes(x.io), fuori: !!x.fuori, gioca: P.ordine.includes(x.id), fatto: fatto(x.id) })) };
     if (inGioco && g && P.ordine.includes(g.id) && !fatto(g.id)) {
@@ -180,5 +188,5 @@
     if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, pVic: q.pVic || 0, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
     return r;
   }
-  return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa, comando, tic, vista, disegno, testo };
+  return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa, comando, comandoDi, tic, vista, disegno, stacca, testo };
 });

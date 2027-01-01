@@ -1,4 +1,4 @@
-// Schermate e collegamenti. Chi ospita tiene la partita vera (P); tutti, lui compreso, disegnano la vista S che ricevono.
+// Schermate. La partita sta sul server (tavolo.js ci parla); ogni telefono disegna la vista S che riceve.
 'use strict';
 const $ = s => document.querySelector(s), G = GIOCO, A = AVATAR, T = TAVOLO;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -7,9 +7,8 @@ const scrivi = (k, v) => { try { v == null ? localStorage.removeItem('scara-' + 
 const aCaso = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
 const ICO = { penna: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>', gomma: '<path d="M4 15l9-10 7 6-8 9H8zM9 10l7 6"/>', secchio: '<path d="M4 12l8-8 8 8-8 8zM4 12h16M12 4V2"/><path d="M21 15c1.500 2 1.500 4 0 4s-1.500-2 0-4z"/>', annulla: '<path d="M9 5L4 10l5 5M5 10h9a5 5 0 010 10h-3"/>', rifai: '<path d="M15 5l5 5-5 5M19 10h-9a5 5 0 000 10h3"/>', cestino: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', dado: '<path d="M4 4h16v16H4zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', ok: '<path d="M5 13l4 4L19 7"/>', stella: '<path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200-5.600-3-5.600 3 1.200-6.200L3 9.600l6.300-.8z"/>', nota: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', colori: '<path d="M12 3a9 9 0 100 18c2 0 2-1.500 1.300-2.600C12.500 17 13.500 15.500 15 15.500h2.500A3.500 3.500 0 0021 12c0-5-4-9-9-9zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/>', tv: '<path d="M3 5h18v12H3zM8 21h8"/>' };
 const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
-let ruolo = null, P = null, S = null, tav = null, io = null, tv = false, limite = null, inviato = null, entrato = false, chiesto = 0, veglia = null;
+let ruolo = null, S = null, tav = null, io = null, tv = false, limite = null, inviato = null, entrato = false, chiesto = 0, veglia = null;
 const mioProfilo = () => leggi('io') || { nome: '', a: A.nuovo() };
-const presenti = () => [...(tav?.presenti?.() || []), ...(ruolo === 'host' ? [io] : [])];
 const link = () => location.origin + location.pathname + '#t=' + tav.cod;
 
 let avvisoT; function avvisa(t) { const a = $('#avviso'); a.textContent = t; a.hidden = false; clearTimeout(avvisoT); avvisoT = setTimeout(() => { a.hidden = true; }, 3600); }
@@ -23,7 +22,7 @@ FA.chiudiFoglio = () => foglio('');
 
 // ---- disegni: arrivano uno per uno, si tengono da parte e si dipingono dove servono
 const cassetto = new Map(); let banco;
-const prendi = k => ruolo === 'host' ? G.disegno(P, k) : cassetto.get(k);
+const prendi = k => cassetto.get(k);
 function riempi(ridomanda) {
   const servono = new Set();
   for (const c of document.querySelectorAll('canvas.dis:not([data-fatto])')) {
@@ -37,30 +36,26 @@ riempi.chiesti = new Set();
 const dis = (k, o = {}) => `<canvas class="dis" data-d="${esc(k)}" ${o.rivedi ? 'data-rivedi="1"' : ''} data-lato="${o.lato || 400}" width="8" height="8" role="img" aria-label="Disegno"></canvas>`;
 
 // ---- collegamenti
-let salvaT; const salvaHost = () => { clearTimeout(salvaT); salvaT = setTimeout(() => { if (ruolo === 'host' && !scrivi('host', { cod: tav.cod, io, P, tv })) scrivi('host', { cod: tav.cod, io, tv, P: { ...P, album: [] } }); }, 300); };
-function novita() { if (ruolo !== 'host') return; ricevi(G.vista(P, io, presenti(), Date.now())); tav.aggiorna(); salvaHost(); }
-function ospita(v) {
-  lascia(); ruolo = 'host'; io = v?.io || aCaso(); P = v?.P || G.nuova(leggi('cfg')); tv = !!v?.tv; const cod = v?.cod || T.nuovoCodice();
-  tav = T.ospita(cod, { stato: k => G.vista(P, k, presenti(), Date.now()), disegno: k => G.disegno(P, k), mossa: (a, k) => { if (k !== 'tv' && k !== io && G.mossa(P, k, a, Date.now(), presenti())) novita(); return true; }, cambia: () => novita() });
-  P.scad = P.scad && v ? Math.max(P.scad, Date.now() + 15000) : P.scad; novita();
-}
-function entra(cod, k, coda = []) {
-  lascia(); ruolo = k === 'tv' ? 'tv' : 'ospite'; tv = k === 'tv'; io = k; entrato = coda.entrato; chiesto = 0; S = null;
-  const salva = () => scrivi('ospite', { cod, io: k, coda: tav?.coda || [], entrato });
-  tav = T.entra(cod, k, [...coda], { stato(s) { if (!s || typeof s !== 'object' || !Array.isArray(s.gioc)) return false; ricevi(s); return true; }, disegno(n, d) { cassetto.set(n, G.pulisciDisegno(d)); riempi(); }, cambia: disegna, salva, fine() { scrivi('ospite', null); lascia(); casa('Chi ospitava ha chiuso la partita.'); } });
+const salva = () => { if (tav) scrivi('tavolo', { cod: tav.cod, io, tv, coda: tav.coda, entrato }); };
+// o: tv, entrato, coda, crea (per aprire una partita nuova)
+function entra(cod, k, o = {}) {
+  lascia(); ruolo = 'ospite'; tv = !!o.tv; io = k; entrato = !!o.entrato;
+  tav = T.entra(cod, k, o, { stato: ricevi, disegno(n, d) { cassetto.set(n, G.pulisciDisegno(d)); riempi(); }, rifiuto() { inviato = null; }, cambia: disegna, salva,
+    fine(p) { const c = tav.cod, era = S || o.entrato; scrivi('tavolo', null); lascia(); casa(p ? 'In questo momento ci sono troppe partite aperte: riprova più tardi.' : era ? 'La partita è stata chiusa.' : `Non trovo la partita ${c}: controlla il codice.`); } });
   salva(); disegna();
 }
-function lascia() { tav?.chiudi(); tav = null; nuovoDentro = false; brano?.pause(); ruolo = null; P = S = null; tv = false; inviato = limite = null; cassetto.clear(); riempi.chiesti.clear(); foglio(''); chiaveOra = ''; veglia?.release?.().catch(() => {}); veglia = null; }
-function manda(a) { a.pos = S?.pos; if (ruolo === 'host') { if (G.mossa(P, io, a, Date.now())) novita(); else disegna(); } else tav.mossa({ ...a, x: aCaso() }); }
-function comanda(c) { if (ruolo === 'host' && G.comando(P, c, Date.now(), presenti())) { novita(); return true; } return false; }
+const apri = (o = {}) => entra(T.nuovoCodice(), aCaso(), { ...o, entrato: !!o.profilo, crea: { cfg: leggi('cfg'), profilo: o.profilo } });
+function lascia() { tav?.chiudi(); tav = null; nuovoDentro = false; brano?.pause(); ruolo = S = null; tv = false; inviato = limite = null; chiesto = 0; cassetto.clear(); riempi.chiesti.clear(); foglio(''); chiaveOra = ''; veglia?.release?.().catch(() => {}); veglia = null; }
+const manda = a => tav.mossa({ ...a, pos: S?.pos, x: aCaso() }), comanda = c => tav.mossa({ c, pos: S?.pos, x: aCaso() });
 function ricevi(s) {
-  const prima = S; S = s; limite = s.resta == null ? null : Date.now() + s.resta; if (inviato && (inviato.pos !== s.pos || !s.compito || Date.now() - inviato.t > 5000)) inviato = null;
-  if (ruolo === 'ospite') { if (s.tu) { entrato = true; scrivi('ospite', { cod: tav.cod, io, coda: tav.coda, entrato }); } else if (!entrato && !chiesto && (s.fase === 'attesa' || nuovoDentro)) { chiesto = Date.now(); const p = mioProfilo(); tav.mossa({ t: 'profilo', nome: p.nome, av: A.codice(p.a), x: aCaso() }); setTimeout(disegna, 3000); } }
+  const prima = S; S = s; ruolo = s.capo ? 'host' : tv ? 'tv' : 'ospite'; // «host» è chi ha i comandi: può passare di mano
+  limite = s.resta == null ? null : Date.now() + s.resta; if (inviato && (inviato.pos !== s.pos || !s.compito || Date.now() - inviato.t > 5000 && !tav.coda.length)) inviato = null;
+  if (s.tu) entrato = true; else if (ruolo === 'ospite') { if (!entrato && !chiesto && (s.fase === 'attesa' || nuovoDentro)) { chiesto = Date.now(); const p = mioProfilo(); tav.mossa({ t: 'profilo', nome: p.nome, av: A.codice(p.a), x: aCaso() }); setTimeout(disegna, 3000); } }
   if (prima && prima.pos !== s.pos) { if (tv) campana(s.fase === 'mostra' ? 1.5 : 1); if (s.compito && !tv) navigator.vibrate?.(90); foglio(''); }
   musica(); if (!veglia && s.fase !== 'finale') sveglia(); disegna();
 }
 async function sveglia() { if (!navigator.wakeLock || document.visibilityState !== 'visible') return; try { veglia = await navigator.wakeLock.request('screen'); veglia.addEventListener('release', () => { veglia = null; }); } catch (e) { /* batteria scarica o permesso negato */ } }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ruolo) { if (!veglia) sveglia(); if (ruolo === 'host') novita(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ruolo) { if (!veglia) sveglia(); } });
 let suono; document.addEventListener('pointerdown', () => { try { suono ??= new AudioContext(); suono.resume(); } catch (e) { /* senza suono */ } });
 // Una campana fatta di poche onde, per dire «si cambia» a chi guarda altrove.
 function campana(alta) { if (!suono || suono.state !== 'running') return; const t = suono.currentTime; for (const [f, v, d] of [[220, .2, 2.6], [440, .14, 1.9], [528, .09, 1.4], [660, .07, 1.1], [1188, .03, .6]]) { const o = suono.createOscillator(), g = suono.createGain(); o.frequency.value = f * alta; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(suono.destination); o.start(t); o.stop(t + d); } }
@@ -79,7 +74,6 @@ FA.musica = (_, b) => { scrivi('musica', !suona()); musica(); b.outerHTML = tast
 
 // ---- il tempo
 setInterval(() => {
-  if (ruolo === 'host' && G.tic(P, Date.now())) novita();
   if (!S || limite == null) return; const s = Math.max(0, Math.ceil((limite - Date.now()) / 1000));
   for (const e of document.querySelectorAll('.tempo')) { const t = s > 99 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s); if (e.textContent !== t) e.textContent = t; e.classList.toggle('poco', s <= 10); }
   if (!s && S.compito && !inviato && !tv) consegna(true);
@@ -97,24 +91,23 @@ const scritta = v => v.w !== undefined ? `<p class="titolo ${v.w ? v.w.length > 
 
 // ---- casa e personaggio
 function casa(msg) {
-  tv = false; const h = leggi('host'), o = leggi('ospite'); history.replaceState(null, '', location.pathname);
+  tv = false; const o = leggi('tavolo'); history.replaceState(null, '', location.pathname);
   schermo('casa|' + Math.random(), () => `<section class="casa"><div class="insegna"><h1>Scarabocchi</h1><p>di Aldervane</p></div><div class="pagina pila">
     ${msg ? `<p class="nota">${esc(msg)}</p>` : '<p>Disegna una parola e passa il quaderno. Chi lo riceve prova a indovinare, chi viene dopo disegna quello che ha letto.</p>'}
-    ${h?.P?.gioc ? '<button class="si" data-fa="riprendi">Riprendi la partita che ospitavi</button>' : o?.entrato ? '<button class="si" data-fa="rientra">Rientra nella partita</button>' : ''}
-    <button class="${h?.P?.gioc || o?.entrato ? '' : 'si'}" data-fa="nuova">Apri una partita</button><button data-fa="codice">Entra con un codice</button><button class="no" data-fa="schermoTv">${ico('tv')}Questo è lo schermo della TV</button></div></section>`);
+    ${o ? '<button class="si" data-fa="rientra">Rientra nella partita</button>' : ''}
+    <button class="${o ? '' : 'si'}" data-fa="nuova">Apri una partita</button><button data-fa="codice">Entra con un codice</button><button class="no" data-fa="schermoTv">${ico('tv')}Questo è lo schermo della TV</button></div></section>`);
 }
 FA.casa = () => casa();
-FA.riprendi = () => ospita(leggi('host'));
-FA.rientra = () => { const o = leggi('ospite'); entra(o.cod, o.io, Object.assign(o.coda || [], { entrato: true })); };
-FA.nuova = () => personaggio('Apri la partita', () => { ospita(); manda({ t: 'profilo', ...pronto() }); });
+FA.rientra = () => { const o = leggi('tavolo'); entra(o.cod, o.io, o); };
+FA.nuova = () => personaggio('Apri la partita', () => apri({ profilo: pronto() }));
 FA.codice = () => chiediCodice('Entra nella partita', c => arrivo(c));
-FA.schermoTv = () => chiediCodice('Il tabellone', c => { entra(c, 'tv'); campana(1); }, `<p>Scrivi il codice che vedi sul telefono di chi ospita. Qui compariranno disegni, tempi e punti.</p>`, `<p class="o">oppure</p><button data-fa="tvOspita">Apri qui una partita nuova</button><p class="tenue">Giocano tutti dal telefono, questo schermo fa da tabellone e tiene la partita.</p>`);
-FA.tvOspita = () => { ospita(); tv = true; chiaveOra = ''; novita(); };
+FA.schermoTv = () => chiediCodice('Il tabellone', c => { entra(c, aCaso(), { tv: true }); campana(1); }, `<p>Scrivi il codice che vedi sul telefono di chi ospita. Qui compariranno disegni, tempi e punti.</p>`, `<p class="o">oppure</p><button data-fa="tvOspita">Apri qui una partita nuova</button><p class="tenue">Giocano tutti dal telefono, questo schermo fa da tabellone e dà il via.</p>`);
+FA.tvOspita = () => apri({ tv: true });
 function chiediCodice(t, si, sopra = '<p>Sono le sei lettere sotto il QR.</p>', sotto = '') {
   schermo('codice', () => `<section class="casa"><form class="pagina pila"><h1>${t}</h1>${sopra}<input class="cod" name="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codice di sei lettere"><button class="si">Collegati</button>${sotto}<button type="button" class="no" data-fa="casa">Indietro</button></form></section>`, () => {
     const f = $('form'); f.c.focus(); f.onsubmit = e => { e.preventDefault(); const c = f.c.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 6) return avvisa('Il codice è di sei lettere'); si(c); }; });
 }
-function arrivo(cod) { const o = leggi('ospite'); if (o?.cod === cod && o.entrato && o.io !== 'tv') return entra(cod, o.io, Object.assign(o.coda || [], { entrato: true })); personaggio('Entra nella partita', () => entra(cod, o?.cod === cod && o.io !== 'tv' ? o.io : aCaso())); }
+function arrivo(cod) { const o = leggi('tavolo'); if (o?.cod === cod && o.entrato && !o.tv) return entra(cod, o.io, o); personaggio('Entra nella partita', () => entra(cod, o?.cod === cod && !o.tv ? o.io : aCaso())); }
 const pronto = () => { const p = mioProfilo(); return { nome: p.nome, av: A.codice(p.a) }; };
 function personaggio(si, fatto, indietro = () => casa()) {
   const p = mioProfilo(); p.a = { ...A.nuovo(), ...p.a }; let sez = 'razza';
@@ -137,38 +130,42 @@ let disegnaFermo = false, nuovoDentro = false;
 // ---- cosa si vede adesso
 function disegna() {
   if (!ruolo || disegnaFermo && S?.fase === 'attesa') return; disegnaFermo = false;
-  if (!S) return schermo('cerco' + tav?.stato, () => `<section class="casa"><div class="pagina pila"><h1>${tav?.stato === 'chiuso' ? 'Non trovo la partita' : 'Mi collego…'}</h1><p>${tav?.stato === 'chiuso' ? `Il codice <b>${esc(tav.cod)}</b> non risponde. Controlla che sia giusto e che il telefono di chi ospita abbia il gioco aperto: continuo a provare.` : 'Cerco il telefono di chi ospita.'}</p><button data-fa="esci">Lascia perdere</button></div></section>`);
+  if (!S) return schermo('cerco' + tav?.stato, () => `<section class="casa"><div class="pagina pila"><h1>Mi collego…</h1><p>${tav?.stato === 'fuori' ? 'Non riesco a raggiungere il gioco: controlla la connessione, intanto continuo a provare.' : 'Un attimo solo.'}</p><button data-fa="esci">Lascia perdere</button></div></section>`);
   stacco(); if (tv) return disegnaTv();
   if (ruolo === 'ospite' && !S.tu && !entrato && !chiesto) { const v = S.gioc.filter(x => !x.qui); return schermo('chisei' + JSON.stringify(v), () => `<section class="casa"><div class="pagina pila"><h1>Eri già in gioco?</h1><p>La partita è cominciata. ${v.length ? 'Se ti eri scollegato, tocca il tuo nome e riprendi da dove eri.' : 'Se ti eri scollegato aspetta qualche secondo: qui comparirà il tuo nome.'}</p>${v.map(x => `<button class="chisei" data-fa="sono:${x.id}">${volto(x)}${esc(x.nome)}, ${pt(x.punti)}</button>`).join('')}<button class="${v.length ? '' : 'si'}" data-fa="sonoNuovo">No, entro adesso</button></div></section>`); }
   if (ruolo === 'ospite' && !S.tu) return schermo('fuori' + entrato + (Date.now() - chiesto > 2800), () => `<section class="casa"><div class="pagina pila"><h1>${entrato ? 'Sei fuori dalla partita' : 'Busso alla porta…'}</h1>${entrato || Date.now() - chiesto > 2800 ? `<p>${entrato ? 'Puoi rientrare dal prossimo giro.' : `La partita è piena: il massimo è ${G.MAX} giocatori.`}</p><button class="si" data-fa="ribussa">Chiedi di entrare</button><button data-fa="esci">Esci</button>` : ''}</div></section>`);
   ({ attesa: sala, scegli: lavoro, gioca: lavoro, mostra: rivela, classifica: punti, finale: punti })[S.fase]?.();
 }
-function stacco() { let b = $('#stacco'); const giu = ruolo !== 'host' && tav.stato !== 'aperto' && S; if (giu && !b) { b = document.createElement('div'); b.id = 'stacco'; b.textContent = 'Collegamento perso, riprovo…'; document.body.append(b); } else if (!giu) b?.remove(); }
-FA.sono = id => tav.mossa({ t: 'sono', id, x: aCaso() }); FA.sonoNuovo = () => { nuovoDentro = true; ricevi(S); };
+function stacco() { let b = $('#stacco'); const giu = tav.stato === 'fuori' && S; if (giu && !b) { b = document.createElement('div'); b.id = 'stacco'; b.textContent = 'Collegamento perso, riprovo…'; document.body.append(b); } else if (!giu) b?.remove(); vacante(); }
+// Chi aveva i comandi se n'è andato: chiunque può prenderli.
+const perso = () => `${S.capoNome ? esc(S.capoNome) + ' aveva i comandi e si è scollegato.' : 'Chi aveva i comandi si è scollegato.'}`;
+function vacante() { let b = $('#vacante'); const c = S && S.capoVia && !tv && S.tu && !['scegli', 'gioca'].includes(S.fase) && tav.stato === 'aperto'; if (c && !b) { b = document.createElement('div'); b.id = 'vacante'; b.innerHTML = `<span>${perso()}</span><button class="si" data-fa="capo">Li prendo io</button>`; document.body.append(b); } else if (!c) b?.remove(); }
+FA.capo = () => { foglio(''); manda({ t: 'capo' }); };
+FA.sono = id => manda({ t: 'sono', id }); FA.sonoNuovo = () => { nuovoDentro = true; ricevi(S); };
 FA.ribussa = () => { entrato = false; chiesto = 0; nuovoDentro = false; ricevi(S); };
-FA.esci = () => { const o = ruolo; if (o === 'ospite' && tav.stato === 'aperto' && S?.tu) tav.mossa({ t: 'esco', x: aCaso() }); scrivi('ospite', null); setTimeout(() => { lascia(); casa(); }, o === 'ospite' ? 150 : 0); };
+FA.esci = () => { tav.esci({ t: 'esco', x: aCaso() }); lascia(); scrivi('tavolo', null); casa(); };
 
 const num = (v, zero) => v || zero;
 const SCRITTE = { giri: ['Giri', v => v], guess: ['Quante volte si indovina', v => num(v, 'Automatico')], tDisegno: ['Tempo per disegnare', v => v ? v + ' secondi' : 'Senza limite'], tTitolo: ['Tempo per indovinare', v => v ? v + ' secondi' : 'Senza limite'], premi: ['Il proprietario premia', v => v === 1 ? 'Il migliore in assoluto' : 'Un disegno e un titolo'] };
 function riassunto(c, n) { const p = G.passi(c, Math.max(G.MIN, n)), ind = p >> 1; return `Ogni quaderno fa ${p} passaggi: ${Math.ceil(p / 2)} ${p < 3 ? 'disegno' : 'disegni'} e ${ind} ${ind === 1 ? 'titolo' : 'titoli'}. Circa ${G.durata(c, n)} minuti in tutto.` + (p > n && n > 3 ? ' Qualcuno rivedrà lo stesso quaderno.' : '') + (n <= 3 && (c.guess > 1) ? ' In tre si indovina una volta sola.' : ''); }
 function sala() {
   const v = S.gioc, c = S.cfg, host = ruolo === 'host', qui = v.filter(x => x.qui).length, io_ = v.find(x => x.id === S.tu);
-  schermo('sala|' + JSON.stringify([v, c, tav.stato, S.tu]), () => `${testa(host ? 'Chi gioca?' : 'Ci siamo quasi', host ? '' : 'Si comincia quando chi ospita dà il via')}<section class="corpo scorri pila">
-    ${host ? `<div class="invito"><div id="qr"></div><div><p>Inquadrate il QR con il telefono, oppure scrivete il codice</p><b class="codice">${esc(tav.cod)}</b>${tav.stato === 'aperto' ? '' : `<p class="nota">${tav.stato === 'apro' ? 'Apro la partita…' : 'Non riesco a collegarmi, riprovo…'}</p>`}<button data-fa="invita">Manda il link</button></div></div>` : ''}
+  schermo('sala|' + JSON.stringify([v, c, tav.stato, S.tu]), () => `${testa(host ? 'Chi gioca?' : 'Ci siamo quasi', host ? '' : `Si comincia quando ${S.capoNome ? esc(S.capoNome) : 'chi ospita'} dà il via`)}<section class="corpo scorri pila">
+    ${host ? `<div class="invito"><div id="qr"></div><div><p>Inquadrate il QR con il telefono, oppure scrivete il codice</p><b class="codice">${esc(tav.cod)}</b><button data-fa="invita">Manda il link</button></div></div>` : ''}
     ${v.length ? fila(v) : '<p class="tenue">Ancora nessuno.</p>'}
     ${io_ ? '<button data-fa="cambiaMio">Cambia il mio personaggio</button>' : host ? '<button data-fa="giocoIo">Gioco anch’io da questo telefono</button>' : ''}
     ${host ? `<button data-fa="aiutoTv">${ico('tv')}Mostra la partita sulla TV</button><div class="pagina regole"><h2>Regole</h2>${Object.keys(SCRITTE).map(k => `<label>${SCRITTE[k][0]}<select data-c="${k}">${G.SCELTE[k].map(o => `<option value="${o}" ${o === c[k] ? 'selected' : ''}>${SCRITTE[k][1](o)}</option>`).join('')}</select></label>`).join('')}
       ${c.guess ? `<label class="riga"><input type="checkbox" data-c="chiudi" ${c.chiudi ? 'checked' : ''}>Un disegno in più alla fine</label>` : '<p class="tenue">Automatico: il quaderno passa da tutti e finisce con un titolo. Se siete dispari, chi sceglie la parola la fa disegnare al vicino.</p>'}<label class="riga"><input type="checkbox" data-c="arriva" ${c.arriva ? 'checked' : ''}>Punti se la parola finale è vicina alla prima</label><fieldset><legend>Parole</legend>${Object.keys(PAROLE).map(m => `<label class="riga"><input type="checkbox" data-m="${esc(m)}" ${c.mazzi.includes(m) ? 'checked' : ''}>${esc(m)}</label>`).join('')}</fieldset></div>` : ''}
     <p class="tenue">${riassunto(c, qui)}</p></section>${host ? `<footer><button class="si" data-fa="avvia" ${qui < G.MIN ? 'disabled' : ''}>${qui < G.MIN ? `Servono almeno ${G.MIN} giocatori` : 'Cominciamo'}</button></footer>` : ''}`, () => { if (host) { T.qr(link()).then(q => { const e = $('#qr'); if (e) e.innerHTML = q; }); } });
 }
-document.addEventListener('change', e => { const d = e.target.dataset; if (!d.c && !d.m) return; const cfg = d.c ? { [d.c]: e.target.type === 'checkbox' ? e.target.checked : +e.target.value } : { mazzi: [...document.querySelectorAll('[data-m]:checked')].map(x => x.dataset.m) }; if (cfg.mazzi && !cfg.mazzi.length) { e.target.checked = true; return avvisa('Serve almeno un gruppo di parole'); } comanda({ t: 'cfg', cfg }); scrivi('cfg', P.cfg); });
-FA.avvia = () => { if (!comanda({ t: 'avvia' })) avvisa(`Servono almeno ${G.MIN} giocatori collegati`); };
-FA.giocoIo = () => { foglio(''); tv = false; chiaveOra = ''; if (mioProfilo().nome) manda({ t: 'profilo', ...pronto() }); else FA.cambiaMio(); };
+document.addEventListener('change', e => { const d = e.target.dataset; if (!d.c && !d.m) return; const cfg = d.c ? { [d.c]: e.target.type === 'checkbox' ? e.target.checked : +e.target.value } : { mazzi: [...document.querySelectorAll('[data-m]:checked')].map(x => x.dataset.m) }; if (cfg.mazzi && !cfg.mazzi.length) { e.target.checked = true; return avvisa('Serve almeno un gruppo di parole'); } comanda({ t: 'cfg', cfg }); scrivi('cfg', { ...leggi('cfg'), ...S.cfg, ...cfg }); S.cfg = { ...S.cfg, ...cfg }; disegna(); });
+FA.avvia = () => { if (S.gioc.filter(x => x.qui).length >= G.MIN) comanda({ t: 'avvia' }); else avvisa(`Servono almeno ${G.MIN} giocatori collegati`); };
+FA.giocoIo = () => { foglio(''); tv = false; chiaveOra = ''; salva(); if (mioProfilo().nome) manda({ t: 'profilo', ...pronto() }); else FA.cambiaMio(); };
 FA.invita = async () => { const url = link(); try { if (navigator.share) return await navigator.share({ title: 'Scarabocchi di Aldervane', text: 'Vieni a disegnare: codice ' + tav.cod, url }); await navigator.clipboard.writeText(url); avvisa('Link copiato'); } catch (e) { if (e.name !== 'AbortError') avvisa(url); } };
 FA.aiutoTv = () => foglio(`<h2>In grande per tutti</h2><h3>La TV ha un browser</h3><p>Aprilo, vai su <b class="url">${esc(location.host + location.pathname)}</b>, scegli «Questo è lo schermo della TV» e scrivi <b>${esc(tav.cod)}</b>. Così puoi giocare anche da questo telefono.</p>
   <h3>Hai un Chromecast o una TV che duplica lo schermo</h3><p>Trasmetti lo schermo del telefono dalle impostazioni rapide (su iPhone «Duplica schermo»), poi tocca qui sotto. Gli altri vedono tutto quello che vedi tu, quindi questo telefono non gioca.</p><button class="si" data-fa="soloSchermo">Questo telefono fa da tabellone</button>
   ${'PresentationRequest' in window && !/Android/i.test(navigator.userAgent) ? '<h3>Da questo computer</h3><button data-fa="trasmetti">Trasmetti il tabellone</button>' : ''}<button class="no" data-fa="chiudiFoglio">Chiudi</button>`);
-FA.soloSchermo = () => { foglio(''); tv = true; chiaveOra = ''; if (S.tu) comanda({ t: 'togli', id: S.tu }); novita(); document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
+FA.soloSchermo = () => { foglio(''); tv = true; chiaveOra = ''; if (S.tu) comanda({ t: 'togli', id: S.tu }); salva(); disegna(); document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
 FA.trasmetti = async () => { try { await new PresentationRequest([location.origin + location.pathname + '#tv=' + tav.cod]).start(); foglio(''); } catch (e) { avvisa('Non ho trovato schermi a cui trasmettere'); } };
 
 // ---- il turno: scegliere, disegnare, indovinare
@@ -283,13 +280,13 @@ FA.comandi = () => { const f = S.fase, gioca = f === 'scegli' || f === 'gioca'; 
   ${gioca ? '<button class="si" data-fa="chiudiPasso">Tempo scaduto: passiamo avanti</button>' : f === 'mostra' ? '<button class="si" data-fa="avantiF">Avanti</button>' : tv && f === 'attesa' ? '<button class="si" data-fa="avvia">Cominciamo</button>' : ''}
   ${tastoMusica()}${tv ? '<button data-fa="viaTv">Torna ai comandi del telefono</button>' : S.tu ? '' : '<button data-fa="soloSchermo">Questo telefono fa da tabellone</button>'}<button data-fa="aiutoTv">${ico('tv')}Mostra sulla TV</button>${S.tu && f === 'attesa' ? '<button data-fa="cambiaMio">Cambia il mio personaggio</button>' : ''}
   ${S.gioc.some(x => x.id !== S.tu && !x.fuori) ? `<h3>Togli un giocatore</h3><div class="togli">${S.gioc.filter(x => x.id !== S.tu && !x.fuori).map(x => `<button data-fa="togli:${x.id}">${esc(x.nome)}</button>`).join('')}</div>` : ''}
-  <button class="pericolo" data-fa="chiudiPartita">Chiudi la partita</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`); if (f !== 'attesa') T.qr(link()).then(q => { const e = $('#qr2'); if (e) e.innerHTML = q; }); };
+  ${S.gioc.some(x => x.id !== S.tu && x.qui) ? '<button data-fa="esciSicuro">Esci tu, gli altri continuano</button>' : ''}<button class="pericolo" data-fa="chiudiPartita">Chiudi la partita per tutti</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`); if (f !== 'attesa') T.qr(link()).then(q => { const e = $('#qr2'); if (e) e.innerHTML = q; }); };
 FA.chiudiPasso = () => { foglio(''); comanda({ t: 'chiudi' }); }; FA.avantiF = () => { foglio(''); comanda({ t: 'avanti' }); };
-FA.viaTv = () => { foglio(''); tv = false; chiaveOra = ''; document.exitFullscreen?.().catch(() => {}); novita(); };
+FA.viaTv = () => { foglio(''); tv = false; chiaveOra = ''; document.exitFullscreen?.().catch(() => {}); salva(); disegna(); };
 const dueVolte = (b, t, f) => { if (b.dataset.sicuro) return f(); b.dataset.sicuro = 1; const o = b.textContent; b.textContent = t; setTimeout(() => { if (b.isConnected) { b.textContent = o; delete b.dataset.sicuro; } }, 3000); };
 FA.togli = (id, b) => dueVolte(b, 'Tocca ancora', () => { comanda({ t: 'togli', id }); foglio(''); });
-FA.chiudiPartita = (_, b) => dueVolte(b, 'Tocca ancora: finisce per tutti', () => { clearTimeout(salvaT); lascia(); clearTimeout(salvaT); scrivi('host', null); casa(); });
-FA.menuOspite = () => foglio(`<h2>Menu</h2><p class="tenue">Partita ${esc(tav.cod)}</p>${tastoMusica()}${S.fase === 'attesa' && !tv ? '<button data-fa="cambiaMio">Cambia personaggio</button>' : ''}${tv ? '' : `<p>Se chiudi per sbaglio, riapri il gioco o inquadra di nuovo il QR: riprendi da dove eri.</p><button data-fa="mostraQr">Mostra il QR</button>`}<button class="pericolo" data-fa="esciSicuro">Esci dalla partita</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`);
+FA.chiudiPartita = (_, b) => dueVolte(b, 'Tocca ancora: finisce per tutti', () => comanda({ t: 'fine' }));
+FA.menuOspite = () => foglio(`<h2>Menu</h2><p class="tenue">Partita ${esc(tav.cod)}${S.capoNome && !S.capoVia ? `. I comandi li ha ${esc(S.capoNome)}` : ''}</p>${S.capoVia ? `<p class="nota">${perso()}</p><button class="si" data-fa="capo">Prendo io i comandi</button>` : ''}${tastoMusica()}${S.fase === 'attesa' && !tv ? '<button data-fa="cambiaMio">Cambia personaggio</button>' : ''}${tv ? '' : `<p>Se chiudi per sbaglio, riapri il gioco o inquadra di nuovo il QR: riprendi da dove eri.</p><button data-fa="mostraQr">Mostra il QR</button>`}<button class="pericolo" data-fa="esciSicuro">Esci dalla partita</button><button class="no" data-fa="chiudiFoglio">Annulla</button>`);
 FA.mostraQr = async () => { foglio(`<h2>Entra nella partita</h2>${await T.qr(link())}<b class="codice">${esc(tav.cod)}</b><button class="no" data-fa="chiudiFoglio">Chiudi</button>`); };
 FA.esciSicuro = (_, b) => dueVolte(b, 'Tocca ancora per uscire', () => FA.esci());
 
@@ -312,8 +309,9 @@ let giraT; function disegnaTv() {
 
 // ---- partenza: un QR porta a #t=CODICE, la TV a #tv=CODICE
 function parti() {
-  const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, 'tv') : arrivo(c); }
-  const o = leggi('ospite'), h = leggi('host'); if (h?.P?.gioc && h.P.fase !== 'finale') return FA.riprendi(); if (o?.entrato && o.io !== 'tv') return FA.rientra(); if (o?.io === 'tv') return entra(o.cod, 'tv'); casa();
+  const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, aCaso(), { tv: true }) : arrivo(c); }
+  for (const k of ['host', 'ospite']) scrivi(k, null); // della versione in cui la partita stava nel telefono
+  if (leggi('tavolo')) return FA.rientra(); casa();
 }
 addEventListener('hashchange', () => { if (/^#tv?=/.test(location.hash)) parti(); });
 parti();
