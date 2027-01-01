@@ -4,7 +4,8 @@ web/avatar.js
 web/tavolo.js
 web/sprite-forge.js
 web/aspetti.js
-web/*.png
+web/citta.png
+web/fondali.png
 web/lib/
 web/font/
 web/musica/

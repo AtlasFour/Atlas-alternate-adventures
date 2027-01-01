@@ -1,0 +1,33 @@
+{
+ "name": "Rintocchi di Aldervane",
+ "short_name": "Rintocchi",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#2b1b2e",
+ "theme_color": "#2b1b2e",
+ "icons": [
+  {
+   "src": "icona-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
