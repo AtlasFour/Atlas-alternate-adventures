@@ -19,14 +19,15 @@ export async function gestisci(m, { G, db, avvisa }) {
     r = await db.leggi(cod, io, se); if (!r) return { manca: 1 };
     if (m.crea && r.stato.capo !== io) return { manca: 1 };
     const ora = Date.now(); let nuovo = G.tic(r.stato, ora, r.presenti); no = [];
+    const buone = []; let detto = nuovo;
     for (const a of mosse) {
       if (a.c?.t === 'fine' && r.stato.capo === io) { await db.elimina(cod); avvisa(cod, null); return { manca: 1 }; }
       let ok = false; try { ok = a.c ? G.comandoDi(r.stato, io, a, ora, r.presenti) : G.mossa(r.stato, io, a, ora, r.presenti); } catch (e) { /* mossa malfatta */ }
-      if (ok) nuovo = true; else no.push(a.x);
+      if (ok) { nuovo = true; if (a.c) detto = true; else buone.push(a); } else no.push(a.x);
     }
     if (!nuovo) { if (r.arrivato) avvisa(cod, null); break; }
     // Qualcuno ha salvato nel frattempo: si rilegge e si riprova, così nessuna mossa va persa.
-    if (await db.salva(cod, r.ver, r.stato, G.stacca(r.stato))) { r.ver++; avvisa(cod, r.ver); break; }
+    if (await db.salva(cod, r.ver, r.stato, G.stacca(r.stato))) { r.ver++; avvisa(cod, r.ver, detto || r.arrivato ? undefined : G.riguarda?.(r.stato, io, buone)); break; }
     if (n >= TENTATIVI) throw new Error('troppe mosse insieme');
     await aspetta(15 + Math.random() * 90);
   }

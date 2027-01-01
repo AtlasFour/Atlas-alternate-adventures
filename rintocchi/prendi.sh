@@ -10,3 +10,6 @@ for f in style.css avatar.js tavolo.js lib/qrcode.js font/LICENZA-alegreya.txt f
 for f in sprite-forge.js aspetti.js fondali.png citta.png musica/notte.mp3 musica/bruma.mp3; do p $T/$f $f; done
 sed -i 's#functions/v1/scarabocchi#functions/v1/rintocchi#; s#realtime:scara-#realtime:rinto-#' tavolo.js
 grep -q functions/v1/rintocchi tavolo.js && grep -q realtime:rinto- tavolo.js
+# Con tante persone: un avviso che riguarda un'altra torre non fa richiedere la partita, e le richieste si sparpagliano di più.
+sed -i 's#novita(m.payload.payload?.v ?? null);#novita(m.payload.payload?.v ?? null, m.payload.payload?.s);#; s#avvisi(cod, v => { if (v !== null)#avvisi(cod, (v, s) => { if (s != null \&\& root.RIGUARDA \&\& !root.RIGUARDA(s)) return; if (v !== null)#; s#tra(Math.random() \* 120); }, f.grido)#tra(Math.random() * (root.SPARGI?.() ?? 120)); }, f.grido)#' tavolo.js
+for w in 'payload?.s);' 'root.RIGUARDA(s)' 'root.SPARGI'; do grep -qF "$w" tavolo.js; done

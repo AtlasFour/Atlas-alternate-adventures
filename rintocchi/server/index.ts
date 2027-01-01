@@ -14,9 +14,9 @@ const db = {
   salva: (cod: string, ver: number, stato: unknown) => rpc('salva', { p_cod: cod, p_ver: ver, p_stato: stato }), disegni: () => ({}),
   via: (cod: string, io: string, se: string) => rpc('via', { p_cod: cod, p_io: io, p_se: se }), elimina: (cod: string) => rpc('elimina', { p_cod: cod })
 };
-// Dice solo «è cambiato qualcosa»: ognuno poi chiede la sua vista.
-function avvisa(cod: string, v: number | null) {
-  const p = fetch(`${BASE}/realtime/v1/api/broadcast`, { method: 'POST', headers: capi, body: JSON.stringify({ messages: [{ topic: 'rinto-' + cod, event: 'novita', payload: { v }, private: false }] }) })
+// Dice solo «è cambiato qualcosa», e se riguarda una sola torre («s»): ognuno poi chiede la sua vista.
+function avvisa(cod: string, v: number | null, s?: number) {
+  const p = fetch(`${BASE}/realtime/v1/api/broadcast`, { method: 'POST', headers: capi, body: JSON.stringify({ messages: [{ topic: 'rinto-' + cod, event: 'novita', payload: { v, s }, private: false }] }) })
     .then(async r => { if (!r.ok) console.error('avviso', r.status, (await r.text()).slice(0, 200)); }).catch(e => console.error('avviso', e.message));
   (globalThis as any).EdgeRuntime?.waitUntil?.(p);
 }
