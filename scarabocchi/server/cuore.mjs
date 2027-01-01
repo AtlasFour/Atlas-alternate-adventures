@@ -2,6 +2,8 @@
 // Non sa nulla di Supabase: il database (db) e l'avviso agli altri (avvisa) arrivano da fuori, così si prova con node.
 const TENTATIVI = 30, corto = (s, a, b) => typeof s === 'string' && s.length >= a && s.length <= b;
 const aspetta = ms => new Promise(si => setTimeout(si, ms));
+// Un numero che cambia se cambia chi è collegato, senza dire chi: i codici dei telefoni non devono uscire da qui.
+const impronta = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
 
 export async function gestisci(m, { G, db, avvisa }) {
   if (!m || typeof m !== 'object' || !/^[A-Z]{6}$/.test(m.cod) || !corto(m.io, 12, 40) || !corto(m.se, 8, 40)) return { errore: 'richiesta' };
@@ -29,7 +31,7 @@ export async function gestisci(m, { G, db, avvisa }) {
     await aspetta(15 + Math.random() * 90);
   }
   if (m.via) return esce();
-  const k = r.ver + ':' + [...r.presenti].sort().map(x => x.slice(-6)).join(''), P = r.stato, ora = Date.now();
+  const k = r.ver + ':' + impronta([...r.presenti].sort().join()), P = r.stato, ora = Date.now();
   const vuole = Array.isArray(m.d) ? m.d.filter(x => typeof x === 'string' && /^\d{1,4}-\d{1,2}-\d{1,2}-\d{1,2}$/.test(x)).slice(0, 12) : [];
   return { ver: r.ver, k, no, s: k !== m.k || mosse.length ? G.vista(P, io, r.presenti, ora) : undefined, tic: P.scad == null ? null : Math.max(0, P.scad + G.GRAZIA - ora), dis: vuole.length ? await db.disegni(cod, vuole) : undefined };
 }
