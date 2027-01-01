@@ -3,7 +3,7 @@
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./parole.js')); else root.GIOCO = make(root.PAROLE); })(typeof self !== 'undefined' ? self : this, function (PAROLE) {
   'use strict';
   const MAX = 12, MIN = 3, GRAZIA = 3500, LATO = 800, MAX_NUMERI = 30000, COLORI = 16;
-  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, premi: 1, mazzi: Object.keys(PAROLE).slice(0, 4) };
+  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, premi: 1, arriva: true, mazzi: Object.keys(PAROLE).slice(0, 4) };
   const SCELTE = { giri: [1, 2, 3, 4, 5, 6, 8, 10], guess: [0, 1, 2, 3, 4, 5, 6], tDisegno: [45, 60, 90, 120, 180, 0], tTitolo: [20, 40, 60, 90, 0], premi: [1, 2] };
   const testo = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim() : '';
   const mescola = (v, caso) => { v = [...v]; for (let i = v.length - 1; i > 0; i--) { const j = caso() * (i + 1) | 0; [v[i], v[j]] = [v[j], v[i]]; } return v; };
@@ -11,27 +11,30 @@
   function pulisciCfg(c) {
     const r = { ...BASE }; if (!c || typeof c !== 'object') return r;
     for (const k in SCELTE) if (SCELTE[k].includes(c[k])) r[k] = c[k];
-    r.chiudi = !!c.chiudi;
+    r.chiudi = !!c.chiudi; r.arriva = c.arriva !== false;
     if (Array.isArray(c.mazzi)) { const m = c.mazzi.filter(x => Object.hasOwn(PAROLE, x)); if (m.length) r.mazzi = [...new Set(m)]; }
     return r;
   }
+  // Il colore è un numero della tavolozza, oppure 1000 + il valore RGB per i colori scelti a mano.
   // Un disegno è una lista di gesti: [colore, spessore, x, y, x, y…] per un tratto, [colore, -1, x, y] per il secchiello.
   function pulisciDisegno(d) {
     if (!Array.isArray(d)) return []; const r = []; let n = 0;
     for (const g of d) {
       if (!Array.isArray(g) || g.length < 4 || g.length % 2 || !g.every(Number.isInteger)) continue;
-      if (g[0] < 0 || g[0] >= COLORI || (g[1] !== -1 && (g[1] < 1 || g[1] > 120))) continue;
+      if (!(g[0] >= 0 && g[0] < COLORI || g[0] >= 1000 && g[0] <= 1000 + 0xffffff) || (g[1] !== -1 && (g[1] < 1 || g[1] > 120))) continue;
       n += g.length; if (n > MAX_NUMERI) break;
       r.push(g.map((x, i) => i < 2 ? x : Math.max(-60, Math.min(LATO + 60, x))));
     }
     return r;
   }
 
-  // Quanti passi fa un quaderno. Con 0 il quaderno passa una volta da tutti.
-  // In tre ci si ferma a tre passi: oltre, ognuno ritroverebbe subito la propria roba.
-  function passi(cfg, n) { const p = cfg.guess ? cfg.guess * 2 + (cfg.chiudi ? 1 : 0) : n; return n <= 3 ? Math.min(p, 3) : p; }
-  // Il primo disegno lo fa chi ha scelto la parola; poi il quaderno gira tra gli altri, mai due volte di fila dallo stesso.
-  const spinta = (s, n) => s ? (s - 1) % (n - 1) + 1 : 0;
+  // In automatico il quaderno passa una volta da tutti e finisce sempre con un titolo.
+  // Se i giocatori sono dispari i passaggi tornano pari così: chi sceglie la parola non la disegna, comincia il vicino.
+  const salta = (cfg, n) => !cfg.guess && n % 2 === 1;
+  // In tre ci si ferma a un titolo (più l'eventuale disegno finale): oltre, ognuno ritroverebbe subito la propria roba.
+  function passi(cfg, n) { const p = cfg.guess ? cfg.guess * 2 + (cfg.chiudi ? 1 : 0) : n - n % 2; return n <= 3 ? Math.min(p, cfg.guess && cfg.chiudi ? 3 : 2) : p; }
+  // Di quanti posti si è spostato il quaderno: gira tra gli altri, mai due volte di fila dallo stesso.
+  const spinta = (s, n, sal) => sal ? s % (n - 1) + 1 : s ? (s - 1) % (n - 1) + 1 : 0;
   function durata(cfg, n) {
     n = Math.max(MIN, n); const p = passi(cfg, n); let t = 20;
     for (let s = 0; s < p; s++) t += s % 2 ? (cfg.tTitolo || 40) * .7 : (cfg.tDisegno || 90) * .85;
@@ -53,7 +56,7 @@
 
   const secondi = P => P.fase === 'scegli' ? (P.cfg.tTitolo ? 30 : 0) : P.passo % 2 ? P.cfg.tTitolo : P.cfg.tDisegno;
   const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.chiuso = false; };
-  const quadernoDi = (P, id) => { const i = P.ordine.indexOf(id), n = P.ordine.length; if (i < 0) return -1; return P.fase === 'scegli' ? i : ((i - spinta(P.passo, n)) % n + n) % n; };
+  const quadernoDi = (P, id) => { const i = P.ordine.indexOf(id), n = P.ordine.length; if (i < 0) return -1; return P.fase === 'scegli' ? i : ((i - spinta(P.passo, n, P.salta)) % n + n) % n; };
   const attesa = P => P.fase === 'scegli' ? 0 : P.passo + 1; // quale voce si sta scrivendo nei quaderni
 
   function avvia(P, presenti, ora, caso = Math.random) {
@@ -64,7 +67,7 @@
     if (mazzo.length < P.ordine.length * 3) { P.usate = []; mazzo = P.cfg.mazzi.flatMap(m => PAROLE[m]); }
     mazzo = mescola(mazzo, caso);
     P.quad = P.ordine.map((id, i) => ({ di: id, opz: mazzo.slice(i * 3, i * 3 + 3), voci: [], premi: [] }));
-    P.usate.push(...P.quad.flatMap(q => q.opz)); P.nPassi = passi(P.cfg, P.ordine.length);
+    P.usate.push(...P.quad.flatMap(q => q.opz)); P.nPassi = passi(P.cfg, P.ordine.length); P.salta = salta(P.cfg, P.ordine.length);
     avviaTempo(P, ora); return true;
   }
   function seTutti(P, ora) {
@@ -85,20 +88,31 @@
   const parolaPer = q => { for (let i = q.voci.length - 1; i >= 0; i--) if (q.voci[i].t === 't' && q.voci[i].v) return q.voci[i].v; return ''; };
 
   const votabili = q => q.voci.map((v, i) => i && v.da !== q.di && (v.t === 't' ? v.v : v.v.length) ? i : -1).filter(i => i > 0);
-  function vota(P, scelte) {
+  // La parola è arrivata intera se l'ultimo titolo è uguale al primo, senza badare ad accenti, maiuscole e articoli.
+  const liscia = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(il|lo|la|i|gli|le|l|un|uno|una) (?=.)/, '');
+  const ultimoTitolo = q => { for (let i = q.voci.length - 1; i > 1; i--) if (q.voci[i].t === 't') return i; return 0; };
+  const combacia = q => { const i = ultimoTitolo(q), a = liscia(q.voci[0].v); return !!i && !!a && liscia(q.voci[i].v) === a; };
+  // Chiude il voto. Il punto per la parola arrivata va a chi l'ha indovinata e a chi l'ha disegnata per ultimo.
+  // Il proprietario può dire che vale anche se scritta un po' diversa, ma così non prende punti lui.
+  function chiudiVoto(P, q, detto) {
+    const uguale = combacia(q), i = ultimoTitolo(q); q.votato = true; q.arr = P.cfg.arriva && !!i && !!q.voci[i].v && (detto ?? uguale);
+    q.arrDa = q.arr ? [q.voci[i].da, q.voci[i - 1].da].filter(id => uguale || id !== q.di) : [];
+    for (const id of q.arrDa) { const g = perId(P, id); if (g) g.punti++; }
+  }
+  function vota(P, scelte, arr) {
     const q = P.quad[P.mostra.q], ok = votabili(q); if (!Array.isArray(scelte)) return false;
     const s = [...new Set(scelte)]; if (!s.length || s.length > P.cfg.premi || !s.every(i => ok.includes(i))) return false;
     if (s.length === 2 && q.voci[s[0]].t === q.voci[s[1]].t) return false;
-    q.premi = s; q.votato = true; for (const i of s) { const g = perId(P, q.voci[i].da); if (g) g.punti++; }
+    q.premi = s; chiudiVoto(P, q, typeof arr === 'boolean' ? arr : undefined); for (const i of s) { const g = perId(P, q.voci[i].da); if (g) g.punti++; }
     return true;
   }
   // Un passo avanti nella rivelazione: voce dopo voce, poi il voto, poi il quaderno dopo.
   function avanti(P, salta) {
     const m = P.mostra; if (P.fase !== 'mostra' || !m) return false; const q = P.quad[m.q];
     if (m.n < q.voci.length) { m.n++; return true; }
-    if (!m.voto) { m.voto = true; if (!votabili(q).length) q.votato = true; return true; }
+    if (!m.voto) { m.voto = true; if (!votabili(q).length) chiudiVoto(P, q); return true; }
     if (!q.votato && !salta) return false;
-    q.votato = true;
+    if (!q.votato) { chiudiVoto(P, q); return true; }
     if (m.q + 1 < P.quad.length) P.mostra = { q: m.q + 1, n: 1, voto: false };
     else { P.album.push(P.quad); P.quad = []; P.mostra = null; P.fase = P.giro >= P.cfg.giri ? 'finale' : 'classifica'; }
     return true;
@@ -106,14 +120,16 @@
 
   // Mosse di chi gioca. pos dice a quale passo si riferisce la mossa: quelle in ritardo si scartano.
   const pos = P => P.part + '.' + P.giro + '.' + (P.fase === 'mostra' ? 'm' + P.mostra.q + '.' + P.mostra.n + (P.mostra.voto ? 'v' : '') : P.fase === 'scegli' ? 's' : P.passo);
-  function mossa(P, io, a, ora) {
+  function mossa(P, io, a, ora, presenti) {
     if (a.t === 'profilo') return profilo(P, io, a);
+    // Chi ha cambiato browser o telefono riprende il suo posto, se lì non c'è più nessuno collegato.
+    if (a.t === 'sono') { const x = perId(P, a.id); if (!x || chi(P, io) || !presenti || typeof io !== 'string' || io.length < 6 || !x.fuori && presenti.includes(x.io)) return false; x.io = io; x.fuori = false; return true; }
     const g = chi(P, io); if (!g) return false;
     if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else g.fuori = true; return true; }
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
       if (P.quad[P.mostra.q].di !== g.id) return false;
-      if (a.t === 'vota') return P.mostra.voto && !P.quad[P.mostra.q].votato && vota(P, a.i);
+      if (a.t === 'vota') return P.mostra.voto && !P.quad[P.mostra.q].votato && vota(P, a.i, a.arr);
       return a.t === 'avanti' && avanti(P);
     }
     if (P.fase !== 'scegli' && P.fase !== 'gioca') return false;
@@ -144,7 +160,7 @@
 
   function vista(P, io, presenti, ora) {
     const g = chi(P, io), fatti = k => id => { const i = quadernoDi(P, id); return i >= 0 && !!P.quad[i].voci[k]; }, inGioco = P.fase === 'scegli' || P.fase === 'gioca', fatto = inGioco ? fatti(attesa(P)) : () => false;
-    const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, pos: P.fase === 'attesa' ? '' : P.fase === 'mostra' || inGioco ? pos(P) : P.fase, tu: g && !g.fuori ? g.id : null,
+    const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, salta: !!P.salta, pos: P.fase === 'attesa' ? '' : P.fase === 'mostra' || inGioco ? pos(P) : P.fase, tu: g && !g.fuori ? g.id : null,
       resta: P.scad == null ? null : Math.max(0, P.scad - ora),
       gioc: P.gioc.filter(x => !x.fuori || P.ordine.includes(x.id) || x.punti || P.album.length).map(x => ({ id: x.id, nome: x.nome, av: x.av, punti: x.punti, qui: !x.fuori && presenti.includes(x.io), fuori: !!x.fuori, gioca: P.ordine.includes(x.id), fatto: fatto(x.id) })) };
     if (inGioco && g && P.ordine.includes(g.id) && !fatto(g.id)) {
@@ -153,9 +169,9 @@
     }
     if (P.fase === 'mostra') {
       const m = P.mostra, q = P.quad[m.q];
-      r.mostra = { q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
+      r.mostra = { q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, arr: q.votato ? !!q.arr : P.cfg.arriva && combacia(q), arrDa: q.arrDa || [], ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
     }
-    if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
+    if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, arr: !!q.arr, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
     return r;
   }
   return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa, comando, tic, vista, disegno, testo };

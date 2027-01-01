@@ -11,7 +11,7 @@ self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('scara-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Prima la rete (per avere sempre l'ultima versione), poi la cache se offline.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || e.request.url.endsWith('.mp3')) return; // la musica si ascolta solo in rete
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
     const copy = r.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));

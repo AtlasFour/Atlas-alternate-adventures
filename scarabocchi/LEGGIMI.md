@@ -7,8 +7,12 @@ Telefono senza fili con i disegni, per 3-12 persone. Ognuno gioca dal suo telefo
 1. Un telefono apre la partita e mostra un QR, nuovo a ogni partita. Gli altri lo inquadrano e si fanno il personaggio: razza, classe, colore, viso.
 2. Ognuno sceglie una parola fra tre, o ne scrive una sua, e la disegna.
 3. I quaderni passano di mano: chi riceve un disegno scrive cosa ci vede, chi riceve un titolo lo disegna. Nessuno riceve due volte di fila lo stesso quaderno.
-4. Alla fine i quaderni si sfogliano uno per volta. Il proprietario della parola volta le pagine e premia il disegno o il titolo migliore (non il proprio): vale un punto.
+4. Alla fine i quaderni si sfogliano uno per volta. Il proprietario della parola volta le pagine e premia il disegno o il titolo migliore (non il proprio): vale un punto. Se la parola è arrivata intera in fondo, un punto va anche a chi l'ha indovinata e a chi l'ha disegnata per ultimo.
 5. Dopo l'ultimo giro ci sono i punti di tutti e l'album completo, da salvare come immagini.
+
+Se qualcuno chiude per sbaglio, riapre il gioco o inquadra di nuovo il QR e riprende da dove era; da un altro browser tocca il suo nome.
+
+Mentre si disegna: due dita per ingrandire, tavolozza per gli altri colori.
 
 Regole a scelta: giri, quante volte si indovina, un disegno in più alla fine, tempi, uno o due premi, gruppi di parole.
 
