@@ -9,8 +9,8 @@ const CANTIERI = {
 // da quella finita si ritaglia solo ciò che il giocatore ha ampliato.
 const LAVORI = { campanile: [140, 0, 170, 334], locanda: [310, 0, 170, 334], fucina: [0, 336, 192, 226], erbe: [300, 368, 180, 194] };
 function disegnaCitta(fatti, difesa) {
-  const c = D.tela(480, 672), g = c.getContext('2d'); g.fillStyle = '#713e57'; g.fillRect(0, 0, 480, 672); if (!(D.citta.complete && D.citta.naturalWidth)) return c;
-  g.drawImage(D.citta, 0, 0, 480, 672, 0, 0, 480, 672); for (const k of fatti) if (LAVORI[k]) { const [x, y, w, h] = LAVORI[k]; g.drawImage(D.citta, 480 + x, y, w, h, x, y, w, h); }
+  const c = D.tela(480, 672), g = c.getContext('2d'); g.fillStyle = '#713e57'; g.fillRect(0, 0, 480, 672); if (!D.piazza(g, false, 0, 0, 480, 672)) return c;
+  for (const k of fatti) if (LAVORI[k]) { const [x, y, w, h] = LAVORI[k]; D.piazza(g, true, x, y, w, h); }
   if (difesa) for (const x of [136, 330]) { g.fillStyle = '#1a1024'; g.fillRect(x, 292, 4, 66); g.fillStyle = '#8c2230'; g.fillRect(x + 4, 294, 26, 34); g.fillStyle = '#5a1424'; g.fillRect(x + 4, 324, 26, 4); g.fillStyle = '#ffb35c'; g.fillRect(x + 13, 304, 8, 9); }
   return c;
 }

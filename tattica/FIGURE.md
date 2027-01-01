@@ -31,3 +31,10 @@ Una funzione nel gruppo giusto del motore, una voce in `VOCI` o `POSTI`, poi `no
 
 ## Chi ha una figura
 Tutti quelli che parlano, compagni, capi e comparse, e quasi tutti i nemici con un nome. Senza figura restano lupi, porte e oggetti: per loro si usa lo sprite. Chi parla e non ce l'ha fa fallire la prova.
+
+## Razze, classi e mosse arrivate dall'officina
+- Razze in più: mezzelfo, halfling, gnomo, goblin, mezzorco, orco, dragonide, tiefling, demone, lupo mannaro. Le figure della storia non cambiano: lo controlla la prova qui sotto.
+- Sedici classi in più, due avanzate ciascuna, in `regole.js` (`NUOVE`). Le ricette di partenza sono in `figure-modelli.js`.
+- In battaglia la mossa la sceglie `Sprite.mossa` (`comune.js`): colpo normale, secondo colpo, critico, rincorsa. Nei dialoghi il ritratto di chi parla si muove finché la frase si scrive.
+- `sprite-forge.js`, `figure-motore.js` e `figure-modelli.js` sono scritti da `node strumenti/porta-nel-gioco.mjs`, a partire dall'officina: si cambia l'officina e si rilancia, non si toccano qui.
+- Prova: `node strumenti/prova-gioco.mjs`. Il gioco com'era prima è in `strumenti/originali/gioco-prima-delle-nuove-classi`.

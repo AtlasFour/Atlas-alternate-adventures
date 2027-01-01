@@ -127,8 +127,14 @@
     c.getContext('2d').drawImage(m, -T, -T); return ok(mondo) ? mem[k] = c : c;
   }
   const PIENO = { torre: ['#5b3357', '#2a1a30'], bosco: ['#2a1738', '#150d22'], villaggio: ['#a85660', '#2a1c3a'], monte: ['#b85c62', '#1f1228'], sala: ['#1d1a30', '#221d38'], bruma: ['#55466a', '#1b152c'], locanda: ['#4a2c3c', '#33202c'] };
+  // Gli sfondi rifatti dal giocatore (sfondi.js) prendono il posto di quelli del gioco. «citta» e «citta2» sono Aldervane prima e dopo i lavori.
+  const miei = {}, LC = 480, HC = 672, PALCO = { torre: 168, bosco: 176, villaggio: 146, monte: 160, sala: 118, bruma: 176 }; // PALCO: da che altezza si taglia lo sfondo negli scontri
+  const cambia = (nome, c) => { if (c) miei[nome] = c; else delete miei[nome]; };
+  // Un pezzo della piazza; falso se il disegno non c'è.
+  function piazza(g, dopo, x, y, w, h) { const m = miei[dopo ? 'citta2' : 'citta']; if (m) g.drawImage(m, x, y, w, h, x, y, w, h); else if (ok(citta)) g.drawImage(citta, x + (dopo ? LC : 0), y, w, h, x, y, w, h); else return false; return true; }
+  function originale(nome) { const m = miei[nome]; delete miei[nome]; let c; if (nome.startsWith('citta')) { c = tela(LC, HC); piazza(c.getContext('2d'), nome === 'citta2', 0, 0, LC, HC); } else c = sfondo(nome); if (m) miei[nome] = m; return c; }
   function sfondo(nome) {
-    const n = SFONDI[nome] === undefined ? 'torre' : nome, c = tela(LS, HS), g = c.getContext('2d');
+    const n = SFONDI[nome] === undefined ? 'torre' : nome, c = tela(LS, HS), g = c.getContext('2d'); if (miei[n]) { g.drawImage(miei[n], 0, 0); return c; }
     if (ok(fondali)) g.drawImage(fondali, SFONDI[n] * LS, 0, LS, HS, 0, 0, LS, HS); else PIENO[n].forEach((k, i) => { g.fillStyle = k; g.fillRect(0, i * 250, LS, 250); });
     return c;
   }
@@ -176,5 +182,5 @@
   // Copia da mettere nella pagina.
   function bollo(nome, lato, testo) { const c = tela(72, 72); c.getContext('2d').drawImage(segno(nome, lato), 0, 0); c.className = 'bollo'; if (testo) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', testo); } else c.setAttribute('aria-hidden', 'true'); return c; }
 
-  root.Disegni = { T, icona, segno, bollo, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, citta, SFONDI, LS, HS, tela, atlante: mondo };
+  root.Disegni = { T, icona, segno, bollo, SEGNI, LUCI, luce, dietro, pronto, PEZZI, pezzo, piedi, casella, mappa, oggetti, suolo, sfondo, piazza, cambia, originale, PALCO, SFONDI, LC, HC, fogli: { mondo, fondali, citta }, LS, HS, tela, atlante: mondo };
 })(typeof self !== 'undefined' ? self : this);

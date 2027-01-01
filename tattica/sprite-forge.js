@@ -1,32 +1,33 @@
-/* Sprite Forge 1.1 - generatore di personaggi pixel art, senza dipendenze.
-   Browser: <script src="sprite-forge.js"></script>  ->  window.SpriteForge
-   Node:    const SpriteForge = require('./sprite-forge.js')
-
-   const eroe = SpriteForge.random(42);              // stesso seme = stesso personaggio
-   const code = SpriteForge.encode(eroe);            // codice breve da salvare nel gioco
-   SpriteForge.toCanvas(code, {anim:'walk', frame:2, scale:4});   // line:'sottile' per il contorno fine
-   const {canvas, json} = SpriteForge.sheetCanvas(code);   // foglio + JSON formato Aseprite
-*/
+// Copiato da officina/js/motore.js con strumenti/porta-nel-gioco.mjs: le modifiche si fanno là.
+/* Officina: il motore degli sprite, uno solo per i due stili.
+   Unisce la Sprite Forge del gioco "Le cronache di Aldervane" (riquadro 64x64) e quella estesa di Nickdora SAGA (112x88).
+   Motori.aldervane e Motori.saga hanno la stessa interfaccia di SpriteForge, le stesse voci e le stesse animazioni.
+   Le animazioni che ogni gioco aveva gia escono identiche, pixel per pixel, a quelle del suo motore (prove/motori.test.js).
+   Le voci nuove stanno in fondo agli elenchi: i codici salvati nei due giochi restano validi. */
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make();
-  else root.SpriteForge = make();
-})(typeof self !== 'undefined' ? self : this, function () {
+  const M = make('aldervane'); // qui serve solo lo stile di Aldervane
+  if (typeof module === 'object' && module.exports) module.exports = M;
+  else root.SpriteForge = M;
+})(typeof self !== 'undefined' ? self : this, function (stile) {
   'use strict';
-  const VERSION = '1.1', W = 64, H = 64, GROUND = 59;
+  const VERSION = '1.1', SAGA = stile === 'saga', W = SAGA ? 112 : 64, H = SAGA ? 88 : 64, GROUND = SAGA ? 83 : 59, CX = SAGA ? 50 : 31; // nel riquadro largo le armi non vengono spinte addosso al corpo
+  const ordine = (base, ald, saga) => SAGA ? [...base, ...saga, ...ald] : [...base, ...ald, ...saga]; // ogni gioco tiene le sue voci al posto di prima
+  const VECCHIE = ['idle', 'walk', 'attack', 'tiro', 'hurt', 'death'], vecchia = a => !SAGA && VECCHIE.includes(a); // mosse che il gioco di Aldervane disegna gia: qui non si tocca niente
 
   // ---------- dati: per estendere il motore si parte da qui ----------
   // Le voci si aggiungono SOLO in fondo: i codici salvati usano la posizione.
   const OPTIONS = {
-    species: ['umano', 'elfo', 'nano', 'orco', 'goblin', 'scheletro', 'lupo', 'bimbo'],
+    species: ordine(['umano', 'elfo', 'nano', 'orco', 'goblin', 'scheletro', 'lupo'], ['bimbo'], ['mezzelfo', 'halfling', 'gnomo', 'mezzorco', 'dragonide', 'tiefling', 'demone']),
     hair: ['nessuno', 'corti', 'lunghi', 'coda', 'cresta'],
-    beard: ['nessuna', 'corta', 'lunga', 'fazzoletto', 'becco', 'maschera di ferro'],
-    head: ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta', 'cappello a tesa', 'cilindro', 'elmo aperto', 'berretto', 'fascia'],
-    torso: ['nudo', 'tunica', 'cuoio', 'piastre', 'veste lunga'],
-    shoulders: ['nessuno', 'tondi', 'a punte'],
+    beard: ordine(['nessuna', 'corta', 'lunga'], ['fazzoletto', 'becco', 'maschera di ferro'], []),
+    head: SAGA ? ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta', 'elmo aperto', 'cappello piumato', 'corna di cervo', 'fascia', 'cappello a tesa', 'cilindro', 'berretto'] : ['niente', 'cappuccio', 'elmo chiuso', 'elmo cornuto', 'corona', 'cappello a punta', 'cappello a tesa', 'cilindro', 'elmo aperto', 'berretto', 'fascia', 'cappello piumato', 'corna di cervo'],
+    torso: ['nudo', 'tunica', 'cuoio', 'piastre', 'veste lunga', 'tabarda', 'giacca', 'kimono'],
+    shoulders: ['nessuno', 'tondi', 'a punte', 'pelliccia'],
     cloak: ['nessuno', 'lungo', 'strappato'],
-    weapon: ['nessuna', 'spada', 'spadone', 'ascia', 'mazza', 'pugnale', 'lancia', 'bastone', 'falce', 'arco'],
-    offhand: ['niente', 'scudo tondo', 'scudo a goccia', 'tomo', 'torcia', 'sfera']
+    weapon: ['nessuna', 'spada', 'spadone', 'ascia', 'mazza', 'pugnale', 'lancia', 'bastone', 'falce', 'arco', 'stocco', 'martello', 'clava'],
+    offhand: ['niente', 'scudo tondo', 'scudo a goccia', 'tomo', 'torcia', 'sfera', 'pugnale']
   };
+  const BASE_N = { species: SAGA ? 7 : 8, hair: 5, beard: 3, head: 6, torso: 5, shoulders: 3, cloak: 3, weapon: 10, offhand: 6 }; // voci della 1.1: random() pesca solo qui, cosi i semi vecchi non cambiano
   const PARTS = ['outline', 'skin', 'hair', 'eyes', 'cloth', 'armor', 'trim', 'pants', 'boots', 'gloves',
     'belt', 'cloak', 'lining', 'blade', 'hilt', 'magic', 'shield', 'bone', 'base'];
   const PART = {}; PARTS.forEach((p, i) => PART[p] = i + 1);
@@ -55,6 +56,13 @@
     goblin: { sw: 6, hw: 4.6, leg: 9, tor: 11, rx: 7, ry: 6, lw: 3.6, hx: 1, hy: 1 },
     scheletro: { sw: 7, hw: 4.5, leg: 14, tor: 14, rx: 6.2, ry: 6.2, lw: 3 },
     lupo: { sw: 9, hw: 5.2, leg: 14, tor: 15, rx: 6.4, ry: 6, lw: 4.8, hx: 1.5, hy: 1.5 },
+    mezzelfo: { sw: 7, hw: 4.7, leg: 15, tor: 14, rx: 6.2, ry: 6.5, lw: 4 },
+    halfling: { sw: 6.4, hw: 4.8, leg: 8, tor: 11, rx: 6.6, ry: 6.4, lw: 3.8 },
+    gnomo: { sw: 6.4, hw: 5, leg: 8, tor: 10, rx: 7, ry: 6.6, lw: 3.8 },
+    mezzorco: { sw: 8.8, hw: 5.6, leg: 15, tor: 15, rx: 6.6, ry: 6.5, lw: 4.8, hx: 1, hy: 1 },
+    dragonide: { sw: 8.6, hw: 5.4, leg: 14, tor: 15, rx: 6.2, ry: 6, lw: 4.7, hx: 1.5, hy: 1 },
+    tiefling: { sw: 7, hw: 4.7, leg: 15, tor: 14, rx: 6.2, ry: 6.5, lw: 3.9 },
+    demone: { sw: 9.8, hw: 6, leg: 15, tor: 16, rx: 6.6, ry: 6.3, lw: 5.2, hx: 1.5, hy: 2 },
     bimbo: { sw: 5.4, hw: 4.2, leg: 8, tor: 10, rx: 6.6, ry: 6.3, lw: 3.5 }
   };
 
@@ -74,7 +82,10 @@
   const SKINS = {
     umano: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo', 'Castagna', 'Ebano'], elfo: ['Porcellana', 'Pesca', 'Bronzo', 'Lavanda', 'Castagna'],
     nano: ['Porcellana', 'Pesca', 'Ambra', 'Castagna'], orco: ['Orco', 'Muschio', 'Pietra', 'Ruggine'], goblin: ['Goblin', 'Orco', 'Sabbia'],
-    scheletro: ['Osso', 'Avorio', 'Putrido'], lupo: ['Grigio cenere', 'Legno', 'Ferro scuro', 'Argento', 'Ruggine'], bimbo: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo', 'Castagna']
+    scheletro: ['Osso', 'Avorio', 'Putrido'], lupo: ['Grigio cenere', 'Legno', 'Ferro scuro', 'Argento', 'Ruggine'],
+    mezzelfo: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo'], halfling: ['Pesca', 'Ambra', 'Bronzo', 'Castagna'], gnomo: ['Ambra', 'Pesca', 'Porcellana'], mezzorco: ['Muschio', 'Orco', 'Grigio cenere'],
+    dragonide: ['Scarlatto', 'Oro', 'Smeraldo', 'Blu reale', 'Argento'], tiefling: ['Corallo', 'Viola', 'Blu reale', 'Pesca'], demone: ['Scarlatto', 'Viola', 'Grigio cenere'],
+    bimbo: ['Porcellana', 'Pesca', 'Ambra', 'Bronzo', 'Castagna']
   };
   const HAIRS = ['Carbone', 'Ebano', 'Castagna', 'Legno', 'Rame', 'Oro', 'Sabbia', 'Avorio', 'Argento', 'Scarlatto', 'Turchese'];
 
@@ -120,7 +131,7 @@
   /** Personaggio casuale ma ripetibile. fixed: scelte bloccate, es. {species:'goblin'}; theme: nome tema */
   function random(seed, fixed, theme) {
     const r = rng(seed == null ? Math.random() * 2 ** 32 : seed), pick = a => a[r() * a.length | 0], o = {};
-    for (const k in OPTIONS) o[k] = pick(k === 'beard' ? OPTIONS[k].slice(0, 3) : k === 'head' ? OPTIONS[k].slice(0, 6) : OPTIONS[k]); // le voci aggiunte dopo non cambiano chi nasce da un numero già usato
+    for (const k in OPTIONS) o[k] = pick(OPTIONS[k].slice(0, BASE_N[k]));
     if (r() < .45) o.head = 'niente';
     if (r() < .5) o.beard = 'nessuna';
     if (o.weapon === 'nessuna') o.weapon = 'spada';
@@ -234,20 +245,51 @@
   // ---------- pose ----------
   const REST = { bob: 0, lean: 0, fl: [-5, 0], fr: [4.5, 0], hw: null, ho: null, a: null, sway: 0, blink: 0, hx: 0, fx: 0, rot: 0 };
   const LONG = ['lancia', 'bastone', 'falce'];
-  const HOLD = { spada: -28, spadone: -22, ascia: -16, mazza: -20, pugnale: -35, lancia: -3, bastone: -3, falce: -4, arco: 0 }; // angolo a riposo
+  const HOLD = { spada: -28, spadone: -22, ascia: -16, mazza: -20, pugnale: -35, lancia: -3, bastone: -3, falce: -4, arco: 0, stocco: -32, martello: -18, clava: -20 }; // angolo a riposo
   const attackKind = w => w === 'arco' ? 'shoot' : w === 'lancia' ? 'thrust' : w === 'bastone' ? 'cast' : 'swing';
   const ANIMS = {
-    idle: { frames: 4, ms: 180, loop: true }, walk: { frames: 8, ms: 90, loop: true }, attack: { frames: 6, ms: 85, loop: false }, tiro: { frames: 6, ms: 85, loop: false }, // tiro: l'attacco da lontano, a piedi fermi
-    hurt: { frames: 3, ms: 100, loop: false }, death: { frames: 5, ms: 140, loop: false }
+    idle: { frames: 4, ms: 180, loop: true }, walk: { frames: 8, ms: 90, loop: true }, attack: { frames: 6, ms: 85, loop: false }, tiro: { frames: 6, ms: 85, loop: false },
+    hurt: { frames: 3, ms: 100, loop: false }, death: { frames: 5, ms: 140, loop: false },
+    // mosse del gioco: aggiunte in fondo
+    run: { frames: 6, ms: 75, loop: true }, jump: { frames: 3, ms: 130, loop: false }, attack2: { frames: 6, ms: 80, loop: false }, attack3: { frames: 7, ms: 95, loop: false },
+    airattack: { frames: 3, ms: 90, loop: false }, runattack: { frames: 3, ms: 90, loop: false }, cast: { frames: 4, ms: 130, loop: false }, down: { frames: 1, ms: 200, loop: false },
+    // gesti: vengono dalle espressioni dei ritratti
+    parla: { frames: 4, ms: 150, loop: true }, grave: { frames: 4, ms: 260, loop: true }, ira: { frames: 4, ms: 110, loop: true }, sorriso: { frames: 6, ms: 100, loop: true }, dolore: { frames: 4, ms: 200, loop: true }, stupore: { frames: 4, ms: 130, loop: false }
   };
+  // Colpi: hw = mano armata rispetto alle spalle, a = angolo dell'arma, tw = torsione (porta avanti la spalla armata), st = passo avanti
+  const REACH = { spada: 17, spadone: 21, ascia: 15, mazza: 18, pugnale: 10, lancia: 26, bastone: 23, falce: 20, stocco: 19, martello: 17, clava: 19 };
+  const TWO = ['spadone', 'ascia', 'martello', 'falce', 'lancia'];
+  const BLOWS = {
+    swing: {
+      attack: q => ({ hw: [[-q - 2, 2], [-q - 2, -6], [q + 3, -2], [q + 5, 4], [q + 3, 9], [-1, 11]], a: [-50, -72, 40, 95, 128, 60], tw: [0, -1, 3, 5, 5, 1], lean: [-1, -2, 1, 3, 3, 1], bob: [0, 0, 0, 2, 2, 1], st: [0, -1, 3, 6, 6, 2], fx: [0, 0, 0, 1, 0, 0] }),
+      attack2: q => ({ hw: [[2, 11], [-1, 12], [q + 4, 7], [q + 5, 0], [q + 3, -3], [-q - 1, 6]], a: [140, 158, 98, 38, 12, -30], tw: [2, 1, 4, 5, 4, 0], lean: [2, 2, 3, 1, 0, 0], bob: [2, 3, 2, 0, 0, 0], st: [3, 3, 5, 6, 5, 2], fx: [0, 0, 0, 4, 0, 0] }),
+      attack3: q => ({ hw: [[-q - 2, 3], [-q - 1, -8], [-q, -10], [q + 4, -1], [q + 5, 7], [q + 5, 8], [0, 11]], a: [-60, -52, -38, 48, 104, 108, 60], tw: [0, -1, -1, 4, 6, 6, 2], lean: [-2, -3, -3, 3, 5, 5, 2], bob: [2, 0, -1, 1, 4, 4, 1], st: [0, -1, 0, 5, 8, 8, 3], fx: [0, 0, 0, 0, 5, 0, 0] })
+    },
+    thrust: {
+      attack: (q, s) => ({ hw: [[-s - 3, 8], [-s - 4, 7], [0, 8], [q + 5, 6], [q + 4, 6], [-3, 9]], a: [72, 84, 88, 90, 90, 76], tw: [0, -1, 2, 6, 6, 1], lean: [-1, -2, 1, 4, 4, 1], bob: [0, 0, 1, 2, 2, 1], st: [0, -1, 3, 6, 6, 2], fx: [0, 0, 0, 7, 0, 0] }),
+      attack2: (q, s) => ({ hw: [[-s - 3, 9], [-s - 2, 11], [1, 9], [q + 5, 3], [q + 4, 3], [-3, 8]], a: [78, 82, 76, 68, 68, 74], tw: [0, 0, 2, 6, 6, 1], lean: [0, -1, 1, 4, 4, 1], bob: [2, 3, 2, 0, 0, 0], st: [2, 1, 3, 6, 6, 2], fx: [0, 0, 0, 7, 0, 0] })
+    },
+    cast: {
+      attack: (q, s) => ({ hw: [[-s - 3, 6], [-s - 3, 0], [-s - 1, -3], [q + 4, 3], [q + 4, 4], [-s - 2, 7]], a: [-5, -14, -4, 36, 34, 5], tw: [0, 0, 0, 5, 5, 0], lean: [-1, -2, 0, 3, 3, 1], bob: [0, 0, 0, 1, 1, 0], st: [0, -1, 1, 4, 4, 1], fx: [0, 0, 2, 2, 2, 0], fxr: [0, 0, 3, 5.5, 4, 0] }),
+      attack3: (q, s) => ({ hw: [[-s - 3, 8], [-s - 3, 2], [-s - 2, -4], [-s - 2, -6], [q + 5, 2], [q + 5, 3], [-s - 2, 7]], a: [-5, -6, -4, -2, 42, 40, 5], tw: [0, 0, 0, 0, 6, 6, 0], lean: [0, -1, -2, -2, 4, 4, 1], bob: [2, 1, 0, -1, 2, 2, 0], st: [0, 0, 0, 0, 6, 6, 2], fx: [0, 0, 2, 2, 2, 2, 0], fxr: [0, 0, 3, 5, 8, 6, 0] })
+    },
+    fists: {
+      attack: (q, s) => ({ hw: [[-s - 1, 6], [-s - 3, 5], [q + 5, 3], [q + 7, 3], [q + 4, 4], [-s, 7]], tw: [0, -2, 5, 6, 4, 0], lean: [-1, -2, 3, 4, 3, 0], bob: [0, 1, 1, 1, 1, 0], st: [0, -1, 4, 6, 6, 2], fx: [0, 0, 0, 7, 0, 0] }),
+      attack2: (q, s) => ({ hw: [[-2, 6], [-s, 6], [-s - 2, 7], [-s - 3, 7], [-s - 2, 7], [-s - 1, 8]], ho: [[s + 1, 7], [s - 1, 6], [s + 7, 3], [s + 10, 2], [s + 7, 3], [s + 2, 8]], tw: [3, 1, -2, -3, -2, 0], lean: [2, 0, 3, 4, 3, 0], bob: [1, 1, 1, 1, 1, 0], st: [3, 3, 5, 7, 6, 2], fx: [0, 0, 0, 8, 0, 0] }),
+      attack3: (q, s) => ({ hw: [[-s - 1, 7], [-s - 2, 5], [-s - 4, 4], [-s - 5, 5], [-s - 5, 5], [-s - 3, 6], [-s - 1, 8]], ho: [[s, 7], [s, 6], [s + 1, 5], [s, 5], [s, 5], [s, 6], [s + 2, 8]], tw: [0, 0, -1, -2, -2, 0, 0], lean: [1, 0, -2, -4, -4, -1, 0], bob: [3, 2, 0, 0, 0, 1, 0], foot: [[3, 0], [4, -5], [9, -12], [15, -15], [15, -14], [8, -5], [4, 0]], fx: [0, 0, 0, 9, 0, 0, 0] })
+    }
+  };
+  BLOWS.thrust.attack3 = BLOWS.swing.attack3; BLOWS.cast.attack2 = BLOWS.swing.attack2;
   function pose(h, anim, f) {
-    const P = Object.assign({}, REST), b = BODY[h.species], s = b.sw, t = f / ANIMS[anim].frames * Math.PI * 2;
+    const P = Object.assign({}, REST), b = BODY[h.species], s = b.sw, colpo = ['attack', 'attack2', 'attack3', 'tiro'].includes(anim), t = f / ANIMS[anim].frames * Math.PI * 2;
     if (anim === 'idle') { P.bob = [0, 0, 1, 1][f]; P.sway = [0, 1, 1, 0][f]; P.blink = f === 3 ? 1 : 0; }
     if (anim === 'walk') {
       const st = Math.min(6, b.leg * .42), foot = u => [st * Math.cos(u), -Math.max(0, -Math.sin(u)) * 3.4];
       P.fl = foot(t); P.fr = foot(t + Math.PI); P.bob = -Math.abs(Math.sin(t)) * 1.4 + .6; P.lean = 1;
       P.dw = [-Math.cos(t) * 2.4, 0]; P.do = [Math.cos(t) * 2.4, 0]; P.sway = 3 + Math.sin(t) * 1.5;
     }
+    const armed = h.weapon !== 'nessuna', bow = h.weapon === 'arco', long = LONG.includes(h.weapon), q7 = Math.min(s, 7.5);
+    if (vecchia(anim)) {
     if (anim === 'attack' || anim === 'tiro') {
       const k = attackKind(h.weapon), step = anim === 'tiro' ? 0 : [0, -1, 2, 5, 5, 2][f], q = Math.min(s, 7.5);
       P.fr = [4.5 + step * .8, 0]; P.lean = [-1, -2, 1, 3, 3, 1][f]; P.sway = [0, -1, 2, 5, 3, 1][f]; P.bob = [0, 0, 0, 2, 2, 1][f];
@@ -263,11 +305,56 @@
       }
       if (anim === 'tiro') { P.lean = [0, -1, -1, 0, 0, 0][f]; P.bob = 0; }
     }
+    } else {
+    if (anim === 'run') {
+      const st = Math.min(9.5, b.leg * .66), foot = u => [st * Math.cos(u) - 1, -Math.max(0, -Math.sin(u)) * Math.min(7, b.leg * .5)];
+      P.fl = foot(t); P.fr = foot(t + Math.PI); P.bob = 1 - Math.abs(Math.sin(t)) * 2; P.lean = 3; P.sway = 8 + Math.sin(t) * 2;
+      P.dw = [-Math.cos(t) * 3.5, -2]; P.do = [Math.cos(t) * 3.5, -3]; if (armed && !bow) P.a = long ? -14 : -52;
+    }
+    if (anim === 'jump') {
+      P.air = [3, 5, 3][f]; P.fr = [[5, -6], [5, -7], [5, -2]][f]; P.fl = [[-5, -1], [-4, -5], [-5, -4]][f]; P.lean = [1, 1, 0][f]; P.sway = [-2, 3, 8][f]; P.dw = [[-1, 1], [-2, -4], [-3, -6]][f]; P.do = [[1, 0], [2, -5], [3, -7]][f];
+    }
+    if (colpo && bow) {
+      const k = anim === 'attack3' ? [0, 1, 2, 2, 3, 4, 5][f] : f, giu = anim === 'attack2' ? 4 : 0; // il secondo tiro e in ginocchio, il terzo tende di piu
+      P.bow = 1; P.a = 0; P.hw = [[s + 2, 6], [s + 5, 4], [s + 6, 3], [s + 6, 3], [s + 6, 3], [s + 3, 6]][k]; P.ho = [[s, 6], [s + 1, 4], [-1, 3], [-3, 3], [-6, 2], [0, 6]][k];
+      P.draw = [0, 1, 6, 9, 0, 0][k]; P.fx = k === 4 ? anim === 'attack3' ? 10 : 3 : 0; P.lean = [0, 0, -1, -1, 0, 0][k] - (anim === 'attack3' ? 1 : 0); P.bob = giu; P.fr = [6 + giu * .6, 0]; P.fl = [-5 - giu * .7, 0]; P.sway = [0, 0, 1, 1, 3, 1][k]; P.tw = 0;
+    } else if (colpo) {
+      const K = BLOWS[!armed ? 'fists' : attackKind(h.weapon)][anim === 'tiro' ? 'attack' : anim](q7, s);
+      P.hw = K.hw[f]; P.a = K.a ? K.a[f] : 0; P.ho = K.ho ? K.ho[f] : null; P.tw = K.tw[f]; P.lean = K.lean[f]; P.bob = K.bob[f]; P.fx = K.fx[f]; P.fxr = K.fxr ? K.fxr[f] : 0;
+      P.fr = K.foot ? K.foot[f] : [4.5 + Math.min(K.st[f], b.leg * .5), 0]; P.fl = [-5 - (K.st ? Math.max(0, K.st[f]) * .4 : 0), 0]; P.sway = K.fx[f] ? 7 : [0, -1, 1, 4, 4, 2, 1][f]; P.strike = P.tw >= 3;
+    }
+    if (anim === 'tiro') { P.lean = [0, -1, -1, 0, 0, 0][f]; P.bob = 0; P.fr = [4.5, 0]; P.fl = [-5, 0]; } // l'attacco da lontano, a piedi fermi
+    }
+    if (anim === 'airattack') {
+      P.air = 4; P.fr = [[5, -7], [6, -4], [6, -3]][f]; P.fl = [[-4, -5], [-5, -6], [-5, -5]][f]; P.lean = [-2, 2, 3][f]; P.sway = [0, 6, 8][f]; P.tw = [-1, 5, 5][f]; P.strike = f > 0;
+      if (bow) { P.bow = 1; P.a = 25; P.hw = [s + 5, 6]; P.ho = [[-1, 3], [-6, 2], [-3, 4]][f]; P.draw = [8, 0, 0][f]; P.tw = 0; P.strike = false; }
+      else if (!armed) { P.hw = [[-s - 2, 4], [q7 + 5, 6], [q7 + 5, 8]][f]; P.fx = f === 1 ? 7 : 0; }
+      else { P.hw = [[-q7 - 1, -7], [q7 + 4, 3], [q7 + 4, 8]][f]; P.a = [-45, 92, 125][f]; P.fx = f === 1 ? 1 : 0; }
+    }
+    if (anim === 'runattack') {
+      P.lean = [3, 6, 6][f]; P.bob = [0, 2, 3][f]; P.fr = [[7, -2], [Math.min(11, b.leg * .8), 0], [Math.min(11, b.leg * .8), 0]][f]; P.fl = [[-6, -2], [-8, -1], [-8, 0]][f]; P.sway = [8, 11, 9][f]; P.tw = [2, 6, 6][f]; P.strike = f > 0;
+      if (bow) { P.bow = 1; P.a = 0; P.hw = [s + 6, 3]; P.ho = [[-1, 3], [-6, 2], [-3, 4]][f]; P.draw = [8, 0, 0][f]; P.fx = f === 1 ? 3 : 0; P.tw = 0; P.strike = false; P.lean = 2; }
+      else { P.hw = [[-2, 8], [q7 + 5, 6], [q7 + 5, 7]][f]; P.a = [82, 90, 94][f]; P.fx = f === 1 ? 7 : 0; }
+    }
+    if (anim === 'cast') { // la mano libera va avanti e raccoglie la magia
+      P.lean = [0, -1, 1, 1][f]; P.bob = [2, 1, 0, 0][f]; P.ho = [[s + 1, 8], [s + 4, 5], [s + 7, 3], [s + 7, 3]][f]; P.dw = [[0, 0], [-1, -1], [-2, -1], [-2, -1]][f]; P.sway = [0, 2, 6, 7][f]; P.fx = f ? 11 : 0; P.fxr = [0, 2, 3.6, 4.6][f]; P.fr = [6, 0];
+    }
+    if (anim === 'down') { P.blink = 1; P.bob = 1; P.rot = 1; }
+    if (P.hw && b.hy > 1 && !vecchia(anim)) P.hw = [P.hw[0], P.hw[1] + b.hy]; // razze curve: testa piu bassa, mani piu basse
+    if (armed && !bow && P.strike && h.offhand === 'niente' && TWO.includes(h.weapon)) { const r = P.a * Math.PI / 180; P.ho = [P.hw[0] - Math.sin(r) * 4.5, P.hw[1] + Math.cos(r) * 4.5]; }
     if (anim === 'hurt') { P.lean = [-3, -4, -1][f]; P.hx = [-2, -2, 0][f]; P.bob = [1, 2, 1][f]; P.blink = 1; P.sway = [-2, -3, 0][f]; P.dw = [-1, -2]; P.do = [1, -3]; }
     if (anim === 'death') { // barcolla, cade in ginocchio, poi a terra con un rimbalzo
-      const c = Math.min(b.leg - 4, 9);
+      const c = vecchia(anim) ? Math.min(b.leg - 4, 9) : Math.min(b.leg - 6, 7);
       P.blink = 1; P.lean = [-3, 1, 3, 0, 0][f]; P.hx = [-2, 1, 2, 0, 0][f]; P.bob = [1, c * .5, c, 1, 1][f]; P.rot = f >= 3 ? 1 : 0; P.drop = f === 3 ? -2 : 0;
     }
+    // gesti
+    const su = b.tor * .74, giuW = [-s - (long ? 3.6 : 3), long ? 8 : su];
+    if (anim === 'parla') { P.bocca = f % 2; P.bob = [0, 0, 1, 0][f]; P.ho = [[s + 3, su], [s + 5, su - 3], [s + 6, su - 5], [s + 5, su - 2]][f]; P.hx = [0, 0, 1, 0][f]; P.sway = [0, 1, 1, 0][f]; }
+    if (anim === 'grave') { P.lean = 1; P.hx = 1; P.testa = 1; P.bob = [0, 0, 1, 1][f]; P.blink = f > 1 ? 1 : 0; P.sway = [0, 1, 1, 0][f]; }
+    if (anim === 'ira') { P.lean = [2, 3, 2, 3][f]; P.bob = 1; P.hx = f % 2; P.bocca = 1; P.fl = [-6, 0]; P.fr = [6, 0]; P.dw = [f % 2 ? 1 : 0, -2]; P.ho = [s + 3 + f % 2, su - 4]; P.sway = [2, 4, 2, 4][f]; }
+    if (anim === 'sorriso') { P.air = [0, 0, 2, 3, 2, 0][f]; P.bob = [0, 2, 0, 0, 0, 1][f]; P.bocca = 1; P.ho = [[s + 2, su], [s + 3, su - 2], [s + 4, 0], [s + 4, -4], [s + 4, -2], [s + 3, su - 4]][f]; P.dw = [0, [0, 1, -3, -5, -3, 0][f]]; P.sway = [0, -1, -2, 1, 4, 2][f]; }
+    if (anim === 'dolore') { P.lean = [2, 3, 3, 2][f]; P.bob = [3, 4, 4, 3][f]; P.testa = 1; P.hx = 1; P.blink = 1; P.ho = [1, su + 1]; P.fl = [-6, 0]; P.fr = [6, 0]; }
+    if (anim === 'stupore') { P.lean = [-1, -3, -2, -2][f]; P.air = [0, 2, 0, 0][f]; P.bocca = 1; P.hx = -1; P.ho = [[s + 3, su - 2], [s + 6, 1], [s + 5, 2], [s + 5, 3]][f]; P.dw = [-1, -3]; P.fl = [-6, 0]; P.sway = [0, -4, -2, 0][f]; }
     return P;
   }
 
@@ -295,6 +382,14 @@
       L.on('blade'); dot('', 12, -1.2, 1.2, GLINT); cap('', 13, -3.4, 13, 3.4, 1, SHADE); L.on(null);
       for (const [u, v] of [[18, 0], [13, 5], [13, -5], [16.5, 3.6], [16.5, -3.6]]) dot('trim', u, v, 1.1, LIGHT);
       cap('trim', 8.6, -1.6, 8.6, 1.6, 1.8);
+    } else if (kind === 'stocco') {
+      cap('blade', 2, 0, 19, 0, 1.7); cap('', 7, 0, 12, 0, 1, GLINT); cap('hilt', -3.5, 0, 2, 0, 2); dot('trim', 2.6, 0, 2.6); dot('trim', -4.2, 0, 1.2);
+    } else if (kind === 'martello') {
+      cap('hilt', -7, 0, 14, 0, 2.3); wrap([-5, -3, 3, 5], 1.4);
+      poly('blade', [[9.5, -6.5], [16.5, -6.5], [16.5, 6.5], [9.5, 6.5]]); L.on('blade'); cap('', 10, -4, 16, -4, 1, SHADE); cap('', 10, 4, 16, 4, 1, SHADE); L.on(null); cap('trim', 13, -1, 13, 1, 2.6);
+    } else if (kind === 'clava') {
+      poly('hilt', [[-5, -1.2], [5, -1.7], [13, -3.9], [18, -3], [19.4, 0], [18, 3], [13, 3.9], [5, 1.7], [-5, 1.2]]); wrap([-3, -1, 2], 1.3);
+      for (const [u, v] of [[10, -4], [15, -4.8], [12, 4.6], [17, 4]]) dot('bone', u, v, 1.1, LIGHT);
     } else if (kind === 'lancia') {
       cap('hilt', -15, 0, 17, 0, 2.1); wrap([-9, -7, 6, 8], 1.3);
       cap('lining', 14.6, 1, 11.4, 3.6, 1.5); cap('lining', 14.6, -1, 12.4, -3.4, 1.5); // nappe sotto la punta
@@ -348,6 +443,7 @@
       L.poly('magic', [[x - 2.5, y - 7], [x - 3, y - 11], [x - 1, y - 10], [x + 1 + k, y - 16], [x + 3, y - 11], [x + 5, y - 12], [x + 4.4, y - 7]]);
       L.ell('magic', x + 1, y - 9, 1.6, 2.2, LIGHT); L.px('magic', SHINE, [[x + 1, y - 9], [x + 1, y - 8]]);
     }
+    if (kind === 'pugnale') drawWeapon(L, 'pugnale', x, y, 40, {});
     if (kind === 'sfera') {
       const k = [0, -1, -1, 0][f % 4], cy = y - 7 + k;
       L.ell('magic', x + 1, cy, 4, 4);
@@ -359,23 +455,26 @@
   // ---------- personaggio ----------
   function draw(h, anim, f) {
     const g = { p: new Uint8Array(N), l: new Uint8Array(N).fill(MID), x: null }, b = BODY[h.species], P = pose(h, anim, f);
-    const sp = h.species, skel = sp === 'scheletro', wolf = sp === 'lupo', robe = h.torso === 'veste lunga', bare = h.torso === 'nudo', plate = h.torso === 'piastre', leather = h.torso === 'cuoio', tunic = h.torso === 'tunica';
+    const sp = h.species, skel = sp === 'scheletro', wolf = sp === 'lupo', robe = h.torso === 'veste lunga', bare = h.torso === 'nudo', tabard = h.torso === 'tabarda', coat = h.torso === 'giacca', gi = h.torso === 'kimono', plate = h.torso === 'piastre' || tabard, leather = h.torso === 'cuoio', tunic = h.torso === 'tunica' || coat || gi, drago = sp === 'dragonide';
     const bony = skel && bare;
     // bacino e spalle su pixel interi: busto e testa restano rigidi e i dettagli non sfarfallano tra i fotogrammi
-    const cx = 31, hip = Math.round(GROUND - b.leg + P.bob), sx = cx + P.lean, sh = hip - b.tor, bow = h.weapon === 'arco', long = LONG.includes(h.weapon);
-    const hx = sx + 1 + (b.hx || 0) + P.hx, hy = sh - b.ry + 1 + (b.hy || 0), rx = b.rx, ry = b.ry;
+    const V = vecchia(anim), G = GROUND - (P.air || 0), cx = CX, hip = Math.round(G - b.leg + P.bob), sx = cx + P.lean, sh = hip - b.tor, bow = h.weapon === 'arco', long = LONG.includes(h.weapon);
+    const hx = sx + 1 + (b.hx || 0) + P.hx, hy = sh - b.ry + 1 + (b.hy || 0) + (P.testa || 0), rx = b.rx, ry = b.ry;
     const has = h.weapon !== 'nessuna', s = b.sw, w = b.hw, sway = P.sway;
     let hw = P.hw || [-s - (long ? 3.6 : 3), long ? 8 : b.tor * .74], ho = P.ho || [s + 2.6, h.offhand === 'niente' ? b.tor * .76 : b.tor * .6];
-    if (!P.ho && (h.offhand === 'torcia' || h.offhand === 'sfera')) ho = [s + 5, b.tor * .72];
+    const tw = P.tw || 0, offBack = !!P.strike && h.offhand !== 'niente' && !bow; // nel colpo l'oggetto della mano libera passa dietro il corpo, cosi non copre l'arma
+    if (offBack) ho = tw < 5 ? [-s + 3, 7] : [-s - 3, 7];
+    if (!P.ho && !offBack && (h.offhand === 'torcia' || h.offhand === 'sfera')) ho = [s + 5, b.tor * .72];
     if (P.dw) hw = [hw[0] + P.dw[0], hw[1] + P.dw[1]];
     if (P.do) ho = [ho[0] + P.do[0], ho[1] + P.do[1]];
+    const largo = h.offhand.startsWith('scudo') || h.offhand === 'tomo'; if (SAGA && h.offhand !== 'niente' && !offBack) ho = [ho[0] + (b.hx || 0), Math.max(ho[1], b.tor * (largo ? .6 : .72) - 1)];
     let WX = sx + hw[0], WY = sh + hw[1];
-    const OX = sx + ho[0], OY = sh + ho[1], ang = P.a !== null ? P.a : HOLD[h.weapon] || 0;
+    if (P.strike && P.hw[1] - (b.hy > 1 ? b.hy : 0) < 4) WX = Math.max(WX, hx + rx + 3); if (P.bow && !V) WX = Math.max(WX, hx + rx + 6); const OX = sx + ho[0], OY = sh + ho[1]; let ang = P.a !== null ? P.a : HOLD[h.weapon] || 0;
     const layer = (fn, line, cast) => { const L = SCRATCH.reset(); fn(L); merge(g, L, line !== false, cast); };
 
     // mantello dietro
     if (h.cloak !== 'nessuno') layer(L => {
-      const bot = GROUND - 2, torn = h.cloak === 'strappato';
+      const bot = G - 2 - (P.air ? 6 : 0), torn = h.cloak === 'strappato';
       const edge = torn
         ? [[cx + s + 2, bot - 3], [cx + s - 1, bot - 7], [cx + 3, bot - 1], [cx - 1, bot - 6], [cx - 5 - sway * .5, bot], [cx - 8 - sway * .7, bot - 6], [cx - s - 4 - sway, bot - 1], [cx - s - 6 - sway, bot - 8], [cx - s - 8 - sway, bot - 6]]
         : [[cx + s + 2 - sway * .3, bot - 1], [cx, bot], [cx - s - 6 - sway, bot - 1]];
@@ -392,6 +491,14 @@
     if (wolf) layer(L => {
       L.cap('skin', cx - 4, hip, cx - 11 - sway, hip + 5, 4); L.cap('skin', cx - 11 - sway, hip + 5, cx - 13 - sway, hip + 1, 3.4);
       L.on('skin'); L.ell('', cx - 13 - sway, hip + 1, 1.8, 1.8, LIGHT); L.line('', cx - 6, hip + 3, cx - 10 - sway, hip + 6, SHADE); L.on(null);
+    });
+    if (drago) layer(L => { // coda grossa e squamata
+      L.cap('skin', cx - 3, hip, cx - 10 - sway * .6, hip + 7, 5); L.cap('skin', cx - 10 - sway * .6, hip + 7, cx - 17 - sway, hip + 9, 3.4); L.cap('skin', cx - 17 - sway, hip + 9, cx - 21 - sway, hip + 6, 1.8);
+      L.on('skin'); L.line('', cx - 6, hip + 5, cx - 15 - sway, hip + 10, SHADE); L.on(null);
+    });
+    if (sp === 'tiefling' || sp === 'demone') layer(L => { // coda sottile a punta di freccia
+      const a = cx - 12 - sway * .7, b = hip + 7; L.cap('skin', cx - 3, hip, a, b, 2.4); L.cap('skin', a, b, a - 5, b - 5, 2);
+      L.poly('skin', [[a - 7.5, b - 4], [a - 6.5, b - 10], [a - 2, b - 6]]);
     });
     // capelli lunghi dietro
     const covered = h.head === 'elmo chiuso' || h.head === 'cappuccio';
@@ -437,14 +544,15 @@
       L.ell(hand, x1, y1, lw / 2 + .5, lw / 2 + .5);
       if (wolf) L.px('bone', LIGHT, [[x1 - 2, y1 + 3], [x1, y1 + 3.4], [x1 + 2, y1 + 3]]);
     };
-    const offFront = h.offhand !== 'niente' || bow && P.bow;
-    if (!offFront) layer(L => arm(L, sx + s - 1, sh + 2.6, OX, OY, -1));
+    const offFront = !offBack && (h.offhand !== 'niente' || bow && P.bow);
+    if (offBack) layer(L => drawOff(L, h.offhand, OX, OY, 0));
+    if (!offFront) layer(L => arm(L, sx + s - 1 - tw * .5, sh + 2.6, OX, OY, -1));
 
     // gambe
     const leg = (dx, foot) => layer(L => {
-      const x0 = cx + dx, x1 = cx + foot[0], y1 = GROUND - 2 + foot[1], [kx, ky] = joint(x0, hip, x1, y1, Math.max(b.leg * .5, Math.hypot(x1 - x0, y1 - hip) / 2), 1);
+      const x0 = cx + dx, x1 = cx + foot[0], y1 = G - 2 + foot[1], [kx, ky] = joint(x0, hip, x1, y1, Math.max(b.leg * .5, Math.hypot(x1 - x0, y1 - hip) / 2), 1);
       const lp = bony ? 'skin' : 'pants', lw = b.lw + (skel ? 0 : .8), bx = lerp(kx, x1, .65), by = lerp(ky, y1, .65);
-      const bt = plate ? 'armor' : wolf || bony ? 'skin' : 'boots', sole = [[x1 - lw / 2 - .4, y1 - 1], [x1 + lw / 2, y1 - 1], [x1 + lw / 2 + 2.6, y1 + .8], [x1 + lw / 2 + 2.6, y1 + 2.1], [x1 - lw / 2 - .4, y1 + 2.1]];
+      const bt = plate ? 'armor' : wolf || bony || sp === 'halfling' ? 'skin' : 'boots', sole = [[x1 - lw / 2 - .4, y1 - 1], [x1 + lw / 2, y1 - 1], [x1 + lw / 2 + 2.6, y1 + .8], [x1 + lw / 2 + 2.6, y1 + 2.1], [x1 - lw / 2 - .4, y1 + 2.1]];
       L.cap(lp, x0, hip, kx, ky, lw); L.cap(lp, kx, ky, x1, y1 - 1, lw - .4);
       if (bony) { L.ell('skin', kx, ky, 1.8, 1.8); L.poly('skin', sole); return; }
       L.cap(bt, bx, by, x1, y1 - .9, lw + .2); // non oltre la suola: sotto c'e la riga del contorno
@@ -465,7 +573,7 @@
     });
     leg(w - 2.2, P.fr); leg(-w + 2, P.fl);
     if (robe) layer(L => {
-      const l = Math.min(P.fl[0], P.fr[0]), r = Math.max(P.fl[0], P.fr[0]), y = GROUND - 1, xl = cx + Math.min(-w - 3, l - 4) - sway * .5, xr = cx + Math.max(w + 3, r + 4);
+      const l = Math.min(P.fl[0], P.fr[0]), r = Math.max(P.fl[0], P.fr[0]), y = G - 1, xl = cx + Math.min(-w - 3, l - 4) - sway * .5, xr = cx + Math.max(w + 3, r + 4);
       L.poly('cloth', [[cx - w, hip - 3], [cx + w, hip - 3], [xr, y], [cx + 1, y + 1], [xl, y]]);
       L.poly('lining', [[cx + .5, hip], [cx + 2.5, hip], [cx + 5, y - .5], [cx - .5, y]]);
       // pieghe a ventaglio dalla cintura all'orlo
@@ -535,10 +643,23 @@
         L.on(null);
         if (robe) L.cap('trim', sx + 1, sh + 5, cx + .8, hip - 3, 1.2, MID);
       }
+      if (coat) { // panciotto, risvolto e bottoni
+        L.poly('lining', [[sx - 1, sh - 1], [sx + 5, sh - 1], [cx + 4, hip - 2.6], [cx + .6, hip - 2.6]]); L.on('cloth'); L.line('', sx - 2, sh, cx - .6, hip - 3, DEEP); L.on(null);
+        for (let y = sh + 4; y < hip - 3; y += 3) L.px('trim', LIGHT, [[sx - 3, y]]);
+      }
+      if (gi) { // petto scoperto e bavero incrociato
+        L.poly('skin', [[sx - 2.4, sh - 1], [sx + 4.4, sh - 1], [sx + 1, sh + 6.4]], MID); L.cap('lining', sx + 4.4, sh - .6, cx - 2, hip - 4, 1.6, LIGHT); L.cap('lining', sx - 2.6, sh - .6, sx + .8, sh + 5.4, 1.4, MID);
+      }
+      if (tabard) { // sopravveste con croce
+        L.poly('cloth', [[sx - s + 3, sh], [sx + s - 3, sh], [cx + w - .4, hip - 2], [cx - w + .4, hip - 2]]);
+        L.cap('lining', sx + .5, sh + 2.6, sx + .5, sh + 9, 1.4, MID); L.cap('lining', sx - 2, sh + 4.6, sx + 3, sh + 4.6, 1.4, MID);
+      }
     });
     if (!robe) layer(L => { // falde
       const y = hip;
-      if (plate) {
+      if (coat) { // falde lunghe, aperte davanti
+        L.poly('cloth', [[cx - w - .6, y], [cx - .6, y], [cx - 2.4, y + 7.6], [cx - w - 4 - sway * .4, y + 8.6]]); L.poly('cloth', [[cx + 2.4, y], [cx + w + .6, y], [cx + w + 3, y + 7], [cx + 4, y + 7.6]]);
+      } else if (plate) {
         L.poly('armor', [[cx - w - 1, y], [cx - .5, y], [cx - 1.5, y + 5], [cx - w - 1.6, y + 4]]); L.poly('armor', [[cx + 1, y], [cx + w + 1, y], [cx + w + 1.6, y + 4], [cx + 2, y + 5]]);
         L.on('armor'); L.line('', cx - w - 1, y + 2.6, cx - 2, y + 2.6, SHADE); L.line('', cx + 2, y + 2.6, cx + w + 1, y + 2.6, SHADE); L.on(null);
         L.poly('cloth', [[cx - 1.4, y], [cx + 1.8, y], [cx + 1.8, y + 6], [cx - 1.4, y + 6]]);
@@ -566,6 +687,7 @@
 
     const pauldron = (x, side) => {
       if (h.shoulders === 'nessuno') return;
+      if (h.shoulders === 'pelliccia') { layer(L => { const r = b.lw * .6 + 2.4; L.ell('bone', x, sh + 1.6, r, r * .8); for (const k of [-3, -1, 1, 3]) L.poly('bone', [[x + k - 1.4, sh + 3], [x + k + 1.4, sh + 3], [x + k, sh + 6.4]]); L.on('bone'); L.px('', SHADE, [[x - 2, sh + 1], [x + 1, sh + 2], [x, sh], [x - 1, sh + 3], [x + 2, sh]]); L.on(null); }, true, true); return; }
       layer(L => {
         if (h.shoulders === 'a punte') { L.poly('bone', [[x - 2.4, sh - .5], [x + side * 4.6, sh - 7.5], [x + 2.4, sh - .5]]); L.poly('bone', [[x + side * 2, sh - 1.6], [x + side * 8, sh - 2.6], [x + side * 3, sh + 2]]); }
         const px = b.lw * .6 + 2, py = b.lw * .4 + 1.9;
@@ -576,7 +698,7 @@
     if (!offFront) pauldron(sx + s - .4, 1);
 
     // ---------- testa ----------
-    layer(L => {
+    const testa = () => layer(L => {
       const e1 = Math.floor(hx + .2), e2 = e1 + 4, er = Math.floor(hy - .2); // colonne degli occhi e riga alta
       const eyes = (wide) => { // pupilla a destra: guarda avanti
         for (const e of [e1, e2]) {
@@ -597,6 +719,12 @@
         L.px('outline', MID, [[hx + 9, hy + 1], [hx + 8, hy + 1], [hx + 9, hy + 2], [hx + 4, hy + 4], [hx + 5, hy + 4], [hx + 6, hy + 4], [hx + 7, hy + 4], [hx + 8, hy + 3.9]]); L.px('bone', LIGHT, [[hx + 5, hy + 5], [hx + 7, hy + 5]]);
         L.px('outline', MID, [[hx - .4, hy - 3], [hx + .6, hy - 2.4], [hx + 3, hy - 3]]);
         if (P.blink) L.px('outline', MID, [[hx + 1, hy - 1], [hx + 2, hy - 1]]); else { L.px('eyes', LIGHT, [[hx + 1, hy - 2], [hx + 1, hy - 1]]); L.px('eyes', MID, [[hx + 2, hy - 1]]); }
+      } else if (drago) {
+        if (!covered) L.poly('skin', [[hx - rx + 2, hy - 1], [hx - rx - 4, hy + .4], [hx - rx + 1, hy + 2.4], [hx - rx - 3, hy + 6], [hx - 2, hy + 5.4]]); // cresta della guancia
+        L.ell('skin', hx, hy, rx, ry); L.poly('skin', [[hx, hy - 2.4], [hx + 9.4, hy - .4], [hx + 10.6, hy + 2], [hx + 9.6, hy + 5], [hx + 1, hy + 6]]);
+        L.on('skin'); L.poly('', [[hx + 1, hy + 4], [hx + 9.6, hy + 3.6], [hx + 9, hy + 5.4], [hx + 1, hy + 6]], LIGHT); L.px('', SHADE, [[hx - 3, hy], [hx - 1, hy + 2], [hx - 4, hy + 2], [hx - 2, hy - 3], [hx + 5, hy + .4], [hx + 7, hy + .6]]); L.on(null); // mascella chiara e squame
+        L.px('outline', MID, [[hx + 9, hy + .6], [hx + 4, hy + 3], [hx + 5, hy + 3], [hx + 6, hy + 3], [hx + 7, hy + 3], [hx + 8, hy + 3], [hx + 9, hy + 3], [hx, hy - 3], [hx + 1, hy - 2.6], [hx + 2, hy - 2.6], [hx + 3, hy - 2]]); L.px('bone', LIGHT, [[hx + 6, hy + 4], [hx + 8, hy + 4]]);
+        if (P.blink) L.px('outline', MID, [[hx + 1, hy - 1], [hx + 2, hy - 1]]); else { L.px('eyes', LIGHT, [[hx + 1, hy - 1], [hx + 2, hy - 1]]); L.px('outline', MID, [[hx + 2, hy]]); }
       } else if (skel) {
         L.ell('skin', hx, hy - .6, rx, ry - .4); L.poly('skin', [[hx - 2.5, hy + 3], [hx + 5, hy + 3], [hx + 4.4, hy + 7.4], [hx - 1.6, hy + 7.4]]);
         L.on('skin'); L.px('', SHADE, [[hx - 3, hy + 3], [hx - 2, hy + 4], [hx - 3, hy + 2]]); L.line('', hx - 3, hy - 6, hx - 2, hy - 4, DEEP); L.px('', DEEP, [[hx - 1, hy - 4.4]]); L.on(null); // zigomo incavato e crepa
@@ -605,7 +733,7 @@
         if (!P.blink) L.px('eyes', SHINE, [[hx - .4, hy + .6], [hx + 4.3, hy + .6]]);
       } else {
         L.ell('skin', hx, hy, rx, ry);
-        if (sp === 'orco') {
+        if (sp === 'orco' || sp === 'demone') {
           L.poly('skin', [[hx - 3, hy + 1], [hx + 7.6, hy + 1.6], [hx + 6.6, hy + 7], [hx - 1, hy + 7]]);
           L.poly('skin', [[hx - rx + 1.6, hy - 2], [hx - rx - 2.4, hy - 3.4], [hx - rx + 1, hy + 2]]); // orecchio
           L.on('skin'); L.line('', e1 - 1, er - 1, e2 + 1, er - 1, SHADE); L.on(null); // arcata pesante
@@ -623,18 +751,21 @@
           L.px('outline', MID, [[e1 - 2, er - 2], [e1 - 1, er - 1], [e1, er - 1], [e2 - 1, er - 1], [e2, er - 1], [e2 + 1, er - 2]]);
           L.px('outline', MID, [[e1, er + 5], [e1 + 1, er + 5], [e1 + 2, er + 5], [e1 + 3, er + 4]]); L.px('bone', LIGHT, [[e1, er + 4], [e1 + 2, er + 4]]); // ghigno
         } else {
-          const dwarf = sp === 'nano', elf = sp === 'elfo';
+          const dwarf = sp === 'nano', elf = sp === 'elfo', gnome = sp === 'gnomo', mid = gnome || ['mezzelfo', 'mezzorco', 'tiefling'].includes(sp);
+          if (mid && !covered) { L.poly('skin', [[hx - 3, hy - 1], [hx - 9.4, hy - 3.6], [hx - 5, hy + 3]]); L.on('skin'); L.line('', hx - 5, hy, hx - 7, hy - 2, SHADE); L.on(null); } // orecchie medie
           if (elf && !covered) { L.poly('skin', [[hx - 3, hy - 1], [hx - 11, hy - 5], [hx - 5, hy + 3]]); L.on('skin'); L.line('', hx - 5, hy, hx - 9, hy - 3, SHADE); L.on(null); }
-          if (!elf) { L.ell('skin', hx - rx + 1.8, hy + 1, 1.4, 1.8, SHADE); L.px('', DEEP, [[hx - rx + 2, hy + 1]]); } // orecchio
+          if (!elf && !mid) { L.ell('skin', hx - rx + 1.8, hy + 1, 1.4, 1.8, SHADE); L.px('', DEEP, [[hx - rx + 2, hy + 1]]); } // orecchio
           eyes(false);
           if (dwarf) { L.px('hair', SHADE, [[e1 - 1, er - 2], [e1, er - 2], [e1 + 1, er - 2], [e2 - 1, er - 2], [e2, er - 2], [e2 + 1, er - 2]]); L.px('outline', MID, [[e1 - 1, er - 1], [e1, er - 1], [e2, er - 1], [e2 + 1, er - 1]]); } // sopracciglia folte
           else if (elf) L.px('outline', MID, [[e1 - 1, er - 2], [e1, er - 2], [e2, er - 2], [e2 + 1, er - 3]]);
           else L.px('outline', MID, [[e1 - 1, er - 2], [e1, er - 2], [e2, er - 2], [e2 + 1, er - 2]]);
-          if (dwarf) L.ell('skin', e1 + 2.5, er + 3, 1.6, 1.6); // nasone
+          if (dwarf || gnome) L.ell('skin', e1 + 2.5 + (gnome ? .5 : 0), er + 3, gnome ? 2.1 : 1.6, 1.6); // nasone
           else { L.px('', LIGHT, [[e1 + 2, er + 2]]); L.px('', SHADE, [[e1 + 2, er + 3]]); }
           L.px('outline', MID, [[e1 + 1, er + 5 - (dwarf ? 0 : 1)], [e1 + 2, er + 5 - (dwarf ? 0 : 1)]]); L.px('', SHADE, [[e1 + 3, er + 5 - (dwarf ? 0 : 1)]]);
         }
       }
+      if (sp === 'mezzorco') L.px('bone', LIGHT, [[Math.floor(hx + .2), Math.floor(hy - .2) + 3], [Math.floor(hx + .2) + 4, Math.floor(hy - .2) + 3]]); // zanne piccole
+      if (P.bocca && !wolf && !drago && !skel) { const by = er + (sp === 'orco' || sp === 'demone' ? 5 : 4); L.px('outline', MID, [[e1 + 1, by], [e1 + 2, by], [e1 + 1, by + 1], [e1 + 2, by + 1]]); } // bocca aperta: gesti
       // barba
       const velo = { fazzoletto: 'trim', 'maschera di ferro': 'armor', becco: 'belt' }[h.beard];
       if (velo && h.head !== 'elmo chiuso') { // maschere: coprono dal naso in giù, il becco sporge
@@ -642,7 +773,7 @@
         L.on(velo); if (velo === 'armor') { L.px('', DEEP, [[hx + 2, hy + 4], [hx + 4, hy + 4], [hx + 2, hy + 5], [hx + 4, hy + 5]]); } else L.line('', hx - 3, hy + 4, hx + 3, hy + 5, SHADE); L.on(null);
         if (h.beard === 'becco') { L.poly('belt', [[hx + 1, hy + .6], [hx + rx, hy + 1], [hx + rx + 9, hy + 7.4], [hx + rx + 7.6, hy + 9], [hx + 2, hy + 6]]); L.on('belt'); L.line('', hx + 3, hy + 2, hx + rx + 7, hy + 6.6, LIGHT); L.line('', hx + 2, hy + 5, hx + rx + 5, hy + 7.4, SHADE); L.on(null); }
       }
-      if (h.beard !== 'nessuna' && !velo && !wolf && h.head !== 'elmo chiuso') {
+      if (h.beard !== 'nessuna' && !velo && !wolf && !drago && h.head !== 'elmo chiuso') {
         const d = h.beard === 'lunga' ? 12 : 4;
         L.poly('hair', [[hx - rx + 1, hy + 1], [hx - 1, hy + 3], [hx + 5.6, hy + 3], [hx + rx, hy + 1], [hx + rx - 1, hy + 5], [hx + 4, hy + 4 + d * .7], [hx + 1.4, hy + 4 + d], [hx - 2, hy + 4 + d * .7], [hx - rx + 1, hy + 5]]);
         L.px('outline', MID, [[hx + 1, hy + 5], [hx + 2, hy + 5], [hx + 3, hy + 5]]);
@@ -665,6 +796,23 @@
       }
       // copricapo
       const y = hy;
+      const cornaLibere = (sp === 'tiefling' || sp === 'demone' || drago) && ['niente', 'fascia', 'corona', 'corna di cervo'].includes(h.head);
+      if (cornaLibere) {
+        L.poly('bone', [[hx - 1.6, y - 5], [hx - 5, y - 10], [hx - 11, y - 10.6], [hx - 8, y - 7], [hx - 5.4, y - 3]]);
+        if (drago) L.poly('bone', [[hx - 4, y - 2.6], [hx - 11.6, y - 5], [hx - 5.6, y + .6]]);
+        else L.poly('bone', [[hx + 1.6, y - 5.4], [hx + 3, y - 10], [hx + 7.4, y - 12.4], [hx + 6.2, y - 8], [hx + 5, y - 4.6]]);
+        L.on('bone'); L.line('', hx - 6, y - 9, hx - 6, y - 6, SHADE); L.on(null);
+      }
+      if (h.head === 'fascia' && SAGA) { L.cap('lining', hx - rx + 1, y - 2, hx - rx - 5 - sway * .6, y + 4, 2); L.poly('lining', [[hx - rx, y - 4.6], [hx + rx, y - 4.6], [hx + rx + .4, y - 2.4], [hx - rx - .4, y - 2.4]]); }
+      if (h.head === 'corna di cervo') {
+        for (const k of [-1, 1]) { const q = hx + (k < 0 ? -3 : 3.4); L.cap('bone', q, y - 5, q + k * 3.4, y - 11, 2); L.cap('bone', q + k * 3.4, y - 11, q + k * 2, y - 16, 1.6); L.cap('bone', q + k * 2.6, y - 9, q + k * 7.4, y - 13, 1.6); }
+        L.poly('belt', [[hx - rx, y - 5.4], [hx + rx - .4, y - 5.4], [hx + rx, y - 3.4], [hx - rx, y - 3.4]]);
+      }
+      if (h.head === 'cappello piumato') {
+        L.cap('bone', hx - 3, y - 7, hx - 11 - sway * .4, y - 13, 3); L.on('bone'); L.line('', hx - 4, y - 8, hx - 11 - sway * .4, y - 13, SHADE); L.on(null);
+        L.poly('cloth', [[hx - rx, y - 3], [hx - rx + 1, y - 9], [hx + 1, y - 10.4], [hx + rx - 1, y - 8.4], [hx + rx, y - 3]]); L.poly('trim', [[hx - rx, y - 5.6], [hx + rx - .4, y - 5.6], [hx + rx, y - 3.6], [hx - rx, y - 3.6]]);
+        L.ell('cloth', hx + .8, y - 3, rx + 5, 1.8);
+      }
       if (h.head === 'corona') {
         L.poly('trim', [[hx - rx, y - 3], [hx - rx - .6, y - 9], [hx - 3.4, y - 6.4], [hx - .4, y - 11], [hx + 2.6, y - 6.4], [hx + rx + .4, y - 9], [hx + rx, y - 3]]);
         L.on('trim'); L.line('', hx - rx + 1, y - 3.6, hx + rx - 1, y - 3.6, SHADE); L.on(null);
@@ -684,21 +832,22 @@
         L.poly('trim', [[hx - rx + .8, y - 5.8], [hx + rx - .8, y - 5.8], [hx + rx - .4, y - 3], [hx - rx + .4, y - 3]]);
         L.ell('lining', hx + .6, y - 2.8, rx + (alto > 12 ? 3.4 : 5.6), 1.7);
       }
-      if (h.head === 'elmo aperto') {
+      if (h.head === 'elmo aperto' && !SAGA) {
         L.ell('armor', hx, y - 1, rx + 1.1, ry + 1.5, undefined, (X, Y) => Y < y - 1.6); L.poly('armor', [[hx - rx - 1, y - 3], [hx - 1.6, y - 3], [hx - 2.4, y + 4.4], [hx - rx, y + 4]]);
         L.poly('trim', [[hx - rx - 1, y - 3.4], [hx + rx + 1, y - 3.4], [hx + rx + 1, y - 1.8], [hx - rx - 1, y - 1.8]]);
         L.on('armor'); L.px('', SHINE, [[hx - 3, y - 6], [hx - 2, y - 7], [hx - 3, y - 7]]); L.line('', hx - 3, y - 1, hx - 3.4, y + 3, SHADE); L.on(null);
       }
       if (h.head === 'berretto') { L.poly('lining', [[hx - rx - 3, y - 2.6], [hx - rx - 3.4, y - 6.4], [hx - 3, y - 9.4], [hx + 4, y - 8.6], [hx + rx + 1, y - 3.4]]); L.poly('trim', [[hx - rx, y - 4.4], [hx + rx + .6, y - 4.4], [hx + rx + .4, y - 2.6], [hx - rx, y - 2.6]]); }
-      if (h.head === 'fascia') { L.poly('trim', [[hx - rx - .8, y - 4.6], [hx + rx + .2, y - 4.6], [hx + rx + .2, y - 2.4], [hx - rx - .8, y - 2.4]]); L.poly('trim', [[hx - rx, y - 4], [hx - rx - 5 - sway, y - 1], [hx - rx - 4 - sway, y + 2], [hx - rx, y - 2]]); }
-      if (h.head === 'elmo cornuto') {
-        L.poly('bone', [[hx - rx + 1, y - 2], [hx - rx - 5, y - 5], [hx - rx - 5, y - 11], [hx - rx - 2, y - 7], [hx - rx + 2, y - 6]]); L.poly('bone', [[hx + rx - 1, y - 2], [hx + rx + 5, y - 5], [hx + rx + 5, y - 11], [hx + rx + 2, y - 7], [hx + rx - 2, y - 6]]);
+      if (h.head === 'fascia' && !SAGA) { L.poly('trim', [[hx - rx - .8, y - 4.6], [hx + rx + .2, y - 4.6], [hx + rx + .2, y - 2.4], [hx - rx - .8, y - 2.4]]); L.poly('trim', [[hx - rx, y - 4], [hx - rx - 5 - sway, y - 1], [hx - rx - 4 - sway, y + 2], [hx - rx, y - 2]]); }
+      if (h.head === 'elmo cornuto' || (h.head === 'elmo aperto' && SAGA)) {
+        if (h.head === 'elmo cornuto') { L.poly('bone', [[hx - rx + 1, y - 2], [hx - rx - 5, y - 5], [hx - rx - 5, y - 11], [hx - rx - 2, y - 7], [hx - rx + 2, y - 6]]); L.poly('bone', [[hx + rx - 1, y - 2], [hx + rx + 5, y - 5], [hx + rx + 5, y - 11], [hx + rx + 2, y - 7], [hx + rx - 2, y - 6]]); }
         L.on('bone'); L.line('', hx - rx - 4, y - 8, hx - rx - 3, y - 8, SHADE); L.line('', hx - rx - 3, y - 5, hx - rx - 1, y - 6, SHADE); L.line('', hx + rx + 3, y - 8, hx + rx + 4, y - 8, SHADE); L.line('', hx + rx + 1, y - 6, hx + rx + 3, y - 5, SHADE); L.on(null); // anelli delle corna
         L.ell('armor', hx, y - 1, rx + 1.2, ry + 1.6, undefined, (X, Y) => Y < y - 1); L.poly('trim', [[hx - rx - 1, y - 3], [hx + rx + 1, y - 3], [hx + rx + 1, y - 1], [hx - rx - 1, y - 1]]);
         L.on('armor'); L.px('', SHINE, [[hx - 3, y - 6], [hx - 2, y - 7], [hx - 3, y - 7]]); L.on('trim'); for (let x = hx - rx + 1; x < hx + rx; x += 3) L.px('', DEEP, [[x, y - 2]]); L.on(null); // riflesso e rivetti
         if (!wolf) L.cap('trim', hx + 2.4, y - 1, hx + 2.4, y + 1.6, 1.2, MID);
       }
       if (h.head === 'elmo chiuso') {
+        if (wolf || drago) L.poly('armor', [[hx + 1, y - 1.6], [hx + 10.8, y - 1], [hx + 11.6, y + 5], [hx + 2, y + 7.4]]);
         L.ell('armor', hx, y - .4, rx + 1.2, ry + 1.4); L.poly('armor', [[hx - rx, y], [hx + rx + 1, y], [hx + rx - .4, y + 7], [hx + 2, y + 8.4], [hx - rx + 1, y + 7]]);
         L.on('armor'); L.px('', SHINE, [[hx - 4, y - 5], [hx - 3, y - 6], [hx - 4, y - 4]]); L.line('', hx - rx + 1, y + 2, hx - 3, y + 6, SHADE); L.on(null); // riflesso e guanciale
         L.poly('outline', [[hx - 3, y - 1], [hx + rx + 1, y - 1], [hx + rx + 1, y + 1.4], [hx - 3, y + 1.4]], MID);
@@ -708,7 +857,7 @@
         L.on('cloak'); L.line('', hx - 1, y - 11, hx - 6 - sway, y - 6, SHADE); L.on(null); // pennacchio
       }
       if (h.head === 'cappuccio') {
-        const face = L.p.slice(), fl = L.l.slice(), snout = wolf || sp === 'goblin';
+        const face = L.p.slice(), fl = L.l.slice(), snout = wolf || drago || sp === 'goblin';
         L.poly('cloak', [[hx - rx - 4, y - 5], [hx - 4, y - ry - 4], [hx + 3, y - ry - 3], [hx + rx + 1.4, y - 3], [hx + rx + 1, y + 5], [hx + 4, y + 8], [hx - rx, y + 8], [hx - rx - 2, y + 2]]);
         L.on('cloak'); L.line('', hx - rx - 2, y - 4, hx - rx, y + 5, SHADE); L.line('', hx - rx - 3, y - 4, hx - rx - 1, y + 4, LIGHT); L.line('', hx - 3, y - ry - 2, hx - rx, y - 5, SHADE); L.on(null); // pieghe sulla nuca
         // apertura: dentro il volto in ombra, attorno l'orlo con la fodera
@@ -722,19 +871,24 @@
         }
       }
     }, true, true);
+    const nx = sx - s + 1 + tw, primaTesta = !V && ((tw > 1 && WX > nx) || !!P.bow || (long && WY < sh + 4 && ang < -20));
 
+    if (V) testa(); const poi = !V && !primaTesta;
     // braccio con oggetto secondario
     if (offFront) {
       const shield = h.offhand.startsWith('scudo');
       layer(L => arm(L, sx + s - 1, sh + 2.6, OX, OY, bow && P.bow ? 1 : -1), true, true); pauldron(sx + s - .4, 1);
+      if (poi) testa();
       if (!(bow && P.bow)) {
         layer(L => drawOff(L, h.offhand, OX + (shield ? 1 : .6), OY + (shield ? 1 : 0), anim === 'idle' || anim === 'walk' ? f : 0), true, true);
         if (!shield) layer(L => L.ell(hand, OX, OY + 1, 2.2, 2), false);
       }
     }
+    else if (poi) testa();
     // arma: se esce dal fotogramma (contorno marcato compreso) si sposta la mano quanto basta
-    if (has) {
-      const L = SCRATCH, casting = P.fx === 2, a = ang * Math.PI / 180;
+    if (has && (V || !P.rot)) {
+      const L = SCRATCH, casting = P.fx === 2; if (ang > 45 && !V) for (; ang > 48; ang -= 3) { L.reset(); drawWeapon(L, h.weapon, WX, WY, ang, P); if (L.by1 <= GROUND - 1) break; }
+      const a = ang * Math.PI / 180;
       for (let pass = 0; pass < 2; pass++) {
         L.reset(); drawWeapon(L, h.weapon, WX, WY, ang, P);
         let x0 = L.bx0, x1 = L.bx1, y0 = L.by0;
@@ -745,23 +899,41 @@
       }
       merge(g, L, true, true);
     }
-    layer(L => arm(L, sx - s + 1, sh + 2.6, WX, WY, 1), true, true); pauldron(sx - s + .4, -1);
+    layer(L => arm(L, nx, sh + 2.6, WX, WY, tw > 1 && WX > nx ? -1 : 1), true, true); pauldron(nx - .6, -1); if (primaTesta) testa(); // gomito in basso quando il braccio va avanti: il volto resta libero
 
     // effetti: senza contorno, segnati in g.x perche anche il contorno marcato li salti
     const glow = L => { g.x = g.x || new Uint8Array(N); for (let i = 0; i < N; i++) if (L.p[i] && !g.p[i]) { g.p[i] = L.p[i]; g.l[i] = L.l[i]; g.x[i] = 1; } };
-    if (P.fx === 1) { // scia del fendente
+    if (P.fx === 1 && V) { // scia del fendente, come nel gioco di Aldervane
       const R = has ? 21 : 9;
       glow(SCRATCH.reset().fill(has ? 'blade' : 'bone', 2, 2, W - 3, H - 3, (x, y) => { const dx = x - sx - 5, dy = y - sh - 3, d = Math.hypot(dx, dy), t = Math.atan2(dy, dx); return t > -1.75 && t < .15 && d < R + 1 && d > R - 3.4 * (t + 1.75) / 1.9 - .4; }, SHINE));
+    } else if (P.fx === 1 || P.fx === 4 || P.fx === 5) { // scia: segue la punta dell'arma, piu spessa dove arriva
+      const R = (REACH[h.weapon] || 8) + 4, up = P.fx === 4, t0 = up ? -.9 : P.fx === 5 ? -2 : -1.5, t1 = up ? .75 : P.fx === 5 ? .35 : .15, th = P.fx === 5 ? 5 : 3.4;
+      glow(SCRATCH.reset().fill(has ? 'blade' : 'bone', 2, 2, W - 3, H - 3, (x, y) => { const dx = x - sx - 7, dy = y - sh - 4, d = Math.hypot(dx, dy), t = Math.atan2(dy, dx), k = (t - t0) / (t1 - t0); return k > 0 && k < 1 && d < R + 1 && d > R - th * (up ? 1 - k : k) - .4; }, SHINE));
+    }
+    if (P.fx === 7 || P.fx === 8 || P.fx === 9) { // lampo d'impatto davanti a mano, punta o piede
+      const a = ang * Math.PI / 180, e = P.fx === 9 ? [cx + P.fr[0] + 7, G - 3 + P.fr[1]] : P.fx === 8 ? [OX + 5, OY] : has ? [WX + Math.sin(a) * (REACH[h.weapon] + 3 || 5), WY - Math.cos(a) * (REACH[h.weapon] + 3 || 5)] : [WX + 5, WY], L = SCRATCH.reset();
+      for (const [u, v, l] of [[1, 0, 5], [.6, -.8, 4], [.6, .8, 4], [-.2, -1, 3], [-.2, 1, 3]]) L.cap('bone', e[0] + u * 1.6, e[1] + v * 1.6, e[0] + u * l, e[1] + v * l, 1.2, SHINE);
+      glow(L);
+    }
+    if (P.fx === 11) { // globo della magia davanti alla mano libera
+      const r = P.fxr, x = Math.min(W - r - 4, OX + (largo ? 11 : h.offhand === 'pugnale' ? 9 : 6) + r), y = OY - 1, L = SCRATCH.reset(); L.ell('magic', x, y, r, r, LIGHT); L.ell('magic', x - r * .2, y - r * .2, r * .5, r * .5, SHINE);
+      for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3 + f * .5; L.ell('magic', x + Math.cos(t) * (r + 2.6), y + Math.sin(t) * (r + 2.6), i % 2 ? .8 : 1.2, i % 2 ? .8 : 1.2, SHINE); }
+      glow(L);
     }
     if (P.fx === 2) { // scintille attorno al globo del bastone
       const a = ang * Math.PI / 180, x = WX + Math.sin(a) * 19.6, y = WY - Math.cos(a) * 19.6, r = P.fxr, L = SCRATCH.reset();
       for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4 + f; L.ell('magic', x + Math.cos(t) * (r + 3), y + Math.sin(t) * (r + 3), i % 2 ? .9 : 1.5, i % 2 ? .9 : 1.5, SHINE); }
       glow(L);
     }
-    if (P.fx === 3) layer(L => { L.cap('bone', WX + 3, WY, WX + 11, WY, 1.1, MID); L.cap('blade', WX + 11, WY, WX + 13, WY, 1.9, LIGHT); L.cap('lining', WX + 2.4, WY, WX + 4, WY, 2.2, MID); });
+    if (P.fx === 10) for (const k of [-5, 5]) layer(L => { L.cap('bone', WX + 6, WY + k * .6, WX + 14, WY + k, 1.1, MID); L.cap('blade', WX + 14, WY + k, WX + 16, WY + k * 1.1, 1.9, LIGHT); });
+    if (P.fx === 3 || P.fx === 10) layer(L => { L.cap('bone', WX + 3, WY, WX + 11, WY, 1.1, MID); L.cap('blade', WX + 11, WY, WX + 13, WY, 1.9, LIGHT); L.cap('lining', WX + 2.4, WY, WX + 4, WY, 2.2, MID); });
 
     g.p.fill(0, (GROUND + 1) * W);
-    if (P.rot) return fallen(g, P.drop || 0);
+    if (P.rot && V) return fallen(g, P.drop || 0);
+    if (P.rot) { // a terra l'arma cade davanti, distesa, invece di restare piantata nel corpo
+      const q = fallen(g, P.drop || 0); if (has) { const L = SCRATCH.reset(); drawWeapon(L, h.weapon, CX - (long ? 4 : 8), GROUND - 2, bow ? 0 : 90, { }); if (!bow) merge(q, L, true, true); q.p.fill(0, (GROUND + 1) * W); }
+      return q;
+    }
     return g;
   }
   /** A terra, a faccia in giu: scambia x e y, cosi la luce resta in alto a sinistra, e appoggia il corpo sulla linea del suolo */
@@ -770,7 +942,7 @@
     let x0 = W, x1 = -1, y0 = H, y1 = -1;
     for (let i = 0; i < N; i++) if (g.p[i]) { const x = i % W, y = i / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return q;
-    const len = y1 - y0, ox = Math.max(2, Math.min(W - 3 - len, 31 - (len >> 1))), oy = GROUND - (x1 - x0) + drop;
+    const len = y1 - y0, ox = Math.max(2, Math.min(W - 3 - len, CX - (len >> 1))), oy = GROUND - (x1 - x0) + drop;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const i = y * W + x, X = y - y0 + ox, Y = x - x0 + oy;
       if (g.p[i] && X >= 0 && X < W && Y >= 0 && Y <= GROUND) { q.p[Y * W + X] = g.p[i]; q.l[Y * W + X] = g.l[i]; }
@@ -797,7 +969,7 @@
 
   const KEYS = Object.keys(OPTIONS), LINES = ['marcato', 'sottile'], cache = new Map(), CACHE_MAX = 512;
   const lineOf = v => { if (v == null) return 'marcato'; if (!LINES.includes(v)) throw new Error('Contorno sconosciuto: ' + v); return v; };
-  /** Griglia 64x64 da non modificare: p = parte (0 vuoto, altrimenti indice in PARTS + 1), l = luce da 0 (fondo) a 4 (lampo).
+  /** Griglia W per H da non modificare: p = parte (0 vuoto, altrimenti indice in PARTS + 1), l = luce da 0 (fondo) a 4 (lampo).
       line: 'marcato' (predefinito, sagoma con contorno doppio) oppure 'sottile' */
   function grid(h, anim, frame, line) {
     h = asHero(h); anim = anim || 'idle'; line = lineOf(line);
@@ -826,7 +998,7 @@
   /** Tutte le animazioni, una per riga, con JSON compatibile Aseprite (Phaser: load.aseprite). o: {flip, flat, line, scale, image} */
   function sheet(h, o) {
     h = asHero(h); o = o || {};
-    const names = Object.keys(ANIMS), cols = Math.max(...names.map(n => ANIMS[n].frames)), w = cols * W, ht = names.length * H, data = new Uint8ClampedArray(w * ht * 4);
+    const names = o.anims || Object.keys(ANIMS), cols = Math.max(...names.map(n => ANIMS[n].frames)), w = cols * W, ht = names.length * H, data = new Uint8ClampedArray(w * ht * 4);
     const s = o.scale || 1, json = { frames: {}, meta: { app: 'Sprite Forge', version: VERSION, image: o.image || 'personaggio.png', format: 'RGBA8888', size: { w: w * s, h: ht * s }, scale: '1', frameTags: [], code: encode(h) } };
     let k = 0;
     names.forEach((n, row) => {
@@ -919,6 +1091,6 @@
   }
   function applyTheme(h, name) { const r = JSON.parse(JSON.stringify(asHero(h))); for (const p in THEMES[name]) r.colors[p] = col(THEMES[name][p]); return r; }
 
-  return { version: VERSION, SIZE: W, GROUND, OPTIONS, PARTS, COLORS, THEMES, PRESETS, ANIMS, encode, decode, random, applyTheme, grid, render, sheet, toCanvas, sheetCanvas, mesh, stl, threeMF, zip };
+  return { version: VERSION, stile, BODY, SIZE: W, HEIGHT: H, CX, GROUND, OPTIONS, PARTS, COLORS, THEMES, PRESETS, ANIMS, encode, decode, random, applyTheme, grid, render, sheet, toCanvas, sheetCanvas, mesh, stl, threeMF, zip };
 });
 

@@ -1,3 +1,6 @@
+// Copiato da officina/js/ritratto.js con strumenti/porta-nel-gioco.mjs: le modifiche si fanno là.
+// Officina: il motore dei ritratti del gioco (gioco/figure-motore.js) con in più razze, abiti e armi di SAGA e tutte le animazioni degli sprite.
+// Senza animazione, e con i pezzi del gioco, disegna gli stessi identici pixel (prove/ritratti.test.js).
 // Il motore delle figure: da una ricetta (parole e colori) a una mezza figura gotica di 96×128 pixel.
 // Le misure NON stanno nella ricetta: cranio, collo, spalle e luce sono qui dentro, uguali per tutti, e cambiano solo con la specie.
 // Tutto ciò che si porta in testa usa le coordinate del cranio, tutto ciò che si indossa quelle del corpo: così niente vola via.
@@ -6,7 +9,9 @@ const Figura = (() => {
   // corpo: [larghezza, altezza, quanto scende]; testa: scala attorno alla base del collo
   const SPECIE = {
     umano: { corpo: [1, 1, 8], testa: [1.42, 1.14] }, elfo: { corpo: [.94, 1, 7], testa: [1.36, 1.14] }, nano: { corpo: [1.1, .9, 22], testa: [1.5, 1.16] },
-    bimbo: { corpo: [.72, .74, 40], testa: [1.22, 1] }, bruma: { corpo: [1, 1, 9], testa: [1.42, 1.14] }, teschio: { corpo: [.96, 1, 7], testa: [1.36, 1.14] },
+    bimbo: { corpo: [.72, .74, 40], testa: [1.22, 1] },
+    mezzelfo: { corpo: [.97, 1, 7], testa: [1.4, 1.14] }, halfling: { corpo: [.86, .8, 34], testa: [1.38, 1.1] }, gnomo: { corpo: [.86, .78, 36], testa: [1.48, 1.14] }, goblin: { corpo: [.8, .8, 34], testa: [1.42, 1.04] },
+    mezzorco: { corpo: [1.1, 1, 9], testa: [1.44, 1.14] }, orco: { corpo: [1.18, 1, 12], testa: [1.46, 1.12] }, dragonide: { corpo: [1.1, 1, 10], testa: [1.36, 1.1] }, tiefling: { corpo: [.96, 1, 9], testa: [1.4, 1.14] }, demone: { corpo: [1.2, 1, 12], testa: [1.42, 1.12] }, lupo: { corpo: [1.14, 1, 12], testa: [1.36, 1.1] }, bruma: { corpo: [1, 1, 9], testa: [1.42, 1.14] }, teschio: { corpo: [.96, 1, 7], testa: [1.36, 1.14] },
   };
   const FISICO = { esile: .92, normale: 1, robusta: 1.1 }, COLLO = [51, 48], VISO = [45, 27];
   // Cranio nelle coordinate del viso: occhi a 6, mento a 19, sommità a −5. Gli occhi cadono a metà testa.
@@ -26,10 +31,15 @@ const Figura = (() => {
   let seme = 1; const caso = () => (seme = seme * 16807 % 2147483647) / 2147483647;
   const strappo = (x0, y0, x1, y1, n, d, s) => { seme = s; const o = []; for (let i = 0; i <= n; i++) { const q = i / n; o.push([x0 + (x1 - x0) * q + (caso() - .5) * 2, y0 + (y1 - y0) * q + (i % 2 ? d * (.45 + caso() * .75) : -d * .15 * caso())]); } return o; };
   class Tela {
-    constructor() { this.p = new Array(W * H).fill(null); this.k = [1, 1, 0, 0]; }
+    constructor() { this.p = new Array(W * H).fill(null); this.k = [1, 1, 0, 0]; this.m = null; this.giro = 0; }
     g(x, y) { return x < 0 || y < 0 || x >= W || y >= H ? null : this.p[y * W + x]; }
     s(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) this.p[y * W + x] = c; }
-    v(p) { const [a, b, x, y] = this.k; return p.map(q => [q[0] * a + x, (q[1] >= 126 && b < 1 ? 176 : q[1]) * b + y]); }
+    // m = movimento del fotogramma: spostamento e busto che si piega; giro = gradi dell'arma attorno alla mano
+    v(p) {
+      const [a, b, x, y] = this.k, m = this.m; p = p.map(q => [q[0] * a + x, (q[1] >= 126 && (b < 1 || (m && m.y < 0)) ? 176 : q[1]) * b + y]); if (!m) return p;
+      if (this.giro) { const g = this.giro * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), [X, Y] = this.perno; p = p.map(q => [X + (q[0] - X) * c - (q[1] - Y) * s, Y + (q[0] - X) * s + (q[1] - Y) * c]); }
+      return p.map(q => [q[0] + (128 - q[1]) * m.piega + m.x, q[1] + m.y]);
+    }
     P(c, pts, su) {
       pts = this.v(pts); let y0 = 1e9, y1 = -1e9; for (const q of pts) { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
       for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, y1); y++) { const xs = [], yc = y + .5; for (let i = 0; i < pts.length; i++) { const [a, b] = pts[i], [d, e] = pts[(i + 1) % pts.length]; if ((b <= yc && e > yc) || (e <= yc && b > yc)) xs.push(a + (yc - b) / (e - b) * (d - a)); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.ceil(xs[i] - .5); x + .5 < xs[i + 1]; x++) if (!su || su.includes(this.g(x, y))) this.s(x, y, c); }
@@ -39,7 +49,7 @@ const Figura = (() => {
       pts = this.v(pts); for (let i = 0; i + 1 < pts.length; i++) { let [x, y] = pts[i].map(Math.round); const [a, b] = pts[i + 1].map(Math.round), dx = Math.abs(a - x), dy = -Math.abs(b - y), sx = x < a ? 1 : -1, sy = y < b ? 1 : -1; let e = dx + dy; for (;;) { for (let k = 0; k < w; k++) if (!su || su.includes(this.g(x + k, y))) this.s(x + k, y, c); if (x === a && y === b) break; const f = 2 * e; if (f >= dy) { e += dy; x += sx; } if (f <= dx) { e += dx; y += sy; } } }
       return this;
     }
-    D(c, pts, su) { const q = new Tela(); q.k = this.k; q.P('x', pts); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (q.g(x, y) && (x + y) % 2 === 0 && (!su || su.includes(this.g(x, y)))) this.s(x, y, c); return this; }
+    D(c, pts, su) { const q = new Tela(); q.k = this.k; q.m = this.m; q.giro = this.giro; q.perno = this.perno; q.P('x', pts); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (q.g(x, y) && (x + y) % 2 === 0 && (!su || su.includes(this.g(x, y)))) this.s(x, y, c); return this; }
     px(c, ...l) { for (const [x, y] of this.v(l)) this.s(x, y, c); return this; }
     // forma a tre toni: base, lato buio a sinistra, lato chiaro a destra
     F(r, base, buio, chiaro, luce) { this.P(r[1], base); if (buio) this.P(r[0], buio, [r[1]]); if (chiaro) this.P(r[2], chiaro, [r[1]]); if (luce) this.P(r[3], luce, [r[2]]); return this; }
@@ -52,6 +62,7 @@ const Figura = (() => {
   // ---------- dietro: ciò che si porta alle spalle (coordinate del corpo) ----------
   const asta = (t, c, a, b) => { t.L(c[1], [a, b], null, 3); t.L(c[2], [[a[0] + 2, a[1]], [b[0] + 2, b[1]]]); };
   const DIETRO = {
+    clava(t, c) { const w = c.cuoio, o = c.osso; t.F(w, [[72, 10], [82, 4], [91, 10], [89, 34], [74, 84], [68, 110], [63, 109], [70, 60]], [[72, 10], [77, 7], [76, 40], [68, 100], [63, 109], [70, 60]], [[84, 5], [91, 10], [89, 34], [82, 58], [84, 28]]); for (const [x, y] of [[70, 18], [71, 32], [90, 14], [89, 28], [81, 3]]) t.P(o[2], [[x - 2, y - 2], [x + 3, y], [x - 1, y + 3]]); },
     lancia(t, c) { asta(t, c.cuoio, [79, 2], [70, 128]); t.P(c.metallo[2], [[80, -4], [84, 6], [81, 15], [77, 7]]); t.P(c.metallo[3], [[81, -4], [84, 6], [81, 13]], [c.metallo[2]]); t.P(c.accento[1], [[77, 15], [83, 15], [84, 22], [80, 20], [76, 23]]); },
     alabarda(t, c) { asta(t, c.cuoio, [79, 2], [70, 128]); const f = c.metallo; t.P(f[1], [[80, -5], [83, 6], [80, 12], [78, 6]]); t.F(f, [[80, 6], [90, 2], [94, 12], [91, 23], [80, 18]], null, [[86, 4], [90, 2], [94, 12], [91, 22], [88, 12]]); t.L(f[3], [[90, 3], [93, 12], [91, 21]]); t.P(f[1], [[78, 8], [70, 12], [78, 15]]); },
     bastone(t, c) { const w = c.cuoio; asta(t, w, [82, 20], [78, 128]); t.P(w[1], [[78, 22], [76, 12], [82, 6], [90, 9], [91, 18], [86, 20], [87, 12], [82, 11], [81, 16], [84, 22]]); t.L(w[2], [[82, 7], [89, 10], [90, 17]]); t.L(c.metallo[1], [[88, 18], [88, 26]]); t.P(c.accento[1], [[86, 26], [91, 26], [92, 34], [85, 34]]); t.P(c.accento[3], [[89, 27], [91, 27], [91, 33], [89, 33]]); },
@@ -113,7 +124,13 @@ const Figura = (() => {
     nudo(t, c) { const p = c.pelle, n = c.scuro; sagoma(t, p); t.L(p[0], [[54, 54], [55, 88]], [p[1], p[2]]); t.L(p[0], [[42, 70], [50, 73], [55, 70], [62, 73], [68, 68]], [p[1], p[2], p[3]]); t.P(p[3], [[60, 57], [67, 60], [66, 67], [60, 68]], [p[2], p[1]]); t.L(p[0], [[46, 82], [54, 83], [63, 81]], [p[1], p[2]]); t.L(p[1], [[36, 58], [42, 62]], [p[0]]); t.P(n[1], [[38, 94], [69, 92], [80, 128], [24, 128]]); t.P(n[2], [[58, 94], [69, 92], [80, 128], [62, 128]], [n[1]]); t.L(n[0], [[55, 98], [56, 128]], null, 2); cinta(t, c); },
     ombra(t) { t.P(INK, [[41, 46], [30, 54], [24, 66], [21, 92], [18, 128], [82, 128], [79, 92], [76, 66], [71, 56], [61, 46]]); },
   };
+  Object.assign(VESTE, {
+    giacca(t, c) { VESTE.cappotto(t, c); },
+    tabarda(t, c) { const v = c.veste, g = c.accento; VESTE.corazza(t, c); t.P(v[1], [[43, 52], [62, 51], [66, 128], [40, 128]]); t.P(v[0], [[43, 52], [48, 52], [47, 128], [40, 128]], [v[1]]); t.P(v[2], [[57, 51], [62, 51], [66, 128], [59, 128]], [v[1]]); t.P(g[2], [[52, 62], [57, 62], [57, 86], [52, 86]]); t.P(g[2], [[46, 68], [63, 67], [63, 72], [46, 73]]); t.L(g[3], [[56, 62], [56, 85]]); cinta(t, c); },
+    kimono(t, c) { const v = c.veste, g = c.accento, p = c.pelle; sagoma(t, v); t.P(p[1], [[46, 49], [61, 49], [55, 74]]); t.P(p[2], [[54, 50], [61, 49], [56, 71]], [p[1]]); t.P(g[1], [[42, 50], [46, 48], [58, 76], [54, 80]]); t.P(g[2], [[65, 50], [61, 48], [50, 82], [54, 84]]); t.P(g[1], [[39, 88], [69, 87], [70, 95], [39, 96]]); t.P(g[2], [[56, 88], [69, 87], [70, 94], [56, 95]]); t.P(g[2], [[50, 94], [55, 94], [53, 112], [48, 110]]); t.L(v[0], [[56, 98], [58, 128]]); },
+  });
   const SPALLE = {
+    pelo(t, c) { const p = c.pelo; for (const [d, q] of [[0, [[44, 50], [32, 50], [21, 60], [19, 74], [26, 70], [29, 77], [35, 69], [40, 70]]], [1, [[62, 50], [73, 51], [82, 61], [83, 74], [77, 69], [74, 76], [69, 68], [64, 66]]]]) { t.P(p[d ? 2 : 1], q); t.L(p[d ? 3 : 2], q.slice(0, 3)); } for (const [x, y] of [[27, 58], [33, 56], [25, 66], [70, 57], [76, 62], [73, 66]]) t.L(p[x < 50 ? 0 : 1], [[x, y], [x + (x < 50 ? -1 : 1), y + 5]]); },
     tondi(t, c) { const f = c.metallo; t.F(f, [[62, 50], [72, 51], [81, 60], [82, 72], [73, 73], [65, 64]], null, [[68, 52], [75, 53], [81, 61], [81, 70], [75, 63]], [[73, 54], [79, 60], [80, 65], [75, 60]]); t.L(f[0], [[66, 60], [75, 65], [82, 70]]); t.P(f[1], [[42, 50], [31, 52], [23, 60], [22, 73], [33, 71], [41, 62]]); t.P(f[0], [[33, 52], [23, 60], [22, 73], [29, 72], [30, 60]], [f[1]]); t.L(f[2], [[33, 53], [40, 51]]); t.L(f[0], [[24, 65], [33, 65], [41, 58]]); },
     punte(t, c) { SPALLE.tondi(t, c); const f = c.metallo; t.F(f, [[68, 53], [79, 40], [77, 57]], null, [[74, 48], [79, 40], [77, 56]]); t.F(f, [[76, 59], [89, 52], [82, 66]], null, [[82, 56], [89, 52], [82, 64]]); t.P(f[1], [[37, 53], [25, 41], [28, 57]]); t.P(f[0], [[28, 60], [14, 55], [22, 68]]); t.L(f[2], [[26, 42], [35, 51]]); },
   };
@@ -144,10 +161,32 @@ const Figura = (() => {
     t.P(d, A([8, 7], [10.4, 8], [10.6, 11 - scavo], [7.6, 11 - scavo]), [m]); t.P(d, A([12, 5.4], [14 + gn, 10], [12, 10]), [m]); t.P(d, A([9, 15.6], [11.6, 15.6], [11, 18], [9, 18]), [m]);
     t.P(b, A([4, 4], [12, 4], [12, 7], [4, 7]), [m, d]);
     if (r.eta >= 1) t.L(b, A([8, 11.4], [7.6, 14]), [m, d]); if (r.eta === 2) { t.L(b, A([7, 1.6], [10, 1.6]), [m]); t.L(b, A([6, 8.6], [8.6, 9]), [d, m]); }
-    const bocca = { sorriso: [[8.4, 12.2], [9.4, 13.2], [12, 12.8]], ira: [[8.6, 13.6], [10, 12.8], [12, 13]], dolore: [[8.6, 14], [10, 13], [12, 13.4]], stupore: [[10, 13], [11.8, 13]] }[e] || [[9, 13], [12, 13]]; t.L(a, A(...bocca)); if (e === 'stupore') t.L(a, A([10, 14], [11.4, 14])); else t.L(b, A([10, 14.2], [11, 14.2]));
+    const bocca = { sorriso: [[8.4, 12.2], [9.4, 13.2], [12, 12.8]], ira: [[8.6, 13.6], [10, 12.8], [12, 13]], dolore: [[8.6, 14], [10, 13], [12, 13.4]], stupore: [[10, 13], [11.8, 13]], parla: [[9, 12.6], [12, 12.6]] }[e] || [[9, 13], [12, 13]]; t.L(a, A(...bocca)); if (e === 'stupore') t.L(a, A([10, 14], [11.4, 14])); else if (e === 'parla') { t.L(a, A([9.4, 13.4], [11.8, 13.4])); t.L(a, A([9.8, 14.2], [11.4, 14.2])); } else t.L(b, A([10, 14.2], [11, 14.2]));
     if (r.ombra) { t.P(a, A([-1, -1], [13, -1], [13, r.ombra], [-1, r.ombra + 1]), [b, m, d]); }
     for (const s of r.segni || []) ({ cicatrice() { t.L(c.ferita, A([8.6, 8.4], [8, 12.4])); t.L(c.ferita, A([8.8, 3], [8.8, 4])); }, pittura() { t.L(c.accento[2], A([6, 8.6], [12, 8.8])); t.L(c.accento[2], A([6.4, 10], [11, 10.2])); }, lentiggini() { t.px(b, ...A([8, 9], [9.6, 10], [11, 9.4], [7.6, 10.6])); }, occhiaie() { t.L(a, A([6, 7.8], [8, 7.8])); }, fuliggine() { t.L(a, A([6.4, 9], [9, 9.8]), [b, m, d]); t.L(b, A([6, 10], [9.6, 10.8]), [m, d]); t.L(b, A([7, 1], [9.6, 1.4]), [m]); } }[s] || (() => {}))();
     sguardo(t, A, c, r, o);
+  }
+  // Quello che distingue le razze: orecchie, zanne, corna, muso. Va disegnato sopra il viso e i capelli, sotto il cappello.
+  const LIBERO = ['', 'niente', 'corona', 'fascia', 'palco', 'occhialoni'];
+  function tratti(t, A, c, r, o) {
+    const [a, b, m, d] = c.pelle, q = r.specie, capo = r.capo || '', coperte = ['cappuccio', 'velo', 'cuffia', 'celata', 'punta', 'lacero', 'elmo'].includes(capo), osso = c.osso, zanna = (x, h) => { t.P(osso[3], A([x, 13.4], [x + 1.6, 13.4], [x + 1.2, 13.4 - h])); t.L(a, A([x - .4, 13.6], [x + 2, 13.6])); };
+    const orecchio = (l, su) => { t.P(b, A([-.6, 5.6], [-l * .5, 4 - su], [-l, 2 - su], [-l * .6, 8 - su * .5], [-1.4, 10])); t.L(m, A([-l + 1.4, 2.8 - su], [-l * .5, 5.4 - su * .6], [-1.4, 8])); t.L(a, A([-2, 8], [-l * .5, 6 - su * .4])); };
+    if (!coperte) { if (['mezzelfo', 'mezzorco', 'orco', 'tiefling', 'gnomo'].includes(q)) orecchio(9, 0); if (q === 'demone') orecchio(13, 2); if (q === 'goblin') { orecchio(20, 1); t.P(m, A([11.6, 5], [19, .6], [23, .4], [18, 6], [12, 9])); t.L(a, A([13, 6.4], [19, 2.6])); } }
+    if (q === 'gnomo') { t.P(m, A([11, 6.4], [15.6, 9], [15.4, 12], [11.4, 12])); t.P(d, A([12.6, 7.6], [15.4, 9.4], [15, 11.4], [12.6, 11])); }
+    if (q === 'goblin') { t.P(m, A([11, 5.4], [19, 10.6], [18, 12.6], [11, 12])); t.P(d, A([12, 6.4], [18.6, 10.6], [13, 10.4])); }
+    if (!r.maschera || r.maschera === 'occhiali') { if (q === 'mezzorco') { zanna(8.6, 2.6); zanna(11.4, 2.6); } if (q === 'orco') { t.P(b, A([7, 15], [12.8, 14.6], [12, 18.6], [8, 19]), [m, d]); zanna(7.8, 5); zanna(11.6, 5); } if (q === 'demone') { zanna(8.2, 3); zanna(11.4, 3); } }
+    if (q === 'orco' || q === 'demone') t.L(a, A([4.6, 4.4], [8.6, 5], [12.4, 4.4]));
+    if ((q === 'tiefling' || q === 'demone' || q === 'dragonide') && LIBERO.includes(capo)) { t.F(osso, A([-1, -2], [-6, -8], [-13, -9.6], [-18, -6], [-15, -14], [-7, -15], [1, -10], [4, -4]), A([-1, -2], [-6, -8], [-13, -9.6], [-18, -6], [-15.4, -11], [-6, -11], [0, -6]), A([-10, -14.4], [-7, -15], [1, -10], [4, -4], [1, -7])); if (q !== 'dragonide') { t.P(osso[2], A([7, -4], [11, -11], [18, -15], [15, -8], [11, -3])); t.L(osso[3], A([12, -11], [17, -14])); } for (const x of [-12, -8, -4]) t.L(osso[0], A([x, -13], [x + 1, -10])); }
+    if (q === 'dragonide') {
+      t.P(m, A([2, 2], [11, 2], [19, 7], [22, 10], [21.4, 14], [12, 17], [5, 18])); t.P(b, A([2, 9], [8, 13.6], [21.4, 13.4], [20, 15.6], [12, 18], [5, 18])); t.P(d, A([10, 3], [19, 7.4], [21, 10], [12, 7]), [m]); t.L(a, A([8, 13.4], [21, 12.8])); t.px(a, ...A([19, 9], [20, 9.4])); for (const x of [11, 14.4, 17.8]) t.px(osso[3], ...A([x, 14.2]));
+      for (const [x, y] of [[4, 11], [6, 9], [3, 7], [9, 10], [2, 13]]) t.L(a, A([x, y], [x + 1, y + .6])); if (!coperte) for (const y of [4, 9, 14]) t.P(b, A([0, y - 1.6], [-9, y + 1], [0, y + 2.6]));
+      if (o.chiusi) t.L(a, A([6.4, 6], [9.4, 6.4])); else { t.P(INK, A([6, 4.4], [9.8, 5], [9.4, 7.2], [6.4, 7])); t.px(c.occhi, ...A([8, 5.8], [8.7, 5.8])); t.L(a, A([5, 3.4], [10.4, 4.6])); }
+    }
+    if (q === 'lupo') {
+      const p = c.pelle; if (!coperte) { t.P(b, A([-3, -2], [-6, -14], [3, -5])); t.P(m, A([-1.6, -4], [-5, -11.4], [2, -5])); t.P(m, A([6, -4], [11, -14], [12, -2])); t.P(a, A([8, -4], [10.6, -10], [11, -3])); }
+      for (const [x, y] of [[0, 3], [-1, 8], [0, 13], [3, 17]]) t.P(p[1], A([x, y], [x - 7, y + 4], [x + 1, y + 5])); t.P(m, A([2, 2], [11, 3], [19, 8.4], [20, 11], [18, 13.6], [10, 16], [4, 17])); t.P(d, A([5, 12.6], [18, 11.6], [17, 14], [10, 16.4], [4.6, 17])); t.P(INK, A([17, 7.4], [20.4, 8.4], [20, 11], [17.6, 10])); t.L(a, A([8, 13], [18, 12.4])); for (const x of [10, 13, 16]) t.px(osso[3], ...A([x, 13.6]));
+      if (o.chiusi) t.L(a, A([6.4, 6], [9.4, 6.4])); else { t.P(INK, A([6, 4.4], [9.8, 5], [9.4, 7.2], [6.4, 7])); t.px(c.occhi, ...A([8, 5.8], [8.7, 5.8])); } t.L(a, A([5, 3], [10.4, 4.4]));
+    }
   }
   function teschio(t, A, c, r, o) {
     const [a, b, m, d] = c.osso, e = o.espr || ''; nuca(t, A, c.osso, false); t.P(m, A([0, -1], [11, -1], [12.4, 4], [12, 9], [11, 11], [11.4, 15], [10, 18], [5, 18], [3, 13], [0, 11])); t.P(b, A([0, -1], [4, -1], [5, 5], [4, 10], [6, 13], [6.4, 18], [5, 18], [3, 13], [0, 11]), [m]); t.P(d, A([7, 0], [10.6, 0], [11.4, 3], [8, 3]), [m]);
@@ -191,6 +230,8 @@ const Figura = (() => {
   };
   const falda = (t, A, n) => { t.P(n[1], A([-17, 4], [-12, .2], [-6, -.4], [4, .4], [13, -.8], [20, -1.8], [22, -.6], [17, 3], [8, 4.6], [-4, 5.4], [-12, 5.6])); t.P(n[2], A([7, .4], [13, -.8], [20, -1.8], [22, -.6], [17, 2], [8, 3.2]), [n[1]]); t.P(n[0], A([-17, 4.4], [-8, 3.4], [4, 3.8], [17, 2.6], [15, 3.8], [8, 4.6], [-4, 5.2], [-12, 5.2]), [n[1], n[2]]); };
   const CAPO = {
+    mago(t, A, c) { const n = c.capo, r = c.accento; t.F(n, A([-7, 1], [-5, -7], [-3, -15], [-8, -21], [2, -20], [8, -11], [12, -4], [13, 1]), A([-7, 1], [-5, -7], [-3, -15], [-8, -21], [-2, -18], [0, -8], [-1, 1]), A([4, -17], [8, -11], [12, -4], [13, 1], [7, 1], [6, -8])); t.P(r[1], A([-7, -3], [12.4, -4], [13.2, 0], [-7, 1])); t.P(r[2], A([6, -4], [12.4, -4], [13.2, 0], [6, .6]), [r[1]]); t.P(c.gemma, A([5, -3.4], [7.4, -3.4], [7.4, -.8], [5, -.8])); falda(t, A, n); },
+    palco(t, A, c) { const o = c.osso; for (const [q, k] of [[[[1, -4], [-3, -12], [-9, -17], [-9, -24]], 1], [[[-3, -12], [-1, -20]], 1], [[[-7, -15], [-14, -17]], 1], [[[8, -4], [12, -11], [18, -15], [18, -22]], 2], [[[12, -11], [10, -19]], 2], [[[16, -14], [22, -16]], 2]]) t.L(o[k], A(...q), null, 2); t.P(c.cuoio[1], A([-6.6, -1.6], [12, -2.6], [12.6, .6], [-6.6, 1.4])); t.L(c.cuoio[2], A([4, -2], [12, -2.4])); },
     tesa(t, A, c) { const n = c.capo, r = c.accento; t.F(n, A([-7, 2], [-6.4, -6], [-4, -9.4], [0, -8.2], [4, -10], [9, -8.6], [12, -4], [13, 2]), A([-7, 2], [-6.4, -6], [-4, -9.4], [-2.6, -8], [-3, 2]), A([5, -9.6], [9, -8.6], [12, -4], [13, 2], [7, 2])); t.P(r[1], A([-7, -3.4], [12.4, -4.4], [13.2, 0], [-7, .6])); t.P(r[2], A([6, -4], [12.4, -4.4], [13.2, 0], [6, .6]), [r[1]]); falda(t, A, n); },
     piuma(t, A, c) { CAPO.tesa(t, A, c); const l = c.lino; t.P(l[1], A([-5, 0], [-11, -7], [-16, -10], [-14, -5], [-8, 1])); t.L(l[2], A([-15, -9], [-10, -4], [-6, 0])); },
     basso(t, A, c) { const n = c.capo, g = c.accento; t.F(n, A([-7.4, 2], [-7, -3.6], [-3, -7], [6, -7.4], [11, -5], [13.2, 2]), A([-7.4, 2], [-7, -3.6], [-4, -6.4], [-3.6, 2]), A([5, -7.4], [11, -5], [13.2, 2], [7, 2])); t.P(g[1], A([-7.4, -3.2], [12, -3.4], [13.2, .2], [-7.4, .2])); t.L(g[2], A([6, -2.4], [12, -2.6])); t.P(n[1], A([-18, 4.2], [-10, 0], [-6, -.4], [13, -.4], [22, 3], [14, 4.8], [-6, 5.2])); t.P(n[2], A([7, -.4], [13, -.4], [22, 3], [12, 3.2]), [n[1]]); t.P(n[0], A([-18, 4.4], [-6, 3.6], [14, 3.6], [20, 3.6], [14, 4.8], [-6, 5.2]), [n[1], n[2]]); t.L(n[3], A([14, 1.6], [20, 3])); },
@@ -221,6 +262,11 @@ const Figura = (() => {
 
   // ---------- davanti ----------
   const DAVANTI = {
+    pugnale(t, c) { const p = c.oro, f = c.metallo, v = c.pelle; t.P(f[1], [[70, 78], [75, 77], [79, 54], [77, 47], [73, 55]]); t.P(f[3], [[74, 77], [75, 77], [79, 55], [77, 47]], [f[1]]); t.P(p[2], [[66, 78], [79, 78], [79, 81], [66, 82]]); t.P(v[1], [[67, 82], [77, 81], [78, 92], [68, 94]]); t.P(v[2], [[72, 82], [77, 82], [77, 90], [73, 91]], [v[1]]); t.P(p[1], [[69, 94], [74, 94], [74, 97], [69, 97]]); },
+    stocco(t, c) { const p = c.oro, f = c.metallo, v = c.pelle; t.L(f[1], [[71, 80], [79, 12]], null, 2); t.L(f[3], [[73, 78], [80, 14]]); t.P(v[1], [[67, 82], [77, 81], [78, 92], [68, 94]]); t.P(v[2], [[72, 82], [77, 82], [77, 90], [73, 91]], [v[1]]); t.L(p[2], [[64, 79], [81, 78]], null, 2); t.L(p[2], [[80, 79], [82, 86], [78, 95]], null, 2); t.L(p[3], [[82, 82], [81, 90]]); t.P(p[1], [[69, 94], [74, 94], [74, 98], [69, 98]]); },
+    'spadone nudo'(t, c) { const p = c.oro, f = c.metallo, v = c.pelle; t.P(f[1], [[67, 72], [76, 71], [86, 8], [81, 1], [75, 9]]); t.P(f[0], [[71, 70], [73, 70], [81, 12], [79, 12]], [f[1]]); t.P(f[3], [[74, 71], [76, 71], [86, 9], [82, 2]], [f[1]]); t.P(p[2], [[57, 72], [84, 71], [84, 75], [57, 77]]); t.L(p[3], [[70, 72], [84, 71]]); t.L(c.cuoio[1], [[69, 76], [66, 104]], null, 4); t.P(v[1], [[64, 80], [76, 79], [77, 90], [65, 92]]); t.P(v[2], [[71, 80], [76, 80], [76, 88], [72, 89]], [v[1]]); t.P(p[2], [[64, 103], [70, 103], [70, 108], [64, 108]]); },
+    torcia(t, c) { const e = c.lume, k = c.pelle, w = c.cuoio; t.P(w[1], [[72, 58], [78, 58], [75, 102], [71, 102]]); t.L(w[2], [[77, 58], [75, 100]]); t.P(c.metallo[1], [[70, 54], [80, 54], [79, 60], [71, 60]]); t.P(e[1], [[68, 54], [66, 44], [71, 36], [74, 26], [79, 37], [84, 45], [81, 54]]); t.P(e[2], [[71, 54], [70, 46], [75, 34], [80, 46], [79, 54]]); t.P(e[3], [[73, 54], [73, 48], [75, 42], [78, 49], [77, 54]]); t.P(k[1], [[69, 78], [79, 77], [80, 90], [70, 91]]); t.P(k[2], [[74, 78], [79, 78], [79, 88], [75, 88]], [k[1]]); },
+    sfera(t, c) { const e = c.lume, k = c.pelle; t.P(k[1], [[68, 82], [81, 81], [80, 92], [71, 94]]); t.P(k[2], [[75, 82], [81, 81], [80, 90], [76, 91]], [k[1]]); t.P(e[0], [[70, 62], [79, 61], [85, 68], [84, 77], [78, 83], [70, 82], [65, 76], [65, 68]]); t.P(e[1], [[72, 64], [79, 63], [83, 69], [82, 76], [77, 81], [71, 80], [67, 75], [68, 68]]); t.P(e[2], [[74, 65], [79, 65], [82, 70], [80, 75], [75, 74], [73, 69]]); t.px(e[3], [77, 67], [78, 67], [78, 68], [79, 69]); },
     campana(t, c) { const w = c.cuoio, p = c.oro; t.L(w[0], [[34, 57], [44, 72], [54, 86], [62, 96]], null, 4); t.L(w[3], [[37, 58], [47, 73], [57, 87], [64, 96]]); t.P(p[1], [[50, 76], [57, 76], [59, 83], [48, 83]]); t.P(p[3], [[54, 76], [57, 76], [59, 82], [55, 82]], [p[1]]); t.px(p[2], [53, 84], [54, 84], [53, 75]); },
     scudo(t, c) { const f = c.metallo, b = c.veste; t.P(f[0], [[4, 68], [24, 62], [44, 68], [44, 104], [36, 122], [24, 128], [12, 122], [4, 104]]); t.P(b[1], [[7, 71], [24, 65], [41, 71], [41, 103], [34, 119], [24, 126], [14, 119], [7, 103]]); t.P(b[2], [[25, 66], [41, 71], [41, 103], [34, 119], [25, 125]], [b[1]]); t.P(b[1], [[25, 98], [41, 90], [41, 103], [34, 119], [25, 125]], [b[2]]); t.L(f[2], [[24, 63], [44, 69], [44, 104], [36, 121]]); t.L(f[3], [[32, 66], [44, 70], [44, 84]]); for (const q of [[8, 76], [8, 98], [40, 76], [40, 98], [24, 68]]) t.px(f[3], q); },
     'scudo graffiato'(t, c) { DAVANTI.scudo(t, c); const f = c.metallo; for (const l of [[[16, 82], [30, 96]], [[20, 80], [33, 92]], [[14, 88], [27, 101]], [[31, 80], [17, 97]], [[34, 86], [21, 102]]]) t.L(f[1], l); t.L(f[3], [[23, 84], [33, 93]]); t.L(f[2], [[30, 82], [22, 92]]); },
@@ -245,16 +291,61 @@ const Figura = (() => {
   // l'ordine di disegno è sempre lo stesso, comunque siano elencati gli oggetti
   const ORDINE = ['frecce', 'zaino', 'mantice', 'spadone', 'chiavi', 'tracolla', 'catena', 'campana', 'spada'], ordina = l => [].concat(l || []).slice().sort((a, b) => (ORDINE.indexOf(a) + 1 || 99) - (ORDINE.indexOf(b) + 1 || 99));
   const memo = (o, k) => (typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null);
+  const NUOVE = ['mezzelfo', 'halfling', 'gnomo', 'goblin', 'mezzorco', 'orco', 'dragonide', 'tiefling', 'demone', 'lupo'];
+  const ARMATE = ['lancia', 'alabarda', 'falce', 'ascia', 'mazza', 'mazza chiodata', 'piccone', 'bastone', 'pastorale', 'clava', 'spada nuda', 'spadone nudo', 'pugnale', 'stocco'];
+  // ---------- movimento: le stesse animazioni degli sprite, con gli stessi fotogrammi ----------
+  // x, y = spostamento; p = quanto si piega il busto; t = testa; a = gradi dell'arma; e = espressione; c = occhi chiusi; fx = effetto
+  const onda = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n * Math.PI * 2, i));
+  const MOTI = {
+    idle: [{}, { r: 1 }, { r: 2 }, { r: 1, c: 1 }],
+    walk: onda(8, u => ({ y: Math.round(-Math.abs(Math.sin(u)) * 4 + 2), x: Math.round(Math.cos(u) * 1.4), p: .015, a: Math.cos(u) * 2 })),
+    run: onda(6, u => ({ y: Math.round(-Math.abs(Math.sin(u)) * 8 + 5), x: Math.round(Math.cos(u) * 2), p: .09, a: 8 + Math.cos(u) * 5, e: 'grave' })),
+    jump: [{ y: 6, p: .03 }, { y: -12, p: .05, t: [0, -1] }, { y: -3, t: [0, 1] }],
+    attack: [{ p: -.05, x: -2, a: -14, e: 'ira' }, { p: -.1, x: -4, a: -30, e: 'ira' }, { p: .02, a: 4, e: 'ira' }, { p: .11, x: -5, y: 3, a: 44, e: 'ira', fx: 'scia' }, { p: .11, x: -5, y: 3, a: 54, e: 'ira' }, { p: .03, x: -1, a: 14, e: 'grave' }],
+    attack2: [{ p: .06, y: 4, a: 50, e: 'ira' }, { p: .04, y: 5, a: 58, e: 'ira' }, { p: .07, x: -3, y: 2, a: 26, e: 'ira' }, { p: .05, x: -4, a: -6, e: 'ira', fx: 'su' }, { p: -.02, x: -2, a: -22, e: 'ira' }, { a: -6, e: 'grave' }],
+    attack3: [{ p: -.06, y: 4, a: -18, e: 'ira' }, { p: -.1, x: -4, a: -34, e: 'ira' }, { p: -.12, x: -5, y: -4, a: -42, e: 'ira' }, { p: .06, x: -4, a: 16, e: 'ira' }, { p: .15, x: -7, y: 7, a: 60, e: 'ira', fx: 'grande' }, { p: .14, x: -7, y: 8, a: 64, e: 'ira' }, { p: .04, x: -2, y: 2, a: 18, e: 'grave' }],
+    tiro: [{ e: 'grave' }, { p: -.02, e: 'grave' }, { p: -.05, x: -2, a: -6, e: 'grave' }, { p: -.06, x: -3, a: -8, e: 'grave' }, { p: .02, a: 10, e: 'ira', fx: 'tiro' }, { a: 3 }],
+    airattack: [{ y: -9, p: -.08, x: -3, a: -34, e: 'ira' }, { y: -6, p: .1, x: -5, a: 40, e: 'ira', fx: 'scia' }, { y: -2, p: .1, x: -5, a: 56, e: 'ira' }],
+    runattack: [{ p: .08, a: 20, e: 'ira' }, { p: .17, x: -6, y: 4, a: 48, e: 'ira', fx: 'punta' }, { p: .16, x: -6, y: 5, a: 52, e: 'ira' }],
+    cast: [{ y: 2, c: 1, e: 'grave' }, { p: -.03, a: -4, e: 'grave', fx: 'magia', n: 5 }, { p: .03, a: -6, e: 'ira', fx: 'magia', n: 9 }, { p: .03, a: -6, e: 'ira', fx: 'magia', n: 12 }],
+    hurt: [{ p: -.1, x: -4, y: 2, t: [-2, 0], a: -8, e: 'dolore', fx: 'colpo' }, { p: -.13, x: -5, y: 4, t: [-2, 1], a: -12, e: 'dolore', c: 1 }, { p: -.04, x: -1, y: 1, e: 'dolore' }],
+    death: [{ p: -.1, x: -4, y: 3, t: [-2, 0], a: -10, e: 'dolore' }, { p: .04, y: 18, t: [1, 2], a: 14, e: 'dolore', c: 1 }, { p: .1, x: -3, y: 38, t: [2, 4], a: 30, e: 'dolore', c: 1 }, { p: .24, x: -8, y: 58, t: [3, 6], a: 62, c: 1 }, { p: .26, x: -8, y: 62, t: [3, 7], a: 70, c: 1 }],
+    down: [{ p: .26, x: -8, y: 62, t: [3, 7], a: 70, c: 1 }],
+    parla: [{}, { e: 'parla', t: [0, -1] }, { r: 1 }, { e: 'parla' }],
+    grave: [{ e: 'grave' }, { e: 'grave', r: 1 }, { e: 'grave', r: 2, c: 1 }, { e: 'grave', r: 1, c: 1 }],
+    ira: onda(4, (u, i) => ({ e: 'ira', p: .03, x: i % 2, t: [i % 2, 0], a: i % 2 ? 3 : 0 })),
+    sorriso: [{ e: 'sorriso' }, { e: 'sorriso', y: 3 }, { e: 'sorriso', y: -3, a: -5 }, { e: 'sorriso', y: -5, a: -9, c: 1 }, { e: 'sorriso', y: -3, a: -5, c: 1 }, { e: 'sorriso', y: 1 }],
+    dolore: [{ e: 'dolore', p: .04, y: 4 }, { e: 'dolore', p: .06, y: 6, c: 1 }, { e: 'dolore', p: .06, y: 6, x: 1, c: 1 }, { e: 'dolore', p: .04, y: 5 }],
+    stupore: [{ e: 'stupore', p: -.02 }, { e: 'stupore', p: -.08, x: -3, y: -5 }, { e: 'stupore', p: -.05, x: -2 }, { e: 'stupore', p: -.05, x: -2 }],
+  };
+  function moto(r, o) {
+    if (!o.anim) return null; const l = MOTI[o.anim]; if (!l) throw new Error('Animazione sconosciuta: ' + o.anim); const f = l[(((o.frame | 0) % l.length) + l.length) % l.length], [tx, ty] = f.t || [0, 0];
+    const arco = [].concat(r.dietro || []).includes('arco'), mani = ![].concat(r.dietro || [], r.davanti || []).some(d => ARMATE.includes(d) || d === 'arco');
+    const giu = (SPECIE[r.specie] || SPECIE.umano).corpo[2]; // chi è basso parte già più in giù: cade di meno, così resta nel quadro
+    return { x: f.x || 0, y: f.y > 10 ? Math.round(f.y - giu * .95 * f.y / 62) : f.y || 0, piega: f.p || 0, tx, ty, arma: f.a || 0, espr: f.e, chiusi: !!f.c, respiro: f.r || 0, fx: arco && /scia|su|grande|punta/.test(f.fx || '') ? 'tiro' : mani && /scia|su|grande|punta|tiro/.test(f.fx || '') ? 'colpo' : f.fx, n: f.n || 0 };
+  }
+  function effetti(t, c, M) {
+    const l = c.lume, b = ['#a39a86', '#d8d0b4', '#f0ead8'], raggi = (x, y, n, col) => { for (let i = 0; i < 8; i++) { const u = i * Math.PI / 4 + .3, k = i % 2 ? .6 : 1; t.L(col[i % 2 ? 1 : 2], [[x + Math.cos(u) * n * .35, y + Math.sin(u) * n * .35], [x + Math.cos(u) * n * k, y + Math.sin(u) * n * k]]); } };
+    if (M.fx === 'scia' || M.fx === 'su' || M.fx === 'grande') { // la scia del colpo, sottile dove nasce e spessa dove arriva
+      const R = M.fx === 'grande' ? 74 : 66, [x, y] = [52, 92], da = M.fx === 'su' ? -.1 : -1.75, a = M.fx === 'su' ? -1.5 : -.35, w = M.fx === 'grande' ? 8 : 5;
+      for (let i = 0; i <= 90; i++) { const q = i / 90, u = da + (a - da) * q; for (let k = 0; k < w * q; k += .5) t.s(x + Math.cos(u) * (R - k) * .62, y + Math.sin(u) * (R - k), b[k < 1.2 ? 2 : k < w * .6 ? 1 : 0]); }
+    }
+    if (M.fx === 'punta') { raggi(86, 58, 12, b); t.L(b[1], [[56, 62], [80, 59]]); }
+    if (M.fx === 'colpo') raggi(84, 60, 11, b);
+    if (M.fx === 'tiro') { t.L(c.cuoio[2], [[58, 66], [88, 66]], null, 1); t.P(c.metallo[3], [[87, 63], [95, 66], [87, 69]]); t.L(b[1], [[50, 62], [72, 62]]); t.L(b[0], [[52, 70], [76, 70]]); }
+    if (M.fx === 'magia') { const n = M.n, x = 95 - n, y = 66, cerchio = (r, k) => t.P(k, Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * Math.PI / 6) * r, y + Math.sin(i * Math.PI / 6) * r])); cerchio(n * .8, l[1]); cerchio(n * .6, l[2]); cerchio(n * .32, l[3]); for (let i = 0; i < 7; i++) { const u = i * .9 + n; t.px(l[i % 2 ? 2 : 3], [x + Math.cos(u) * n * 1.25, y + Math.sin(u) * n * 1.25]); } }
+  }
   function genera(r, o = {}) {
-    const t = new Tela(), S = SPECIE[r.specie] || SPECIE.umano, c = toni(r), cieco = CIECHI.includes(r.specie), posa = o.posa || 0, resp = posa === 2 ? 1 : 0;
+    const M = moto(r, o); if (M) { o = Object.assign({}, o, { espr: M.espr || o.espr || '', chiusi: M.chiusi || (o.anim === 'idle' && o.chiusi) }); }
+    const t = new Tela(), S = SPECIE[r.specie] || SPECIE.umano, c = toni(r), cieco = CIECHI.includes(r.specie), posa = M ? M.respiro || 0 : o.posa || 0, resp = posa === 2 ? 1 : 0;
     const [sx, sy, giu] = S.corpo, lx = sx * (FISICO[r.fisico] || 1), corpo = [lx, sy, 50 - 50 * lx, COLLO[1] + giu - COLLO[1] * sy + resp];
     // la testa parte sempre dalla base del collo del suo corpo
-    const cx = COLLO[0] * lx + corpo[2], cy = COLLO[1] * sy + corpo[3], [hx, hy] = S.testa, china = (posa === 1 ? 1 : 0) + (o.espr === 'dolore' ? 2 : o.espr === 'grave' ? 1 : 0), testa = [hx, hy, cx - COLLO[0] * hx, cy - COLLO[1] * hy + china];
+    const cx = COLLO[0] * lx + corpo[2], cy = COLLO[1] * sy + corpo[3], [hx, hy] = S.testa, china = (posa === 1 ? 1 : 0) + (o.espr === 'dolore' ? 2 : o.espr === 'grave' ? 1 : 0), testa = [hx, hy, cx - COLLO[0] * hx, cy - COLLO[1] * hy + china]; if (M) { t.m = M; testa[2] += M.tx || 0; testa[3] += M.ty || 0; } const gira = d => { if (M && M.arma && ARMATE.includes(d)) { t.giro = M.arma; t.perno = [corpo[2] + 74 * lx, corpo[3] + 86 * sy]; } };
     const A = (...l) => l.map(([i, j]) => [VISO[0] + i, VISO[1] + j]), inCorpo = f => { t.k = corpo; f && f(t, c); }, inTesta = f => { t.k = testa; f && f(t, A, c); };
     const capo = r.capo || 'niente', chiusa = capo === 'celata', velato = capo === 'cappuccio' || capo === 'velo' || capo === 'cuffia' || CAPPUCCI[capo], q = Object.assign({}, r, { ombra: ['tesa', 'piuma', 'basso', 'ferro', 'tricorno', 'cilindro'].includes(capo) ? 3.6 : ['cappuccio', 'elmo', 'cornuto', 'piumato'].includes(capo) ? 3 : 0 });
     const dietro = ordina(r.dietro), davanti = ordina(r.davanti); // le armi in asta non si allargano con il corpo, così restano dentro la tela
     const fuori = d => (['zaino', 'mantice', 'frecce', 'spadone'].includes(d) || lx <= 1 ? 0 : 1), bordo = { ascia: -3, mazza: 0, 'mazza chiodata': -1 }, regge = d => [fuori(d) ? 1 : lx, sy, (fuori(d) ? 0 : corpo[2]) + (bordo[d] || 0), corpo[3]];
-    for (const d of dietro) { const f = memo(DIETRO, d); if (f) { t.k = regge(d); f(t, c); } } if (!cieco && !velato && !chiusa) { const f = memo(CAPELLI_DIETRO, r.capelli); if (f) { t.k = testa; f(t, A, c.capelli); } }
+    for (const d of dietro) { const f = memo(DIETRO, d); if (f) { t.k = regge(d); gira(d); f(t, c); t.giro = 0; } } if (!cieco && !velato && !chiusa) { const f = memo(CAPELLI_DIETRO, r.capelli); if (f) { t.k = testa; f(t, A, c.capelli); } }
     const usura = { nuova: 0, consumata: 10, lacera: 24 }[r.usura || 'consumata'] || 0, usa = n => { if (usura) t.logora(c.mantello, n, usura); };
     if (memo(DORSO, r.mantello) || r.mantello === 'piume' || (r.mantello === 'pelliccia' && r.veste !== 'nudo')) { inCorpo(memo(DORSO, r.mantello) || DORSO.lungo); usa(5); }
     inCorpo(cieco && r.veste === 'ombra' ? VESTE.ombra : memo(VESTE, r.veste) || VESTE.tunica); if (memo(SOPRA, r.mantello)) { inCorpo(SOPRA[r.mantello]); if (['chiuso', 'rovi'].includes(r.mantello)) usa(9); } inCorpo(memo(SPALLE, r.spallacci));
@@ -266,20 +357,21 @@ const Figura = (() => {
     else {
       nuca(t, A, c.pelle, !velato); viso(t, A, c, q, o); const b = memo(BARBA, r.barba); if (b && !chiusa) b(t, A, c); const m = memo(MASCHERA, r.maschera); if (m && !chiusa) m(t, A, c);
       const h = memo(CAPELLI, r.capelli); if (h && !velato && !chiusa) h(t, A, c.capelli, c); else if (velato && h && r.capelli !== 'calvo') { t.P(c.capelli[1], A([1, -1], [7, -.6], [4.6, 3.6], [3, 8], [2.4, 15], [0, 14])); t.L(c.capelli[2], A([5, 1], [3.4, 6])); }
+      if (NUOVE.includes(r.specie)) { t.k = testa; tratti(t, A, c, r, o); }
       inTesta(memo(CAPO, CAPPUCCI[capo] ? 'cappuccio' : capo));
       if (r.specie === 'elfo' && !chiusa) { t.P(c.pelle[1], A([-1, 6], [-8, 2.6], [-16, 1], [-10, 8], [-2, 10.6])); t.L(c.pelle[2], A([-14, 2.4], [-8, 5], [-2, 8.4])); }
     }
-    for (const d of davanti) inCorpo(memo(DAVANTI, d)); const asta_ = dietro.find(d => ['bastone', 'pastorale', 'lancia', 'alabarda', 'falce'].includes(d)); if (asta_ && !davanti.some(d => ['lanterna', 'calice', 'spada', 'spada nuda', 'mano'].includes(d))) { t.k = regge(asta_); const dx = { lancia: -5, alabarda: -5, falce: 0, bastone: 0, pastorale: 0 }[asta_], g = Object.assign({}, c, r.specie === 'teschio' ? { pelle: c.osso } : r.specie === 'bruma' ? { pelle: c.mantello, veste: c.mantello } : {}, r.mantello === 'chiuso' ? { veste: c.mantello } : {}); const k = t.k; t.k = [k[0], k[1], k[2] + dx * k[0], k[3]]; DAVANTI.mano(t, g); }
+    for (const d of davanti) { gira(d); inCorpo(memo(DAVANTI, d)); t.giro = 0; } const asta_ = dietro.find(d => ['bastone', 'pastorale', 'lancia', 'alabarda', 'falce', 'clava'].includes(d)); if (asta_ && !davanti.some(d => ['lanterna', 'calice', 'spada', 'spada nuda', 'mano', 'torcia', 'sfera', 'pugnale'].includes(d))) { t.k = regge(asta_); const dx = { lancia: -5, alabarda: -5, clava: -6, falce: 0, bastone: 0, pastorale: 0 }[asta_], g = Object.assign({}, c, r.specie === 'teschio' ? { pelle: c.osso } : r.specie === 'bruma' ? { pelle: c.mantello, veste: c.mantello } : {}, r.mantello === 'chiuso' ? { veste: c.mantello } : {}); const k = t.k; t.k = [k[0], k[1], k[2] + dx * k[0], k[3]]; gira(asta_); DAVANTI.mano(t, g); t.giro = 0; }
     // finitura, uguale per tutti: stoffa consumata, retino sull'orlo dell'ombra, filo di luce a destra
     const visti = new Set(); for (const n of ['veste', 'mantello', 'capo', 'scuro', 'pelo']) { const k = c[n]; if (visti.has(k[1])) continue; visti.add(k[1]); t.trama(k[0], k[1]); t.trama(k[1], k[2], n === 'mantello' ? 3 : 2); } if (['lunga', 'piena', 'treccine'].includes(r.barba) || ['lunghi', 'criniera'].includes(r.capelli)) t.trama(c.capelli[1], c.capelli[2]);
-    const m = {}; for (const n of ['veste', 'mantello', 'capo', 'scuro', 'pelo', 'capelli']) { m[c[n][1]] = c[n][2]; m[c[n][2]] = c[n][3]; } t.orlo(m, 4); t.pulisci();
-    const [[vx, vy]] = (t.k = testa, t.v(A([6, 7]))); return { w: W, h: H, pixel: t.p, viso: [Math.round(vx) - 20, Math.max(0, Math.min(H - 45, Math.round(vy - china) - 26))] };
+    const m = {}; for (const n of ['veste', 'mantello', 'capo', 'scuro', 'pelo', 'capelli']) { m[c[n][1]] = c[n][2]; m[c[n][2]] = c[n][3]; } t.orlo(m, 4); t.pulisci(); if (M) { t.m = null; t.k = [1, 1, 0, 0]; if (!o.senzaEffetti) effetti(t, c, M); }
+    const [[vx, vy]] = (t.m = null, t.k = testa, t.v(A([6, 7]))); return { w: W, h: H, pixel: t.p, viso: [Math.round(vx) - 20, Math.max(0, Math.min(H - 45, Math.round(vy - china) - 26))] };
   }
   function tela(r, o = {}) {
     const f = genera(r, o), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), d = g.createImageData(W, H), cache = {};
     f.pixel.forEach((p, i) => { if (!p) return; const v = cache[p] || (cache[p] = num(p)), x = i % W, j = ((i - x) + (o.gira ? W - 1 - x : x)) * 4; d.data[j] = v[0]; d.data[j + 1] = v[1]; d.data[j + 2] = v[2]; d.data[j + 3] = 255; }); g.putImageData(d, 0, 0);
     c.viso = [o.gira ? W - 40 - f.viso[0] : f.viso[0], f.viso[1]]; return c;
   }
-  return { W, H, SPECIE, FISICO, CIECHI, PARTI: { dietro: DIETRO, mantello: { ...DORSO, ...SOPRA }, veste: VESTE, spallacci: SPALLE, collo: COLLO_, barba: BARBA, capelli: CAPELLI, capo: CAPO, maschera: MASCHERA, davanti: DAVANTI }, rampa, genera, tela };
+  return { W, H, MOTI, SPECIE, FISICO, CIECHI, PARTI: { dietro: DIETRO, mantello: { ...DORSO, ...SOPRA }, veste: VESTE, spallacci: SPALLE, collo: COLLO_, barba: BARBA, capelli: CAPELLI, capo: CAPO, maschera: MASCHERA, davanti: DAVANTI }, rampa, genera, tela };
 })();
 if (typeof module !== 'undefined') module.exports = Figura;

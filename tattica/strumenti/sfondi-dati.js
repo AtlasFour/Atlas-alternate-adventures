@@ -1,0 +1,3 @@
+// Riscrive sfondi-dati.js dalle immagini: node tattica/strumenti/sfondi-dati.js (da rifare se cambiano i PNG).
+const fs = require('fs'), d = __dirname + '/../', dati = {}; for (const k of ['mondo', 'fondali', 'citta']) dati[k] = 'data:image/png;base64,' + fs.readFileSync(d + k + '.png').toString('base64');
+fs.writeFileSync(d + 'sfondi-dati.js', '// Copia di mondo.png, fondali.png e citta.png (autori e licenze in CREDITI.md). Serve solo aprendo la cartella con un doppio clic, dove il browser non lascia leggere i pixel dei file.\n// Si rifà con: node tattica/strumenti/sfondi-dati.js\nself.SFONDI_DATI = ' + JSON.stringify(dati, null, 1) + ';\n');

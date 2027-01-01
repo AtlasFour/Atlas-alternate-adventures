@@ -62,6 +62,12 @@
     fuochista: { ...ROSSI, cloth: 'Corallo', armor: 'Giallo', magic: 'Giallo' }, curatrice: { ...ROSSI, cloth: 'Rosa', armor: 'Avorio', magic: 'Lime' }, campanara: { ...ROSSI, cloth: 'Scarlatto', armor: 'Sabbia' },
     lupo: { skin: 'Ghiaccio', hair: 'Bianco', cloth: 'Ghiaccio', eyes: 'Scarlatto' }, spettro: { cloth: 'Lavanda', cloak: 'Lavanda', lining: 'Viola', armor: 'Argento', trim: 'Bianco', pants: 'Viola', belt: 'Bianco', eyes: 'Scarlatto', blade: 'Ghiaccio', magic: 'Ghiaccio', boots: 'Viola', gloves: 'Avorio', bone: 'Bianco' },
   };
+  Object.assign(TINTE, {
+    guerriero: { ...ROSSI, cloth: 'Scarlatto', armor: 'Argento' }, barbaro: { ...ROSSI, armor: 'Ruggine', pants: 'Scarlatto', cloak: 'Avorio' }, paladino: { ...ROSSI, cloth: 'Avorio', armor: 'Argento', cloak: 'Scarlatto', shield: 'Scarlatto' }, ladro: { ...ROSSI, cloth: 'Rame', armor: 'Corallo', cloak: 'Scarlatto' },
+    ranger: { ...ROSSI, cloth: 'Arancio', armor: 'Sabbia', cloak: 'Ruggine' }, mago: { ...ROSSI, cloth: 'Corallo', lining: 'Scarlatto', magic: 'Giallo' }, stregone: { ...ROSSI, cloth: 'Magenta', magic: 'Arancio' }, warlock: { ...ROSSI, cloth: 'Vino', cloak: 'Magenta', magic: 'Lime' },
+    chierico: { ...ROSSI, cloth: 'Rosa', armor: 'Argento', shield: 'Scarlatto' }, druido: { ...ROSSI, cloth: 'Rame', cloak: 'Avorio', magic: 'Lime' }, bardo: { ...ROSSI, cloth: 'Magenta', lining: 'Scarlatto', cloak: 'Rosa' }, monaco: { ...ROSSI, cloth: 'Arancio', lining: 'Scarlatto', pants: 'Ruggine' },
+    cavaliere: { ...ROSSI, cloth: 'Scarlatto', armor: 'Argento', cloak: 'Scarlatto', shield: 'Scarlatto' }, vampiro: { ...ROSSI, cloth: 'Vino', cloak: 'Scarlatto', lining: 'Magenta', eyes: 'Scarlatto' }, negromante: { ...ROSSI, cloth: 'Viola', cloak: 'Magenta', eyes: 'Scarlatto', magic: 'Lime' }, mannaro: { ...ROSSI, armor: 'Ruggine', cloak: 'Avorio', eyes: 'Giallo' },
+  });
   // Un copricapo per classe: la corona resta ai comandanti con un aspetto loro.
   const TESTE = { spadaccino: 'niente', lanciere: 'elmo cornuto', predone: 'niente', arciere: 'cappuccio', fuochista: 'cappello a punta', curatrice: 'niente', campanara: 'niente' };
   // La gente comune non porta la divisa del Reggente: abiti da lavoro, senza oro né spallacci.
@@ -69,7 +75,7 @@
   // Chi ha un nome suo ha sempre la stessa faccia, nei dialoghi e in battaglia; chi porta un nome di mestiere cambia da persona a persona.
   const COMUNI = /^(Spina|Lupo|Guardia|Soldat|Doganier|Sorveglian|Servitor|Attendent|Quieto|Capocarro|Scorta|Rovo|Armiger|Recluta)/;
   // Che cosa si vede in mano a chi porta ogni tipo di arma.
-  const IN_MANO = { spada: ['spada', 'spadone', 'pugnale'], ascia: ['ascia', 'mazza'], lancia: ['lancia'], arco: ['arco'], magia: ['bastone', 'falce', 'nessuna'] };
+  const IN_MANO = { spada: ['spada', 'spadone', 'pugnale', 'stocco'], ascia: ['ascia', 'mazza', 'martello', 'clava'], lancia: ['lancia'], arco: ['arco'], magia: ['bastone', 'falce', 'nessuna'], artigli: ['nessuna'] };
   const armaDi = (u, R) => R.ARMI[Array.isArray(u.armi) && u.armi.length ? u.armi[u.arma || 0] || u.armi[0] : u.arma];
   const semeDi = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   // Codice della Forgia per un'unità o un personaggio.
@@ -91,6 +97,7 @@
     const look = R.CLASSI[u.classe].look, w = armaDi(u, R), arma = {}, lavora = LAVORO.test(u.nome || ''), suo = u.nome && u.nome !== R.CLASSI[u.classe].nome && !lavora && !COMUNI.test(u.nome);
     if (u.classe === 'spettro' && w) arma.weapon = { magia: 'falce', spada: 'spada', lancia: 'lancia' }[w.tipo];
     if (['corazziere', 'bastione', 'ariete'].includes(u.classe) && w && w.tipo === 'ascia') arma.weapon = 'ascia';
+    if (R.NUOVE.includes(u.classe) && w && IN_MANO[w.tipo] && !IN_MANO[w.tipo].includes(look.weapon)) { arma.weapon = IN_MANO[w.tipo][0]; if (w.tipo === 'arco') arma.offhand = 'niente'; }
     const capo = TESTE[u.classe] || TESTE[R.CLASSI[u.classe].da], h = S.random(semeDi(u.classe + (suo ? u.nome : u.id || u.nome || '')), Object.assign({}, capo && { head: capo }, look, arma), 'Luna rossa'), t = TINTE[u.classe] || TINTE[R.CLASSI[u.classe].da] || {};
     for (const k in t) { const i = S.COLORS.findIndex(c => (c.name || c[0]) === t[k]); if (i >= 0) h.colors[k] = i; }
     const tinta = n => S.COLORS.findIndex(c => (c.name || c[0]) === n), bruma = (R.CLASSI[u.classe].tag || []).includes('bruma');

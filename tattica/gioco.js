@@ -73,7 +73,7 @@ function finestra(c) {
 const finaliVeri = () => storia.endings.filter(e => !(camp.continua || {})[e.title]);
 function apri(n) { posto = n; corsa = Mem.leggi(chiaveCorsa(n), null); chiudi(); if (corsa) riprendi(); else titolo(); }
 function opzioni() {
-  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Leggi e cambia i dialoghi', () => { chiudi(); Copione.apri(camp); }), btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
+  foglio('Opzioni', ...vociOpzioni(), el('h3', {}, 'Altro'), el('div', { className: 'pila' }, btn('Leggi e cambia i dialoghi', () => { chiudi(); Copione.apri(camp); }), btn('Editor dei personaggi', () => { chiudi(); EditorFigure(); }), btn('Editor degli sfondi', () => { chiudi(); EditorSfondi(); }), btn('Editor delle storie', () => { chiudi(); Editor(camp); }), btn('Altre storie', scegliCampagna), btn('Musiche', () => musiche(opzioni)), btn('Crediti', crediti)), btn('Fatto', chiudi, 'si'));
 }
 // Ogni finale è una vetrata: spenta finché non lo si trova.
 const PAESI = { radici: 'monte', guado: 'bruma', rivolta: 'villaggio', nona: 'torre' };
@@ -227,7 +227,7 @@ function scena(p) {
     const era = App.schermo && App.schermo.id === 'storia', nodo = el('section', { id: 'storia', className: 'piena' + (era ? ' cambia' : '') }, fondale(nome), el('div', { className: 'ombra-scena', 'aria-hidden': 'true' }), sotto, barra);
     P = Palco = { nodo, sfondo: nome, fermo: !!p.fermo, sotto, volti: {}, giro: 0 }; App.mostra(nodo);
     // i ritratti respirano: una posa nuova ogni tanto, e ogni qualche secondo un battito di ciglia
-    const id = FERMO ? 0 : setInterval(() => { P.giro++; for (const v of Object.values(P.volti)) if (v) { const c = v.el.firstChild, f = (P.giro + v.sfasa) % 17 === 0 ? 3 : [0, 1, 2, 1][((P.giro + v.sfasa) >> 1) % 4]; if (f !== c.posa) { c.posa = f; c.metti(f, v.espr); } } }, 240);
+    const id = FERMO ? 0 : setInterval(() => { P.giro++; for (const v of Object.values(P.volti)) if (v) { const c = v.el.firstChild, f = (P.giro + v.sfasa) % 17 === 0 ? 3 : [0, 1, 2, 1][((P.giro + v.sfasa) >> 1) % 4]; const g = c.figura && v.dice && P.scritto && !P.scritto.finito() ? v.espr || 'parla' : ''; if (g) { c.metti(P.giro % S.ANIMS[g].frames, v.espr, g); c.posa = -1; } else if (f !== c.posa) { c.posa = f; c.metti(f, v.espr); } } }, 240); // mentre il testo si scrive, chi parla si muove
     nodo.via = () => { clearInterval(id); if (P.scritto) P.scritto.ferma(); };
   }
   if (P.scritto) P.scritto.ferma(); if (P.cap) { P.cap.remove(); P.cap = null; }
@@ -236,7 +236,7 @@ function scena(p) {
     const chi = corsa.palco && corsa.palco[l], u = chi && perNome(chi), cod = u && Sprite.codice(u), ha = P.volti[l];
     if (ha && (!u || ha.chi !== chi || ha.cod !== cod)) { const v = ha.el; v.classList.add('esce'); setTimeout(() => v.remove(), FERMO ? 0 : 200); P.volti[l] = null; }
     if (u && !P.volti[l]) { const rit = Sprite.ritratto(u, i === 1), v = el('div', { className: `volto ${lato} arriva${rit.figura ? ' figura' : ''}`, 'aria-hidden': 'true' }, rit); P.nodo.insertBefore(v, P.sotto); P.volti[l] = { chi, cod, el: v, sfasa: i * 5 }; setTimeout(() => v.classList.remove('arriva'), 300); }
-    const v = P.volti[l]; if (v) { const parla = p.kind === 'choices' ? i === 0 : it.speaker === chi; const espr = parla ? it.expr || '' : v.espr || ''; if (espr !== (v.espr || '')) { v.espr = espr; const c = v.el.firstChild; c.metti(c.posa, espr); } v.el.classList.toggle('zitto', !parla); v.el.classList.toggle('parla', parla); v.el.classList.remove('dice'); }
+    const v = P.volti[l]; if (v) { const parla = p.kind === 'choices' ? i === 0 : it.speaker === chi; const espr = parla ? it.expr || '' : v.espr || ''; if (espr !== (v.espr || '')) { v.espr = espr; const c = v.el.firstChild; c.metti(Math.max(0, c.posa), espr); } v.dice = parla && p.kind !== 'choices'; v.el.classList.toggle('zitto', !parla); v.el.classList.toggle('parla', parla); v.el.classList.remove('dice'); }
   });
   const chiParla = Object.values(P.volti).find(v => v && v.chi === it.speaker);
   if (p.kind === 'choices') { P.scatola = null; P.sotto.replaceChildren(el('div', { className: 'scelte' }, p.choices.map(s => btn(s.text, () => { E.choose(corsa.stato, s); avanti(); })))); }
@@ -367,4 +367,4 @@ function primaParte(it) {
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !self.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Aperto da Claude: se la pagina si aggiorna, la partita riparte dal salvataggio sul dispositivo.
-D.pronto.then(() => titolo());
+D.pronto.then(() => Sfondi.carica()).then(() => titolo());

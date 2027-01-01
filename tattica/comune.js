@@ -124,8 +124,15 @@ const Sprite = {
   volto(u, gira) { const f = Figure.di(u); if (f) { const c = D.tela(64, 64), l = Figure.posa(f, gira); c.getContext('2d').drawImage(l, -l.viso[0] + 12, -l.viso[1] + 8); return c; } const c = D.tela(44, 44); c.getContext('2d').drawImage(this.di(this.codice(u), 'idle', 0, gira), -10, -4); return c; },
   // Ritratto per i dialoghi: mezza figura, nelle quattro pose del respiro (la quarta ha gli occhi chiusi).
   ritratto(u, gira) {
-    const n = Figure.di(u); if (n) { const c = D.tela(Figura.W, Figura.H), g = c.getContext('2d'); c.posa = 0; c.figura = true; c.metti = (f, espr) => { g.clearRect(0, 0, c.width, c.height); g.drawImage(Figure.posa(n, gira, f, espr), 0, 0); }; c.metti(0); return c; }
+    const n = Figure.di(u); if (n) { const c = D.tela(Figura.W, Figura.H), g = c.getContext('2d'); c.posa = 0; c.figura = true; c.metti = (f, espr, gesto) => { g.clearRect(0, 0, c.width, c.height); g.drawImage(Figure.posa(n, gira, f, espr, gesto), 0, 0); }; c.metti(0); return c; }
     const cod = this.codice(u), c = D.tela(44, 44); c.pose = [0, 1, 2, 3].map(f => this.di(cod, 'idle', f, gira)); c.posa = 0; c.metti = f => { const g = c.getContext('2d'); g.clearRect(0, 0, 44, 44); g.drawImage(c.pose[f], -10, -4); }; c.metti(0); return c;
+  },
+  // Quale mossa si vede: il secondo colpo dello stesso scontro cambia fendente, il critico è il più grande, chi è agile piomba dall'alto e chi ha la rincorsa arriva correndo.
+  // «prima» = quante volte ha già colpito in questo scontro. Dà { anim, colpo: quando arriva, dura }.
+  mossa(u, tipo, tira, prima, critico) {
+    const t = R.CLASSI[u.classe].talento, magia = tipo === 'magia' || tipo === 'cura';
+    const anim = tira ? (critico ? (magia ? 'cast' : tipo === 'arco' ? 'attack3' : 'tiro') : prima && tipo === 'arco' ? 'attack2' : 'tiro') : critico ? (t === 'agile' ? 'airattack' : 'attack3') : prima ? 'attack2' : t === 'rincorsa' ? 'runattack' : 'attack';
+    const a = S.ANIMS[anim], n = { attack: 3, attack2: 3, attack3: 4, tiro: 4, airattack: 1, runattack: 1, cast: 2 }[anim]; return { anim, colpo: n * a.ms, dura: a.frames * a.ms };
   },
   fotogramma(anim, t) { const a = S.ANIMS[anim], f = Math.floor(t / a.ms); return a.loop ? f % a.frames : Math.min(a.frames - 1, f); },
 };
@@ -172,5 +179,5 @@ async function scarica(nome, testo) {
     try { const d = await self.claude.use('downloads'); if (d) { await d.save({ filename: nome, data: testo }); return; } } catch (e) { if (e && e.code === 'declined') return; }
     avviso('Da qui non si salvano file: usa «Copia»'); return;
   }
-  const a = el('a', { href: URL.createObjectURL(new Blob([testo], { type: 'application/json' })), download: nome }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const a = el('a', { href: URL.createObjectURL(testo instanceof Blob ? testo : new Blob([testo], { type: 'application/json' })), download: nome }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
