@@ -50,7 +50,7 @@
     // Una copia ogni tanto: «Annulla» non deve rifare tutto il disegno da capo.
     let foto = []; const scatta = () => { if (gesti.length % 12 === 0) { const f = nuova(); f.getContext('2d').drawImage(c, 0, 0); foto = foto.filter(z => z.n < gesti.length).concat({ n: gesti.length, f }).slice(-4); } };
     const rifai = () => { foto = foto.filter(z => z.n <= gesti.length); const z = foto.at(-1); pulisci(x); if (z) x.drawImage(z.f, 0, 0); for (const g of gesti.slice(z ? z.n : 0)) gesto(x, g); };
-    const t = { colore: 0, spessore: 9, modo: 'penna', zoom: 1, cambia: () => {}, get gesti() { return gesti; }, get puoAnnullare() { return gesti.length > 0 || !!cestino; }, get puoRifare() { return rifare.length > 0; } };
+    const t = { colore: 0, spessore: 9, modo: 'penna', zoom: 1, cambia: () => {}, preso: () => {}, get gesti() { return gesti; }, get puoAnnullare() { return gesti.length > 0 || !!cestino; }, get puoRifare() { return rifare.length > 0; } };
     const punto = e => { const r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * L), Math.round((e.clientY - r.top) / r.height * L)].map(v => Math.max(-50, Math.min(L + 50, v))); };
     const fine = () => { scatta(); rifare = []; salva(gesti); t.cambia(); };
     // Due dita ingrandiscono e spostano il foglio; il tratto cominciato col primo dito si butta via.
@@ -62,6 +62,7 @@
       if (e.button > 0) return; e.preventDefault(); dita.set(e.pointerId, [e.clientX, e.clientY]);
       if (dita.size === 2) { versa = null; if (dito !== null) { dito = null; ora = null; rifai(); } pizzico = { ...misura(), z, zx, zy }; }
       if (dito !== null || pizzico) return; const p = punto(e);
+      if (t.modo === 'pipetta') { const q = x.getImageData(Math.max(0, Math.min(L - 1, p[0])), Math.max(0, Math.min(L - 1, p[1])), 1, 1).data; return t.preso(q[0] << 16 | q[1] << 8 | q[2]); }
       if (t.modo === 'secchio') { versa = { id: e.pointerId, p }; return; }
       dito = e.pointerId; try { c.setPointerCapture(dito); } catch (_) { /* dito già alzato */ } ora = [t.modo === 'gomma' ? 1 : t.colore, t.modo === 'gomma' ? Math.min(120, t.spessore * 2) : t.spessore, ...p]; tratto(x, ora);
     };

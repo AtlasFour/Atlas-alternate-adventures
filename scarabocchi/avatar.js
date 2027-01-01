@@ -44,5 +44,7 @@
   }
   requestAnimationFrame(giro);
   const html = (k, anim = 'idle', cls = '', da = 0) => `<canvas class="sp ${cls}" width="64" height="64" data-av="${sicuro(k)}" data-anim="${anim}" data-da="${da}" aria-hidden="true"></canvas>`;
-  root.AVATAR = { RAZZE, CLASSI, COLORI, tinta: n => S.COLORS[col(n)][1], nuovo, seme, codice, html };
+  // Fa partire subito un'animazione, una volta sola, poi torna com'era.
+  function scatena(c, anim) { const a = S.ANIMS[anim]; if (!a) return; const d = c.dataset; d.da = 9 * a.ms - performance.now(); d.anim = anim; clearTimeout(c._t); c._t = setTimeout(() => { d.anim = 'idle'; }, a.frames * a.ms + 500); }
+  root.AVATAR = { scatena, RAZZE, CLASSI, COLORI, tinta: n => S.COLORS[col(n)][1], nuovo, seme, codice, html };
 })(window);

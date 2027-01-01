@@ -18,6 +18,12 @@ Mentre si disegna: due dita per ingrandire, tavolozza per gli altri colori.
 
 Regole a scelta: giri, quante volte si indovina, un disegno in più alla fine, tempi, uno o due premi, gruppi di parole.
 
+Quello che fai passa ogni volta a una persona diversa, e mentre disegni vedi a chi. I voti hanno un tempo (30 secondi, si cambia dalle regole), con una barra che si consuma: allo scadere valgono i voti arrivati. A fine partita tutti votano il disegno migliore: si sceglie fra uno per giocatore (premiato, se ne ha, altrimenti a caso) e chi vince prende 2 punti.
+
+Chi aspetta può toccare il proprio personaggio: si muove anche sugli altri telefoni in attesa e sulla TV.
+
+Dal menu chiunque manda il link della partita: chi lo apre entra, o tocca il suo nome e riprende il suo posto.
+
 ## Tabellone
 
 - **TV con browser**: si apre il gioco lì, «Questo è lo schermo della TV», e si scrive il codice. La TV può anche aprire la partita.

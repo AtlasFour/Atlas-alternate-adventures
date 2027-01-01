@@ -3,15 +3,15 @@
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./parole.js')); else root.GIOCO = make(root.PAROLE); })(typeof self !== 'undefined' ? self : this, function (PAROLE) {
   'use strict';
   const MAX = 12, MIN = 3, GRAZIA = 3500, LATO = 800, MAX_NUMERI = 30000, COLORI = 16;
-  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, premi: 1, arriva: true, sfoglia: true, mazzi: Object.keys(PAROLE).slice(0, 4) };
-  const SCELTE = { giri: [1, 2, 3, 4, 5, 6, 8, 10], guess: [0, 1, 2, 3, 4, 5, 6], tDisegno: [45, 60, 90, 120, 180, 0], tTitolo: [20, 40, 60, 90, 0], premi: [1, 2] };
+  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, tVoto: 30, premi: 1, arriva: true, sfoglia: true, gran: true, mazzi: Object.keys(PAROLE).slice(0, 4) };
+  const SCELTE = { giri: [1, 2, 3, 4, 5, 6, 8, 10], guess: [0, 1, 2, 3, 4, 5, 6], tDisegno: [45, 60, 90, 120, 180, 0], tTitolo: [20, 40, 60, 90, 0], tVoto: [15, 30, 45, 60, 0], premi: [1, 2] };
   const testo = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim() : '';
   const mescola = (v, caso) => { v = [...v]; for (let i = v.length - 1; i > 0; i--) { const j = caso() * (i + 1) | 0; [v[i], v[j]] = [v[j], v[i]]; } return v; };
 
   function pulisciCfg(c) {
     const r = { ...BASE }; if (!c || typeof c !== 'object') return r;
     for (const k in SCELTE) if (SCELTE[k].includes(c[k])) r[k] = c[k];
-    r.chiudi = !!c.chiudi; r.arriva = c.arriva !== false; r.sfoglia = c.sfoglia !== false;
+    r.chiudi = !!c.chiudi; r.arriva = c.arriva !== false; r.sfoglia = c.sfoglia !== false; r.gran = c.gran !== false;
     if (Array.isArray(c.mazzi)) { const m = c.mazzi.filter(x => Object.hasOwn(PAROLE, x)); if (m.length) r.mazzi = [...new Set(m)]; }
     return r;
   }
@@ -33,8 +33,15 @@
   const salta = (cfg, n) => !cfg.guess && n % 2 === 1;
   // In tre ci si ferma a un titolo (più l'eventuale disegno finale): oltre, ognuno ritroverebbe subito la propria roba.
   function passi(cfg, n) { const p = cfg.guess ? cfg.guess * 2 + (cfg.chiudi ? 1 : 0) : n - n % 2; return n <= 3 ? Math.min(p, cfg.guess && cfg.chiudi ? 3 : 2) : p; }
-  // Di quanti posti si è spostato il quaderno: gira tra gli altri, mai due volte di fila dallo stesso.
-  const spinta = (s, n, sal) => sal ? s % (n - 1) + 1 : s ? (s - 1) % (n - 1) + 1 : 0;
+  // Di quanti posti si è spostato il quaderno: passa da tutti gli altri prima di tornare da uno già visto. Gli scatti fra un passaggio
+  // e l'altro sono tutti diversi: così chi riceve la tua roba cambia ogni volta, invece di essere sempre il vicino.
+  const percorsi = {};
+  function percorso(n) {
+    if (percorsi[n]) return percorsi[n]; const r = [], scatti = new Set();
+    const cerca = () => { if (r.length === n - 1) return true; const da = r.length ? r.at(-1) : 0; for (let p = 1; p < n; p++) { const s = (p - da + n) % n, conta = r.length || n % 2 === 0; if (r.includes(p) || conta && scatti.has(s) || n > 3 && r.length === 1 && s === r[0]) continue; r.push(p); if (conta) scatti.add(s); if (cerca()) return true; r.pop(); if (conta) scatti.delete(s); } return false; }; // in dispari tutti diversi non si può: il primo può tornare, ma non subito dopo
+    cerca(); return percorsi[n] = r;
+  }
+  const spinta = (s, n, sal) => sal ? percorso(n)[s % (n - 1)] : s ? percorso(n)[(s - 1) % (n - 1)] : 0;
   function durata(cfg, n) {
     n = Math.max(MIN, n); const p = passi(cfg, n); let t = 20;
     for (let s = 0; s < p; s++) t += s % 2 ? (cfg.tTitolo || 40) * .7 : (cfg.tDisegno || 90) * .85;
@@ -57,6 +64,8 @@
   const secondi = P => P.fase === 'scegli' ? (P.cfg.tTitolo ? 30 : 0) : P.passo % 2 ? P.cfg.tTitolo : P.cfg.tDisegno;
   const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.bozze = {}; P.fretta = null; };
   const quadernoDi = (P, id) => { const i = P.ordine.indexOf(id), n = P.ordine.length; if (i < 0) return -1; return P.fase === 'scegli' ? i : ((i - spinta(P.passo, n, P.salta)) % n + n) % n; };
+  // A chi andrà quello che id sta facendo adesso; null se dopo si sfogliano i quaderni.
+  const vaA = (P, id) => { const i = quadernoDi(P, id), n = P.ordine.length, s = P.fase === 'scegli' ? 0 : P.passo + 1; return i < 0 || s >= P.nPassi ? null : P.ordine[(i + spinta(s, n, P.salta)) % n]; };
   const attesa = P => P.fase === 'scegli' ? 0 : P.passo + 1; // quale voce si sta scrivendo nei quaderni
 
   function avvia(P, presenti, ora, caso = Math.random) {
@@ -106,7 +115,7 @@
   // Il voto si chiude da solo quando il proprietario ha premiato e hanno votato tutti quelli collegati.
   function forseChiudi(P, q, presenti) { if (q.premiato && !q.votato && giudici(P, q).every(id => q.vic?.[id] !== undefined || presenti && !presenti.includes(perId(P, id)?.io))) chiudiVoto(P, q); }
   // Uno se ne va a partita in corso: se si aspettava solo lui, si va avanti.
-  function via(P, g, ora, presenti) { g.fuori = true; if (P.fase === 'scegli' || P.fase === 'gioca') seTutti(P, ora); else if (P.fase === 'mostra' && P.mostra.voto) forseChiudi(P, P.quad[P.mostra.q], presenti); }
+  function via(P, g, ora, presenti) { g.fuori = true; if (P.fase === 'scegli' || P.fase === 'gioca') seTutti(P, ora); else if (P.fase === 'mostra' && P.mostra.voto) forseChiudi(P, P.quad[P.mostra.q], presenti); else if (P.fase === 'gran') forseGran(P, presenti); }
   function vota(P, scelte, presenti) {
     const q = P.quad[P.mostra.q], ok = votabili(q); if (!Array.isArray(scelte)) return false;
     const s = [...new Set(scelte)]; if (!s.length || s.length > P.cfg.premi || !s.every(i => ok.includes(i))) return false;
@@ -114,6 +123,20 @@
     q.premi = s; q.premiato = true; for (const i of s) { const g = perId(P, q.voci[i].da); if (g) g.punti++; }
     forseChiudi(P, q, presenti); return true;
   }
+  // Il gran finale: un disegno per ciascuno (uno premiato, se c'è, altrimenti a caso fra i suoi) e tutti votano il migliore della partita.
+  const PREMIO_GRAN = 2;
+  function granFinale(P, caso = Math.random) {
+    const suoi = {}; P.album.forEach((gq, gi) => gq.forEach((q, qi) => q.voci.forEach((v, i) => { if (v.t === 'd' && v.v.length) (suoi[v.da] ??= []).push({ k: [gi, qi, i], p: q.premi.includes(i) }); })));
+    const cand = mescola(Object.values(suoi).map(v => { const p = v.filter(x => x.p); return mescola(p.length ? p : v, caso)[0].k; }), caso);
+    if (!P.cfg.gran || cand.length < 2) { P.fase = 'finale'; return; } P.fase = 'gran'; P.gran = { cand, voti: {} };
+  }
+  const voceGran = (P, [g, q, i]) => P.album[g][q].voci[i];
+  function chiudiGran(P) {
+    const n = P.gran.cand.map((_, i) => Object.values(P.gran.voti).filter(x => x === i).length), m = Math.max(...n);
+    P.vinto = m ? P.gran.cand.filter((_, i) => n[i] === m).map(k => ({ k, n: m })) : []; for (const x of P.vinto) { const g = perId(P, voceGran(P, x.k).da); if (g) g.punti += PREMIO_GRAN; }
+    P.gran = null; P.fase = 'finale'; return true;
+  }
+  function forseGran(P, presenti) { if (P.gioc.every(g => g.fuori || P.gran.voti[g.id] !== undefined || presenti && !presenti.includes(g.io))) chiudiGran(P); }
   // Un passo avanti nella rivelazione: voce dopo voce, poi il voto, poi il quaderno dopo.
   function avanti(P, salta) {
     const m = P.mostra; if (P.fase !== 'mostra' || !m) return false; const q = P.quad[m.q];
@@ -122,20 +145,24 @@
     if (!q.votato && !q.premiato && !salta) return false;
     if (!q.votato) { chiudiVoto(P, q); return true; }
     if (m.q + 1 < P.quad.length) P.mostra = { q: m.q + 1, n: 1, voto: false };
-    else { P.album.push(P.quad); P.quad = []; P.mostra = null; P.fase = P.giro >= P.cfg.giri ? 'finale' : 'classifica'; }
+    else { P.album.push(P.quad); P.quad = []; P.mostra = null; if (P.giro >= P.cfg.giri) granFinale(P); else P.fase = 'classifica'; }
     return true;
   }
 
   const dove = P => P.fase === 'attesa' ? '' : ['scegli', 'gioca', 'mostra'].includes(P.fase) ? pos(P) : P.fase;
-  // Le pagine si voltano da sole: un disegno resta quanto basta a vederlo rifare, il finale quanto basta a riderne. Al voto si aspetta.
+  // Le pagine si voltano da sole: un disegno resta quanto basta a vederlo rifare, il finale quanto basta a riderne. I voti hanno il loro tempo.
+  const TOLLERA = 1500; // oltre lo zero, per i voti partiti all'ultimo istante
   function orologio(P, ora) {
-    const m = P.mostra; if (P.fase !== 'mostra' || !m) return; const q = P.quad[m.q], s = [m.q, m.n, m.voto, !!q.votato, !!m.fermo].join(); if (s === m.segno) return; m.segno = s; const v = q.voci[m.n - 1];
-    m.volta = !P.cfg.sfoglia || m.fermo || m.voto && !q.votato ? null : ora + (m.voto ? 10000 : v.t === 'd' ? (v.v.length ? 5500 : 2500) : 3200 + v.v.length * 25);
+    if (P.fase === 'gran') { if (P.gran.scad === undefined) P.gran.scad = P.cfg.tVoto ? ora + durataGran(P) : null; return; }
+    const m = P.mostra; if (P.fase !== 'mostra' || !m) return; const q = P.quad[m.q], voto = m.voto && !q.votato, s = [m.q, m.n, m.voto, !!q.votato, !voto && !!m.fermo].join(); if (s === m.segno) return; m.segno = s; const v = q.voci[m.n - 1];
+    m.dura = voto ? P.cfg.tVoto * 1000 || null : !P.cfg.sfoglia || m.fermo ? null : m.voto ? 10000 : v.t === 'd' ? (v.v.length ? 5500 : 2500) : 3200 + v.v.length * 25;
+    m.volta = m.dura === null ? null : ora + m.dura + (voto ? TOLLERA : 0);
   }
+  const durataGran = P => Math.max(45, P.cfg.tVoto) * 1000;
   const ferma = (P, v) => { if (P.fase !== 'mostra' || !P.cfg.sfoglia) return false; P.mostra.fermo = !!v; return true; };
   const FRETTA = 10000;
   // Quando il server deve fare qualcosa da solo: fine del tempo o pagina da voltare.
-  const prossimo = P => P.fase === 'mostra' ? P.mostra.volta ?? null : P.scad == null ? null : P.scad + GRAZIA;
+  const prossimo = P => P.fase === 'mostra' ? P.mostra.volta ?? null : P.fase === 'gran' ? P.gran.scad == null ? null : P.gran.scad + TOLLERA : P.scad == null ? null : P.scad + GRAZIA;
   // Mosse di chi gioca. pos dice a quale passo si riferisce la mossa: quelle in ritardo si scartano.
   const pos = P => P.part + '.' + P.giro + '.' + (P.fase === 'mostra' ? 'm' + P.mostra.q + '.' + P.mostra.n + (P.mostra.voto ? 'v' : '') : P.fase === 'scegli' ? 's' : P.passo);
   function mossa(P, io, a, ora, presenti) {
@@ -148,6 +175,7 @@
     if (!g) return !!lascia;
     if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
     if (a.t === 'ferma') return P.fase === 'mostra' && P.quad[P.mostra.q].di === g.id && ferma(P, a.v); // vale anche se intanto la pagina si è voltata: la si preme proprio allora
+    if (a.t === 'gran') { const k = P.fase === 'gran' && Number.isInteger(a.i) && P.gran.cand[a.i]; if (!k || voceGran(P, k).da === g.id) return false; P.gran.voti[g.id] = a.i; forseGran(P, presenti); return true; }
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
       const q = P.quad[P.mostra.q];
@@ -175,14 +203,15 @@
     if (c.t === 'avvia') return avvia(P, presenti, ora);
     if (c.t === 'togli') { const g = perId(P, c.id); if (!g) return false; if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
     if (c.t === 'chiudi') { if (P.fase !== 'scegli' && P.fase !== 'gioca') return false; P.scad = Math.min(P.scad ?? Infinity, ora); return true; } // i telefoni consegnano da soli quel che hanno
-    if (c.t === 'avanti') return avanti(P, true);
+    if (c.t === 'avanti') return P.fase === 'gran' ? chiudiGran(P) : avanti(P, true);
     if (c.t === 'ferma') return ferma(P, c.v);
-    if (c.t === 'finisci') { if (P.fase !== 'classifica') return false; P.fase = 'finale'; return true; }
-    if (c.t === 'daccapo') { if (P.fase !== 'finale') return false; Object.assign(P, { part: P.part + 1, fase: 'attesa', giro: 0, ordine: [], quad: [], album: [], mostra: null, scad: null }); P.gioc = P.gioc.filter(g => !g.fuori); for (const g of P.gioc) g.punti = 0; return true; }
+    if (c.t === 'finisci') { if (P.fase !== 'classifica') return false; granFinale(P); return true; }
+    if (c.t === 'daccapo') { if (P.fase !== 'finale') return false; Object.assign(P, { part: P.part + 1, fase: 'attesa', giro: 0, ordine: [], quad: [], album: [], mostra: null, scad: null, gran: null, vinto: null }); P.gioc = P.gioc.filter(g => !g.fuori); for (const g of P.gioc) g.punti = 0; return true; }
     return false;
   }
   function tic(P, ora) {
-    if (P.fase === 'mostra') { if (P.mostra.volta == null || ora < P.mostra.volta) return false; avanti(P); orologio(P, ora); return true; }
+    if (P.fase === 'mostra') { if (P.mostra.volta == null || ora < P.mostra.volta) return false; avanti(P, true); orologio(P, ora); return true; }
+    if (P.fase === 'gran') return P.gran.scad != null && ora >= P.gran.scad + TOLLERA && chiudiGran(P);
     if (P.scad == null || ora < P.scad + GRAZIA || P.fase !== 'scegli' && P.fase !== 'gioca') return false; chiudiPasso(P, ora); orologio(P, ora); return true;
   }
   // Da fuori si passa sempre di qui: dopo ogni mossa riuscita si rimette l'orologio delle pagine.
@@ -199,16 +228,21 @@
     const g = chi(P, io), fatti = k => id => { const i = quadernoDi(P, id); return i >= 0 && !!P.quad[i].voci[k]; }, inGioco = P.fase === 'scegli' || P.fase === 'gioca', fatto = inGioco ? fatti(attesa(P)) : () => false;
     const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, salta: !!P.salta, pos: dove(P), capo: !!io && io === P.capo, capoVia: !presenti.includes(P.capo), capoNome: chi(P, P.capo)?.nome || '', tu: g && !g.fuori ? g.id : null,
       fretta: P.fretta ? { da: P.fretta.da, n: P.fretta.ora, fa: ora - P.fretta.ora } : null,
-      resta: P.scad == null ? null : Math.max(0, P.scad - ora),
+      resta: P.fase === 'gran' ? P.gran.scad == null ? null : Math.max(0, P.gran.scad - ora) : P.scad == null ? null : Math.max(0, P.scad - ora),
       gioc: P.gioc.filter(x => !x.fuori || P.ordine.includes(x.id) || x.punti || P.album.length).map(x => ({ id: x.id, nome: x.nome, av: x.av, punti: x.punti, qui: !x.fuori && presenti.includes(x.io), fuori: !!x.fuori, gioca: P.ordine.includes(x.id), fatto: fatto(x.id) })) };
+    if (inGioco && g) r.va = vaA(P, g.id);
     if (inGioco && g && P.ordine.includes(g.id) && !fatto(g.id)) {
       const i = quadernoDi(P, g.id), q = P.quad[i], k = attesa(P);
       r.compito = P.fase === 'scegli' ? { t: 'scegli', opz: q.opz } : P.passo % 2 ? { t: 'indovina', d: `${P.part}-${P.giro}-${i}-${k - 1}`, vuoto: !q.voci[k - 1].v.length } : { t: 'disegna', w: parolaPer(q), mia: !P.passo };
     }
     if (P.fase === 'mostra') {
       const m = P.mostra, q = P.quad[m.q];
-      r.mostra = { volta: m.volta == null ? null : Math.max(0, m.volta - ora), fermo: !!m.fermo, q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, premiato: !!q.premiato, vic: m.voto ? { giudici: giudici(P, q), hanno: Object.keys(q.vic || {}), mio: g ? q.vic?.[g.id] ?? null : null, uguale: P.cfg.arriva && combacia(q), p: q.pVic ?? null, da: q.vicDa || [], fine: q.voci[ultimoTitolo(q)].v } : null, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
+      r.mostra = { volta: m.volta == null ? null : Math.max(0, m.volta - ora - (m.voto && !q.votato ? TOLLERA : 0)), dura: m.dura ?? null, fermo: !!m.fermo, q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, premiato: !!q.premiato, vic: m.voto ? { giudici: giudici(P, q), hanno: Object.keys(q.vic || {}), mio: g ? q.vic?.[g.id] ?? null : null, uguale: P.cfg.arriva && combacia(q), p: q.pVic ?? null, da: q.vicDa || [], fine: q.voci[ultimoTitolo(q)].v } : null, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
     }
+    // Un disegno con la parola che si doveva disegnare. Durante il voto non si dice di chi è, solo se è tuo.
+    const quadro = ([gi, qi, i]) => { const q = P.album[gi][qi]; return { d: `${P.part}-${gi + 1}-${qi}-${i}`, w: parolaPer({ voci: q.voci.slice(0, i) }) }; };
+    if (P.fase === 'gran') r.gran = { dura: durataGran(P), voci: P.gran.cand.map(k => ({ ...quadro(k), tuo: !!g && voceGran(P, k).da === g.id })), hanno: Object.keys(P.gran.voti), mio: g ? P.gran.voti[g.id] ?? null : null };
+    if (P.fase === 'finale') r.vinto = (P.vinto || []).map(x => ({ ...quadro(x.k), da: voceGran(P, x.k).da, n: x.n }));
     if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, pVic: q.pVic || 0, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
     return r;
   }
