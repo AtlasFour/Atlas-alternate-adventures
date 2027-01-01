@@ -97,3 +97,7 @@ Da fare una volta sola, nelle impostazioni del repo:
 ## Carcassonne in tavola
 
 Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche divise per collezione ed edizione), moduli in gioco, regole della partita in corso, segnapunti con tabellone (anche su foto), bonus finali, storico e classifica. La diretta tra telefoni funziona solo nella versione aperta da Claude, che ha un database. I dati delle espansioni stanno in `carcassonne/dati.js`; le regole vengono dai manuali ufficiali elencati in `MANUALI`; il campo `dubbi` segna quelle da ricontrollare. Test: `node carcassonne/tests/logica.test.js`.
+
+## Scarabocchi di Aldervane
+
+Nella cartella `scarabocchi/` c'è un gioco per 3-12 persone: il telefono senza fili con i disegni. Dettagli in `scarabocchi/LEGGIMI.md`. Test: `node scarabocchi/tests/logica.test.js`.

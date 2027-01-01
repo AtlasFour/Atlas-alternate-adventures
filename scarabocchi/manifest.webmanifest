@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Scarabocchi di Aldervane",
+  "short_name": "Scarabocchi",
+  "description": "Il telefono senza fili con i disegni.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b1b2e",
+  "theme_color": "#2b1b2e",
+  "categories": ["games"],
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
