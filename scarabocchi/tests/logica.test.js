@@ -13,7 +13,7 @@ function gioca(P, tutti, dopo = () => {}) { // un giro intero fino alla rivelazi
 function rivela(P, tutti) {
   while (P.fase === 'mostra') { const q = P.quad[P.mostra.q], cap = P.gioc.find(g => g.id === q.di).io, v = G.vista(P, cap, tutti, 0), altro = tutti.find(i => i !== cap);
     assert(!G.mossa(P, altro, { t: 'avanti', pos: v.pos }, 0), 'solo il proprietario va avanti');
-    if (v.mostra.voti && !v.mostra.votato) { assert(!G.mossa(P, cap, { t: 'avanti', pos: v.pos }, 0)); assert(G.mossa(P, cap, { t: 'vota', i: [v.mostra.ok[0]], pos: v.pos }, 0)); }
+    if (v.mostra.voti && !v.mostra.votato) { assert(!G.mossa(P, cap, { t: 'avanti', pos: v.pos }, 0)); assert(G.mossa(P, cap, { t: 'vota', i: [v.mostra.ok[0]], pos: v.pos }, 0)); for (const id of v.mostra.vic.giudici) assert(G.mossa(P, P.gioc.find(g => g.id === id).io, { t: 'vicina', v: 0, pos: v.pos }, 0)); assert(q.votato); }
     else assert(G.mossa(P, cap, { t: 'avanti', pos: v.pos }, 0)); }
 }
 prova('partite intere, da 3 a 12 giocatori e ogni numero di passaggi', () => {
@@ -46,9 +46,14 @@ prova('mosse in ritardo, doppie o di estranei si scartano', () => {
   assert(!G.mossa(P, 'estraneo1', { t: 'titolo', v: 'x', pos: v.pos }, 0)); assert(G.mossa(P, io(0), { t: 'titolo', v: 'x', pos: v.pos }, 0)); assert(!G.mossa(P, io(0), { t: 'titolo', v: 'y', pos: v.pos }, 0)); assert(!G.mossa(P, io(1), { t: 'titolo', v: 'y', pos: '1.1.0' }, 0));
 });
 prova('la vista non svela le parole degli altri né i codici dei telefoni', () => { const [P, t] = tavolo(3, {}); G.comando(P, { t: 'avvia' }, 0, t); const s = JSON.stringify(G.vista(P, io(0), t, 0)); assert(!s.includes('telefono')); for (const q of P.quad) if (q.di !== idDi(P, io(0))) for (const w of q.opz) assert(!s.includes('"' + w + '"')); assert(!G.vista(P, 'tv', t, 0).compito); });
-prova('parola arrivata intera: un punto a chi la indovina e a chi la disegna per ultimo', () => {
-  const fai = (titolo, arr) => { const [P, t] = tavolo(4, { giri: 1 }); G.comando(P, { t: 'avvia' }, 0, t); gioca(P, t); const q = P.quad[0], cap = P.gioc.find(g => g.id === q.di).io; q.voci[0].v = 'Il Drago è qui'; q.voci[4].v = titolo; while (!P.mostra.voto) G.comando(P, { t: 'avanti' }); const v = G.vista(P, cap, t, 0); assert(G.mossa(P, cap, { t: 'vota', i: [2], arr, pos: v.pos }, 0)); return [v.mostra.arr, q.arrDa.length, P.gioc.reduce((s, g) => s + g.punti, 0)]; };
-  assert.deepEqual(fai('drago e QUI!'), [true, 2, 3]); assert.deepEqual(fai('un gatto'), [false, 0, 1]); assert.deepEqual(fai('draghetto qui', true), [false, 2, 3]); assert.deepEqual(fai('drago è qui', false), [true, 0, 1]);
+prova('quanto è vicina la parola: votano tutti tranne i due che prenderebbero i punti', () => {
+  const pronto = titolo => { const [P, t] = tavolo(5, { giri: 1, guess: 2 }); G.comando(P, { t: 'avvia' }, 0, t); gioca(P, t); const q = P.quad[0]; q.voci[0].v = 'Il Drago è qui'; q.voci[4].v = titolo; while (!P.mostra.voto) G.comando(P, { t: 'avanti' }); const di = id => P.gioc.find(g => g.id === id).io; return { P, t, q, di, pos: G.vista(P, null, t, 0).pos, giu: G.vista(P, null, t, 0).mostra.vic.giudici, somma: () => P.gioc.reduce((s, g) => s + g.punti, 0) }; };
+  let x = pronto('drago e QUI!'); assert.deepEqual(x.giu, []); assert(G.mossa(x.P, x.di(x.q.di), { t: 'vota', i: [2], pos: x.pos }, 0, x.t)); assert(x.q.votato); assert.equal(x.somma(), 1 + 4, 'identica: due punti a testa senza votare');
+  x = pronto('lucertola'); assert.equal(x.giu.length, 3); assert(x.giu.includes(x.q.di)); for (const id of [x.q.voci[4].da, x.q.voci[3].da]) assert(!G.mossa(x.P, x.di(id), { t: 'vicina', v: 2, pos: x.pos }, 0, x.t));
+  assert(!G.mossa(x.P, x.di(x.giu[0]), { t: 'vicina', v: 9, pos: x.pos }, 0, x.t)); assert(G.mossa(x.P, x.di(x.q.di), { t: 'vota', i: [2], pos: x.pos }, 0, x.t)); assert(!x.q.votato, 'aspetta gli altri'); assert(!G.mossa(x.P, x.di(x.q.di), { t: 'vota', i: [3], pos: x.pos }, 0, x.t), 'si premia una volta');
+  [0, 1, 2].forEach((v, i) => assert(G.mossa(x.P, x.di(x.giu[i]), { t: 'vicina', v, pos: x.pos }, 0, x.t))); assert(x.q.votato); assert.equal(x.q.pVic, 1); assert.equal(x.somma(), 1 + 2);
+  x = pronto('lucertola'); const via = x.di(x.giu.find(id => id !== x.q.di)), qui = x.t.filter(i => i !== via); for (const id of x.giu) if (x.di(id) !== via) G.mossa(x.P, x.di(id), { t: 'vicina', v: 2, pos: x.pos }, 0, qui); assert(G.mossa(x.P, x.di(x.q.di), { t: 'vota', i: [2], pos: x.pos }, 0, qui)); assert(x.q.votato, 'chi è scollegato non blocca'); assert.equal(x.somma(), 1 + 4);
+  x = pronto('lucertola'); G.mossa(x.P, x.di(x.q.di), { t: 'vota', i: [2], pos: x.pos }, 0, x.t); assert(G.mossa(x.P, x.di(x.q.di), { t: 'avanti', pos: x.pos }, 0, x.t), 'il proprietario può non aspettare'); assert(x.q.votato); assert.equal(x.P.mostra.q, 0);
 });
 prova('chi riapre da un altro browser riprende il suo posto', () => { const [P, t] = tavolo(3, {}); G.comando(P, { t: 'avvia' }, 0, t); const id = idDi(P, io(0)), resto = t.slice(1); assert(!G.mossa(P, 'altrotel', { t: 'sono', id }, 0, t), 'posto occupato'); assert(G.mossa(P, 'altrotel', { t: 'sono', id }, 0, resto)); assert(G.vista(P, 'altrotel', resto, 0).compito); assert(!G.vista(P, io(0), resto, 0).tu); });
 prova('colori a mano', () => assert.equal(G.pulisciDisegno([[1000 + 0xff8800, 9, 1, 2], [999, 9, 1, 2], [1000 + 0x1000000, 9, 1, 2]]).length, 1));

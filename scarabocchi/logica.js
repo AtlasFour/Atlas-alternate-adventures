@@ -92,26 +92,30 @@
   const liscia = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(il|lo|la|i|gli|le|l|un|uno|una) (?=.)/, '');
   const ultimoTitolo = q => { for (let i = q.voci.length - 1; i > 1; i--) if (q.voci[i].t === 't') return i; return 0; };
   const combacia = q => { const i = ultimoTitolo(q), a = liscia(q.voci[0].v); return !!i && !!a && liscia(q.voci[i].v) === a; };
-  // Chiude il voto. Il punto per la parola arrivata va a chi l'ha indovinata e a chi l'ha disegnata per ultimo.
-  // Il proprietario può dire che vale anche se scritta un po' diversa, ma così non prende punti lui.
-  function chiudiVoto(P, q, detto) {
-    const uguale = combacia(q), i = ultimoTitolo(q); q.votato = true; q.arr = P.cfg.arriva && !!i && !!q.voci[i].v && (detto ?? uguale);
-    q.arrDa = q.arr ? [q.voci[i].da, q.voci[i - 1].da].filter(id => uguale || id !== q.di) : [];
-    for (const id of q.arrDa) { const g = perId(P, id); if (g) g.punti++; }
+  // Quanto è rimasto della parola: 0 lontana, 1 vicina, 2 uguale. Votano tutti tranne chi prenderebbe quei punti,
+  // cioè chi ha scritto l'ultimo titolo e chi ha fatto l'ultimo disegno. Se è proprio identica non serve votare.
+  const arrivati = q => { const i = ultimoTitolo(q); return i && q.voci[i].v ? [q.voci[i].da, q.voci[i - 1].da] : []; };
+  const giudici = (P, q) => { const a = arrivati(q); return !P.cfg.arriva || !a.length || combacia(q) ? [] : P.ordine.filter(id => !a.includes(id) && !perId(P, id)?.fuori); };
+  function chiudiVoto(P, q) {
+    const v = Object.values(q.vic || {}), a = P.cfg.arriva ? arrivati(q) : [];
+    q.votato = true; q.pVic = !a.length ? 0 : combacia(q) ? 2 : v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : 0; q.vicDa = q.pVic ? a : [];
+    for (const id of q.vicDa) { const g = perId(P, id); if (g) g.punti += q.pVic; }
   }
-  function vota(P, scelte, arr) {
+  // Il voto si chiude da solo quando il proprietario ha premiato e hanno votato tutti quelli collegati.
+  function forseChiudi(P, q, presenti) { if (q.premiato && !q.votato && giudici(P, q).every(id => q.vic?.[id] !== undefined || presenti && !presenti.includes(perId(P, id)?.io))) chiudiVoto(P, q); }
+  function vota(P, scelte, presenti) {
     const q = P.quad[P.mostra.q], ok = votabili(q); if (!Array.isArray(scelte)) return false;
     const s = [...new Set(scelte)]; if (!s.length || s.length > P.cfg.premi || !s.every(i => ok.includes(i))) return false;
     if (s.length === 2 && q.voci[s[0]].t === q.voci[s[1]].t) return false;
-    q.premi = s; chiudiVoto(P, q, typeof arr === 'boolean' ? arr : undefined); for (const i of s) { const g = perId(P, q.voci[i].da); if (g) g.punti++; }
-    return true;
+    q.premi = s; q.premiato = true; for (const i of s) { const g = perId(P, q.voci[i].da); if (g) g.punti++; }
+    forseChiudi(P, q, presenti); return true;
   }
   // Un passo avanti nella rivelazione: voce dopo voce, poi il voto, poi il quaderno dopo.
   function avanti(P, salta) {
     const m = P.mostra; if (P.fase !== 'mostra' || !m) return false; const q = P.quad[m.q];
     if (m.n < q.voci.length) { m.n++; return true; }
-    if (!m.voto) { m.voto = true; if (!votabili(q).length) chiudiVoto(P, q); return true; }
-    if (!q.votato && !salta) return false;
+    if (!m.voto) { m.voto = true; if (!votabili(q).length) { q.premiato = true; forseChiudi(P, q); } return true; }
+    if (!q.votato && !q.premiato && !salta) return false;
     if (!q.votato) { chiudiVoto(P, q); return true; }
     if (m.q + 1 < P.quad.length) P.mostra = { q: m.q + 1, n: 1, voto: false };
     else { P.album.push(P.quad); P.quad = []; P.mostra = null; P.fase = P.giro >= P.cfg.giri ? 'finale' : 'classifica'; }
@@ -128,8 +132,10 @@
     if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else g.fuori = true; return true; }
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
-      if (P.quad[P.mostra.q].di !== g.id) return false;
-      if (a.t === 'vota') return P.mostra.voto && !P.quad[P.mostra.q].votato && vota(P, a.i, a.arr);
+      const q = P.quad[P.mostra.q];
+      if (a.t === 'vicina') { if (!P.mostra.voto || q.votato || ![0, 1, 2].includes(a.v) || !giudici(P, q).includes(g.id)) return false; (q.vic ??= {})[g.id] = a.v; forseChiudi(P, q, presenti); return true; }
+      if (q.di !== g.id) return false;
+      if (a.t === 'vota') return P.mostra.voto && !q.votato && !q.premiato && vota(P, a.i, presenti);
       return a.t === 'avanti' && avanti(P);
     }
     if (P.fase !== 'scegli' && P.fase !== 'gioca') return false;
@@ -169,9 +175,9 @@
     }
     if (P.fase === 'mostra') {
       const m = P.mostra, q = P.quad[m.q];
-      r.mostra = { q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, arr: q.votato ? !!q.arr : P.cfg.arriva && combacia(q), arrDa: q.arrDa || [], ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
+      r.mostra = { q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, premiato: !!q.premiato, vic: m.voto ? { giudici: giudici(P, q), hanno: Object.keys(q.vic || {}), mio: g ? q.vic?.[g.id] ?? null : null, uguale: P.cfg.arriva && combacia(q), p: q.pVic ?? null, da: q.vicDa || [], fine: q.voci[ultimoTitolo(q)].v } : null, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
     }
-    if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, arr: !!q.arr, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
+    if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, pVic: q.pVic || 0, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
     return r;
   }
   return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa, comando, tic, vista, disegno, testo };
