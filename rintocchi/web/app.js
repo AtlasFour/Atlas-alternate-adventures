@@ -56,8 +56,9 @@ FA.intero = () => {
   if (!puo) return foglio('<h2>Schermo intero</h2><p>Su iPhone il browser non lo permette alle pagine. Si fa così, una volta sola:</p><ol class="regole"><li>' + campana(1) + '<span>Apri questa pagina in Safari e tocca <b>Condividi</b>.</span></li><li>' + campana(2) + '<span>Scegli <b>Aggiungi alla schermata Home</b>.</span></li><li>' + campana(3) + '<span>Apri Rintocchi dalla nuova icona ed entra con il codice della partita.</span></li></ol><button class="no" data-fa="chiudiFoglio">Chiudi</button>');
   foglio(''); if (eIntero()) { scrivi('intero', false); (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { scrivi('intero', true); riempi(); }
 };
-for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { const b = document.querySelector('#app [data-fa=intero]'); if (b) b.textContent = eIntero() ? 'Esci dallo schermo intero' : 'Schermo intero'; });
-document.addEventListener('click', e => { if (e.target.closest('[data-fa=apri],[data-fa=riprendi],[data-fa^="torre:"],[data-fa=avvia],form[data-invia] button:not([type=button])')) daSolo(); });
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { const b = document.querySelector('#app [data-fa=intero]:not(.tasto-intero)'); if (b) b.textContent = eIntero() ? 'Esci dallo schermo intero' : 'Schermo intero'; });
+// Durante la partita basta toccare un punto qualsiasi per tornarci; non mentre si scrive, per non far ballare la tastiera.
+document.addEventListener('click', e => { const t = e.target; if (t.closest('input,select,label,[data-fa=intero],[data-fa^=esci]')) return; if (tav || t.closest('[data-fa=apri],[data-fa=nuovaTv],form[data-invia] button')) daSolo(); });
 
 // ---- prima della partita
 const REGOLE = `<ol class="regole">
@@ -160,7 +161,7 @@ FA.esciSicuro = (_, b) => dueVolte(b, () => FA.esci()); FA.esci = () => { if (S?
 
 // ---- il tabellone: solo quello che possono sapere tutti
 function tabellone() {
-  const f = S.fase, tasto = `<button class="tondo tasto-tv" data-fa="menu" aria-label="Menu">${menu}</button>`; let h;
+  const f = S.fase, tasto = `<button class="tondo tasto-tv" data-fa="menu" aria-label="Menu">${menu}</button>${puo && !daApp() ? '<button class="tondo tasto-tv tasto-intero" data-fa="intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : ''}`; let h;
   if (f === 'attesa') h = () => `<div class="ingresso"><div class="insegna"><h1>Rintocchi</h1><p>di Aldervane</p></div><div class="pagina invito"><div id="qr"></div><div><h2>Entrate!</h2><p>Inquadrate il QR con il telefono.</p><b class="codice">${esc(tav.cod)}</b><p class="tenue">${manca()}</p>${avvio('Cominciamo')}</div></div></div>${squadre()}`;
   else { const q = S.quale, u = S.storia.at(-1), lato = s => `<section class="pagina reg torre${s}"><h1>${TORRI[s]}</h1>${S.solo === s ? `<ul class="attori">${S.gioc.filter(x => x.sq === s && !x.fuori).map(x => attore(x.id, 'grave', '<span>ascolta da solo</span>')).join('')}</ul>` : f === 'finale' ? '' : quadro(s)}${f === 'finale' && S.tutte[s].length ? tutte().split('</section>')[S.solo != null ? 0 : s] + '</section>' : ''}</section>`;
     const mezzo = f === 'scrivi' ? `<h1>I campanari scrivono</h1><ul class="attori">${[0, 1].filter(s => S.camp[s]).map(s => attore(S.camp[s], S.scritto[s] ? 'sorriso' : 'grave', `<span>${S.scritto[s] ? 'ha finito' : 'sta scrivendo'}</span>`)).join('')}</ul>` : f === 'ascolta' ? `<h1>${TORRI[q]}</h1>${S.ind.map(w => `<div class="voce-i"><b>${esc(w || '(muta)')}</b></div>`).join('')}<p class="centro">${S.origlia ? 'Chi scopre il codice?' : 'Al primo giro indovinano solo i compagni.'}</p>` : f === 'svela' ? `<h1>Il codice era…</h1><div class="centro">${svelato(u)}</div>` : f === 'spareggio' ? '<h1>Spareggio</h1><p>Ogni torre scrive i nomi delle campane rivali.</p>' : fine();
