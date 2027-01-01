@@ -101,3 +101,7 @@ Nella cartella `carcassonne/` c'è un'app separata: espansioni possedute (anche 
 ## Scarabocchi di Aldervane
 
 Nella cartella `scarabocchi/` c'è un gioco per 3-12 persone: il telefono senza fili con i disegni. Dettagli in `scarabocchi/LEGGIMI.md`. Test: `node scarabocchi/tests/logica.test.js`.
+
+## Rintocchi di Aldervane
+
+Nella cartella `rintocchi/` c'è un gioco di parole a squadre per 3-12 persone: due torri, campane dal nome segreto, messaggi in codice. È pubblicato su Vercel (https://rintocchi.vercel.app), non su GitHub Pages. Dettagli in `rintocchi/LEGGIMI.md`. Test: `node rintocchi/prove/prova.mjs`.
