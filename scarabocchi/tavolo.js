@@ -8,7 +8,7 @@
   const carica = src => new Promise((si, no) => { const s = document.createElement('script'); s.src = src; s.onload = si; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
 
   // Il filo degli avvisi: il poco del protocollo di Realtime che serve per ascoltare un canale.
-  function avvisi(cod, novita) {
+  function avvisi(cod, novita, altro) {
     let w, vivo = true, attesa = 1000, battito, sentito = 0; const canale = 'realtime:scara-' + cod, t = { su: false };
     const di = (topic, event, payload) => w.send(JSON.stringify({ topic, event, payload, ref: '1', join_ref: '1' }));
     function apri() {
@@ -18,15 +18,16 @@
         sentito = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.topic !== canale) return;
         if (m.event === 'phx_reply') { if (m.payload?.status !== 'ok') return q.close(); if (!t.su) { t.su = true; attesa = 1000; novita(null); } }
         if (m.event === 'phx_error' || m.event === 'phx_close') q.close();
-        if (m.event === 'broadcast' && m.payload?.event === 'novita') novita(m.payload.payload?.v ?? null);
+        if (m.event === 'broadcast' && m.payload?.event === 'novita') novita(m.payload.payload?.v ?? null); else if (m.event === 'broadcast') altro(m.payload?.event, m.payload?.payload);
       };
       q.onclose = () => { clearInterval(battito); t.su = false; if (vivo && q === w) { setTimeout(apri, attesa); attesa = Math.min(20000, attesa * 2); } };
     }
     try { apri(); } catch (e) { /* senza avvisi si ricontrolla da soli */ }
+    t.grida = (event, payload) => { if (t.su) di(canale, 'broadcast', { type: 'broadcast', event, payload }); };
     t.chiudi = () => { vivo = false; clearInterval(battito); w?.close(); }; return t;
   }
 
-  // o: coda, crea { cfg, profilo }. f: bozza() -> mossa o null, stato(s), disegno(k, d), rifiuto(), cambia(), salva(), fine(perché)
+  // o: coda, crea { cfg, profilo }. f: bozza() -> mossa o null, stato(s), disegno(k, d), rifiuto(), grido(nome, dati), cambia(), salva(), fine(perché)
   function entra(cod, io, o, f) {
     const se = nuovoCodice() + nuovoCodice(), t = { cod, io, coda: o.coda || [], stato: 'cerco' }, voglio = new Set();
     let vivo = true, crea = o.crea, k = '', ver = -1, saputo = -1, occupato = false, ancora = false, cadute = 0, sveglia;
@@ -44,9 +45,9 @@
       for (const x of d) voglio.delete(x);
       if (r.no?.length) f.rifiuto(); if (r.s) f.stato(r.s); for (const x in r.dis || {}) f.disegno(x, r.dis[x]); f.cambia(); if (!vivo) return;
       if (ancora || t.coda.length || voglio.size || saputo > ver) return tra(0);
-      const calma = avv.su ? CALMA : DA_SOLO; tra(r.tic == null ? calma : Math.min(calma, Math.max(300, r.tic) + Math.random() * 1200)); // allo scadere del tempo basta che uno bussi
+      const calma = avv.su ? CALMA : DA_SOLO; tra(r.tic == null ? calma : Math.min(calma, Math.max(200, r.tic) + Math.random() * 400)); // allo scadere del tempo basta che uno bussi
     }
-    const avv = avvisi(cod, v => { if (v !== null) { if (v <= ver) return; saputo = Math.max(saputo, v); if (occupato) return; } tra(Math.random() * 120); });
+    const avv = avvisi(cod, v => { if (v !== null) { if (v <= ver) return; saputo = Math.max(saputo, v); if (occupato) return; } tra(Math.random() * 120); }, f.grido);
     // Il browser garantisce l'invio a pagina chiusa solo sotto i 64 KB: i disegni più pesanti si tentano lo stesso.
     const posta = o => { const b = JSON.stringify({ cod, io, se, ...o }); try { if (!navigator.sendBeacon?.(RETE.funzione, b)) fetch(RETE.funzione, { method: 'POST', body: b }).catch(() => {}); } catch (e) { /* ci penserà il tempo */ } };
     // Se il telefono si blocca o si chiude mentre si disegna, al server resta almeno la bozza.
@@ -55,6 +56,7 @@
     document.addEventListener('visibilitychange', torna); root.addEventListener('online', torna); root.addEventListener('pageshow', torna); root.addEventListener('pagehide', chiude);
     Object.assign(t, {
       mossa(a) { t.coda.push(a); f.salva(); spingi(); },
+      grida: avv.grida, // da telefono a telefono, senza passare dalla partita: per le cose che durano un attimo
       voglio(x) { voglio.add(x); if (!occupato) tra(30); },
       esci(a) { posta({ via: 1, m: [a] }); t.chiudi(); },
       chiudi() { vivo = false; clearTimeout(sveglia); avv.chiudi(); document.removeEventListener('visibilitychange', torna); root.removeEventListener('online', torna); root.removeEventListener('pageshow', torna); root.removeEventListener('pagehide', chiude); }

@@ -3,7 +3,7 @@
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./parole.js')); else root.GIOCO = make(root.PAROLE); })(typeof self !== 'undefined' ? self : this, function (PAROLE) {
   'use strict';
   const MAX = 12, MIN = 3, GRAZIA = 3500, LATO = 800, MAX_NUMERI = 30000, COLORI = 16;
-  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, premi: 1, arriva: true, mazzi: Object.keys(PAROLE).slice(0, 4) };
+  const BASE = { giri: 2, guess: 0, chiudi: false, tDisegno: 90, tTitolo: 40, premi: 1, arriva: true, sfoglia: true, mazzi: Object.keys(PAROLE).slice(0, 4) };
   const SCELTE = { giri: [1, 2, 3, 4, 5, 6, 8, 10], guess: [0, 1, 2, 3, 4, 5, 6], tDisegno: [45, 60, 90, 120, 180, 0], tTitolo: [20, 40, 60, 90, 0], premi: [1, 2] };
   const testo = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n).trim() : '';
   const mescola = (v, caso) => { v = [...v]; for (let i = v.length - 1; i > 0; i--) { const j = caso() * (i + 1) | 0; [v[i], v[j]] = [v[j], v[i]]; } return v; };
@@ -11,7 +11,7 @@
   function pulisciCfg(c) {
     const r = { ...BASE }; if (!c || typeof c !== 'object') return r;
     for (const k in SCELTE) if (SCELTE[k].includes(c[k])) r[k] = c[k];
-    r.chiudi = !!c.chiudi; r.arriva = c.arriva !== false;
+    r.chiudi = !!c.chiudi; r.arriva = c.arriva !== false; r.sfoglia = c.sfoglia !== false;
     if (Array.isArray(c.mazzi)) { const m = c.mazzi.filter(x => Object.hasOwn(PAROLE, x)); if (m.length) r.mazzi = [...new Set(m)]; }
     return r;
   }
@@ -55,7 +55,7 @@
   }
 
   const secondi = P => P.fase === 'scegli' ? (P.cfg.tTitolo ? 30 : 0) : P.passo % 2 ? P.cfg.tTitolo : P.cfg.tDisegno;
-  const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.bozze = {}; };
+  const avviaTempo = (P, ora) => { const s = secondi(P); P.scad = s ? ora + s * 1000 : null; P.bozze = {}; P.fretta = null; };
   const quadernoDi = (P, id) => { const i = P.ordine.indexOf(id), n = P.ordine.length; if (i < 0) return -1; return P.fase === 'scegli' ? i : ((i - spinta(P.passo, n, P.salta)) % n + n) % n; };
   const attesa = P => P.fase === 'scegli' ? 0 : P.passo + 1; // quale voce si sta scrivendo nei quaderni
 
@@ -127,6 +127,15 @@
   }
 
   const dove = P => P.fase === 'attesa' ? '' : ['scegli', 'gioca', 'mostra'].includes(P.fase) ? pos(P) : P.fase;
+  // Le pagine si voltano da sole: un disegno resta quanto basta a vederlo rifare, il finale quanto basta a riderne. Al voto si aspetta.
+  function orologio(P, ora) {
+    const m = P.mostra; if (P.fase !== 'mostra' || !m) return; const q = P.quad[m.q], s = [m.q, m.n, m.voto, !!q.votato, !!m.fermo].join(); if (s === m.segno) return; m.segno = s; const v = q.voci[m.n - 1];
+    m.volta = !P.cfg.sfoglia || m.fermo || m.voto && !q.votato ? null : ora + (m.voto ? 10000 : v.t === 'd' ? (v.v.length ? 5500 : 2500) : 3200 + v.v.length * 25);
+  }
+  const ferma = (P, v) => { if (P.fase !== 'mostra' || !P.cfg.sfoglia) return false; P.mostra.fermo = !!v; return true; };
+  const FRETTA = 10000;
+  // Quando il server deve fare qualcosa da solo: fine del tempo o pagina da voltare.
+  const prossimo = P => P.fase === 'mostra' ? P.mostra.volta ?? null : P.scad == null ? null : P.scad + GRAZIA;
   // Mosse di chi gioca. pos dice a quale passo si riferisce la mossa: quelle in ritardo si scartano.
   const pos = P => P.part + '.' + P.giro + '.' + (P.fase === 'mostra' ? 'm' + P.mostra.q + '.' + P.mostra.n + (P.mostra.voto ? 'v' : '') : P.fase === 'scegli' ? 's' : P.passo);
   function mossa(P, io, a, ora, presenti) {
@@ -138,6 +147,7 @@
     const g = chi(P, io), lascia = a.t === 'esco' && io === P.capo && P.gioc.find(x => x !== g && !x.fuori && presenti?.includes(x.io)); if (lascia) P.capo = lascia.io;
     if (!g) return !!lascia;
     if (a.t === 'esco') { if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
+    if (a.t === 'ferma') return P.fase === 'mostra' && P.quad[P.mostra.q].di === g.id && ferma(P, a.v); // vale anche se intanto la pagina si è voltata: la si preme proprio allora
     if (a.pos !== pos(P)) return false;
     if (P.fase === 'mostra') {
       const q = P.quad[P.mostra.q];
@@ -147,7 +157,9 @@
       return a.t === 'avanti' && avanti(P);
     }
     if (P.fase !== 'scegli' && P.fase !== 'gioca') return false;
-    const k = attesa(P), i = quadernoDi(P, g.id); if (i < 0 || P.quad[i].voci[k]) return false;
+    const k = attesa(P), i = quadernoDi(P, g.id); if (i < 0) return false;
+    if (a.t === 'sbrigati') { if (!P.quad[i].voci[k] || P.fretta && ora - P.fretta.ora < FRETTA) return false; P.fretta = { ora, da: g.id }; return true; } // lo dice solo chi ha già consegnato
+    if (P.quad[i].voci[k]) return false;
     const q = P.quad[i]; let v;
     if (a.t === 'bozza') { if (P.fase !== 'gioca') return false; (P.bozze ??= {})[g.id] = P.passo % 2 ? testo(a.v, 60) : pulisciDisegno(a.v); return true; }
     if (P.fase === 'scegli') { const w = q.opz.includes(a.v) ? a.v : testo(a.v, 40); if (a.t !== 'titolo' || !w) return false; v = { da: g.id, t: 't', v: w }; }
@@ -156,7 +168,7 @@
     q.voci[k] = v; seTutti(P, ora); return true;
   }
   // Un comando arrivato dalla rete: vale solo da chi li ha, e (tranne regole e giocatori) solo per il momento in cui è partito.
-  const comandoDi = (P, io, a, ora, presenti) => io === P.capo && (['cfg', 'togli'].includes(a.c.t) || a.pos === dove(P)) && comando(P, a.c, ora, presenti);
+  const comandoDi = (P, io, a, ora, presenti) => io === P.capo && (['cfg', 'togli', 'ferma'].includes(a.c.t) || a.pos === dove(P)) && comando(P, a.c, ora, presenti);
   // Comandi di chi ospita.
   function comando(P, c, ora, presenti) {
     if (c.t === 'cfg') { if (P.fase !== 'attesa') return false; P.cfg = pulisciCfg({ ...P.cfg, ...c.cfg }); return true; }
@@ -164,11 +176,17 @@
     if (c.t === 'togli') { const g = perId(P, c.id); if (!g) return false; if (P.fase === 'attesa') P.gioc = P.gioc.filter(x => x !== g); else via(P, g, ora, presenti); return true; }
     if (c.t === 'chiudi') { if (P.fase !== 'scegli' && P.fase !== 'gioca') return false; P.scad = Math.min(P.scad ?? Infinity, ora); return true; } // i telefoni consegnano da soli quel che hanno
     if (c.t === 'avanti') return avanti(P, true);
+    if (c.t === 'ferma') return ferma(P, c.v);
     if (c.t === 'finisci') { if (P.fase !== 'classifica') return false; P.fase = 'finale'; return true; }
     if (c.t === 'daccapo') { if (P.fase !== 'finale') return false; Object.assign(P, { part: P.part + 1, fase: 'attesa', giro: 0, ordine: [], quad: [], album: [], mostra: null, scad: null }); P.gioc = P.gioc.filter(g => !g.fuori); for (const g of P.gioc) g.punti = 0; return true; }
     return false;
   }
-  function tic(P, ora) { if (P.scad == null || ora < P.scad + GRAZIA || P.fase !== 'scegli' && P.fase !== 'gioca') return false; chiudiPasso(P, ora); return true; }
+  function tic(P, ora) {
+    if (P.fase === 'mostra') { if (P.mostra.volta == null || ora < P.mostra.volta) return false; avanti(P); orologio(P, ora); return true; }
+    if (P.scad == null || ora < P.scad + GRAZIA || P.fase !== 'scegli' && P.fase !== 'gioca') return false; chiudiPasso(P, ora); orologio(P, ora); return true;
+  }
+  // Da fuori si passa sempre di qui: dopo ogni mossa riuscita si rimette l'orologio delle pagine.
+  const poi = f => (P, ...v) => { const ok = f(P, ...v); if (ok) orologio(P, v.find(x => typeof x === 'number') ?? 0); return ok; };
 
   // I disegni viaggiano a parte: nella vista c'è solo il loro nome, "partita-giro-quaderno-voce".
   const quaderni = (P, giro) => giro <= P.album.length ? P.album[giro - 1] : giro === P.giro ? P.quad : null;
@@ -180,6 +198,7 @@
   function vista(P, io, presenti, ora) {
     const g = chi(P, io), fatti = k => id => { const i = quadernoDi(P, id); return i >= 0 && !!P.quad[i].voci[k]; }, inGioco = P.fase === 'scegli' || P.fase === 'gioca', fatto = inGioco ? fatti(attesa(P)) : () => false;
     const r = { fase: P.fase, cfg: P.cfg, giro: P.giro, giri: P.cfg.giri, passo: P.passo, nPassi: P.nPassi || 0, salta: !!P.salta, pos: dove(P), capo: !!io && io === P.capo, capoVia: !presenti.includes(P.capo), capoNome: chi(P, P.capo)?.nome || '', tu: g && !g.fuori ? g.id : null,
+      fretta: P.fretta ? { da: P.fretta.da, n: P.fretta.ora, fa: ora - P.fretta.ora } : null,
       resta: P.scad == null ? null : Math.max(0, P.scad - ora),
       gioc: P.gioc.filter(x => !x.fuori || P.ordine.includes(x.id) || x.punti || P.album.length).map(x => ({ id: x.id, nome: x.nome, av: x.av, punti: x.punti, qui: !x.fuori && presenti.includes(x.io), fuori: !!x.fuori, gioca: P.ordine.includes(x.id), fatto: fatto(x.id) })) };
     if (inGioco && g && P.ordine.includes(g.id) && !fatto(g.id)) {
@@ -188,10 +207,10 @@
     }
     if (P.fase === 'mostra') {
       const m = P.mostra, q = P.quad[m.q];
-      r.mostra = { q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, premiato: !!q.premiato, vic: m.voto ? { giudici: giudici(P, q), hanno: Object.keys(q.vic || {}), mio: g ? q.vic?.[g.id] ?? null : null, uguale: P.cfg.arriva && combacia(q), p: q.pVic ?? null, da: q.vicDa || [], fine: q.voci[ultimoTitolo(q)].v } : null, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
+      r.mostra = { volta: m.volta == null ? null : Math.max(0, m.volta - ora), fermo: !!m.fermo, q: m.q, tot: P.quad.length, di: q.di, voti: m.voto, votato: !!q.votato, premi: q.premi, premiato: !!q.premiato, vic: m.voto ? { giudici: giudici(P, q), hanno: Object.keys(q.vic || {}), mio: g ? q.vic?.[g.id] ?? null : null, uguale: P.cfg.arriva && combacia(q), p: q.pVic ?? null, da: q.vicDa || [], fine: q.voci[ultimoTitolo(q)].v } : null, ok: m.voto ? votabili(q) : [], altre: q.voci.length - m.n, voci: q.voci.slice(0, m.n).map((v, i) => voce(P, P.giro, m.q, v, i)) };
     }
     if (P.fase === 'finale' || P.fase === 'classifica') r.album = P.album.map((gq, gi) => gq.map((q, qi) => ({ di: q.di, premi: q.premi, pVic: q.pVic || 0, voci: q.voci.map((v, i) => voce(P, gi + 1, qi, v, i)) })));
     return r;
   }
-  return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa, comando, comandoDi, tic, vista, disegno, stacca, testo };
+  return { MAX, MIN, GRAZIA, LATO, BASE, SCELTE, nuova, pulisciCfg, pulisciDisegno, passi, spinta, durata, mossa: poi(mossa), comando: poi(comando), comandoDi: poi(comandoDi), tic, prossimo, vista, disegno, stacca, testo };
 });

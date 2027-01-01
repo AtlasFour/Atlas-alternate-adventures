@@ -33,5 +33,6 @@ export async function gestisci(m, { G, db, avvisa }) {
   if (m.via) return esce();
   const k = r.ver + ':' + impronta([...r.presenti].sort().join()), P = r.stato, ora = Date.now();
   const vuole = Array.isArray(m.d) ? m.d.filter(x => typeof x === 'string' && /^\d{1,4}-\d{1,2}-\d{1,2}-\d{1,2}$/.test(x)).slice(0, 12) : [];
-  return { ver: r.ver, k, no, s: k !== m.k || mosse.length ? G.vista(P, io, r.presenti, ora) : undefined, tic: P.scad == null ? null : Math.max(0, P.scad + G.GRAZIA - ora), dis: vuole.length ? await db.disegni(cod, vuole) : undefined };
+  // «tic»: fra quanto ribussare. Chi ha i comandi bussa per primo; gli altri solo se lui tace, così non arrivano tutti insieme.
+  return { ver: r.ver, k, no, s: k !== m.k || mosse.length ? G.vista(P, io, r.presenti, ora) : undefined, tic: G.prossimo(P) == null ? null : Math.max(0, G.prossimo(P) - ora) + (io === P.capo ? 0 : 900), dis: vuole.length ? await db.disegni(cod, vuole) : undefined };
 }
