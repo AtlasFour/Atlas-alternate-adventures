@@ -14,7 +14,10 @@ const link = () => location.origin + location.pathname + '#t=' + tav.cod;
 let avvisoT; function avvisa(t) { const a = $('#avviso'); a.textContent = t; a.hidden = false; clearTimeout(avvisoT); avvisoT = setTimeout(() => { a.hidden = true; }, 3600); }
 // Le azioni si scrivono nei bottoni: data-fa="nome:valore".
 const FA = {};
-document.addEventListener('click', e => { const b = e.target.closest('[data-fa]'); if (!b || b.disabled) return; const [n, ...v] = b.dataset.fa.split(':'); FA[n]?.(v.join(':'), b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-fa]'); if (!b || b.disabled) return; const [n, ...v] = b.dataset.fa.split(':'); tocco = { n, v: v.join(':') }; FA[n]?.(v.join(':'), b); });
+// Quale foglio è aperto e da quale menu ci si è arrivati: «indietro» torna lì.
+let tocco = null, aperto = null; const PADRI = ['comandi', 'menuOspite'];
+const apreFoglio = html => { aperto = !html ? null : tocco && tocco.n !== aperto?.n ? { ...tocco, da: aperto && PADRI.includes(aperto.n) ? aperto : aperto?.da } : aperto; if (aperto && PADRI.includes(aperto.n)) aperto.da = null; tocco = null; };
 // Ridisegna solo se la schermata è davvero cambiata: così non si perde quello che si sta scrivendo.
 let chiaveOra = ''; function schermo(chiave, html, dopo) { if (chiave === chiaveOra) return false; const app = $('#app'), su = chiave.split('|')[0] === chiaveOra.split('|')[0] ? app.querySelector('.scorri')?.scrollTop : 0; chiaveOra = chiave; app.className = tv ? 'tv' : ''; app.innerHTML = html(); if (su) { const s = app.querySelector('.scorri'); if (s) s.scrollTop = su; } dopo?.(); riempi(); riprendiConferma(); return true; }
 // La conferma a due tocchi resta valida anche se fra un tocco e l'altro la schermata si ridisegna, ma ciò che salta un passaggio vale solo per quello in corso.
@@ -24,12 +27,17 @@ const dueVolte = (b, t, f) => {
   const o = b.textContent, io = sicuro = { k, t, fa: b.dataset.fa }; b.textContent = t; setTimeout(() => { if (sicuro === io) sicuro = null; const c = document.querySelector(`[data-fa="${io.fa}"]`); if (c?.textContent === t) c.textContent = c.dataset.prima || o; }, 3000);
 };
 function riprendiConferma() { const b = sicuro && document.querySelector(`[data-fa="${sicuro.fa}"]`); if (b && chiaveDi(b) === sicuro.k && b.textContent !== sicuro.t) { b.dataset.prima = b.textContent; b.textContent = sicuro.t; } }
-// Il tasto «indietro» del telefono chiede conferma: nella cronologia c'è un gradino finto, rimesso a ogni tocco (senza un tocco il browser lo salta).
-document.addEventListener('click', () => { if (tav && history.state !== 'gioco') history.pushState('gioco', ''); });
-addEventListener('popstate', () => { if (!tav || history.state === 'gioco' || /^#tv?=/.test(location.hash)) return; if (!$('#foglio').hidden) return foglio(''); if (S) FA.esciSicuro(); });
+// Il tasto «indietro»: chiude il foglio aperto, o torna alla schermata prima. In partita non c'è un prima: chiede se uscire.
+const dietro = () => !$('#foglio').hidden || !!tav || /^(pers|codice)/.test(chiaveOra);
+function torna() {
+  if (!$('#foglio').hidden) { const p = aperto?.da; if (!p) return foglio(''); aperto = null; tocco = { n: p.n, v: p.v }; return FA[p.n](p.v); }
+  const via = $('.pers [data-p=via]'); if (via) return via.click();
+  if (!tav) return casa(); if (!S || !tv && !S.tu && ruolo === 'ospite') return FA.esci(); FA.esciSicuro();
+}
+INDIETRO({ dietro, torna, intero: () => tv, salta: () => /^#tv?=/.test(location.hash) });
 // Se si chiude la pagina a metà partita, chiede il browser.
 addEventListener('beforeunload', e => { if (S?.tu && !tv && !['attesa', 'finale'].includes(S.fase)) e.preventDefault(); });
-function foglio(html) { const f = $('#foglio'); f.innerHTML = html ? `<div class="velo" data-fa="chiudiFoglio"></div><div class="lenzuolo scorri" role="dialog" aria-modal="true">${html}</div>` : ''; f.hidden = !html; }
+function foglio(html) { apreFoglio(html); const f = $('#foglio'); f.innerHTML = html ? `<div class="velo" data-fa="chiudiFoglio"></div><div class="lenzuolo scorri" role="dialog" aria-modal="true">${html}</div>` : ''; f.hidden = !html; }
 FA.chiudiFoglio = () => foglio('');
 
 // ---- disegni: arrivano uno per uno, si tengono da parte e si dipingono dove servono
@@ -111,7 +119,7 @@ const spiega = c => `<ol class="passi"><li>${ico('ok')}<span><b>Scegli</b> una p
 
 // ---- casa e personaggio
 function casa(msg) {
-  tv = false; const o = leggi('tavolo'); history.replaceState(null, '', location.pathname);
+  tv = false; const o = leggi('tavolo'); history.replaceState(history.state, '', location.pathname);
   schermo('casa|' + Math.random(), () => `<section class="casa"><div class="insegna"><h1>Scarabocchi</h1><p>di Aldervane</p></div><div class="pagina pila">
     ${msg ? `<p class="nota">${esc(msg)}</p>` : '<p>Disegna una parola e passa il quaderno. Chi lo riceve prova a indovinare, chi viene dopo disegna quello che ha letto.</p>'}
     ${o ? '<button class="si" data-fa="rientra">Rientra nella partita</button>' : ''}
@@ -404,7 +412,7 @@ let giraT; function disegnaTv() {
 
 // ---- partenza: un QR porta a #t=CODICE, la TV a #tv=CODICE
 function parti() {
-  const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, aCaso(), { tv: true }) : arrivo(c); }
+  const m = /^#(t|tv)=([A-Za-z]{6})$/.exec(location.hash); if (m) { history.replaceState(history.state, '', location.pathname); const c = m[2].toUpperCase(); return m[1] === 'tv' ? entra(c, aCaso(), { tv: true }) : arrivo(c); }
   for (const k of ['host', 'ospite']) scrivi(k, null); // della versione in cui la partita stava nel telefono
   if (leggi('tavolo')) return FA.rientra(); casa();
 }

@@ -1,6 +1,6 @@
 // Cache per aprire l'app anche offline (per giocare serve comunque la rete).
 const CACHE = 'scara-v1';
-const FILES = ['./', 'index.html', 'style.css', 'sprite-forge.js', 'parole.js', 'logica.js', 'avatar.js', 'tela.js', 'tavolo.js', 'app.js', 'lib/qrcode.js', 'manifest.webmanifest', 'icon.svg', 'piazza.png', 'taverna.png',
+const FILES = ['./', 'index.html', 'style.css', 'sprite-forge.js', 'parole.js', 'logica.js', 'avatar.js', 'tela.js', 'tavolo.js', 'indietro.js', 'app.js', 'lib/qrcode.js', 'manifest.webmanifest', 'icon.svg', 'piazza.png', 'taverna.png',
   ...['alegreya-latin-500-normal', 'alegreya-latin-500-italic', 'alegreya-latin-800-normal', 'grenze-gotisch-latin-700-normal'].map(f => `font/${f}.woff2`)];
 // "reload" e "no-cache": scavalcano la cache HTTP del browser (GitHub Pages la tiene 10 minuti),
 // così dopo un aggiornamento non si mescolano file vecchi e nuovi.
