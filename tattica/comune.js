@@ -87,16 +87,17 @@ let tAvviso;
 function avviso(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 3200); }
 
 // Foglio dal basso. foglio(titolo, figli...) lo apre, chiudi() lo chiude.
-let fuocoPrima = null, allaChiusura = null;
+let fuocoPrima = null, allaChiusura = null, sotto = []; // sotto: i fogli coperti da quello aperto, per tornarci
 function foglio(titolo, ...figli) {
   if ($('foglio').hidden) Suono.fai('foglio', .5);
-  if ($('foglio').hidden) fuocoPrima = document.activeElement;
+  if ($('foglio').hidden) { fuocoPrima = document.activeElement; sotto = []; }
+  else { const c = $('foglio').firstChild; if (c) sotto.push({ c, f: allaChiusura }); const i = sotto.findIndex(x => x.c.getAttribute('aria-label') === titolo); if (i >= 0) sotto.length = i; }
   allaChiusura = null;
   const box = el('div', { className: 'carta', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo, tabIndex: -1 }, el('h2', {}, titolo), ...figli);
   $('foglio').replaceChildren(box); $('foglio').hidden = false; box.focus({ preventScroll: true });
   return box;
 }
-function chiudi() { $('foglio').hidden = true; $('foglio').replaceChildren(); if (fuocoPrima && fuocoPrima.isConnected) fuocoPrima.focus(); const f = allaChiusura; allaChiusura = null; if (f) f(); }
+function chiudi() { sotto = []; $('foglio').hidden = true; $('foglio').replaceChildren(); if (fuocoPrima && fuocoPrima.isConnected) fuocoPrima.focus(); const f = allaChiusura; allaChiusura = null; if (f) f(); }
 $('foglio').onclick = e => { if (e.target === $('foglio') && $('foglio').dataset.fisso !== '1') chiudi(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('foglio').hidden && $('foglio').dataset.fisso !== '1') chiudi(); });
 function conferma(titolo, testo, si, fn) { foglio(titolo, el('p', {}, testo), el('div', { className: 'due' }, btn('Annulla', chiudi, 'no'), btn(si, () => { chiudi(); fn(); }, 'si'))); }
@@ -172,6 +173,23 @@ const App = {
   campagne() { return [CAMPAGNA, ...Mem.leggi('campagne', [])]; },
   campagna(id) { return this.campagne().find(c => c.id === id); },
 };
+
+// Il tasto «indietro» del telefono tocca il pulsante che in quella schermata riporta indietro; se non c'è, chiude il foglio o apre il menu.
+function toccaUno(dove, nomi) {
+  const b = [...dove.querySelectorAll('button:not(:disabled)')].filter(x => x.getClientRects().length);
+  for (const n of nomi) { const x = b.find(x => (x.getAttribute('aria-label') || x.textContent).trim() === n || x.textContent.trim() === n); if (x) { x.click(); return true; } } return false;
+}
+function tornaIndietro() {
+  const f = $('foglio');
+  if (!f.hidden) {
+    if (f.dataset.fisso === '1') return; const prima = sotto.slice(), schermo = App.schermo;
+    if (!toccaUno(f, ['Indietro', 'Annulla', 'Chiudi', 'Resta', 'Lascia stare', 'Lascia così'])) chiudi();
+    const p = prima.pop(); if (!p || !f.hidden || App.schermo !== schermo) return;
+    f.replaceChildren(p.c); f.hidden = false; allaChiusura = p.f; sotto = prima; p.c.focus({ preventScroll: true }); return;
+  }
+  if (!toccaUno($('app'), ['Torna a disegnare', 'Indietro', 'Lascia', 'Esci', 'Torna all’editor', 'Torna in città', 'Torna al titolo', 'Titolo', 'Menu'])) titolo();
+}
+INDIETRO({ dietro: () => !$('foglio').hidden || !!App.schermo && App.schermo.id !== 'titolo', torna: tornaIndietro });
 
 function vita(pv, max) { const q = pv / max; return el('div', { className: 'vita' + (q <= .3 ? ' poca' : q <= .6 ? ' media' : '') }, el('i', { style: `width:${Math.max(0, q * 100)}%` })); }
 async function scarica(nome, testo) {
